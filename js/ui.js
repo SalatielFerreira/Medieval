@@ -76,25 +76,27 @@ const UI = {
     const stat = (id, cls, ic, tip) => `<div class="stat ${cls}" id="${id}" title="${tip}">${icon(ic)}<div class="track"><em></em><i></i><span></span></div></div>`;
     const hud = document.getElementById('hud');
     hud.classList.add('glass');
+    hud.classList.add('hud2');
     hud.innerHTML = `
-      <div class="hud-card">
-        <div class="portrait"><canvas id="portrait" width="60" height="60"></canvas><div class="lvl" id="hudLvl">1</div></div>
-        <div class="hud-main">
-          <div class="hud-name" id="hudName"></div>
-          <div class="hud-title" id="hudTitle"></div>
-          <div class="xpbar"><i id="hudXp"></i></div>
-          <div class="xptext" id="hudXpT"></div>
+      <div class="h2-top">
+        <div class="h2-por"><canvas id="portrait" width="96" height="96"></canvas><div class="h2-lvl" id="hudLvl" title="Nível">1</div></div>
+        <div class="h2-id">
+          <div class="h2-name" id="hudName"></div>
+          <div class="h2-title" id="hudTitle"></div>
+          <div class="h2-xp"><div class="xpbar"><i id="hudXp"></i></div><span class="xptext" id="hudXpT"></span></div>
         </div>
       </div>
+      <div class="h2-bars">
       ${stat('hpBar', 'hp', 'heart', 'Vida')}
       ${stat('stBar', 'st', 'bolt', 'Energia')}
       ${stat('huBar', 'hu', 'food', 'Fome')}
-      <div class="hud-res">
+      </div>
+      <div class="hud-res h2-res">
         <div class="gold" title="Ouro pessoal">${icon('coin')}<b id="hudGold">0</b></div>
         <div class="fame" title="Fama">${icon('star')}<b id="hudFame">0</b></div>
-        <div title="Seguidores">${icon('users')}<b id="hudFol">0/2</b></div>
-        <div title="Dano">${icon('sword')}<b id="hudAtk">0</b></div>
-        <div title="Defesa">${icon('shield')}<b id="hudDef">0</b></div>
+        <div class="fol" title="Seguidores">${icon('users')}<b id="hudFol">0/2</b></div>
+        <div class="atk" title="Dano">${icon('sword')}<b id="hudAtk">0</b></div>
+        <div class="def" title="Defesa">${icon('shield')}<b id="hudDef">0</b></div>
       </div>
       <div class="hud-buffs" id="hudBuffs"></div>`;
     const clock = document.getElementById('clock');
@@ -126,7 +128,7 @@ const UI = {
       if (!b || G.state !== 'play') return;
       this.toggle(b.dataset.tb);
     });
-    this.portraitKey = '';
+    Game.portraitKey = '';
   },
   toggle(fn) {
     if (this.cur && this.cur.fn === fn) { this.close(); return; }
@@ -254,7 +256,7 @@ const UI = {
     const title = Game.playerTitle();
     html('hudTitle', (title.king ? icon('crown') : '') + this.esc(title.text));
     $('hudXp').style.width = U.clamp(P.xp / Game.xpNext() * 100, 0, 100) + '%';
-    txt('hudXpT', `Nível ${P.level} · ${P.xp} / ${Game.xpNext()} XP`);
+    txt('hudXpT', `${P.xp} / ${Game.xpNext()} XP`);
     txt('hudGold', P.gold);
     txt('hudFame', Court.fame());
     txt('hudFol', Game.allies().length + '/' + Game.followerCap());
@@ -389,7 +391,7 @@ const UI = {
     if (k === 'hcol') P.hairBase = step(this.mirHair.map(x => x[1]), P.hairBase);
     if (k === 'tunic') P.style.tunic = step(this.mirCols.tunic, P.style.tunic || lk.body);
     if (k === 'pants') P.style.pants = step(this.mirCols.pants, P.style.pants || '#4a3a2a');
-    this.portraitKey = ''; this.showMirror();
+    Game.portraitKey = ''; this.showMirror();
   },
   // itens na ordem escolhida pelo jogador (arrastando); os novos vão para o fim, por categoria
   invKeys(order) {
@@ -2614,7 +2616,7 @@ const UI = {
     const el = document.getElementById('loading'), bar = el.querySelector('.ld-bar i'), lab = el.querySelector('.ld-step'), pct = el.querySelector('.ld-pct'), tip = el.querySelector('.ld-tip');
     clearTimeout(this.ldHide); clearInterval(this.ldTips);
     el.querySelector('.ld-t').textContent = text;
-    bar.classList.remove('det'); bar.style.width = ''; pct.textContent = '';
+    bar.style.width = '0%'; pct.textContent = '0%';
     lab.textContent = 'Preparando...';
     const em = el.querySelector('.ld-embers');
     if (em && !em.childElementCount) em.innerHTML = Array.from({ length: 24 }, () => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${(1.5 + Math.random() * 2.5).toFixed(1)}px;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 11).toFixed(1)}s;--dx:${Math.round(Math.random() * 80 - 40)}px"></i>`).join('');
@@ -2623,15 +2625,26 @@ const UI = {
     showTip(); tip.classList.remove('fade');
     this.ldTips = setInterval(() => { tip.classList.add('fade'); setTimeout(() => { showTip(); tip.classList.remove('fade'); }, 380); }, 5200);
     el.classList.remove('hidden', 'out');
-    const progress = (p, l) => { const v = Math.max(0, Math.min(100, Math.round(p * 100))); bar.classList.add('det'); bar.style.width = v + '%'; pct.textContent = v + '%'; if (l) lab.textContent = l + '...'; };
+    // a barra anda suave atrás do progresso de verdade (nunca volta) e o jogo só começa quando ela chega a 100%
+    let target = 0, shown = 0, raf = 0;
+    const paint = () => { const v = Math.floor(shown); bar.style.width = v + '%'; pct.textContent = v + '%'; };
+    const tick = () => { shown = Math.min(target, shown + Math.max(0.6, (target - shown) * 0.18)); paint(); raf = shown < target ? requestAnimationFrame(tick) : 0; };
+    const push = v => { target = Math.max(target, Math.min(100, v)); if (!raf) raf = requestAnimationFrame(tick); };
+    bar.classList.add('det'); paint();
+    const progress = (p, l) => { push(Math.round(p * 99)); if (l) lab.textContent = l + '...'; };
+    const until100 = () => new Promise(res => { push(100); const t0 = performance.now(); const w = () => { if (shown >= 100 || performance.now() - t0 > 2500) { shown = 100; paint(); res(); } else requestAnimationFrame(w); }; w(); });
     setTimeout(async () => {
+      let ok = true;
       try { await fn(progress); }
-      catch (e) { Dialog.alert({ icon: '⚠️', title: 'Algo deu errado', text: 'Erro: ' + e.message }); }
-      finally {
-        clearInterval(this.ldTips);
-        el.classList.add('out'); // some devagar; depois fica escondida
-        this.ldHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); }, 380);
-      }
+      catch (e) { ok = false; Dialog.alert({ icon: '⚠️', title: 'Algo deu errado', text: 'Erro: ' + e.message }); }
+      // o mundo fica parado enquanto a barra termina de encher
+      const paused = typeof G !== 'undefined' ? G.paused : false; if (typeof G !== 'undefined') G.paused = true;
+      if (ok) { lab.textContent = 'Pronto!'; await until100(); await new Promise(r => setTimeout(r, 220)); }
+      cancelAnimationFrame(raf); raf = 0;
+      clearInterval(this.ldTips);
+      el.classList.add('out'); // some devagar; depois fica escondida
+      if (typeof G !== 'undefined') G.paused = paused;
+      this.ldHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); }, 380);
     }, 40);
   },
 

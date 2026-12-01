@@ -2367,16 +2367,20 @@ const Game = {
     return { king: false, text: l < 3 ? 'Andarilho' : l < 6 ? 'Aventureiro' : l < 10 ? 'Guerreiro' : l < 15 ? 'Campeão' : 'Lenda do Reino' };
   },
 
+  // o retrato do HUD: o herói que você está jogando (cabelo, barba, maquiagem, roupa, coroa) — redesenha quando a
+  // aparência muda; o tamanho acompanha o canvas
   drawPortrait(cv) {
-    const key = [P.equip.weapon, P.equip.head, P.equip.torso, P.equip.legs, P.equip.feet, G.civs.some(c => c.ruler === 'player'), P.hurt > 0].join('|');
+    if (!cv) return;
+    const L = playerLook();
+    const key = [L.body, L.legs, L.hair, L.hairStyle, L.beardStyle, L.makeup, L.fem, L.skirt, L.armor, L.crest, L.hcrest, L.boots, L.helmet, L.cap, L.crown, L.cape, L.hurt, P.skin, cv.width].join('|');
     if (key === this.portraitKey) return;
     this.portraitKey = key;
-    const g = cv.getContext('2d');
+    const g = cv.getContext('2d'), k = cv.width / 60;
     g.clearRect(0, 0, cv.width, cv.height);
     g.imageSmoothingEnabled = false;
-    const look = playerLook();
-    drawHuman(g, cv.width / 2, cv.height + 30, Object.assign({}, look, { scale: 2.1, dir: 1, moving: false, swing: 0, weapon: null, tool: null, hurt: false }));
+    drawHuman(g, cv.width / 2, cv.height + 30 * k, Object.assign({}, L, { scale: 2.1 * k, dir: 1, moving: false, swing: 0, aim: 0, weapon: null, tool: null, shield: null, rod: false, hurt: false }));
   },
+
 
   applySettings() {
     const s = G.settings, root = document.documentElement.style;
