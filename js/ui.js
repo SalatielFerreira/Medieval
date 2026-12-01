@@ -368,7 +368,7 @@ const UI = {
     const hcName = (hairCols.find(x => x[1] === P.hairBase) || ['personalizada'])[0];
     const body = `<div class="mirror"><canvas id="mirDoll" width="150" height="200"></canvas><div class="mir-opts">
       ${row('hair', '💇 Penteado', name(HAIR_STYLES, cur.hair))}
-      ${fem ? '' : row('beard', '🧔 Barba', name(BEARD_STYLES, cur.beard))}
+      ${fem ? row('makeup', '💄 Maquiagem', name(MAKEUP_STYLES, lk.makeup || 'none')) : row('beard', '🧔 Barba', name(BEARD_STYLES, cur.beard))}
       ${row('hcol', '🎨 Cor do cabelo', sw(P.hairBase || '#4a2a12') + ' ' + hcName)}
       ${row('tunic', '👕 Túnica / vestido', sw(P.style.tunic || lk.body))}
       ${row('pants', '👖 Calça', sw(P.style.pants || '#4a3a2a'))}
@@ -385,6 +385,7 @@ const UI = {
     const lk = playerLook();
     if (k === 'hair') P.style.hair = step(HAIR_STYLES.map(x => x[0]), lk.hairStyle);
     if (k === 'beard') P.style.beard = step(BEARD_STYLES.map(x => x[0]), lk.beardStyle);
+    if (k === 'makeup') P.style.makeup = step(MAKEUP_STYLES.map(x => x[0]), lk.makeup || 'none');
     if (k === 'hcol') P.hairBase = step(this.mirHair.map(x => x[1]), P.hairBase);
     if (k === 'tunic') P.style.tunic = step(this.mirCols.tunic, P.style.tunic || lk.body);
     if (k === 'pants') P.style.pants = step(this.mirCols.pants, P.style.pants || '#4a3a2a');
@@ -2607,21 +2608,50 @@ const UI = {
 
   showMainMenu() { const bell = document.getElementById('alertBell'); if (bell) bell.classList.add('hidden'); if (this.talkEl) this.talkEl.style.display = 'none'; Menu.show(); },
   // tela de carregamento enquanto o mundo é gerado (a geração leva alguns segundos)
+  // tela de carregamento: o título, a barra com a porcentagem, a etapa e uma dica do jogo que muda a cada poucos
+  // segundos; brasas sobem do horizonte (criadas uma vez) e, no fim, a tela some devagar
   loading(text, fn) {
-    const el = document.getElementById('loading'), bar = el.querySelector('.ld-bar i'), lab = el.querySelector('small');
+    const el = document.getElementById('loading'), bar = el.querySelector('.ld-bar i'), lab = el.querySelector('.ld-step'), pct = el.querySelector('.ld-pct'), tip = el.querySelector('.ld-tip');
+    clearTimeout(this.ldHide); clearInterval(this.ldTips);
     el.querySelector('.ld-t').textContent = text;
-    bar.classList.remove('det'); bar.style.width = '';
+    bar.classList.remove('det'); bar.style.width = ''; pct.textContent = '';
     lab.textContent = 'Preparando...';
-    el.classList.remove('hidden');
-    const progress = (p, l) => { bar.classList.add('det'); bar.style.width = Math.round(p * 100) + '%'; if (l) lab.textContent = l + '...'; };
+    const em = el.querySelector('.ld-embers');
+    if (em && !em.childElementCount) em.innerHTML = Array.from({ length: 24 }, () => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--s:${(1.5 + Math.random() * 2.5).toFixed(1)}px;--d:${(5 + Math.random() * 6).toFixed(1)}s;--w:${(-Math.random() * 11).toFixed(1)}s;--dx:${Math.round(Math.random() * 80 - 40)}px"></i>`).join('');
+    let ti = Math.floor(Math.random() * LOADING_TIPS.length);
+    const showTip = () => { tip.querySelector('em').textContent = LOADING_TIPS[ti++ % LOADING_TIPS.length]; };
+    showTip(); tip.classList.remove('fade');
+    this.ldTips = setInterval(() => { tip.classList.add('fade'); setTimeout(() => { showTip(); tip.classList.remove('fade'); }, 380); }, 5200);
+    el.classList.remove('hidden', 'out');
+    const progress = (p, l) => { const v = Math.max(0, Math.min(100, Math.round(p * 100))); bar.classList.add('det'); bar.style.width = v + '%'; pct.textContent = v + '%'; if (l) lab.textContent = l + '...'; };
     setTimeout(async () => {
       try { await fn(progress); }
       catch (e) { Dialog.alert({ icon: '⚠️', title: 'Algo deu errado', text: 'Erro: ' + e.message }); }
-      finally { el.classList.add('hidden'); }
+      finally {
+        clearInterval(this.ldTips);
+        el.classList.add('out'); // some devagar; depois fica escondida
+        this.ldHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); }, 380);
+      }
     }, 40);
   },
 
 };
+
+// dicas da tela de carregamento (uma por vez, trocando sozinha)
+const LOADING_TIPS = [
+  'Cada reino começa com uma vila só; as outras surgem com o tempo, fundadas pelas famílias ricas e pelos reis.',
+  'Um mês do jogo dura seis minutos; o ano inteiro, setenta e dois.',
+  'A amizade com o dono de uma loja vale desconto nas compras.',
+  'Dormir em casa salva o jogo sozinho.',
+  'Morrer é o fim da jornada, mas a história continua com um dos seus filhos.',
+  'No inverno a comida fica mais cara; no outono a colheita enche os armazéns.',
+  'O espelho de casa muda o penteado, a barba ou a maquiagem a qualquer hora.',
+  'Nas cavernas, cada andar guarda criaturas mais fortes e baús mais ricos.',
+  'Um reino que não consegue pagar as contas pode falir, e o rei cai junto.',
+  'As sociedades secretas só aceitam quem é convidado por um irmão.',
+  'Escoltar caravanas rende recompensa; assaltá-las deixa o reino furioso.',
+  'As vilas sobem até o nível 10 conforme a economia delas cresce.',
+];
 
 const HELP_HTML = `
 <h3>Controles</h3>

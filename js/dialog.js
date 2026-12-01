@@ -48,16 +48,18 @@ const Dialog = {
     const d = this.cur = this.queue.shift();
     if (!d) return;
     const el = this.el(), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    el.innerHTML = `<div class="dlg-box ${d.danger ? 'danger' : ''}" role="dialog" aria-modal="true">
-      <div class="dlg-ic">${esc(d.icon)}</div>
-      <h3>${esc(d.title)}</h3>
+    // caixa pequena no estilo das janelas do menu: medalhão com o ícone preso na borda de cima, título em ouro,
+    // ornamento ⚜, o texto e os botões (o principal em ouro; num pedido perigoso, em vermelho)
+    el.innerHTML = `<div class="dlg-box dlg-${d.kind} ${d.danger ? 'danger' : ''}" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <div class="dlg-ic" aria-hidden="true">${esc(d.icon)}</div>
+      <h3 id="dlgT">${esc(d.title)}</h3>
+      <div class="dlg-orn" aria-hidden="true"><span></span><i>⚜</i><span></span></div>
       ${d.html ? `<div class="dlg-html">${d.html}</div>` : `<p>${esc(d.text)}</p>`}
       ${d.kind === 'prompt' ? `<input class="dlg-in" id="dlgIn" maxlength="${d.max}" value="${esc(d.value)}" placeholder="${esc(d.placeholder || '')}" autocomplete="off">
         ${d.suggestions && d.suggestions.length ? `<div class="dlg-sug">${d.suggestions.map(x => `<button data-dsug="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}
         <small class="dlg-err" id="dlgErr"></small>` : ''}
       <div class="dlg-btns">${d.kind !== 'alert' ? `<button data-dlg="cancel">${esc(d.cancel)}</button>` : ''}
-        <button class="${d.danger ? 'danger' : 'primary'}" data-dlg="ok">${esc(d.ok)}</button></div>
-      <small class="dlg-keys">${d.kind !== 'alert' ? 'Enter confirma · Esc cancela' : 'Enter fecha'}</small></div>`;
+        <button class="${d.danger ? 'danger' : 'primary'}" data-dlg="ok">${esc(d.ok)}</button></div></div>`;
     el.classList.remove('hidden');
     document.body.classList.add('dlg-open');
     // o jogo pausa enquanto a pergunta está na tela

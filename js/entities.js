@@ -650,6 +650,15 @@ function humanBody(ctx, o, dir, t) {
       if (k) rr(ctx, x - 0.1, -24.6, 2, 1, 0.4, C('#c9a050'));
     }
     if (hs === 'afro') { ell(ctx, -0.6, -32, 8.4, 7.8, hd); ell(ctx, -1, -32.2, 7.6, 7, hc); }
+    if (hs === 'sidebraid') { rr(ctx, -6.2, -34.8, 7.6, 10.4, 3.4, hd); rr(ctx, -5.6, -34.2, 6.4, 9.4, 3, hc); }   // trança lateral: o resto do cabelo até a nuca
+    if (hs === 'ringlets') {   // cachos longos: colunas de cachos em espiral até o meio das costas
+      rr(ctx, -6.4, -35, 8, 9, 3.4, hd);
+      for (const [x, n] of [[-6, 6], [-4, 7], [-2, 6], [0, 5]]) for (let k = 0; k < n; k++) { const y = -29 + k * 1.8; ell(ctx, x, y, 1.3, 1.1, k % 2 ? hc : hd); ell(ctx, x + 0.3, y - 0.3, 0.5, 0.4, hl); }
+    }
+    if (hs === 'viking') {   // raspado com trança: uma trança comprida caindo da nuca, presa com anel de ouro
+      for (let y = -32; y < -19; y += 1.8) { ell(ctx, -6.2, y, 1.3, 1, hd); ell(ctx, -6.1, y - 0.2, 0.95, 0.7, hc); strand(-6.8, y - 0.4, -5.6, y + 0.4, hl, 0.3); }
+      rr(ctx, -7, -19.6, 1.7, 1, 0.4, C('#c9a050'));
+    }
   }
   // ---- cabeça
   if (fem) {
@@ -662,10 +671,17 @@ function humanBody(ctx, o, dir, t) {
     ell(ctx, 2.2, -24.6, 3.2, 1, S(skin, -0.1));                                                    // sombra do queixo
     ctx.restore();
     ell(ctx, -2.3, -29.4, 1.2, 1.8, S(skin, -0.1)); ctx.fillStyle = S(skin, -0.3); ctx.fillRect(-2.5, -29.8, 0.5, 1.2);   // orelha
+    // maquiagem escolhida pela heroína (MAKEUP_LOOK): muda o blush, a sombra, o delineado e o batom
+    const mk = MAKEUP_LOOK[o.makeup] || MAKEUP_LOOK.none;
     // blush redondo e suave
-    const bl = ctx.createRadialGradient(3.2, -27.6, 0.2, 3.2, -27.6, 2.2); bl.addColorStop(0, hurt ? 'rgba(255,120,120,0.4)' : 'rgba(235,110,120,0.42)'); bl.addColorStop(1, 'rgba(235,110,120,0)');
-    ctx.fillStyle = bl; ctx.fillRect(1, -30, 4.6, 4.6);
+    const br = mk.blushBig ? 2.9 : 2.2;
+    const bl = ctx.createRadialGradient(3.2, -27.6, 0.2, 3.2, -27.6, br); bl.addColorStop(0, hurt ? 'rgba(255,120,120,0.4)' : (mk.blush || 'rgba(235,110,120,0.42)')); bl.addColorStop(1, 'rgba(235,110,120,0)');
+    ctx.fillStyle = bl; ctx.fillRect(3.2 - br - 0.2, -27.6 - br - 0.2, br * 2 + 0.4, br * 2 + 0.4);
     ell(ctx, 4.1, -28.9, 0.9, 0.5, 'rgba(255,255,255,0.18)');                                       // brilho na maçã do rosto
+    if (mk.war) {   // pintura de guerra: faixa azul nos olhos e duas listras na bochecha
+      ctx.save(); ctx.globalAlpha = 0.55; rr(ctx, -1.4, -31.2, 7.4, 2.6, 1, '#2a4aa8'); ctx.restore();
+      limb(ctx, 2.2, -28.3, 1.9, -26.9, 0.42, 'rgba(40,70,170,0.75)'); limb(ctx, 3.4, -28.2, 3.2, -26.9, 0.42, 'rgba(40,70,170,0.75)');
+    }
     // olho da frente: amendoado, íris grande, dois brilhos e cílios com o canto levantado
     ell(ctx, 3.4, -29.7, 1.65, 1.3, '#fbf8f2');
     ell(ctx, 3.75, -29.65, 1.05, 1.2, eyeCol); ell(ctx, 3.75, -29.3, 0.8, 0.55, shd(eyeCol, 0.25));
@@ -675,7 +691,12 @@ function humanBody(ctx, o, dir, t) {
     ctx.beginPath(); ctx.moveTo(1.7, -29.9); ctx.quadraticCurveTo(3.2, -31.5, 5.1, -30.3); ctx.stroke();                   // linha dos cílios
     ctx.lineWidth = 0.32; ctx.beginPath(); ctx.moveTo(4.9, -30.5); ctx.lineTo(5.5, -31.1); ctx.moveTo(4.4, -30.9); ctx.lineTo(4.7, -31.5); ctx.stroke();   // cantinho levantado
     ctx.strokeStyle = 'rgba(120,70,60,0.45)'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(2.2, -28.7); ctx.quadraticCurveTo(3.4, -28.1, 4.8, -28.8); ctx.stroke();
-    ctx.fillStyle = 'rgba(150,90,130,0.2)'; ell(ctx, 3.4, -31, 1.7, 0.55, 'rgba(150,90,130,0.2)');              // sombra nas pálpebras
+    ell(ctx, 3.4, -31, mk.shadowBig ? 2.1 : 1.7, mk.shadowBig ? 0.85 : 0.55, mk.shadow || 'rgba(150,90,130,0.2)');   // sombra nas pálpebras
+    if (mk.liner) {   // delineado: a linha dos cílios mais grossa (e, no gatinho, a ponta puxada para cima)
+      ctx.strokeStyle = '#140a06'; ctx.lineWidth = 0.75; ctx.beginPath(); ctx.moveTo(1.9, -30.1); ctx.quadraticCurveTo(3.3, -31.6, 5.1, -30.4); ctx.stroke();
+      if (mk.liner === 'wing') { ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(5, -30.4); ctx.lineTo(6.2, -31.3); ctx.stroke(); }
+    }
+    if (mk.glitter) { ctx.fillStyle = 'rgba(255,240,180,0.95)'; for (const [x, y] of [[2.6, -31.3], [3.5, -31.5], [4.4, -31.2]]) ctx.fillRect(x, y, 0.32, 0.32); }
     // olho de trás (de perfil, menor)
     ell(ctx, -0.1, -29.7, 0.95, 1.15, '#f2ede4'); ell(ctx, 0.15, -29.65, 0.62, 1.05, eyeCol); ell(ctx, 0.2, -29.7, 0.32, 0.55, '#100806');
     ctx.strokeStyle = '#1a0e08'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(-1, -30.1); ctx.quadraticCurveTo(-0.1, -31.1, 0.9, -30.4); ctx.stroke();
@@ -687,10 +708,11 @@ function humanBody(ctx, o, dir, t) {
     ell(ctx, 5.2, -28.3, 0.55, 0.95, S(skin, -0.12)); ctx.fillStyle = S(skin, 0.16); ctx.fillRect(5, -29.4, 0.4, 0.9);
     ctx.fillStyle = S(skin, -0.32); ctx.fillRect(5.1, -27.5, 0.5, 0.35);
     // lábios em coração
-    const lip = C('#c4485e'), lipD = shd(lip, -0.25);
+    const lip = C(mk.lip || '#c4485e'), lipD = shd(lip, -0.25);
     ell(ctx, 3.15, -26.55, 0.75, 0.42, lip); ell(ctx, 4.25, -26.55, 0.75, 0.42, lip);
     ell(ctx, 3.7, -25.95, 1.15, 0.55, shd(lip, 0.12)); ctx.fillStyle = lipD; ctx.fillRect(2.5, -26.25, 2.4, 0.28);
     ell(ctx, 3.9, -25.85, 0.42, 0.18, 'rgba(255,255,255,0.55)');
+    if (mk.mole) ell(ctx, 5, -27.2, 0.32, 0.32, '#3a1a10');                                         // pinta de beleza
   } else {
     // ---- cabeça: rosto de queixo e mandíbula marcados (o desenho masculino)
     const face = () => { ctx.beginPath(); ctx.moveTo(-4.8, -31.2); ctx.quadraticCurveTo(-5, -35.3, 0.4, -35.3); ctx.quadraticCurveTo(5.6, -35.3, 5.7, -31.2); ctx.lineTo(5.8, -27.4);
@@ -785,6 +807,19 @@ function humanBody(ctx, o, dir, t) {
       case 'monk':
         ell(ctx, 0.2, -34.6, 3.4, 1, 'rgba(255,255,255,0.22)');
         rr(ctx, -5.4, -34, 11, 2.4, 1.2, hd); rr(ctx, -5.2, -33.8, 10.6, 1.8, 0.9, hc); rr(ctx, -5.2, -32.6, 2.6, 4.6, 1.1, hc); break;
+      case 'sidebraid':   // a trança grossa sai de trás da orelha e cai sobre o ombro, com fita na ponta
+        cap(-36.2, 4.8);
+        for (let k = 0, y = -30; y < -18; y += 1.9, k++) { const x = -3.4 + k * 0.22; ell(ctx, x, y, 1.6, 1.15, hd); ell(ctx, x + 0.15, y - 0.15, 1.25, 0.85, hc); strand(x - 0.7, y - 0.4, x + 0.8, y + 0.5, hl, 0.35); }
+        ell(ctx, -1.6, -17.2, 0.9, 1.3, hc); rr(ctx, -2.6, -18.6, 2, 0.9, 0.4, C('#3a6ab0')); break;
+      case 'ringlets':
+        cap(-36.4, 5);
+        for (const [x, y] of [[-5.4, -31], [-5.6, -28.8], [-5.2, -26.6]]) { ell(ctx, x, y, 1.25, 1.1, hd); ell(ctx, x + 0.2, y - 0.2, 0.9, 0.8, hc); }
+        ell(ctx, 4.4, -33.4, 1.3, 1, hd); ell(ctx, 4.5, -33.6, 0.95, 0.7, hc); break;   // um cacho solto na testa
+      case 'viking':   // laterais raspadas e uma faixa de cabelo da testa até a nuca
+        ctx.fillStyle = shd(hc, -0.1); ctx.globalAlpha = 0.4; ctx.fillRect(-4.8, -33.4, 8.6, 2.8); ctx.globalAlpha = 1;
+        rr(ctx, -5.6, -37.6, 10.8, 3.6, 1.8, hd); rr(ctx, -5.2, -37.3, 10, 3, 1.5, hc);
+        ctx.fillStyle = hd; for (let x = -4; x < 4.5; x += 1.6) ctx.fillRect(x, -36.6, 0.4, 2.2);
+        strand(-3.8, -36.8, 3.8, -36.2, hl, 0.5); break;
       default: cap(-36.2, 4.8); rr(ctx, 3.2, -33.6, 2.6, 2, 0.9, hc); poly(ctx, [5.8, -33.4, 6.2, -32, 4.6, -32.6], hc);   // franja
     }
   }
@@ -830,6 +865,15 @@ function humanBody(ctx, o, dir, t) {
       rr(ctx, 1.6, -17.6, 2, 1.1, 0.4, C('#c9a050')); ctx.fillStyle = C('#f0d890'); ctx.fillRect(2, -17.4, 0.5, 0.6);
     }
     if (bs === 'vandyke') { poly(ctx, [2.2, -25.8, 5, -25.8, 4, -22.2, 3.4, -21.4, 2.8, -22.4], bc); tex(2.6, -25.4, 4.4, -22.6); }
+    if (bs === 'bushy') {   // lenhador: cheia, larga e volumosa, com a borda em tufos
+      poly(ctx, [-2.8, -31, 0.2, -28, 5.6, -27.6, 6.2, -24.6, 5.2, -21.4, 2.6, -20.2, -0.4, -20.8, -2.6, -23.6, -3.4, -27.4], bc);
+      for (const [x, y] of [[-2.6, -24.4], [-0.6, -21.4], [2.2, -20.6], [4.6, -21.6], [5.8, -24.2]]) ell(ctx, x, y, 1.3, 1.1, bc);
+      tex(-2, -27.2, 5.2, -21.4); ell(ctx, 2.2, -21.8, 2.4, 0.7, bd); ell(ctx, 2.6, -26.2, 1.2, 0.45, shd(hc, 0.2));
+    }
+    if (bs === 'anchor') {   // âncora: barba pontuda só no queixo, com um fio fino seguindo a mandíbula
+      poly(ctx, [1.6, -25.4, 5.2, -25.6, 4.7, -23.4, 3.6, -21.2, 2.7, -23, 1.8, -24.2], bc); tex(2, -25, 4.4, -22.6);
+      limb(ctx, 1.4, -25.2, -0.6, -26.6, 0.6, bc);
+    }
     if (bs === 'handlebar') {
       ctx.strokeStyle = bc; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
       ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(5.4, -27.1); ctx.quadraticCurveTo(6.6, -27.2, 6.5, -28.3); ctx.quadraticCurveTo(6.3, -28.9, 5.9, -28.5); ctx.stroke();
@@ -890,6 +934,19 @@ function humanBody(ctx, o, dir, t) {
 // Cidade cheia: a memória cresce com a quantidade de gente (até um teto) para as figuras não ficarem saindo e voltando,
 // e cada quadro monta figuras novas só por alguns milissegundos — o resto usa outra figura pronta da mesma pessoa, e
 // os outros passos ficam prontos aos poucos. Quem ainda não tem nenhuma figura ganha a primeira na hora.
+// maquiagens da heroína (os nomes ficam em MAKEUP_STYLES, js/menu.js): batom, blush, sombra, delineado e enfeites
+const MAKEUP_LOOK = {
+  none: {},
+  rouge: { lip: '#b8182e', liner: true },                                                            // batom vermelho
+  rose: { lip: '#d86a86', blush: 'rgba(240,120,150,0.55)', shadow: 'rgba(230,140,170,0.35)' },      // rosado suave
+  smoky: { lip: '#b07a72', shadow: 'rgba(40,28,40,0.6)', shadowBig: true, liner: true },             // olhos esfumados
+  cat: { lip: '#c4485e', liner: 'wing' },                                                            // delineado gatinho
+  wine: { lip: '#6e1630', shadow: 'rgba(110,30,60,0.45)' },                                          // lábios vinho
+  gold: { lip: '#d8705a', shadow: 'rgba(230,180,60,0.6)', glitter: true },                           // dourada
+  flush: { lip: '#e07a6a', blush: 'rgba(240,90,90,0.66)', blushBig: true },                          // bochechas coradas
+  mark: { lip: '#b8182e', mole: true },                                                              // pinta de beleza
+  woad: { lip: '#9a6a6a', war: true },                                                               // pintura de guerra
+};
 const HUMAN_CACHE = new Map(), HUMAN_LAST = new Map(), HUMAN_POOL = [], HUMAN_SCRATCH = {};
 const HUMAN_BUDGET = { start: 0, used: 0, ms: 3 };
 function humanLimit() { return Math.max(1400, Math.min(3200, (typeof G !== 'undefined' && G.ents ? G.ents.length : 0) * 13)); }
@@ -925,7 +982,7 @@ function drawHuman(ctx, x, y, o) {
   const s = o.scale || 1, dir = o.dir < 0 ? -1 : 1, fr = humanFrame(o);
   const tf = ctx.getTransform(), res = Math.max(1, Math.min(10, Math.round(Math.hypot(tf.a, tf.b) * s * 2) / 2));
   // a figura é a mesma para as duas direções (a da esquerda é o espelho): metade das figuras na memória
-  const look = [res, o.body, o.legs, o.skin, o.hair, o.hairStyle, o.beardStyle, o.beard, o.armor, o.helmet, o.cap, o.hood, o.crown, o.cape, o.outfit,
+  const look = [res, o.body, o.legs, o.skin, o.hair, o.hairStyle, o.beardStyle, o.beard, o.makeup, o.armor, o.helmet, o.cap, o.hood, o.crown, o.cape, o.outfit,
     o.skirt, o.fem, o.boots, o.shield, o.shieldUp, o.seated, o.hurt, o.regalia, !!(o.weapon || o.swing > 0 || o.rod), o.crest, o.hcrest].join('|'), key = fr.key + '|' + look;
   let cv = HUMAN_CACHE.get(key);
   if (cv) { HUMAN_CACHE.delete(key); HUMAN_CACHE.set(key, cv); } // a mais usada fica (as esquecidas saem primeiro)
@@ -1138,7 +1195,7 @@ function playerLook() {
   return {
     body: torso ? torso.color : ((P.style && P.style.tunic) || (female ? '#8f3d5e' : '#3d6b8f')), legs: legs ? legs.color : ((P.style && P.style.pants) || '#4a3a2a'),
     hair: People.hairAt(P.hairBase || '#4a2a12', P.age || 25), hairStyle: (P.style && P.style.hair) || (female ? 'long' : 'short'),
-    beardStyle: female ? 'none' : ((P.style && P.style.beard) || ((P.age || 25) >= 22 ? 'short' : 'none')), fem: female, skirt: female && !legs && !(P.style && P.style.noSkirt), skin: P.skin || '#f0c896',
+    beardStyle: female ? 'none' : ((P.style && P.style.beard) || ((P.age || 25) >= 22 ? 'short' : 'none')), makeup: female ? ((P.style && P.style.makeup) || 'none') : 'none', fem: female, skirt: female && !legs && !(P.style && P.style.noSkirt), skin: P.skin || '#f0c896',
     shield: P.equip.shield ? ITEMS[P.equip.shield].color : null, shieldUp: !!P.blocking,
     armor: torso && torso.def >= 3 ? torso.color : null, crest: torso && torso.def >= 3 && torso.crest || null, hcrest: head && head.crest || null,
     boots: feet ? feet.color : null,

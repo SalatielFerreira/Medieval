@@ -413,7 +413,7 @@ const WorldGen = {
       const sync = () => {
         if (finished) return;
         finished = true;
-        if (onProgress) onProgress(0.15, 'Gerando o mundo (modo simples)');
+        if (onProgress) onProgress(0.15, 'Erguendo montanhas, florestas e reinos'); // sem Web Worker (ex.: aberto do arquivo): tudo de uma vez
         // dá tempo de a tela de carregamento aparecer antes do trabalho pesado
         setTimeout(() => { World.onProgress = null; const ok = World.generate(seed); if (ok) { World.thinMountains(); World.buildMinimap(); } resolve(ok); }, 60);
       };

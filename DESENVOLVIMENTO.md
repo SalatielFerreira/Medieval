@@ -183,6 +183,31 @@ abrir o jogo e `page.evaluate(...)` para mexer no jogo por dentro.
 - O menu do Portfólio é filtrado em `js/portfolio.js` (as páginas antigas continuam em `UI.kPage` e são reaproveitadas).
 - As páginas do Portfólio já aprovadas (Visão geral, Família, Empreendimentos, Reino e Grandes Casas) não devem mudar; o
   visual de Coroa e títulos continua no papel Títulos e corte do Reinado.
+- **Menu inicial (layout fixo, aprovado em dezembro):** em toda tela deitada o título fica à esquerda e a janela do menu
+  inicial (Continuar, Novo jogo, Jogos salvos) à direita, centralizados na altura; só o celular em pé põe o título em cima.
+  Novo jogo (criar herói) e Jogos salvos cobrem a tela toda (8 px de folga), sem o título e sem o botão de idioma
+  (`.menu-wrap.compact ~ .lang-pick`), que só aparece no menu inicial. CSS no fim do bloco do menu em
+  `css/style.css` ("menu inicial: layout fixo"); a altura vem de `Menu.fit()` em `js/menu.js` (`side` = título ao lado,
+  `full` = tela cheia). Não mude sem pedir.
+- **Visual do menu (dezembro):** as três janelas usam classes `mx-*` (`js/menu.js`) e o bloco "menu: visual novo" no
+  `css/style.css`, preso em `#menu` para vencer as regras antigas de `.menu-card`. Ícones em `MENU_ICONS`/`mxi()`.
+  Cores: bolinhas (`cset`) no computador e `‹ ● ›` (`ccyc`) em `body.small`/`body.touchui` (padrão de toque de 40px).
+  O fundo (`Menu.layers`) pinta as partes paradas uma vez por tamanho de tela em camadas (céu, longe, meio, perto,
+  vinheta, nuvens) e `drawBg` só desenha o que se mexe; paralaxe pelo mouse, desligada com `prefers-reduced-motion`.
+  Sem atalhos de teclado nas três janelas (decisão de dezembro).
+- **Tela de carregamento:** HTML fixo no `index.html` (`#loading`: estrelas, brasas, o SVG do castelo `.ld-land`, o selo
+  `.ld-seal`, a barra `.ld-bar` com `.ld-pct`, a etapa `.ld-step` e a dica `.ld-tip`); `UI.loading(texto, fn)` cria as
+  brasas uma vez, troca as dicas de `LOADING_TIPS` (`js/ui.js`) e some com a classe `out`. Só animações de transform e
+  opacidade (seguem suaves com o jogo ocupado gerando o mundo).
+- **Caixas de diálogo:** `js/dialog.js` (e o aviso de versão em `Menu.showUpdate`) usam `.dlg-box` com medalhão `.dlg-ic`,
+  `.dlg-orn` e `.dlg-btns` (`primary` em ouro, `danger` em vermelho); estilo no bloco "caixas de diálogo: visual novo",
+  no fim do `css/style.css`. Nenhum texto de tecla na tela; Enter confirma e Esc cancela continuam funcionando.
+- **Visual do herói:** penteados em `HAIR_STYLES` (25), barbas em `BEARD_STYLES` (15) e maquiagens em `MAKEUP_STYLES` (10,
+  só a heroína, no lugar da barba) — todas em `js/menu.js`, com `MENU_LOOKS` ligando cada chave à lista. O desenho fica em
+  `humanBody` (`js/entities.js`): cabelo de trás, cabelo da frente (o `switch`), barba e, no rosto feminino,
+  `MAKEUP_LOOK[o.makeup]` (batom, blush, sombra, delineado, pinta, brilho, pintura de guerra). A escolha vai para
+  `P.style.makeup` (salvo com o jogo), entra no `playerLook()` e na chave do cache das figuras; o espelho de casa
+  (`UI.showMirror`) troca a maquiagem no lugar da barba.
 - **Reinado** (`js/reinado.js`): reúne Seus reinos (`k:`), Suas vilas (`v:`), Finanças do reino (`x:finance`), Coroa e
   títulos (`crown`), Vilas e guardas (`villages`), Sociedade (`x:society`) e Tratados (`x:pacts`). Esses atalhos, `ksub`,
   `crtab`, `Reign.show(aba)`, `UIP.goPage('x:reign', aba)` e `UI.showKingdom(ci)` passam por `Reinado.route()`/`Reinado.go()`

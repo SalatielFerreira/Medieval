@@ -88,6 +88,35 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: menu inicial com o título ao lado e janelas em tela cheia
+
+- **Menu inicial:** em toda tela deitada (computador, notebook, tablet e celular deitados), o título **MEDIEVAL — O Último
+  Reino** fica à esquerda e a janela com Continuar, Novo jogo e Jogos salvos fica à direita, as duas na mesma altura.
+  Antes, em telas mais altas, o título ia para cima da janela. No celular em pé o título continua em cima.
+- **Novo jogo (criar o herói) e Jogos salvos** agora ocupam a tela inteira, em qualquer tela. O botão de idioma fica só
+  no menu inicial.
+- **Fundo novo do menu:** céu do crepúsculo com a via láctea, lua crescente e estrelas cadentes, o sol se pondo com raios
+  de luz, nuvens acesas por baixo, um lago refletindo o pôr do sol, castelos com janelas acesas e bandeiras, pinheiros
+  nos cantos, névoa, tochas e vaga-lumes. As camadas andam um pouco com o mouse, dando profundidade (com "reduzir
+  movimento" ligado no sistema, o fundo fica quieto).
+- **Janela inicial redesenhada:** medalhão ⚜ no alto, os três caminhos em cartões com ícone (o principal em ouro, com um
+  brilho que passa ao parar o mouse) e "Jogos salvos" dizendo quantos espaços estão em uso.
+- **Criar herói redesenhado:** o herói num palco iluminado; Identidade e Aparência em quadros; cores escolhidas com um
+  clique nas bolinhas (no celular e no tablet, com ‹ › do tamanho do dedo); 🎲 para sortear o sobrenome e
+  **Surpreenda-me** para sortear a aparência; espaço de salvamento mostrando quem já está em cada um.
+- **25 penteados, 15 barbas e 10 maquiagens:** penteados novos Trança lateral, Cachos longos e Raspado com trança; barbas
+  novas Lenhador e Âncora. A heroína escolhe a **maquiagem** no lugar da barba (Natural, Batom vermelho, Rosado suave,
+  Olhos esfumados, Delineado gatinho, Lábios vinho, Dourada, Bochechas coradas, Pinta de beleza e Pintura de guerra),
+  ao criar a personagem e no espelho de casa.
+- **Caixas de diálogo redesenhadas** (confirmar, avisos, escrever um nome e "Nova versão disponível"): caixa pequena no
+  mesmo estilo, com o ícone num medalhão no alto, título em ouro e botões em cartão — o de confirmar em ouro, e em
+  vermelho quando a ação apaga ou substitui algo. Saiu a linha "Enter confirma · Esc cancela".
+- **Tela de carregamento nova:** céu estrelado com o brilho do pôr do sol, a silhueta de um castelo com janelas acesas
+  e bandeira ao vento, brasas subindo; no centro, o ⚜ num selo dourado com anéis girando, a barra com a porcentagem, a
+  etapa do momento e uma dica do jogo ("Sabia que…") que muda a cada poucos segundos. No fim, a tela some devagar.
+- **Jogos salvos redesenhado:** os três espaços em cartões lado a lado, com o herói, o nível, a data no jogo, os reinos e
+  o selo "Mais recente"; espaço vazio tem **Novo jogo aqui**.
+
 ## Correções: vilas cheias mais leves
 
 - A sombra no chão das pessoas, dos animais e dos cavalos já fica pronta (uma imagem pequena por tamanho), em vez de duas elipses desenhadas a cada quadro.
