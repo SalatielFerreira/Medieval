@@ -7267,7 +7267,7 @@ body.small #toolbar.tb2 button { width: 50px; height: 48px; } body.small #toolba
 .ax-xp i { display: block; height: 100%; background: linear-gradient(90deg, #5f8fff, #b48cff); box-shadow: 0 0 8px rgba(150, 140, 255, .6); } .ax-xp small { font-size: 10.5px; color: #a8987a; }
 .ax-facts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .ax-fact { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 12px; text-align: left; background: rgba(255, 235, 200, .04); border: 1px solid rgba(214, 174, 96, .12); }
-.ax-fact span { display: flex; flex-direction: column; min-width: 0; } .ax-fact b { font-size: 13px; color: #f6e8c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ax-fact small { font-size: 10.5px; color: #a8987a; }
+.ax-fact > span:not(.ax-ic) { display: flex; flex-direction: column; min-width: 0; } .ax-fact b { font-size: 13px; color: #f6e8c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ax-fact small { font-size: 10.5px; color: #a8987a; }
 .ax-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ax-act { --c: 214, 174, 96; display: flex !important; align-items: center; gap: 11px; padding: 12px 12px !important; border-radius: 14px !important; text-align: left; color: #f1e4c6; min-height: 0 !important; height: auto !important;
   background: linear-gradient(180deg, rgba(var(--c), .1), rgba(0, 0, 0, .25)) !important; border: 1px solid rgba(var(--c), .35) !important; box-shadow: none !important; transition: transform .12s, border-color .15s; }
@@ -7324,7 +7324,7 @@ body.small #toolbar.tb2 button { width: 50px; height: 48px; } body.small #toolba
 .ax-mouse { flex: none; }
 .ax-mrow { display: flex; align-items: center; gap: 8px; padding: 10px 14px 12px; }
 .ax-m { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 11px; background: rgba(255, 235, 200, .04); border: 1px solid rgba(214, 174, 96, .12); }
-.ax-m span { display: flex; flex-direction: column; min-width: 0; } .ax-m b { font-size: 12px; color: #f6e8c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ax-m small { font-size: 10.5px; color: #a8987a; white-space: nowrap; }
+.ax-m > span:not(.ax-ic) { display: flex; flex-direction: column; min-width: 0; } .ax-m b { font-size: 12px; color: #f6e8c6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ax-m small { font-size: 10.5px; color: #a8987a; white-space: nowrap; }
 .ax-reset { flex: none; padding: 9px 14px; border-radius: 11px; font-size: 12px; white-space: nowrap; }
 .ax-sdemo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 90px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(80, 110, 60, .35), rgba(0, 0, 0, .35)); border: 1px dashed rgba(214, 174, 96, .25); overflow: hidden; }
 .ax-sdemo > small { font-size: 10.5px; color: #a8987a; }
@@ -7332,3 +7332,7 @@ body.small #toolbar.tb2 button { width: 50px; height: 48px; } body.small #toolba
 .ax-sdp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; background: radial-gradient(circle at 50% 30%, #6c88a0, #1c242c); border: 2px solid #e0b040; }
 .ax-sdb { display: flex; flex-direction: column; gap: 3px; width: 120px; } .ax-sdb b { font: 700 11px/1 'Cinzel', Georgia, serif; color: #ffe6a6; }
 .ax-sdb i { display: block; height: 5px; border-radius: 3px; } .ax-sdb .hp { background: linear-gradient(90deg, #a81f24, #ee5050); width: 100%; } .ax-sdb .st { background: linear-gradient(90deg, #b8800e, #f7d04c); width: 80%; } .ax-sdb .hu { background: linear-gradient(90deg, #467f1d, #9ad65a); width: 60%; }
+
+/* o ícone sempre centralizado no quadradinho (nenhuma regra de texto o desalinha) */
+.ax .ax-ic, .ax-h > .ax-ic { display: inline-grid !important; place-items: center; text-align: center; line-height: 1 !important; padding: 0; flex-direction: initial; }
+.ax-m { flex: 1 1 auto; } .ax-m b, .ax-m small { overflow: visible; text-overflow: clip; }
