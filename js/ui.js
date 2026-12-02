@@ -261,11 +261,14 @@ const UI = {
     html('hudTitle', (title.king ? icon('crown') : '') + this.esc(title.text));
     $('hudXp').style.width = U.clamp(P.xp / Game.xpNext() * 100, 0, 100) + '%';
     txt('hudXpT', `${P.xp} / ${Game.xpNext()} XP`);
-    txt('hudGold', P.gold);
-    txt('hudFame', Court.fame());
+    // números grandes ficam curtos (1,55 mi · 312 mil) e o valor inteiro vai para a dica
+    const big = n => { n = Math.round(n || 0); const a = Math.abs(n); return a >= 1e6 ? (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e8 ? 0 : 2 }) + ' mi' : a >= 1e4 ? (n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e5 ? 0 : 1 }) + ' mil' : n.toLocaleString('pt-BR'); };
+    const pill = (id, n, tip) => { txt(id, big(n)); const p = $(id).parentElement, t = `${tip}: ${Math.round(n || 0).toLocaleString('pt-BR')}`; if (p.title !== t) p.title = t; };
+    pill('hudGold', P.gold, 'Ouro pessoal');
+    pill('hudFame', Court.fame(), 'Fama');
     txt('hudFol', Game.allies().length + '/' + Game.followerCap());
-    txt('hudAtk', Math.round(Game.pDmg()));
-    txt('hudDef', Game.pDef());
+    pill('hudAtk', Game.pDmg(), 'Dano');
+    pill('hudDef', Game.pDef(), 'Defesa');
     Game.drawPortrait($('portrait'));
 
     const night = Game.isNight();
