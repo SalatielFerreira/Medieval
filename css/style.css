@@ -7452,3 +7452,63 @@ body.small #toolbar.tb2 button { width: 50px; height: 48px; } body.small #toolba
 .dz-rkgrid, .dz-civs { grid-auto-rows: max-content; }
 .dz .dz-hr.dv-hr { display: flex; grid-template-columns: none; margin-bottom: 0; padding: 8px 10px; }
 .dz .dz-pod.dv-pod { width: auto; flex: 1; gap: 3px; }
+/* ================= Janelas no estilo novo (janelas2.js) ================= */
+/* cabeçalho: o ícone na cor da janela, com brilho, e um fio de luz embaixo */
+body:not(.small) #panel { --wc: 214, 174, 96; }
+body:not(.small) :is(#panel, #mapView) .ph { position: relative; }
+body:not(.small) :is(#panel, #mapView) .ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 2%, rgba(var(--wc), .85) 30%, rgba(var(--wc), .85) 70%, transparent 98%); opacity: .7; }
+body:not(.small) :is(#panel, #mapView) .ph-ic { background: radial-gradient(circle at 40% 30%, rgba(var(--wc), .35), rgba(var(--wc), .1)) !important; border-color: rgba(var(--wc), .7) !important;
+  box-shadow: 0 0 16px rgba(var(--wc), .35), inset 0 1px 0 rgba(255, 255, 255, .1) !important; color: rgb(var(--wc)) !important; }
+body:not(.small) :is(#panel, #mapView) .ph-ic .ico { color: rgb(var(--wc)) !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+body:not(.small) #mapView { --wc: 96, 222, 96; }
+
+/* o painel do estilo novo nos quadros principais de cada janela */
+body:not(.small) #panel :is(.ldi-sec, .ldi-act, .ldi-head, .ldi-doll, .ldi-r > :last-child, .card.bagup, .split > .col > .scroll, .card.detail, .bld .split > .col, .tk2-l, .tk2-g, .tk2-chat, .trd-head, .trd-col, .bk3-rail, .bk3-top, .bk3-body > .card, .lv-opt, .mir-opts, .mirror > canvas),
+body:not(.small) #mapView .mv-side {
+  position: relative; border-radius: 16px !important; border: 1px solid rgba(214, 174, 96, .32) !important;
+  background: linear-gradient(160deg, rgba(36, 26, 15, .96), rgba(14, 10, 6, .95)) !important; box-shadow: 0 10px 26px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 230, 170, .08) !important; }
+body:not(.small) #panel :is(.ldi-sec, .ldi-head, .ldi-doll, .card.bagup, .split > .col > .scroll, .card.detail, .bld .split > .col, .tk2-l, .tk2-g, .tk2-chat, .trd-head, .trd-col, .bk3-rail, .bk3-top, .bk3-body > .card, .mir-opts)::before {
+  content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #f0c860, transparent); opacity: .7; pointer-events: none; z-index: 1; }
+body:not(.small) #mapView .mv-side { border-radius: 0 !important; border-width: 0 0 0 1px !important; }
+/* títulos de seção: o mesmo das janelas novas */
+body:not(.small) #panel :is(.grp, .card.detail > .sec, .card.bagup > .sec, .ldi-lab, .trd-col > .sec, .bk3-body .sec), body:not(.small) #mapView .mv-side h4 {
+  font-family: 'Cinzel', Georgia, serif !important; letter-spacing: .1em !important; color: #f0d48a !important; }
+body:not(.small) #panel .grp { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px !important; padding: 0 2px; font-size: 12px !important; }
+body:not(.small) #panel .grp::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(214, 174, 96, .4), transparent); }
+body:not(.small) #mapView .mv-side h4 { display: flex; align-items: center; gap: 8px; font-size: 12px !important; }
+body:not(.small) #mapView .mv-side h4::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(96, 222, 96, .45), transparent); }
+
+/* linhas de lista: cartões com a borda da cor da janela no lado */
+body:not(.small) #panel :where(.rrow, .trd-row, .bk3-tab) {
+  border-radius: 12px !important; background: rgba(255, 235, 200, .035) !important; border: 1px solid rgba(214, 174, 96, .1) !important; border-left: 3px solid rgba(var(--wc), .25) !important; box-shadow: none !important; transition: background .15s, border-color .15s, transform .12s; }
+body:not(.small) #panel :where(.rrow, .trd-row, .bk3-tab):hover { background: rgba(255, 235, 200, .08) !important; border-color: rgba(214, 174, 96, .3) !important; border-left-color: rgba(var(--wc), .8) !important; }
+body:not(.small) #panel :is(.rrow.on, .rrow.sel, .bk3-tab.on) { background: linear-gradient(90deg, rgba(var(--wc), .22), rgba(var(--wc), .04)) !important; border-color: rgba(var(--wc), .6) !important; border-left-color: rgb(var(--wc)) !important; box-shadow: 0 0 14px rgba(var(--wc), .18) !important; }
+body:not(.small) #panel .bk3-tab.on b { color: #fff2d0 !important; }
+
+/* Mochila: casas da mochila com brilho na cor da janela */
+body:not(.small) #panel .ldi-grid > * { border-radius: 12px !important; background: radial-gradient(circle at 50% 35%, rgba(255, 235, 200, .05), rgba(0, 0, 0, .35)) !important; border: 1px solid rgba(214, 174, 96, .14) !important; }
+body:not(.small) #panel .ldi-grid > *:hover { border-color: rgba(var(--wc), .6) !important; box-shadow: 0 0 10px rgba(var(--wc), .25); }
+body:not(.small) #panel .ldi-grid > .on, body:not(.small) #panel .ldi-grid > .sel { border-color: rgb(var(--wc)) !important; box-shadow: 0 0 14px rgba(var(--wc), .4) !important; background: radial-gradient(circle at 50% 35%, rgba(var(--wc), .22), rgba(0, 0, 0, .3)) !important; }
+body:not(.small) #panel .ldi-doll { background: radial-gradient(60% 55% at 50% 50%, rgba(var(--wc), .1), transparent 70%), linear-gradient(160deg, rgba(36, 26, 15, .96), rgba(14, 10, 6, .95)) !important; }
+body:not(.small) #panel .ldi-doll :is(button, .slot, [data-slot]) { border-radius: 14px !important; }
+
+/* Conversa: os grupos de ações com a cor de cada assunto no título */
+body:not(.small) #panel .tk2-g { border-top-width: 1px !important; }
+body:not(.small) #panel .tk2-gb button { border-radius: 11px !important; background: rgba(255, 235, 200, .04) !important; border: 1px solid rgba(214, 174, 96, .12) !important; box-shadow: none !important; }
+body:not(.small) #panel .tk2-gb button:hover:not(:disabled) { background: rgba(255, 235, 200, .09) !important; border-color: rgba(var(--wc), .55) !important; transform: translateX(2px); }
+body:not(.small) #panel .tk2-l { background: radial-gradient(70% 40% at 50% 22%, rgba(var(--wc), .14), transparent 70%), linear-gradient(160deg, rgba(36, 26, 15, .96), rgba(14, 10, 6, .95)) !important; }
+body:not(.small) #panel .tk2-chat { background: linear-gradient(90deg, rgba(var(--wc), .12), rgba(14, 10, 6, .95) 40%) !important; border-color: rgba(var(--wc), .45) !important; }
+
+/* Lojas: preço em selo e botões de compra mais limpos */
+body:not(.small) #panel .trd-head { background: linear-gradient(90deg, rgba(var(--wc), .14), rgba(14, 10, 6, .95) 45%) !important; }
+body:not(.small) #panel .trd-row :is(button) { border-radius: 10px !important; }
+
+/* Pontos de nível e espelho */
+body:not(.small) #panel .lv-opt { transition: transform .12s, border-color .15s, box-shadow .15s; }
+body:not(.small) #panel .lv-opt:hover { transform: translateY(-3px); border-color: rgba(var(--wc), .8) !important; box-shadow: 0 0 18px rgba(var(--wc), .3), 0 10px 26px rgba(0, 0, 0, .42) !important; }
+body:not(.small) #panel .mirror > canvas { background: radial-gradient(60% 50% at 50% 45%, rgba(var(--wc), .18), rgba(14, 10, 6, .95)) !important; }
+body:not(.small) #panel .mir-opts { padding: 12px 14px !important; }
+
+/* botões de ação principais (Criar, Construir no mapa, Usar...) com o dourado das janelas novas */
+body:not(.small) #panel :is(.card.detail, .ldi-act, .bld-dt) button.primary:not(:disabled) { background: linear-gradient(180deg, #f0cf72, #b8862a) !important; color: #2a1a06 !important; border-color: #ffe39a !important; box-shadow: 0 2px 12px rgba(255, 200, 80, .3) !important; }
