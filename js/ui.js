@@ -1706,7 +1706,7 @@ const UI = {
       p.hostile ? '<span class="bad">Hostil!</span>' : '', Court.isEnemy(fam) ? '<span class="bad">⚔️ Casa inimiga</span>' : Court.isAlly(fam) ? '<span class="ok">🤝 Casa aliada</span>' : ''].filter(Boolean).join('');
     const h = `<div class="tk2">
       <div class="tk2-l">
-        <div class="tk2-por"><canvas id="tkPortrait" width="128" height="150"></canvas><span class="tk2-rel" style="color:${rel.col};border-color:${rel.col}">${rel.text}</span></div>
+        <div class="tk2-por"><canvas id="tkPortrait" width="224" height="262"></canvas><span class="tk2-rel" style="color:${rel.col};border-color:${rel.col}">${rel.text}</span></div>
         <div class="tk2-who"><b>${UI.esc(People.full(p))}</b>${p.maiden && p.maiden !== p.surname ? `<small>nascid${p.sex === 'f' ? 'a' : 'o'} ${UI.esc(p.maiden)}</small>` : ''}
           <small>${People.title(p)} · ${p.age} ${p.age === 1 ? 'ano' : 'anos'} · ${UI.esc(People.homeName(p))}${Trips.where(p) ? ` · 🧳 passeando em ${UI.esc(Trips.where(p).name)}` : ''}</small></div>
         ${affBar}${romBar}
@@ -1717,7 +1717,11 @@ const UI = {
         <div class="tk2-acts">${actsHtml}</div>
       </div></div>`;
     this.open(UI.esc(p.name), h, 'showTalk', [id, res], `${People.title(p)} · ${rel.text}`);
-    this.drawPersonPortrait(document.getElementById('tkPortrait'), p, 3);
+    { // retrato em busto: a cabeça e os ombros bem grandes
+      const cv = document.getElementById('tkPortrait'), g = cv.getContext('2d'), lk = People.look(p), k = 10;
+      if (p.capanga && !p.equip.torso) lk.body = PLAYER_COLOR;
+      g.clearRect(0, 0, cv.width, cv.height); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      drawHuman(g, cv.width / 2 - 6, 26 + 36 * k, Object.assign(lk, { scale: k, dir: 1, moving: false, swing: 0, aim: 0, weapon: null, shield: null })); }
   },
   showGift(id) {
     const p = People.get(id);
