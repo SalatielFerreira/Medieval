@@ -670,42 +670,47 @@ function humanBody(ctx, o, dir, t) {
     ctx.fillStyle = S(skin, -0.11); ctx.fillRect(-5, -36, 3.4, 13);                               // lado na sombra
     ell(ctx, 2.2, -24.6, 3.2, 1, S(skin, -0.1));                                                    // sombra do queixo
     ctx.restore();
-    ell(ctx, -2.3, -29.4, 1.2, 1.8, S(skin, -0.1)); ctx.fillStyle = S(skin, -0.3); ctx.fillRect(-2.5, -29.8, 0.5, 1.2);   // orelha
+    ell(ctx, -3.9, -29.4, 1, 1.6, S(skin, -0.1)); ctx.fillStyle = S(skin, -0.3); ctx.fillRect(-4.1, -29.8, 0.45, 1.1);   // orelha
     // maquiagem escolhida pela heroína (MAKEUP_LOOK): muda o blush, a sombra, o delineado e o batom
     const mk = MAKEUP_LOOK[o.makeup] || MAKEUP_LOOK.none;
     // blush redondo e suave
     const br = mk.blushBig ? 2.9 : 2.2;
-    const bl = ctx.createRadialGradient(3.2, -27.6, 0.2, 3.2, -27.6, br); bl.addColorStop(0, hurt ? 'rgba(255,120,120,0.4)' : (mk.blush || 'rgba(235,110,120,0.42)')); bl.addColorStop(1, 'rgba(235,110,120,0)');
-    ctx.fillStyle = bl; ctx.fillRect(3.2 - br - 0.2, -27.6 - br - 0.2, br * 2 + 0.4, br * 2 + 0.4);
-    ell(ctx, 4.1, -28.9, 0.9, 0.5, 'rgba(255,255,255,0.18)');                                       // brilho na maçã do rosto
+    for (const [bx, bk] of [[3.9, 1], [-1.3, 0.78]]) {   // as duas bochechas (a de trás um pouco menor)
+      const bl = ctx.createRadialGradient(bx, -27.6, 0.2, bx, -27.6, br * bk); bl.addColorStop(0, hurt ? 'rgba(255,120,120,0.4)' : (mk.blush || 'rgba(235,110,120,0.42)')); bl.addColorStop(1, 'rgba(235,110,120,0)');
+      ctx.fillStyle = bl; ctx.fillRect(bx - br - 0.2, -27.6 - br - 0.2, br * 2 + 0.4, br * 2 + 0.4);
+    }
+    ell(ctx, 4.3, -28.9, 0.8, 0.45, 'rgba(255,255,255,0.18)');                                      // brilho na maçã do rosto
     if (mk.war) {   // pintura de guerra: faixa azul nos olhos e duas listras na bochecha
       ctx.save(); ctx.globalAlpha = 0.55; rr(ctx, -1.4, -31.2, 7.4, 2.6, 1, '#2a4aa8'); ctx.restore();
-      limb(ctx, 2.2, -28.3, 1.9, -26.9, 0.42, 'rgba(40,70,170,0.75)'); limb(ctx, 3.4, -28.2, 3.2, -26.9, 0.42, 'rgba(40,70,170,0.75)');
+      limb(ctx, 3.3, -28.3, 3, -26.9, 0.42, 'rgba(40,70,170,0.75)'); limb(ctx, 4.4, -28.2, 4.2, -26.9, 0.42, 'rgba(40,70,170,0.75)');
     }
-    // olho da frente: amendoado, com cílios e o cantinho levantado
-    drawEye(ctx, 3.45, -29.8, 1.55, 1.1, eyeCol, 0.14, '#2a160c', 0.55);
-    ctx.strokeStyle = '#2a160c'; ctx.lineWidth = 0.32; ctx.beginPath(); ctx.moveTo(4.9, -30.05); ctx.lineTo(5.55, -30.7); ctx.moveTo(4.35, -30.55); ctx.lineTo(4.7, -31.2); ctx.moveTo(3.7, -30.8); ctx.lineTo(3.85, -31.4); ctx.stroke();
-    ell(ctx, 3.4, -31, mk.shadowBig ? 2.1 : 1.7, mk.shadowBig ? 0.85 : 0.55, mk.shadow || 'rgba(150,90,130,0.2)');   // sombra nas pálpebras
-    if (mk.liner) {   // delineado: a linha dos cílios mais grossa (e, no gatinho, a ponta puxada para cima)
-      ctx.strokeStyle = '#140a06'; ctx.lineWidth = 0.75; ctx.beginPath(); ctx.moveTo(1.9, -30.1); ctx.quadraticCurveTo(3.3, -31.6, 5.1, -30.4); ctx.stroke();
-      if (mk.liner === 'wing') { ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(5, -30.4); ctx.lineTo(6.2, -31.3); ctx.stroke(); }
+    // rosto quase de frente: os dois olhos do mesmo tamanho, o nariz entre eles e a boca puxada um pouco para o lado
+    // para onde ela olha
+    for (const ex of [3.6, 0]) {
+      drawEye(ctx, ex, -29.75, 1.2, 0.98, eyeCol, 0.14, '#2a160c', 0.5);
+      if (mk.shadow || mk.shadowBig) ell(ctx, ex, -31.05, mk.shadowBig ? 1.7 : 1.35, mk.shadowBig ? 0.7 : 0.42, mk.shadow || 'rgba(150,90,130,0.16)');   // sombra nas pálpebras
+      ctx.strokeStyle = '#2a160c'; ctx.lineWidth = 0.32; ctx.lineCap = 'round'; ctx.beginPath();   // cílios no canto de fora
+      if (ex > 1) { ctx.moveTo(ex + 1.2, -29.95); ctx.lineTo(ex + 1.75, -30.55); ctx.moveTo(ex + 0.75, -30.45); ctx.lineTo(ex + 1.05, -31.05); }
+      else { ctx.moveTo(ex - 1.2, -29.85); ctx.lineTo(ex - 1.75, -30.45); ctx.moveTo(ex - 0.85, -30.4); ctx.lineTo(ex - 1.15, -31); }
+      ctx.stroke();
+      if (mk.liner) {   // delineado: a linha dos cílios mais grossa (e, no gatinho, a ponta puxada para fora)
+        ctx.strokeStyle = '#140a06'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(ex - 1.45, -29.7); ctx.quadraticCurveTo(ex - 0.15, -32, ex + 1.45, -30); ctx.stroke();
+        if (mk.liner === 'wing') { ctx.lineWidth = 0.55; ctx.beginPath(); if (ex > 1) { ctx.moveTo(ex + 1.4, -30.05); ctx.lineTo(ex + 2.4, -30.9); } else { ctx.moveTo(ex - 1.4, -29.75); ctx.lineTo(ex - 2.4, -30.6); } ctx.stroke(); }
+      }
+      if (mk.glitter) { ctx.fillStyle = 'rgba(255,240,180,0.95)'; for (const dx of [-0.8, 0, 0.8]) ctx.fillRect(ex + dx, -31.5, 0.3, 0.3); }
     }
-    if (mk.glitter) { ctx.fillStyle = 'rgba(255,240,180,0.95)'; for (const [x, y] of [[2.6, -31.3], [3.5, -31.5], [4.4, -31.2]]) ctx.fillRect(x, y, 0.32, 0.32); }
-    // olho de trás (de perfil, mais estreito)
-    drawEye(ctx, 0.05, -29.8, 0.84, 0.96, eyeCol, 0.2, '#2a160c', 0.45);
-    ctx.strokeStyle = '#2a160c'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(-0.75, -29.95); ctx.lineTo(-1.3, -30.5); ctx.stroke();
-    // sobrancelhas finas em arco
-    ctx.strokeStyle = shd(hd, 0.1); ctx.lineWidth = 0.34; ctx.beginPath(); ctx.moveTo(2.1, -32.5); ctx.quadraticCurveTo(3.7, -33.5, 5.2, -32.9); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-1.1, -32.2); ctx.quadraticCurveTo(-0.1, -32.9, 0.9, -32.6); ctx.stroke();
-    // nariz pequeno
-    ell(ctx, 5.2, -28.3, 0.55, 0.95, S(skin, -0.12)); ell(ctx, 5.35, -28.7, 0.22, 0.42, S(skin, 0.14));
-    ctx.fillStyle = S(skin, -0.32); ctx.fillRect(5.1, -27.5, 0.5, 0.35);
+    // sobrancelhas finas em arco, uma sobre cada olho
+    ctx.strokeStyle = shd(hd, 0.1); ctx.lineWidth = 0.34; ctx.beginPath(); ctx.moveTo(2.5, -32.6); ctx.quadraticCurveTo(3.6, -33.5, 4.8, -33); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1.1, -32.6); ctx.quadraticCurveTo(0, -33.5, -1.2, -33); ctx.stroke();
+    // nariz pequeno, entre os olhos
+    ell(ctx, 1.9, -28.3, 0.5, 0.95, S(skin, -0.1)); ell(ctx, 2.05, -28.75, 0.2, 0.42, S(skin, 0.14));
+    ctx.fillStyle = S(skin, -0.32); ctx.fillRect(1.5, -27.5, 0.35, 0.3); ctx.fillRect(2.15, -27.5, 0.35, 0.3);
     // lábios em coração
-    const lip = C(mk.lip || '#c4485e'), lipD = shd(lip, -0.25);
-    ell(ctx, 3.15, -26.55, 0.75, 0.42, lip); ell(ctx, 4.25, -26.55, 0.75, 0.42, lip);
-    ell(ctx, 3.7, -25.95, 1.15, 0.55, shd(lip, 0.12)); ctx.fillStyle = lipD; ctx.fillRect(2.5, -26.25, 2.4, 0.28);
-    ell(ctx, 3.9, -25.85, 0.42, 0.18, 'rgba(255,255,255,0.55)');
-    if (mk.mole) ell(ctx, 5, -27.2, 0.32, 0.32, '#3a1a10');                                         // pinta de beleza
+    const lip = C(mk.lip || '#c4485e'), lipD = shd(lip, -0.25), mx = 2.35;
+    ell(ctx, mx - 0.55, -26.55, 0.75, 0.42, lip); ell(ctx, mx + 0.55, -26.55, 0.75, 0.42, lip);
+    ell(ctx, mx, -25.95, 1.15, 0.55, shd(lip, 0.12)); ctx.fillStyle = lipD; ctx.fillRect(mx - 1.2, -26.25, 2.4, 0.28);
+    ell(ctx, mx + 0.2, -25.85, 0.42, 0.18, 'rgba(255,255,255,0.55)');
+    if (mk.mole) ell(ctx, 3.6, -27.2, 0.32, 0.32, '#3a1a10');                                         // pinta de beleza
   } else {
     // ---- cabeça: rosto de queixo e mandíbula marcados (o desenho masculino)
     const face = () => { ctx.beginPath(); ctx.moveTo(-4.8, -31.2); ctx.quadraticCurveTo(-5, -35.3, 0.4, -35.3); ctx.quadraticCurveTo(5.6, -35.3, 5.7, -31.2); ctx.lineTo(5.8, -27.4);
@@ -713,25 +718,26 @@ function humanBody(ctx, o, dir, t) {
     ctx.fillStyle = C(skin); face(); ctx.fill();
     ctx.save(); face(); ctx.clip();
     ctx.fillStyle = S(skin, -0.13); ctx.fillRect(-5.2, -36, 3.6, 13);                              // lado na sombra
-    ell(ctx, 2.4, -24.4, 3.6, 1.1, S(skin, -0.14));                                                  // sombra sob o queixo
-    ell(ctx, 4.4, -26.6, 1.6, 1, S(skin, -0.06));                                                    // canto da mandíbula
+    ell(ctx, 1.4, -24.4, 3.8, 1.1, S(skin, -0.14));                                                  // sombra sob o queixo
+    ell(ctx, 4.6, -26.6, 1.4, 1, S(skin, -0.06));                                                    // canto da mandíbula
     ctx.restore();
-    ell(ctx, 4, -28.9, 1.3, 0.8, 'rgba(255,255,255,0.13)');                                         // maçã do rosto
-    ell(ctx, -2.3, -29.2, 1.35, 2, S(skin, -0.1)); ctx.fillStyle = S(skin, -0.32); ctx.fillRect(-2.6, -29.8, 0.6, 1.4); ctx.fillRect(-2.4, -28.4, 0.8, 0.4);   // orelha
-    // olhos amendoados: o da frente e o de trás (de perfil, mais estreito)
-    drawEye(ctx, 3.45, -29.75, 1.45, 0.98, eyeCol, 0.16, S(skin, -0.62), 0.5);
-    drawEye(ctx, 0.05, -29.75, 0.8, 0.88, eyeCol, 0.22, S(skin, -0.58), 0.42);
-    // sobrancelhas grossas
-    poly(ctx, [1.7, -31.7, 3.2, -32.6, 5.3, -32.3, 5.3, -31.6, 3.2, -31.9, 1.8, -31.2], hd);
-    poly(ctx, [-1.2, -31.5, -0.1, -32.1, 0.9, -32, 0.9, -31.4, -1.1, -31.1], hd);
-    // nariz com volume
-    ctx.fillStyle = S(skin, -0.1); ctx.beginPath(); ctx.moveTo(4.9, -30.6); ctx.quadraticCurveTo(6.5, -28.4, 6.3, -27.4); ctx.lineTo(4.9, -27.4); ctx.closePath(); ctx.fill();
-    ell(ctx, 5.55, -28.6, 0.3, 0.55, S(skin, 0.12));
-    ctx.fillStyle = S(skin, -0.38); ctx.fillRect(5.2, -27.5, 0.9, 0.45); ell(ctx, 4.8, -27.6, 0.4, 0.3, S(skin, -0.3));
-    // boca: linha firme e o lábio de baixo
-    ctx.strokeStyle = S(skin, -0.48); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(2.5, -26.5); ctx.quadraticCurveTo(3.7, -26.2, 4.9, -26.6); ctx.stroke();
-    ell(ctx, 3.7, -25.85, 1, 0.35, S(skin, -0.18));
-    ctx.fillStyle = 'rgba(200,90,80,0.1)'; ctx.fillRect(2.2, -28.6, 2.8, 1.2);
+    ell(ctx, 4.5, -28.8, 0.8, 0.5, 'rgba(255,255,255,0.1)');                                       // maçã do rosto
+    ell(ctx, -4, -29.2, 1.15, 1.8, S(skin, -0.1)); ctx.fillStyle = S(skin, -0.32); ctx.fillRect(-4.25, -29.8, 0.5, 1.3);   // orelha
+    // rosto quase de frente: os dois olhos do mesmo tamanho, o nariz entre eles e a boca puxada um pouco para o lado
+    // para onde ele olha
+    drawEye(ctx, 3.1, -29.75, 1.32, 0.96, eyeCol, 0.16, S(skin, -0.62), 0.5);
+    drawEye(ctx, -0.1, -29.75, 1.32, 0.96, eyeCol, 0.16, S(skin, -0.62), 0.5);
+    // sobrancelhas grossas, uma sobre cada olho
+    poly(ctx, [1.7, -31.3, 3, -32.3, 4.7, -32.1, 4.7, -31.5, 3, -31.75, 1.8, -30.85], hd);
+    poly(ctx, [1.3, -31.3, 0, -32.3, -1.7, -32.1, -1.7, -31.5, 0, -31.75, 1.2, -30.85], hd);
+    // nariz com volume, entre os olhos
+    ctx.fillStyle = S(skin, -0.12); ctx.beginPath(); ctx.moveTo(1.35, -30.4); ctx.quadraticCurveTo(2.7, -28.4, 2.55, -27.3); ctx.lineTo(1, -27.3); ctx.quadraticCurveTo(0.9, -28.6, 1.35, -30.4); ctx.closePath(); ctx.fill();
+    ell(ctx, 1.9, -28.7, 0.26, 0.6, S(skin, 0.12));
+    ctx.fillStyle = S(skin, -0.38); ctx.fillRect(1.05, -27.55, 0.5, 0.4); ctx.fillRect(2.05, -27.55, 0.5, 0.4);
+    // boca: linha firme e o lábio de baixo (puxada um pouco para o lado do olhar)
+    ctx.strokeStyle = S(skin, -0.48); ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(0.95, -26.5); ctx.quadraticCurveTo(2.15, -26.2, 3.35, -26.6); ctx.stroke();
+    ell(ctx, 2.15, -25.85, 1, 0.35, S(skin, -0.18));
+    ell(ctx, 4.2, -27.9, 1.1, 0.7, 'rgba(200,90,80,0.1)');
   }
   // ---- cabelo da frente, com mechas e brilho
   if (bareHead && !o.cap) {
@@ -830,6 +836,7 @@ function humanBody(ctx, o, dir, t) {
   // ---- barba e bigode, com textura
   const bs = o.beardStyle || (o.beard ? 'short' : 'none');
   if (bs !== 'none' && !o.hood) {
+    ctx.save(); ctx.translate(-1.4, 0);   // a barba acompanha a boca, puxada para o lado do olhar
     const bc = shd(hc, -0.04), bd = shd(hc, -0.28);
     const tex = (x0, y0, x1, y1) => { for (let x = x0; x < x1; x += 1.3) strand(x, y0, x + 0.3, y1, bd, 0.4); };
     if (bs === 'short') { poly(ctx, [-1.8, -28.6, 0, -27.2, 5.3, -27, 4.8, -24.4, 2.6, -23.4, 0.4, -23.8, -2.4, -26.2], bc); tex(0.2, -26.8, 4.6, -24.2); }
@@ -872,6 +879,7 @@ function humanBody(ctx, o, dir, t) {
     strand(2.6, -27.4, 5, -27.3, shd(hc, 0.2), 0.35);
     }
     ctx.fillStyle = S(skin, -0.42); ctx.fillRect(2.9, -26.3, 1.7, 0.45);
+    ctx.restore();
   }
   // ---- capuz, gorro, elmo e coroa
   if (o.hood) {
