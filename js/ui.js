@@ -100,10 +100,13 @@ const UI = {
       </div>
       <div class="hud-buffs" id="hudBuffs"></div>`;
     const clock = document.getElementById('clock');
-    clock.classList.add('glass');
+    clock.classList.add('glass', 'ck2');
     clock.innerHTML = `
-      <div class="clk-top"><span class="clk-ic" id="clkIcon"></span><span class="clk-txt"><b id="clkDay">Dezembro</b><small id="clkPhase"></small></span><span class="clk-pie" id="clkPie"><i></i></span></div>
+      <div class="clk-top"><span class="clk-pie" id="clkPie"><i></i><span class="clk-ic" id="clkIcon"></span></span><span class="clk-txt"><b id="clkDay">Dezembro</b><small id="clkPhase"></small></span></div>
       <div class="clk-zone" id="clkZone"></div>`;
+    // o minimapa fica logo abaixo do relógio: um espaço do tamanho dele na coluna da direita (o mapa é desenhado ali)
+    if (!document.getElementById('miniSlot')) { const sl = document.createElement('div'); sl.id = 'miniSlot'; clock.after(sl); }
+    if (window.ResizeObserver) new ResizeObserver(() => Game.placeMini && Game.placeMini()).observe(clock);
     document.getElementById('pockets')?.remove();
     const quick = document.getElementById('quick');
     quick.classList.add('glass');
@@ -272,7 +275,7 @@ const UI = {
     const ck = document.getElementById('clock'), ct = `${Calendar.full(G.day)} · ${Season.cur().name}`;
     if (ck.title !== ct) ck.title = ct;
     const se = Season.cur();
-    txt('clkPhase', `${se.icon} Ano ${cdt.year}`);
+    txt('clkPhase', `${se.icon} ${se.name} · Ano ${cdt.year}`);
     // a pizza: de dia se enche em 5 minutos; à noite mostra quanto falta para amanhecer
     const pie = $('clkPie'), fill = night ? G.time / NIGHT_LEN : Game.dayFill();
     pie.classList.toggle('night', night);
@@ -280,7 +283,7 @@ const UI = {
     pie.title = night ? 'Noite: o dia volta em ' + Math.ceil(NIGHT_LEN - G.time) + 's' : 'O mês vira em ' + Math.ceil(DAY_LEN - G.time) + 's';
     const zc = G.zone >= 0 ? Game.civColor(G.zone) : '#9ad65a';
     const zone = G.dungeon ? '🕯️ ' + G.dungeon.name : G.zone >= 0 ? CIV_DEFS[G.zone].name : 'Terras Selvagens';
-    html('clkZone', `${icon('compass')}<span style="color:${zc}">${zone}</span>` +
+    html('clkZone', `<i class="clk-dot" style="background:${zc}"></i><span>${zone}</span>` +
       (G.zone >= 0 && G.civs[G.zone].ruler === 'player' ? ' <span class="badge" style="background:#a8791a">SEU REINO</span>' : '') +
       (G.zone >= 0 && G.civs[G.zone].atWar ? ' <span class="badge">GUERRA</span>' : '') +
       (G.siege ? ' <span class="badge">CERCO</span>' : ''));

@@ -2272,16 +2272,24 @@ const Game = {
     ctx.restore();
   },
 
+  // onde o minimapa é desenhado: no espaço reservado logo abaixo do relógio (medido quando o relógio muda de tamanho)
+  placeMini() { const sl = document.getElementById('miniSlot'); if (!sl) return; const r = sl.getBoundingClientRect(); this.miniTop = r.height ? r.top + 5 : null; },
   drawMinimap(ctx, cw) {
     if (!G.settings.minimap || G.place) { this.miniRect = null; return; }
-    const S = this.miniSizeNow || +G.settings.miniSize, x0 = cw - S - 18, y0 = 18, k = S / WORLD_W;
+    if (this.miniTop == null) this.placeMini();
+    const S = this.miniSizeNow || +G.settings.miniSize, x0 = cw - S - 19, y0 = this.miniTop || 18, k = S / WORLD_W;
     this.miniRect = { x: x0, y: y0, s: S };
-    // moldura
-    ctx.fillStyle = 'rgba(15,11,7,0.92)';
-    ctx.beginPath(); ctx.roundRect(x0 - 5, y0 - 5, S + 10, S + 10, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(214,174,96,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    // moldura: o mesmo painel escuro do relógio, borda dourada e o fio de luz no alto
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 6); ctx.clip();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    const bg = ctx.createLinearGradient(x0, y0 - 5, x0 + S, y0 + S + 5); bg.addColorStop(0, 'rgba(40,29,17,0.95)'); bg.addColorStop(1, 'rgba(17,12,8,0.93)');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x0 - 5, y0 - 5, S + 10, S + 10, 14); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(214,174,96,0.42)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x0 - 4.5, y0 - 4.5, S + 9, S + 9, 13.5); ctx.stroke();
+    const hl = ctx.createLinearGradient(x0 + 12, 0, x0 + S - 12, 0); hl.addColorStop(0, 'rgba(240,200,96,0)'); hl.addColorStop(0.5, 'rgba(240,200,96,0.85)'); hl.addColorStop(1, 'rgba(240,200,96,0)');
+    ctx.fillStyle = hl; ctx.fillRect(x0 + 12, y0 - 6, S - 24, 2);
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 9); ctx.clip();
     ctx.drawImage(World.mini, x0, y0, S, S);
     World.capitals.forEach((cp, c) => {
       ctx.fillStyle = '#000'; ctx.fillRect(x0 + cp.x * k - 3.5, y0 + cp.y * k - 3.5, 7, 7);
@@ -2311,13 +2319,24 @@ const Game = {
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b4f8a'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
-    // indicações
-    ctx.font = 'bold 10px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(15,11,7,0.9)'; ctx.beginPath(); ctx.arc(x0 + S / 2, y0 - 1, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f1e4c6'; ctx.fillText('N', x0 + S / 2, y0 + 3);
-    ctx.fillStyle = 'rgba(15,11,7,0.85)'; ctx.fillRect(x0 + S - 46, y0 + S - 16, 46, 16);
-    ctx.fillStyle = '#e8dcc0'; ctx.font = '600 10px "Segoe UI", sans-serif'; ctx.fillText('mapa', x0 + S - 23, y0 + S - 5);
-    ctx.textAlign = 'left';
+    // vinheta nas bordas do mapa
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 9); ctx.clip();
+    const vg = ctx.createRadialGradient(x0 + S / 2, y0 + S / 2, S * 0.38, x0 + S / 2, y0 + S / 2, S * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = vg; ctx.fillRect(x0, y0, S, S);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 9); ctx.stroke();
+    ctx.restore();
+    // a rosa dos ventos (N) num medalhão dourado e a etiqueta do mapa (tecla M)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const nx = x0 + 15, ny = y0 + 15;
+    ctx.fillStyle = 'rgba(17,12,8,0.9)'; ctx.beginPath(); ctx.arc(nx, ny, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,200,96,0.8)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#e04a3a'; ctx.beginPath(); ctx.moveTo(nx, ny - 8); ctx.lineTo(nx + 2.6, ny - 3); ctx.lineTo(nx - 2.6, ny - 3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe6a6'; ctx.font = 'bold 9px "Cinzel", Georgia, serif'; ctx.fillText('N', nx, ny + 2);
+    const lw = 50, lx = x0 + S - lw - 6, ly = y0 + S - 22;
+    ctx.fillStyle = 'rgba(17,12,8,0.86)'; ctx.beginPath(); ctx.roundRect(lx, ly, lw, 16, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(214,174,96,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#f1d79a'; ctx.font = '600 10px "Segoe UI", sans-serif'; ctx.fillText('Mapa · M', lx + lw / 2, ly + 8.5);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   },
 
   // seta e marcador do destino marcado no mapa
@@ -2400,7 +2419,9 @@ const Game = {
     // telas de toque: a barra do rodapé não encolhe (os botões ficam do tamanho confortável para o dedo)
     if (small || matchMedia('(pointer: coarse)').matches) document.getElementById('toolbar').style.zoom = 1;
     const rc = document.getElementById('rightcol');
-    rc.style.top = ((G.place ? 18 : 14 + miniH) / z) + 'px'; // sem o minimapa (dentro de um imóvel), o calendário sobe para o lugar dele
+    rc.style.top = (14 / z) + 'px'; // o relógio fica no alto; o minimapa logo abaixo dele (dentro de um imóvel, sem minimapa)
+    const slot = document.getElementById('miniSlot'), showMini = s.minimap && !G.place; if (slot) { slot.style.height = (miniSize + 10) / z + 'px'; slot.style.display = showMini ? '' : 'none'; }
+    this.uiZoom = z; this.placeMini();
     rc.style.right = (14 / z) + 'px';
     // em telas pequenas a coluna da direita (tempo e algibeira) tem exatamente a largura do minimapa
     rc.style.width = ((small && s.minimap ? miniW : Math.max(186, miniW)) / z) + 'px';
