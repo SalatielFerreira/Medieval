@@ -7159,3 +7159,25 @@ body:not(.small) .sv-co .sv-ord { display: flex; align-items: center; justify-co
 body.small #hud.hud2 { width: 236px; padding: 8px 10px; }
 body.small .hud2 .h2-por { width: 48px; height: 48px; } body.small .hud2 .h2-por canvas { width: 42px; height: 42px; }
 body.small .hud2 .h2-bars { margin-top: 6px; gap: 3px; } body.small .hud2 .h2-res { display: none !important; }
+/* ================= Barra das janelas principais (mesmo estilo do quadro do herói) ================= */
+#toolbar.tb2 { gap: 6px; padding: 8px 9px; border-radius: 16px; border: 1px solid rgba(214, 174, 96, .38);
+  background: linear-gradient(160deg, rgba(40, 29, 17, .94), rgba(17, 12, 8, .92)); box-shadow: 0 10px 28px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 230, 170, .1); backdrop-filter: blur(4px); }
+#toolbar.tb2::before { content: ''; position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #f0c860, transparent); opacity: .8; pointer-events: none; }
+#toolbar.tb2 button { --c: 214, 174, 96; width: 62px; height: 58px; gap: 4px; border-radius: 12px; border: 1px solid transparent; background: transparent; box-shadow: none; color: #f1d79a;
+  transition: background .15s, border-color .15s, transform .12s; }
+#toolbar.tb2 .tb-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(var(--c), .16); border: 1px solid rgba(var(--c), .42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); transition: background .15s, box-shadow .15s; }
+#toolbar.tb2 .ico { width: 18px; height: 18px; color: rgb(var(--c)); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+#toolbar.tb2 small { font-size: 10px; font-weight: 600; color: #d8c49a; letter-spacing: .02em; }
+#toolbar.tb2 .tb-bag { --c: 230, 170, 90; } #toolbar.tb2 .tb-build { --c: 240, 140, 80; } #toolbar.tb2 .tb-crown { --c: 255, 210, 80; }
+#toolbar.tb2 .tb-map { --c: 110, 200, 160; } #toolbar.tb2 .tb-book { --c: 150, 170, 255; } #toolbar.tb2 .tb-gear { --c: 190, 180, 165; }
+#toolbar.tb2 button:hover:not(:disabled) { background: rgba(255, 235, 200, .06); border-color: rgba(214, 174, 96, .22); color: #fff2c8; transform: translateY(-2px); }
+#toolbar.tb2 button:hover:not(:disabled) .tb-ic { background: rgba(var(--c), .28); box-shadow: 0 0 12px rgba(var(--c), .35), inset 0 1px 0 rgba(255, 255, 255, .1); }
+#toolbar.tb2 button:hover small { color: #fff2c8; }
+#toolbar.tb2 button:active { transform: translateY(0); }
+#toolbar.tb2 button.on { background: linear-gradient(180deg, rgba(214, 174, 96, .18), rgba(214, 174, 96, .05)); border-color: rgba(255, 213, 74, .55); box-shadow: 0 0 14px rgba(255, 200, 80, .18); }
+#toolbar.tb2 button.on .tb-ic { background: rgba(var(--c), .34); box-shadow: 0 0 14px rgba(var(--c), .5); }
+#toolbar.tb2 button.on small { color: #ffe9a8; }
+#toolbar.tb2 button.on::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 3px; height: 2px; border-radius: 2px; background: #ffd54a; box-shadow: 0 0 6px #ffd54a; }
+#toolbar.tb2 .sep { width: 1px; margin: 8px 3px; background: linear-gradient(180deg, transparent, rgba(214, 174, 96, .45), transparent); }
+body.small #toolbar.tb2 button { width: 50px; height: 48px; } body.small #toolbar.tb2 .tb-ic { width: 34px; height: 34px; }

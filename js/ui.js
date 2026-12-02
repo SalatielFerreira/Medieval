@@ -119,10 +119,11 @@ const UI = {
     });
     const tb = document.getElementById('toolbar');
     tb.classList.add('glass');
-    const btn = (fn, ic, label, key) => `<button data-tb="${fn}" title="${label} (${key})">${icon(ic)}<small>${label}</small></button>`;
-    tb.innerHTML = btn('showInventory', 'backpack', 'Mochila', 'I') +
-      btn('showBuild', 'build', 'Construir', 'B') + btn('showKingdom', 'crown', 'Portfólio', 'K') +
-      btn('showMap', 'map', 'Mapa', 'M') + btn('showDiary', 'book', 'Diário', 'J') + '<span class="sep"></span>' + btn('showSettings', 'gear', 'Ajustes', 'Esc');
+    tb.classList.add('tb2');
+    const btn = (fn, ic, label, key, c) => `<button data-tb="${fn}" class="tb-${c}" title="${label} (${key})"><span class="tb-ic">${icon(ic)}</span><small>${label}</small></button>`;
+    tb.innerHTML = btn('showInventory', 'backpack', 'Mochila', 'I', 'bag') +
+      btn('showBuild', 'build', 'Construir', 'B', 'build') + btn('showKingdom', 'crown', 'Portfólio', 'K', 'crown') +
+      btn('showMap', 'map', 'Mapa', 'M', 'map') + btn('showDiary', 'book', 'Diário', 'J', 'book') + '<span class="sep"></span>' + btn('showSettings', 'gear', 'Ajustes', 'Esc', 'gear');
     tb.addEventListener('click', e => {
       const b = e.target.closest('[data-tb]');
       if (!b || G.state !== 'play') return;
