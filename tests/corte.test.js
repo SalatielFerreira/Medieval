@@ -47,9 +47,9 @@ const check = async (W, H, fails, tag) => {
         ok(spot(-1, 'workbench'), 'não dá para pôr oficina de produção na terra livre');
         if (sB) { const st = World.addStruct('cabin', sB[0], sB[1], BUILDINGS.cabin.w, BUILDINGS.cabin.h, 'player'); const bl = Taxes.mine().find(b => b.ci === B); ok(bl && bl.houses >= 1 && bl.n >= 1, 'a casa num reino alheio não paga taxa');
           const g0 = P.gold, t0 = G.civs[B].treasury; Taxes.monthTick(); ok(P.gold < g0 && G.civs[B].treasury > t0, 'a taxa do mês não foi paga ao reino'); st.removed = true; }
-        // estradas: só as suas (sem ser governador nem rei)
+        // estradas: tirar vale para qualquer uma (até sem ser governador nem rei)
         let rd = null; for (let i = 0; i < World.tiles.length && !rd; i += 7) { if (World.tiles[i] !== T.ROAD) continue; const x = i % WORLD_W, y = (i / WORLD_W) | 0; if (Urban.authority(x, y) || Urban.foreignTown(x, y) || Urban.E().mine[i] !== undefined) continue; rd = [x, y]; }
-        if (rd) { P.x = (rd[0] + 0.5) * TILE; P.y = (rd[1] + 0.5) * TILE; ok(Urban.unroadErr(rd[0], rd[1]), 'tirou uma estrada que não é sua sem ser governador nem rei'); }
+        if (rd) { P.x = (rd[0] + 0.5) * TILE; P.y = (rd[1] + 0.5) * TILE; ok(!Urban.unroadErr(rd[0], rd[1]), 'não deixou tirar uma estrada que não é sua: ' + Urban.unroadErr(rd[0], rd[1])); }
       }
       // 2. título só no reino da cidadania
       prep(A); prep(B);

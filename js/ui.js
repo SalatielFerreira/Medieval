@@ -105,7 +105,11 @@ const UI = {
       <div class="clk-top"><span class="clk-pie" id="clkPie"><i></i><span class="clk-ic" id="clkIcon"></span></span><span class="clk-txt"><b id="clkDay">Dezembro</b><small id="clkPhase"></small></span></div>
       <div class="clk-zone" id="clkZone"></div>`;
     // o minimapa fica logo abaixo do relógio: um espaço do tamanho dele na coluna da direita (o mapa é desenhado ali)
-    if (!document.getElementById('miniSlot')) { const sl = document.createElement('div'); sl.id = 'miniSlot'; clock.after(sl); }
+    if (!document.getElementById('miniSlot')) {
+      const sl = document.createElement('div'); sl.id = 'miniSlot'; sl.title = 'Abrir o mapa (M)'; clock.after(sl);
+      // clicar no minimapa abre o mapa grande (o espaço fica por cima do desenho e recebe o clique)
+      sl.addEventListener('mousedown', e => { if (e.button !== 0 || G.state !== 'play' || G.paused || !G.settings.minimap || G.place) return; e.preventDefault(); e.stopPropagation(); UI.toggle('showMap'); });
+    }
     if (window.ResizeObserver) new ResizeObserver(() => Game.placeMini && Game.placeMini()).observe(clock);
     document.getElementById('pockets')?.remove();
     const quick = document.getElementById('quick');

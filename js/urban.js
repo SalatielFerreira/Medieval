@@ -150,9 +150,7 @@ const Urban = {
     const i = World.idx(tx, ty), t = World.tiles[i];
     if (t !== T.ROAD && t !== T.BRIDGE) return 'Não há estrada aqui';
     if (U.dist(tx + 0.5, ty + 0.5, P.x / TILE, P.y / TILE) > 10) return 'Longe demais';
-    // fora das vilas e castelos dos outros, qualquer estrada (até as do mapa) pode ser removida
-    const town = this.E().mine[i] === undefined ? this.foreignTown(tx, ty) : null;
-    if (town) return `Só o governador da vila ou o rei pode mexer nas estradas de ${town}`;
+    // qualquer estrada ou ponte pode ser removida: as do mapa, as das vilas, as dos castelos e as que os outros abriram
     return null;
   },
   // terreno que volta no lugar de uma estrada antiga (a vizinhança decide)
@@ -478,7 +476,7 @@ const Urban = {
         desc: `Evolui as estradas para ${L.name.toLowerCase()}: quem anda por ela (você, os moradores e os animais) vai ${Math.round((L.speed - 1) * 100)}% mais rápido que no campo (a de terra dá +25%). Clique e arraste sobre estradas já abertas; cada bloco gasta o material mostrado. Vale em qualquer lugar, menos dentro de vilas que não são suas. Sobe um nível por vez: só vira ${L.name.toLowerCase()} a estrada que já é ${ROAD_LV[lv - 1].name.toLowerCase()}.` };
     }
     if (k === 'u:unroad') return { name: 'Remover estrada', icon: '⛏️', sub: 'reforma', can: true, btn: '⛏️ Remover estradas',
-      desc: 'Remove qualquer estrada ou ponte, inclusive as que já vêm no mapa (o terreno volta a ser campo, floresta ou rio). Dentro de vilas e castelos dos outros, só o governador da vila ou o rei pode remover.' };
+      desc: 'Remove qualquer estrada ou ponte que você quiser: as que já vêm no mapa, as das vilas e dos castelos e as que os outros abriram (o terreno volta a ser campo, floresta ou rio). Clique ou arraste sobre a estrada.' };
     if (k === 'u:move') return { name: 'Mudar de lugar', icon: '🔀', sub: 'reforma', can: true, btn: '🔀 Escolher a construção',
       desc: 'Clique numa construção e depois no novo lugar. As suas mudam em qualquer lugar; casas, lojas, muralhas e outros imóveis das vilas só como governador (dentro da vila) ou rei (no reino todo). O castelo só o rei muda de lugar, sempre dentro do reino. Cavernas, acampamentos e santuários não saem do lugar.' };
     if (k === 'u:demolish') return { name: 'Demolir', icon: '💥', sub: 'reforma', can: true, btn: '💥 Escolher a construção',

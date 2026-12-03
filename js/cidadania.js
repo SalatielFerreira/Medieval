@@ -197,7 +197,7 @@ const Cid = {
 //    Cada imóvel seu num reino que você não governa paga uma taxa por mês a esse reino (impostos.js).
 //  • Cidadão abre estradas também dentro das vilas e em volta do castelo do reino dele.
 //  • Infraestrutura sem ser governador nem rei: só nos seus imóveis e nas estradas que você abriu (mudar de lugar,
-//    demolir, melhorar e tirar estradas); governador e rei mexem em tudo, como antes.
+//    demolir e melhorar estradas; tirar estradas vale para qualquer uma); governador e rei mexem em tudo, como antes.
 Object.assign(Cid, {
   // a categoria do menu Construir de um tipo de construção
   buildCat(k) {
@@ -247,8 +247,7 @@ Object.assign(Cid, {
   const mineRoad = (tx, ty) => Urban.authority(tx, ty) || (World.inb(tx, ty) && Urban.E().mine[World.idx(tx, ty)] !== undefined);
   const ue0 = Urban.upgradeErr.bind(Urban);
   Urban.upgradeErr = function (tx, ty, ...a) { const e = ue0(tx, ty, ...a); if (e) return e; return mineRoad(tx, ty) ? null : 'Só as estradas que você abriu (o governador e o rei mexem em todas).'; };
-  const un0 = Urban.unroadErr.bind(Urban);
-  Urban.unroadErr = function (tx, ty, ...a) { const e = un0(tx, ty, ...a); if (e) return e; return mineRoad(tx, ty) ? null : 'Só as estradas que você abriu (o governador e o rei mexem em todas).'; };
+  // tirar estradas: qualquer uma, em qualquer lugar (Urban.unroadErr)
   // estradas dentro das vilas e do castelo do seu reino
   const ft0 = Urban.foreignTown.bind(Urban);
   Urban.foreignTown = function (tx, ty) {
