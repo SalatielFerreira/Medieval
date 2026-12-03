@@ -675,29 +675,34 @@ function humanBody(ctx, o, dir, t) {
     const mk = MAKEUP_LOOK[o.makeup] || MAKEUP_LOOK.none;
     // blush redondo e suave
     const br = mk.blushBig ? 2.9 : 2.2;
+    ctx.save(); face(); ctx.clip();   // o blush não passa da borda do rosto
     for (const [bx, bk] of [[3.9, 1], [-1.3, 0.78]]) {   // as duas bochechas (a de trás um pouco menor)
       const bl = ctx.createRadialGradient(bx, -27.6, 0.2, bx, -27.6, br * bk); bl.addColorStop(0, hurt ? 'rgba(255,120,120,0.4)' : (mk.blush || 'rgba(235,110,120,0.42)')); bl.addColorStop(1, 'rgba(235,110,120,0)');
       ctx.fillStyle = bl; ctx.fillRect(bx - br - 0.2, -27.6 - br - 0.2, br * 2 + 0.4, br * 2 + 0.4);
     }
+    ctx.restore();
     ell(ctx, 4.3, -28.9, 0.8, 0.45, 'rgba(255,255,255,0.18)');                                      // brilho na maçã do rosto
     if (mk.war) {   // pintura de guerra: faixa azul nos olhos e duas listras na bochecha
-      ctx.save(); ctx.globalAlpha = 0.55; rr(ctx, -1.4, -31.2, 7.4, 2.6, 1, '#2a4aa8'); ctx.restore();
-      limb(ctx, 3.3, -28.3, 3, -26.9, 0.42, 'rgba(40,70,170,0.75)'); limb(ctx, 4.4, -28.2, 4.2, -26.9, 0.42, 'rgba(40,70,170,0.75)');
+      ctx.save(); ctx.globalAlpha = 0.5; rr(ctx, -1.9, -31.4, 7.7, 2.9, 1.3, '#2a4aa8'); ctx.restore();
+      for (const bx of [3.9, 4.8, -0.9, -1.8]) limb(ctx, bx, -28.2, bx - 0.25, -26.8, 0.4, 'rgba(40,70,170,0.8)');
     }
     // rosto quase de frente: os dois olhos do mesmo tamanho, o nariz entre eles e a boca puxada um pouco para o lado
     // para onde ela olha
     for (const ex of [3.6, 0]) {
+      // sombra: um esfumado em volta da pálpebra, pintado antes do olho (o olho fica por cima, limpo)
+      if (mk.shadow) { const sg = ctx.createRadialGradient(ex, -30.2, 0.3, ex, -30.2, mk.shadowBig ? 2.3 : 1.85); sg.addColorStop(0, mk.shadow); sg.addColorStop(0.65, mk.shadow); sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(ex, -30.25, mk.shadowBig ? 2.1 : 1.75, mk.shadowBig ? 1.55 : 1.25, 0, 0, Math.PI * 2); ctx.fill(); }
       drawEye(ctx, ex, -29.75, 1.2, 0.98, eyeCol, 0.14, '#2a160c', 0.5);
-      if (mk.shadow || mk.shadowBig) ell(ctx, ex, -31.05, mk.shadowBig ? 1.7 : 1.35, mk.shadowBig ? 0.7 : 0.42, mk.shadow || 'rgba(150,90,130,0.16)');   // sombra nas pálpebras
-      ctx.strokeStyle = '#2a160c'; ctx.lineWidth = 0.32; ctx.lineCap = 'round'; ctx.beginPath();   // cílios no canto de fora
-      if (ex > 1) { ctx.moveTo(ex + 1.2, -29.95); ctx.lineTo(ex + 1.75, -30.55); ctx.moveTo(ex + 0.75, -30.45); ctx.lineTo(ex + 1.05, -31.05); }
-      else { ctx.moveTo(ex - 1.2, -29.85); ctx.lineTo(ex - 1.75, -30.45); ctx.moveTo(ex - 0.85, -30.4); ctx.lineTo(ex - 1.15, -31); }
-      ctx.stroke();
-      if (mk.liner) {   // delineado: a linha dos cílios mais grossa (e, no gatinho, a ponta puxada para fora)
-        ctx.strokeStyle = '#140a06'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(ex - 1.45, -29.7); ctx.quadraticCurveTo(ex - 0.15, -32, ex + 1.45, -30); ctx.stroke();
-        if (mk.liner === 'wing') { ctx.lineWidth = 0.55; ctx.beginPath(); if (ex > 1) { ctx.moveTo(ex + 1.4, -30.05); ctx.lineTo(ex + 2.4, -30.9); } else { ctx.moveTo(ex - 1.4, -29.75); ctx.lineTo(ex - 2.4, -30.6); } ctx.stroke(); }
+      // delineado: segue a pálpebra de cima, mais grosso; no gatinho, a ponta sai do canto de fora para cima
+      if (mk.liner) {
+        ctx.strokeStyle = '#120804'; ctx.lineCap = 'round'; ctx.lineWidth = 0.62; ctx.beginPath(); ctx.moveTo(ex - 1.26, -29.63); ctx.quadraticCurveTo(ex - 0.12, -31.86, ex + 1.25, -29.9); ctx.stroke();
+        if (mk.liner === 'wing') { ctx.lineWidth = 0.5; ctx.beginPath(); if (ex > 1) { ctx.moveTo(ex + 1.15, -29.95); ctx.lineTo(ex + 2.05, -30.75); } else { ctx.moveTo(ex - 1.15, -29.7); ctx.lineTo(ex - 2.05, -30.5); } ctx.stroke(); }
       }
-      if (mk.glitter) { ctx.fillStyle = 'rgba(255,240,180,0.95)'; for (const dx of [-0.8, 0, 0.8]) ctx.fillRect(ex + dx, -31.5, 0.3, 0.3); }
+      ctx.strokeStyle = '#2a160c'; ctx.lineWidth = 0.3; ctx.lineCap = 'round'; ctx.beginPath();   // cílios no canto de fora
+      if (ex > 1) { ctx.moveTo(ex + 1.2, -29.95); ctx.lineTo(ex + 1.7, -30.5); ctx.moveTo(ex + 0.75, -30.45); ctx.lineTo(ex + 1.0, -31); }
+      else { ctx.moveTo(ex - 1.2, -29.85); ctx.lineTo(ex - 1.7, -30.4); ctx.moveTo(ex - 0.85, -30.4); ctx.lineTo(ex - 1.1, -30.95); }
+      ctx.stroke();
+      if (mk.glitter) { ctx.fillStyle = 'rgba(255,244,190,0.95)'; for (const [dx, dy] of [[-0.7, -31.1], [0.1, -31.45], [0.85, -31.05], [-0.2, -30.85]]) ctx.fillRect(ex + dx, dy, 0.26, 0.26); }
     }
     // sobrancelhas finas em arco, uma sobre cada olho
     ctx.strokeStyle = shd(hd, 0.1); ctx.lineWidth = 0.34; ctx.beginPath(); ctx.moveTo(2.5, -32.6); ctx.quadraticCurveTo(3.6, -33.5, 4.8, -33); ctx.stroke();
@@ -833,53 +838,71 @@ function humanBody(ctx, o, dir, t) {
   limb(ctx, ex + (fhx - ex) * 0.62, ey + (fhy - ey) * 0.62, fhx, fhy - 0.3, 3.7, o.armor ? S(o.armor, 0.12) : trim);   // punho
   ell(ctx, fhx, fhy + 0.5, 1.45, 1.6, S(skin, -0.06)); ell(ctx, fhx + 0.4, fhy + 0.1, 0.6, 0.5, S(skin, 0.12));
   ell(ctx, fhx + 1.1, fhy - 0.2, 0.55, 0.75, S(skin, -0.12));                    // polegar
-  // ---- barba e bigode, com textura
+  // ---- barba e bigode, com textura — desenhados para o rosto quase de frente: simétricos em volta da boca (X = 2),
+  // seguindo a mandíbula dos dois lados até o queixo
   const bs = o.beardStyle || (o.beard ? 'short' : 'none');
   if (bs !== 'none' && !o.hood) {
-    ctx.save(); ctx.translate(-1.4, 0);   // a barba acompanha a boca, puxada para o lado do olhar
-    const bc = shd(hc, -0.04), bd = shd(hc, -0.28);
-    const tex = (x0, y0, x1, y1) => { for (let x = x0; x < x1; x += 1.3) strand(x, y0, x + 0.3, y1, bd, 0.4); };
-    if (bs === 'short') { poly(ctx, [-1.8, -28.6, 0, -27.2, 5.3, -27, 4.8, -24.4, 2.6, -23.4, 0.4, -23.8, -2.4, -26.2], bc); tex(0.2, -26.8, 4.6, -24.2); }
-    if (bs === 'full') { poly(ctx, [-2.4, -30, 0.4, -27.6, 5.4, -27.2, 5.1, -24, 2.8, -22.4, 0, -22.8, -2.8, -25.8], bc); tex(-1.6, -27, 4.8, -23.2); ell(ctx, 1.8, -23.6, 2.4, 0.8, bd); ell(ctx, 2.4, -26.4, 1, 0.4, shd(hc, 0.2)); }
-    if (bs === 'long') { poly(ctx, [-1.8, -28.6, 5.3, -27, 4.6, -22.2, 2.6, -19.2, 0.8, -19.6, -1.6, -24], bc); tex(0.6, -26, 4, -20.4); strand(1.8, -25.4, 2.2, -20.6, shd(hc, 0.22), 0.5); }
-    if (bs === 'goatee') { rr(ctx, 2.3, -26.2, 2.6, 3.2, 1.1, bc); tex(2.6, -25.6, 4.6, -23.4); }
-    if (bs === 'stubble') {   // barba por fazer
-      ctx.save(); ctx.globalAlpha = 0.32; poly(ctx, [-2.2, -29.6, 0.2, -27.6, 5.4, -27.4, 5, -24.4, 2.6, -23.6, 0, -24.2, -2.6, -26.6], bd);
-      ctx.globalAlpha = 0.5; ctx.fillStyle = bd; for (let k = 0; k < 14; k++) ctx.fillRect(-1.6 + ((k * 37) % 66) / 10, -27.4 + ((k * 13) % 34) / 10, 0.35, 0.35); ctx.restore();
+    const bc = shd(hc, -0.04), bd = shd(hc, -0.28), bl = shd(hc, 0.2), X = 2;
+    // textura: fios curtos em fileiras desencontradas (nunca sobem acima da boca)
+    const tex = (x0, y0, x1, y1) => { y0 = Math.max(y0, -25.9); if (y1 <= y0) return; ctx.save(); ctx.globalAlpha = 0.55; const h = Math.min(1.6, (y1 - y0) / 2);
+      for (let y = y0, r = 0; y < y1 - 0.4; y += h, r++) for (let x = x0 + (r % 2) * 0.6; x < x1; x += 1.2) strand(x, y, x + 0.18, Math.min(y1, y + h * 0.85), bd, 0.32);
+      ctx.restore(); };
+    // a barba que cobre a mandíbula: das costeletas (alto) até o queixo (embaixo), com o recorte da boca no meio
+    const jaw = (top, chin, side, mouthY) => poly(ctx, [-4.5, top, -4.3, -27.4, -3.3, -25.4, -1.2, chin + 0.9, X, chin, X + 2.6, chin + 0.7, 5, -25.3, 5.8, -27.4, 5.85, top + 0.3,
+      5.2, top + 0.3, 4.6, mouthY - 0.6, X + 1.4, mouthY - 0.2, X, mouthY + 0.05, X - 1.5, mouthY - 0.2, -2.6, mouthY - 0.7, -3.7, top], bc);
+    if (bs === 'short') { jaw(-30, -23.2, 0, -27.2); tex(-3.4, -25.9, 5, -23.6); }
+    if (bs === 'full') { jaw(-30.8, -22.2, 0, -27.3); tex(-3.8, -25.9, 5.2, -22.6); ell(ctx, X, -22.9, 2.4, 0.45, shd(hc, -0.14)); }
+    if (bs === 'long') {
+      jaw(-30.4, -22.8, 0, -27.3);
+      poly(ctx, [X - 2.6, -24.4, X + 2.6, -24.4, X + 1.9, -20.8, X + 0.6, -18.8, X - 0.6, -18.8, X - 1.9, -20.8], bc);
+      tex(-3.4, -25.9, 5, -23.4); tex(X - 1.8, -24, X + 1.8, -19.4);
     }
-    if (bs === 'chinstrap') { limb2(ctx, -2.2, -30.4, -0.6, -25.6, 2.4, -23.8, 1.3, bc); limb(ctx, 2.4, -23.8, 4.8, -24.6, 1.3, bc); }
-    if (bs === 'mutton') { poly(ctx, [-3, -31, -1.7, -31, -1.3, -28.2, 1.6, -26.6, 1.4, -25.2, -0.8, -25.6, -2.8, -27.8], bc); tex(-2.8, -30.4, -1.4, -27.2); tex(-0.6, -27.4, 1.2, -25.8); }
+    if (bs === 'bushy') {   // lenhador: cheia, larga e volumosa, com a borda em tufos
+      poly(ctx, [-4.9, -31, -4.8, -27, -3.6, -23.6, -1, -21, X, -20.2, X + 3, -21, 5.5, -23.6, 6.3, -27, 6.2, -30.6, 5.2, -30.2, 4.8, -27.8, X + 1.4, -27.4, X, -27.1, X - 1.5, -27.4, -2.8, -28, -3.9, -31], bc);
+      for (const [x, y] of [[-4.2, -24.6], [-2.4, -21.9], [X, -20.6], [X + 2.4, -21.6], [5.4, -24.4]]) ell(ctx, x, y, 1.3, 1.1, bc);
+      tex(-3.8, -25.9, 5.6, -21.4); ell(ctx, X, -21.6, 2.6, 0.5, shd(hc, -0.14));
+    }
     if (bs === 'forked') {
-      poly(ctx, [-1.8, -28.6, 5.3, -27, 5, -23.4, 4.4, -18.4, 3.2, -21.6, 2.2, -18.6, 1, -22.2, -1.6, -24.4], bc);
-      tex(0.4, -26, 4.4, -21.4); strand(1.6, -25.4, 2.2, -19.6, shd(hc, 0.22), 0.45); strand(4, -25.2, 4.4, -19.4, shd(hc, 0.22), 0.45);
+      jaw(-30.4, -22.8, 0, -27.3);
+      poly(ctx, [X - 2.6, -24.4, X + 2.6, -24.4, X + 2.2, -18.6, X + 1.2, -21.4, X - 1.2, -21.4, X - 2.2, -18.6], bc);
+      tex(-3.4, -25.9, 5, -23.4); tex(X - 2.2, -24, X + 2.2, -19.6);
     }
     if (bs === 'braided') {
-      poly(ctx, [-1.8, -28.6, 5.3, -27, 4.8, -23.8, 3.2, -22.6, 1.2, -22.8, -1.6, -24.8], bc); tex(0.4, -26.4, 4.4, -23.4);
-      for (let y = -22.8; y < -16.5; y += 1.6) { ell(ctx, 2.6, y, 1.1, 0.9, bc); strand(2, y - 0.4, 3.2, y + 0.4, bd, 0.35); }
-      rr(ctx, 1.6, -17.6, 2, 1.1, 0.4, C('#c9a050')); ctx.fillStyle = C('#f0d890'); ctx.fillRect(2, -17.4, 0.5, 0.6);
+      jaw(-30.2, -22.8, 0, -27.3); tex(-3.4, -25.9, 5, -23.4);
+      for (let y = -22.8; y < -16.5; y += 1.6) { ell(ctx, X, y, 1.1, 0.9, bc); strand(X - 0.6, y - 0.4, X + 0.6, y + 0.4, bd, 0.35); }
+      rr(ctx, X - 1, -17.6, 2, 1.1, 0.4, C('#c9a050')); ctx.fillStyle = C('#f0d890'); ctx.fillRect(X - 0.6, -17.4, 0.5, 0.6);
     }
-    if (bs === 'vandyke') { poly(ctx, [2.2, -25.8, 5, -25.8, 4, -22.2, 3.4, -21.4, 2.8, -22.4], bc); tex(2.6, -25.4, 4.4, -22.6); }
-    if (bs === 'bushy') {   // lenhador: cheia, larga e volumosa, com a borda em tufos
-      poly(ctx, [-2.8, -31, 0.2, -28, 5.6, -27.6, 6.2, -24.6, 5.2, -21.4, 2.6, -20.2, -0.4, -20.8, -2.6, -23.6, -3.4, -27.4], bc);
-      for (const [x, y] of [[-2.6, -24.4], [-0.6, -21.4], [2.2, -20.6], [4.6, -21.6], [5.8, -24.2]]) ell(ctx, x, y, 1.3, 1.1, bc);
-      tex(-2, -27.2, 5.2, -21.4); ell(ctx, 2.2, -21.8, 2.4, 0.7, bd); ell(ctx, 2.6, -26.2, 1.2, 0.45, shd(hc, 0.2));
+    if (bs === 'stubble') {   // barba por fazer: sombra nos dois lados do rosto e pontinhos
+      ctx.save(); ctx.globalAlpha = 0.3; jaw(-30.2, -23.4, 0, -27.2);
+      ctx.globalAlpha = 0.5; ctx.fillStyle = bd; for (let k = 0; k < 22; k++) ctx.fillRect(-3.8 + ((k * 37) % 92) / 10, -28.4 + ((k * 13) % 44) / 10, 0.32, 0.32); ctx.restore();
     }
-    if (bs === 'anchor') {   // âncora: barba pontuda só no queixo, com um fio fino seguindo a mandíbula
-      poly(ctx, [1.6, -25.4, 5.2, -25.6, 4.7, -23.4, 3.6, -21.2, 2.7, -23, 1.8, -24.2], bc); tex(2, -25, 4.4, -22.6);
-      limb(ctx, 1.4, -25.2, -0.6, -26.6, 0.6, bc);
+    if (bs === 'goatee') { rr(ctx, X - 1.2, -26.1, 2.4, 3.2, 1.1, bc); tex(X - 0.9, -25.6, X + 1, -23.4); }
+    if (bs === 'vandyke') { poly(ctx, [X - 1.3, -25.7, X + 1.3, -25.7, X + 0.8, -22.6, X, -21.5, X - 0.8, -22.6], bc); tex(X - 0.9, -25.4, X + 0.8, -22.6); }
+    if (bs === 'anchor') {   // âncora: barba pontuda no queixo, com um fio fino seguindo a mandíbula dos dois lados
+      poly(ctx, [X - 1.6, -25.4, X + 1.6, -25.4, X + 1, -23.2, X, -21.3, X - 1, -23.2], bc); tex(X - 1.2, -25, X + 1, -22.6);
+      limb(ctx, X - 1.5, -25.2, -2.4, -26.4, 0.55, bc); limb(ctx, X + 1.5, -25.2, 4.9, -26.6, 0.55, bc);
     }
-    if (bs === 'handlebar') {
-      ctx.strokeStyle = bc; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
-      ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(5.4, -27.1); ctx.quadraticCurveTo(6.6, -27.2, 6.5, -28.3); ctx.quadraticCurveTo(6.3, -28.9, 5.9, -28.5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(2, -26.6); ctx.quadraticCurveTo(1, -26.7, 1.1, -27.8); ctx.stroke();
+    if (bs === 'chinstrap') {   // contorno: uma faixa fina seguindo a mandíbula, de uma costeleta à outra
+      limb2(ctx, -4.4, -30.6, -3.6, -25.8, X, -23.5, 1.15, bc); limb2(ctx, X, -23.5, 5.4, -25.4, 5.75, -30.4, 1.15, bc);
     }
-    // bigode em arco (menos na barba por fazer e na de contorno)
+    if (bs === 'mutton') {   // costeletas: as duas descem largas até a boca e se juntam ao bigode
+      poly(ctx, [-4.7, -31.2, -3.4, -31.2, -2.8, -28.2, X - 1.3, -26.6, X - 1.4, -25.4, -2.2, -25.8, -4.4, -27.6], bc);
+      poly(ctx, [5.85, -31, 4.7, -31, 4.4, -28.2, X + 1.3, -26.6, X + 1.4, -25.4, 4.6, -25.8, 5.8, -27.6], bc);
+      tex(-4.3, -30.6, -2.8, -27.4); tex(4.5, -30.4, 5.6, -27.4);
+    }
+    if (bs === 'handlebar') {   // bigode guidão: as duas pontas enroladas para cima
+      ctx.strokeStyle = bc; ctx.lineCap = 'round'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(X + 1.7, -27); ctx.quadraticCurveTo(X + 3, -27.1, X + 2.9, -28.2); ctx.quadraticCurveTo(X + 2.7, -28.8, X + 2.3, -28.4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X - 1.7, -27); ctx.quadraticCurveTo(X - 3, -27.1, X - 2.9, -28.2); ctx.quadraticCurveTo(X - 2.7, -28.8, X - 2.3, -28.4); ctx.stroke();
+    }
+    // bigode em arco (menos na barba por fazer e no contorno)
     if (bs !== 'stubble' && bs !== 'chinstrap') {
-    ctx.fillStyle = bc; ctx.beginPath(); ctx.moveTo(1.8, -26.8); ctx.quadraticCurveTo(3.8, -28.4, 5.8, -27.1); ctx.lineTo(5.6, -26.5); ctx.quadraticCurveTo(3.8, -27.4, 2, -26.2); ctx.fill();
-    strand(2.6, -27.4, 5, -27.3, shd(hc, 0.2), 0.35);
+      ctx.fillStyle = bc; ctx.beginPath(); ctx.moveTo(X - 1.95, -26.6); ctx.quadraticCurveTo(X, -28.3, X + 1.95, -26.6); ctx.lineTo(X + 1.75, -26.1); ctx.quadraticCurveTo(X, -27.3, X - 1.75, -26.1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = bd; ctx.fillRect(X - 0.12, -27.6, 0.24, 1.1);                                   // o risco do meio
+      strand(X - 1.2, -27.2, X + 1.3, -27.2, bl, 0.3);
     }
-    ctx.fillStyle = S(skin, -0.42); ctx.fillRect(2.9, -26.3, 1.7, 0.45);
-    ctx.restore();
+    // a boca aparece no meio da barba
+    if (!['stubble', 'chinstrap', 'mutton', 'handlebar', 'mustache'].includes(bs)) { ctx.fillStyle = S(skin, -0.42); ctx.fillRect(X - 0.85, -26.1, 1.7, 0.42); }
   }
   // ---- capuz, gorro, elmo e coroa
   if (o.hood) {
@@ -934,7 +957,7 @@ const MAKEUP_LOOK = {
   none: {},
   rouge: { lip: '#b8182e', liner: true },                                                            // batom vermelho
   rose: { lip: '#d86a86', blush: 'rgba(240,120,150,0.55)', shadow: 'rgba(230,140,170,0.35)' },      // rosado suave
-  smoky: { lip: '#b07a72', shadow: 'rgba(40,28,40,0.6)', shadowBig: true, liner: true },             // olhos esfumados
+  smoky: { lip: '#b07a72', shadow: 'rgba(52,36,52,0.42)', shadowBig: true, liner: true },             // olhos esfumados
   cat: { lip: '#c4485e', liner: 'wing' },                                                            // delineado gatinho
   wine: { lip: '#6e1630', shadow: 'rgba(110,30,60,0.45)' },                                          // lábios vinho
   gold: { lip: '#d8705a', shadow: 'rgba(230,180,60,0.6)', glitter: true },                           // dourada
