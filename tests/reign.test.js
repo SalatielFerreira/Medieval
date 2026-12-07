@@ -18,9 +18,9 @@ module.exports = async () => {
       ok(Object.keys(COUNCIL).every(k => Reign.member(k)), 'o conselho não foi formado');
       ok(R.dilemma, 'não veio dilema'); const t0 = c.treasury; Reign.answer(0); ok(!R.dilemma, 'o dilema não foi respondido');
       ok(R.aud.length > 0, 'ninguém pediu audiência'); const n0 = R.aud.length; Reign.hear(0, 0); ok(R.aud.length === n0 - 1, 'a audiência não foi atendida');
-      // feudo
-      const vi = World.villages.findIndex(v => v.civ === 1), nb = Reign.nobles()[0];
-      if (vi >= 0 && nb) { Reign.grantFief(vi, nb.id); ok(R.fiefs[vi], 'o feudo não foi dado'); const t1 = c.treasury; R.fiefs[vi].loyal = 5; Reign.monthTick(); ok(R.fiefs[vi] && R.fiefs[vi].rebel, 'o barão furioso não se revoltou'); UI.act('rgNego', { v: vi }); ok(R.fiefs[vi] && !R.fiefs[vi].rebel, 'negociar não acabou a revolta'); }
+      // governador nomeado (os antigos feudos)
+      const vi = World.villages.findIndex((v, k) => Gov.canAppoint(k)), nb = Reign.nobles()[0];
+      if (vi >= 0 && nb) { Gov.appoint(vi, nb.id); ok(World.villages[vi].chief === nb.id && Gov.rec(vi).appt === nb.id, 'o governador não foi nomeado'); }
       // espionagem
       Reign.plantSpy(2); ok(R.spies[2], 'o espião não entrou'); for (let k = 0; k < 6 && R.spies[2]; k++) Reign.mission(2, 'steal');
       const m = Reign.member('treasurer'); m.aff = -50; m.amb = 90; R.plots = []; Reign.newPlot(m.id, 'embezzle'); R.plots[0].found = true; Reign.resolvePlot(0, 'pardon'); ok(m.aff >= 40 && !R.plots.length, 'perdoar o complô não funcionou');

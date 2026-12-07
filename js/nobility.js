@@ -67,7 +67,7 @@ const Nobility = {
   askVillage(vi) {
     const v = World.villages[vi]; if (!v || v.lord !== 'player') return;
     Dialog.confirm({ icon: '🏘️', title: `Deixar o governo de ${v.name}`, danger: true, ok: 'Deixar o cargo',
-      text: `Você deixa de ser governador de ${v.name}: não recebe mais os impostos e aluguéis da vila nem pode mexer nas obras e muralhas dela. O morador mais respeitado assume até a eleição do mês que vem (você pode se candidatar de novo).` }, () => this.leaveVillage(vi));
+      text: `Você deixa de ser governador de ${v.name}: não administra mais o caixa da vila (nem recebe o salário) nem pode mexer nas obras e muralhas dela. O morador mais respeitado assume até a eleição do mês que vem (você pode se candidatar de novo).` }, () => this.leaveVillage(vi));
   },
   askTitle(ci) {
     const l = Court.levelIn(ci); if (l < 0) return;

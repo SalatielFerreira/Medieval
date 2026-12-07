@@ -36,15 +36,9 @@ module.exports = async () => {
       }
       // 3. espião por 100
       const t0 = c.treasury; Reign.plantSpy(3); ok(t0 - c.treasury === 100, 'o espião não custou 100: ' + (t0 - c.treasury));
-      // 4. vassalos: muitos feudos rolam por dentro, numa página
-      const R = Reign.R(), vs = World.villages.map((v, vi) => vi).filter(vi => World.villages[vi] && World.villages[vi].civ === 1);
-      const nb = G.people.filter(p => p.alive && p.age > 20 && !p.kin).slice(0, 10);
-      for (let k = 0; k < 10; k++) R.fiefs[1000 + k] = { pid: nb[k].id, loyal: 60, rank: 0 };
+      // 4. vilas do reino: a lista rola por dentro, numa página
       UI.sel.rnTab = 'vassalos';
-      try { UI.showKingdom(); } catch (e) { /* vila de mentira */ }
-      for (let k = 0; k < 10; k++) delete R.fiefs[1000 + k];
-      for (const vi of vs.slice(0, 1)) R.fiefs[vi] = { pid: nb[0].id, loyal: 60, rank: 0 };
-      UI.showKingdom(); ok(UI.panel.querySelector('.rn-fiefs .kscroll') && UI.panel.querySelectorAll('.kpg.kpage').length === 1, 'Vassalos não rola por dentro ou passou de uma página');
+      UI.showKingdom(); ok(UI.panel.querySelector('.rn-vils .kscroll') && UI.panel.querySelectorAll('.kpg.kpage').length === 1, 'Vilas e audiências não rola por dentro ou passou de uma página');
       // 5. diplomacia: botões curtos
       UI.sel.rnTab = 'diplo'; UI.showKingdom(); ok(UI.panel.querySelector('.dpx button.dp-ic[title]') && UI.panel.querySelector('.dpx-list.kscroll'), 'a diplomacia não tem os botões curtos com dica');
       return bad;

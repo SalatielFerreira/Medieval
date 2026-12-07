@@ -3,9 +3,10 @@
 //  • Conselho: o mesmo conselho de cada reino (court.js: tesoureiro, general, espião-mor e diplomata, com os efeitos
 //    reais) traz um dilema por mês; a lealdade (amizade) e a ambição de cada um alimentam os complôs.
 //  • Audiências: súditos de todos os grupos pedem justiça, favores e terras, acusam alguém ou brigam por herança.
-//  • Vassalos e feudos: vilas entregues a nobres pagam tributo e mandam soldados; barões insatisfeitos se revoltam.
+//  • Vilas e audiências: as vilas do reino (governo.js: lealdade, repasse, verba, soldados, nomear governador e as
+//    revoltas) — os antigos feudos e barões viraram governadores nomeados.
 //  • Espionagem e complôs: espiões nos outros reinos e o único lugar onde se julgam os complôs (do conselho, dos
-//    barões, dos herdeiros, da consorte e das famílias golpistas).
+//    governadores, dos herdeiros, da consorte e das famílias golpistas).
 //  • Herdeiros: tutor de guerra, diplomacia, administração ou fé; filhos preteridos guardam rancor.
 //  • Diplomacia: não agressão e reinos vassalos (casamento, comércio, tributo e reféns são os Tratados, pacts.js).
 //  • Economia de Estado: orçamento por área, a moeda (desvalorizar dá ouro e traz inflação) e alfândega.
@@ -51,7 +52,7 @@ const Reign = {
     { id: 'muralhas', who: 'general', t: 'As muralhas da capital estão velhas.', o: [['Reformar (200 🪙)', c => { c.treasury -= 200; c.invest.walls = (c.invest.walls || 0) + 1; return 'Muralhas novas: o portão aguenta mais nos cercos.'; }], ['Adiar', c => 'Fica para depois.']] },
     { id: 'santo', who: 'treasurer', t: 'É dia do padroeiro. A igreja pede uma festa.', o: [['Patrocinar (100 🪙)', c => { c.treasury -= 100; c.happy = Math.min(100, c.happy + 6); Reign.rep('clero', 4); return 'Festa bonita.'; }], ['Não patrocinar', c => { Reign.rep('clero', -2); return 'Festa modesta.'; }]] },
     { id: 'embaixada', who: 'diplomat', t: 'Soldados de um reino vizinho cruzaram a fronteira e saquearam uma fazenda. O embaixador deles pede desculpas.', o: [['Aceitar as desculpas', c => { const o = Reign.rivalCiv(c); if (o >= 0) Diplo.addRel(c.id, o, 8); Reign.rep('povo', -2); return 'A paz vale mais que uma fazenda.'; }], ['Exigir reparação (+150 🪙)', c => { const o = Reign.rivalCiv(c); if (o >= 0) { Diplo.addRel(c.id, o, -8); const t = G.civs[o], g = Math.min(150, Math.max(0, Math.floor(t.treasury))); t.treasury -= g; c.treasury += g; } Reign.rep('nobreza', 2); return 'Eles pagaram, de má vontade.'; }]] },
-    { id: 'taxanobre', who: 'treasurer', t: 'O tesouro sugere cobrar imposto também da nobreza.', o: [['Cobrar', c => { c.treasury += 180; Reign.rep('nobreza', -8); for (const f of Object.values(Reign.R().fiefs)) f.loyal -= 10; return 'Os nobres pagaram, de cara feia.'; }], ['Isentar', c => { Reign.rep('nobreza', 4); return 'A nobreza agradece.'; }]] },
+    { id: 'taxanobre', who: 'treasurer', t: 'O tesouro sugere cobrar imposto também da nobreza.', o: [['Cobrar', c => { c.treasury += 180; Reign.rep('nobreza', -8); Gov.shake(-10); return 'Os nobres pagaram, de cara feia (as vilas também sentiram).'; }], ['Isentar', c => { Reign.rep('nobreza', 4); return 'A nobreza agradece.'; }]] },
   ],
   rivalCiv(c) { const o = G.civs.filter(x => x.ruler !== 'player').sort((a, b) => Diplo.rel(c.id, a.id) - Diplo.rel(c.id, b.id))[0]; return o ? o.id : -1; },
   answer(i) {
@@ -67,7 +68,7 @@ const Reign = {
     { g: 'povo', t: p => `${p.name}, camponês, pede que o imposto baixe: "a família passa fome".`, o: [['Baixar o imposto', c => { c.tax = Math.max(0.05, c.tax - 0.02); Reign.rep('povo', 5); }], ['Negar', c => Reign.rep('povo', -3)]] },
     { g: 'povo', t: p => `${p.name}, viúva, pede ajuda para criar os filhos.`, o: [['Dar 30 🪙', c => { c.treasury -= 30; Reign.rep('povo', 3); Reign.rep('clero', 1); }], ['Mandar ao convento', c => Reign.rep('clero', 1)]] },
     { g: 'mercadores', t: p => `${p.name}, mercador, pede uma estrada calçada até a feira.`, o: [['Pagar 150 🪙', c => { c.treasury -= 150; c.tradeBonus = (c.tradeBonus || 0) + 3; Reign.rep('mercadores', 5); }], ['Negar', c => Reign.rep('mercadores', -3)]] },
-    { g: 'nobreza', t: p => `${p.name}, nobre, pede terras para a família.`, o: [['Entregar uma vila como feudo', (c, p) => { const v = Reign.freeVillage(); if (v >= 0) Reign.grantFief(v, p.id); else Reign.rep('nobreza', 1); }], ['Prometer para depois', (c, p) => { People.addAff(p, -5); }], ['Negar', (c, p) => { Reign.rep('nobreza', -3); People.addAff(p, -15); }]] },
+    { g: 'nobreza', t: p => `${p.name}, nobre, pede terras para a família.`, o: [['Nomeá-lo governador de uma vila', (c, p) => { const v = Reign.freeVillage(); if (v >= 0) Gov.appoint(v, p.id); else Reign.rep('nobreza', 1); }], ['Prometer para depois', (c, p) => { People.addAff(p, -5); }], ['Negar', (c, p) => { Reign.rep('nobreza', -3); People.addAff(p, -15); }]] },
     { g: 'clero', t: p => `${p.name}, padre, pede o dízimo obrigatório no reino.`, o: [['Conceder', c => { Reign.rep('clero', 6); Reign.rep('povo', -3); }], ['Negar', c => Reign.rep('clero', -4)]] },
     { g: 'guildas', t: p => `${p.name} pede um alvará para a guilda dela abrir oficinas.`, o: [['Conceder (+60 🪙)', c => { c.treasury += 60; Reign.rep('guildas', 5); }], ['Negar', c => Reign.rep('guildas', -3)]] },
     { g: 'submundo', t: p => `${p.name} implora perdão para um irmão preso por furto.`, o: [['Perdoar', c => { Reign.rep('submundo', 6); Reign.rep('povo', -2); Reign.rep('nobreza', -2); }], ['Negar', c => Reign.rep('submundo', -4)], ['Enforcar o ladrão', c => { Reign.rep('submundo', -8); Reign.rep('povo', 2); }]] },
@@ -106,21 +107,11 @@ const Reign = {
     A.o[i][1](c, p, q); c.treasury = Math.max(0, c.treasury); R.aud.splice(k, 1);
     this.chron(`⚖️ Audiência: ${A.t(p, q)} — ${A.o[i][0]}.`);
   },
-  // ---------------------------------------------------------------- vassalos e feudos
-  // feudo só de vila do seu reino (nem vila livre, nem arruinada, nem a que você governa)
-  fiefOk(vi) { const v = World.villages[vi]; return !!v && !v.free && !v.ruin && v.lord !== 'player' && !!G.civs[v.civ] && G.civs[v.civ].ruler === 'player'; },
-  freeVillage() { return World.villages.findIndex((v, vi) => this.fiefOk(vi) && !this.R().fiefs[vi]); },
-  nobles() { return G.people.filter(p => p.alive && p.age >= 20 && !p.kin && !p.capanga && (p.rank === 'knight' || (typeof NOBLE_RANKS !== 'undefined' && NOBLE_RANKS.includes(p.rank) && p.rank !== 'ruler')) && !Object.values(this.R().fiefs).some(f => f.pid === p.id)); },
-  grantFief(vi, pid) {
-    const v = World.villages[vi], p = G.people[pid]; if (!v || !p) return;
-    if (!this.fiefOk(vi)) { UI.msg(`🏰 ${v.name} não é uma vila do seu reino que possa virar feudo.`, 'bad'); return; }
-    this.R().fiefs[vi] = { pid, loyal: 65, since: G.day, rank: 0 }; p.baron = vi; People.addAff(p, 20); this.rep('nobreza', 3);
-    UI.msg(`🏰 ${People.full(p)} recebeu ${v.name} como feudo: paga tributo todo mês e manda soldados na guerra.`, 'gold'); this.chron(`🏰 ${v.name} virou feudo de ${People.full(p)}.`);
-  },
-  revoke(vi) { const f = this.R().fiefs[vi]; if (!f) return; const p = G.people[f.pid]; if (p) { People.addAff(p, -40); p.baron = undefined; } delete this.R().fiefs[vi]; this.rep('nobreza', -4); UI.msg(`🏰 Você tomou de volta ${World.villages[vi].name}.`, 'bad'); },
-  honor(vi) { const f = this.R().fiefs[vi], c = this.main(); if (!f || c.treasury < 100) { UI.msg('Honrarias custam 100 🪙 do tesouro.', 'bad'); return; } c.treasury -= 100; f.loyal = Math.min(100, f.loyal + 15); f.rank = Math.min(2, (f.rank || 0) + 1); const p = G.people[f.pid]; if (p) People.addAff(p, 10); UI.msg(`🎖️ ${p ? p.name : ''} recebeu honrarias: agora é ${['Barão', 'Conde', 'Marquês'][f.rank]}.`, 'gold'); },
-  tribute(vi) { const n = People.residents(vi).length; return Math.round(5 + n * 0.6); },
-  levy() { return Math.min(15, Object.values(this.R().fiefs).filter(f => !f.rebel).length * 3); },
+  // ---------------------------------------------------------------- vilas (governo.js)
+  // a vila do seu reino onde a audiência pode pôr um governador nomeado (a de lealdade mais baixa)
+  freeVillage() { const L = World.villages.map((v, vi) => vi).filter(vi => Gov.canAppoint(vi) && !(Gov.gov(vi) && Gov.rec(vi).appt === Gov.gov(vi).id)).sort((a, b) => Gov.loyal(a) - Gov.loyal(b)); return L.length ? L[0] : -1; },
+  nobles() { return Gov.nobles(); },
+  levy() { return Gov.levy(); },
   // ---------------------------------------------------------------- espionagem e complôs
   plantSpy(ci) { const c = this.main(); if (c.treasury < 100) { UI.msg('Um espião custa 100 🪙 do tesouro.', 'bad'); return; } c.treasury -= 100; this.R().spies[ci] = { since: G.day }; UI.msg(`🗡️ Um espião se infiltrou na corte de ${CIV_DEFS[ci].short}.`, 'gold'); },
   // força da espionagem (chance por mês de descobrir cada complô): o espião-mor do conselho (competência e lealdade),
@@ -137,9 +128,9 @@ const Reign = {
     if (kind === 'kill') { const v = G.people.find(p => p.alive && p.civ === ci && p.rank === 'heir') || (typeof Heroes !== 'undefined' ? Heroes.of(ci)[0] : null); if (v) { People.die(v, 'envenenado'); UI.msg(`☠️ ${People.full(v)} de ${CIV_DEFS[ci].short} morreu "de repente".`, 'gold', true); this.chron(`☠️ ${People.full(v)} morreu em ${CIV_DEFS[ci].short}, envenenado.`); } }
   },
   // Um só sistema de complôs (R.plots): os do conselho (seat: a cadeira de quem trama, criados pelo Court.dayTick), dos
-  // barões, dos herdeiros, da consorte e das famílias golpistas (politics.js). Cada um tem o reino (ci) e o mês em que
+  // governadores, dos herdeiros, da consorte e das famílias golpistas (politics.js). Cada um tem o reino (ci) e o mês em que
   // ataca se ninguém descobrir (ripe). Descobrir e julgar acontece aqui, num lugar só (Reinado → Conselho).
-  PLOT_TXT: { embezzle: 'desvia ouro do tesouro', coup: 'reúne nobres para um golpe', poison: 'planeja envenenar você', betray: 'vende os segredos do reino a outra coroa', baron: 'arma os vassalos contra a coroa', heir: 'quer o trono antes da hora', queen: 'conspira com o reino de origem' },
+  PLOT_TXT: { embezzle: 'desvia ouro do tesouro', coup: 'reúne nobres para um golpe', poison: 'planeja envenenar você', betray: 'vende os segredos do reino a outra coroa', baron: 'arma as vilas contra a coroa', heir: 'quer o trono antes da hora', queen: 'conspira com o reino de origem' },
   SEAT_PLOT: { treasurer: 'embezzle', general: 'coup', spy: 'poison', diplomat: 'betray' },
   newPlot(pid, kind, o) {
     const R = this.R(), m = this.main(); o = o || {}; if (R.plots.some(p => p.pid === pid)) return null;
@@ -163,9 +154,9 @@ const Reign = {
     // conselheiro: o golpe é o da cadeira dele (o tesoureiro foge com o ouro, o general leva soldados, o diplomata
     // provoca uma guerra, o espião-mor contrata assassinos)
     if (pl.seat) { Court.strike(Object.assign({}, pl, { civ: c.id }), p); this.chron(`🗡️ ${People.full(p)} traiu a coroa.`); return; }
-    const msg = { embezzle: () => { const l = Math.round(c.treasury * 0.25); c.treasury -= l; return `${p.name} fugiu com ${l} 🪙 do tesouro!`; }, coup: () => { c.happy -= 10; for (const f of Object.values(this.R().fiefs)) f.loyal -= 15; return `${p.name} tentou um golpe: o reino ficou abalado e os vassalos, divididos.`; },
-      poison: () => { P.hp = Math.max(1, Math.round(P.hp * 0.4)); return `Envenenaram a sua taça! Você sobreviveu por pouco. Foi ${p.name}.`; }, baron: () => { for (const f of Object.values(this.R().fiefs)) f.loyal -= 20; return `${p.name} incitou os barões contra você.`; },
-      heir: () => { this.rep('nobreza', -6); for (const f of Object.values(this.R().fiefs)) f.loyal -= 10; return `${p.name} tenta ganhar a nobreza para tomar o trono: a corte está dividida.`; }, queen: () => { const l = Math.round(c.treasury * 0.1); c.treasury -= l; return `${p.name} mandou ${l} 🪙 do tesouro para o reino de origem.`; } }[pl.kind];
+    const msg = { embezzle: () => { const l = Math.round(c.treasury * 0.25); c.treasury -= l; return `${p.name} fugiu com ${l} 🪙 do tesouro!`; }, coup: () => { c.happy -= 10; Gov.shake(-15); return `${p.name} tentou um golpe: o reino ficou abalado e as vilas, divididas.`; },
+      poison: () => { P.hp = Math.max(1, Math.round(P.hp * 0.4)); return `Envenenaram a sua taça! Você sobreviveu por pouco. Foi ${p.name}.`; }, baron: () => { Gov.shake(-20); return `${p.name} incitou as vilas contra você.`; },
+      heir: () => { this.rep('nobreza', -6); Gov.shake(-10); return `${p.name} tenta ganhar a nobreza para tomar o trono: a corte está dividida.`; }, queen: () => { const l = Math.round(c.treasury * 0.1); c.treasury -= l; return `${p.name} mandou ${l} 🪙 do tesouro para o reino de origem.`; } }[pl.kind];
     if (msg) { const t = msg(); UI.banner('🗡️ Complô!'); UI.msg(`🗡️ ${t}`, 'bad', true); this.chron(`🗡️ ${t}`); }
     p.amb = Math.max(0, (p.amb || 50) - 20);
   },
@@ -199,7 +190,7 @@ const Reign = {
   // ---------------------------------------------------------------- exército
   // (o general do reino é o da Corte: Politics, cargo "general"; a antiga lista de três generais saiu)
   // ---------------------------------------------------------------- corte
-  // o baile real: um só evento da corte (o banquete da coroa entrou nele). Agrada a nobreza, os vassalos, o conselho de
+  // o baile real: um só evento da corte (o banquete da coroa entrou nele). Agrada a nobreza, as vilas, o conselho de
   // cada reino seu e as grandes casas, e o povo festeja junto. O torneio é o Grande Torneio da coroa (crown.js).
   BALL_COST: 250,
   ball() {
@@ -207,13 +198,13 @@ const Reign = {
     if (G.day - R.court.ball < 3) { UI.msg('O último baile foi há pouco: espere 3 meses.', 'bad'); return; }
     if (c.treasury < this.BALL_COST) { UI.msg(`O baile custa ${this.BALL_COST} 🪙 do tesouro.`, 'bad'); return; }
     c.treasury -= this.BALL_COST; R.court.ball = G.day; this.rep('nobreza', 5);
-    for (const f of Object.values(R.fiefs)) f.loyal = Math.min(100, f.loyal + 10);
+    Gov.shake(10);
     for (const x of this.realms()) {
       for (const m of this.councilors(x.id)) m.aff = Math.min(100, (m.aff || 0) + 5);
       for (const y of Families.ranking(x.id)) if (!y.f.player) y.f.loyalty = Math.min(100, y.f.loyalty + 12);
       x.happy = Math.min(100, x.happy + 4);
     }
-    UI.banner('💃 Baile real!'); UI.msg('💃 Um baile no castelo: a nobreza dançou até o amanhecer (nobreza +5, vassalos, conselho e grandes casas mais leais, o povo +4).', 'gold'); this.chron('💃 Baile real no castelo.');
+    UI.banner('💃 Baile real!'); UI.msg('💃 Um baile no castelo: a nobreza dançou até o amanhecer (nobreza +5, vilas, conselho e grandes casas mais leais, o povo +4).', 'gold'); this.chron('💃 Baile real no castelo.');
   },
   castleLv(ci) { return this.R().court.castle[ci] || 1; },
   upgradeCastle(ci) {
@@ -235,7 +226,7 @@ const Reign = {
     UI.msg(`👑 O conselho tem um dilema e ${R.aud.length} súditos pedem audiência (Portfólio → 👑 Reinado).`, 'gold');
     // orçamento
     const b = R.budget, cost = this.budgetCost();
-    if (c.treasury >= cost) { c.treasury -= cost; R.army.training = Math.min(100, R.army.training + b.army * 4); R.army.morale = Math.min(100, R.army.morale + b.army * 3); for (const f of Object.values(R.fiefs)) f.loyal = Math.min(100, f.loyal + b.court * 2); this.rep('nobreza', b.court * 0.5); this.rep('clero', b.church); G.piety = (G.piety || 0) + b.church; for (const x of this.realms()) for (const v of Diplo.villagesOf(x.id)) v.prosper = (v.prosper || 0) + b.works * 0.6; }
+    if (c.treasury >= cost) { c.treasury -= cost; R.army.training = Math.min(100, R.army.training + b.army * 4); R.army.morale = Math.min(100, R.army.morale + b.army * 3); Gov.shake(b.court * 2); this.rep('nobreza', b.court * 0.5); this.rep('clero', b.church); G.piety = (G.piety || 0) + b.church; for (const x of this.realms()) for (const v of Diplo.villagesOf(x.id)) v.prosper = (v.prosper || 0) + b.works * 0.6; }
     else { R.army.morale -= 10; UI.msg('👑 O tesouro não cobriu o orçamento: soldo atrasado e obras paradas.', 'bad', true); }
     R.army.training = Math.max(0, R.army.training - 2); R.army.morale = U.clamp(R.army.morale - (b.army === 0 && c.garrison > 15 ? 5 : 0), 0, 100);
     if (R.army.morale < 25 && c.garrison > 4) { const n = U.rint(2, 4); c.garrison -= n; UI.msg(`🏃 ${n} soldados desertaram: a moral da tropa está no chão (${Math.round(R.army.morale)}).`, 'bad', true); }
@@ -246,19 +237,6 @@ const Reign = {
     R.treaties = R.treaties.filter(t => G.civs[t.a] && G.civs[t.a].ruler === 'player' && G.civs[t.b] && G.civs[t.b].ruler !== 'player');
     // cada reino vassalo paga ao reino seu de quem é vassalo (não só ao principal)
     for (const v of G.civs) { const o = v.overlord !== undefined && v.overlord !== null ? G.civs[v.overlord] : null; if (v.ruler !== 'player' && o && o.ruler === 'player') { const g = Math.round(v.treasury * 0.1); v.treasury -= g; o.treasury += g; } }
-    // feudos: tributo, lealdade e revoltas
-    let rebels = [];
-    for (const [vi, f] of Object.entries(R.fiefs)) {
-      const p = G.people[f.pid], fv = World.villages[vi];
-      // a vila saiu do reino (fronteira, captura, falência) ou o barão morreu: o feudo acaba
-      if (!p || !p.alive || !fv || fv.free || !G.civs[fv.civ] || G.civs[fv.civ].ruler !== 'player') { if (p) p.baron = undefined; delete R.fiefs[vi]; continue; }
-      f.loyal = U.clamp(f.loyal - 2, 0, 100);
-      if (f.rebel) { f.rebelMonths = (f.rebelMonths || 0) + 1; if (f.rebelMonths >= 3) { const v = World.villages[vi], other = G.civs.filter(o => o.ruler !== 'player').sort((a, bb) => U.dist(World.capitals[a.id].x, World.capitals[a.id].y, v.x, v.y) - U.dist(World.capitals[bb.id].x, World.capitals[bb.id].y, v.x, v.y))[0]; if (other) Diplo.captureVillage(v, other.id); delete R.fiefs[vi]; UI.msg(`🏴 ${v.name} se separou do reino com o barão rebelde e jurou lealdade a ${CIV_DEFS[other.id].short}.`, 'bad', true); this.chron(`🏴 ${v.name} se separou do reino.`); } continue; }
-      G.civs[fv.civ].treasury += this.tribute(+vi); // o tributo vai para o tesouro do reino da vila
-      if (f.loyal < 25) rebels.push(vi);
-      if (f.loyal < 20 && Math.random() < 0.3) this.newPlot(f.pid, 'baron', { ci: fv.civ });
-    }
-    if (rebels.length >= 2 || rebels.some(vi => R.fiefs[vi].loyal < 10)) for (const vi of rebels) if (!R.fiefs[vi].rebel) { R.fiefs[vi].rebel = true; c.happy -= 4; UI.banner('🏴 Revolta dos barões!'); UI.msg(`🏴 O barão de ${World.villages[vi].name} se revoltou: parou de pagar tributo. Negocie ou esmague a revolta em 3 meses (Reinado → Vassalos).`, 'bad', true); this.chron(`🏴 Revolta do barão de ${World.villages[vi].name}.`); }
     // o orçamento da corte agrada (ou desagrada) os conselheiros de todos os seus reinos; os complôs do conselho nascem no
     // Court.dayTick (lealdade baixa e ambição alta); herdeiros ressentidos e a consorte também tramam
     for (const x of this.realms()) for (const m of this.councilors(x.id)) m.aff = U.clamp((m.aff || 0) + (b.court - 1), -100, 100);
@@ -287,7 +265,7 @@ const Reign = {
   },
   // ---------------------------------------------------------------- quadros do Reinado (reinado.js monta as abas)
   // Cada função devolve um ou mais quadros (.card). O que é da dinastia (orçamento, moeda, alfândega, generais, moral,
-  // espiões, herdeiros, baile, bobo, crônica, feudos e audiências) vale para todos os seus reinos e aparece no reino
+  // espiões, herdeiros, baile, bobo, crônica e audiências) vale para todos os seus reinos e aparece no reino
   // principal; o que é de um reino (castelo) recebe o reino.
   show(tab) { Reinado.go('rg', tab); },
   btn(act, label, extra, dis, cls) { return `<button class="${cls || ''}" data-act="${act}" ${extra || ''} ${dis ? 'disabled' : ''}>${label}</button>`; },
@@ -297,7 +275,7 @@ const Reign = {
     return `<div class="card rn-dilemma"><div class="sec">${COUNCIL[D.who].icon} ${dm ? `${esc(dm.name)}, ${this.seatName(D.who, dm).toLowerCase()},` : `O conselho (${COUNCIL[D.who].m.toLowerCase()})`} traz um dilema <span>sem resposta, vale a primeira opção</span></div>
       <p><b>${esc(D.t)}</b></p><div class="act-row">${D.o.map((o, i) => this.btn('rgAns', esc(o[0]), `data-i="${i}"`)).join('')}</div></div>`;
   },
-  // os complôs descobertos (do conselho, dos barões, dos herdeiros, da consorte e dos golpistas): julgados aqui
+  // os complôs descobertos (do conselho, dos governadores, dos herdeiros, da consorte e dos golpistas): julgados aqui
   plotsHtml() {
     const R = this.R(), esc = UI.esc.bind(UI), pl = R.plots.filter(p => p.found);
     const rows = pl.map(x => { const i = R.plots.indexOf(x), p = G.people[x.pid];
@@ -319,17 +297,6 @@ const Reign = {
       return `<div class="rn-aud"><small>${typeof SOC_GROUPS !== 'undefined' && SOC_GROUPS[A.g] ? SOC_GROUPS[A.g].icon + ' ' + SOC_GROUPS[A.g].name : A.g === 'heranca' ? '📜 Herança' : '⚖️ Acusação'}</small><p>${esc(A.t(p, q))}</p><div class="act-row">${A.o.map((o, i) => this.btn('rgHear', esc(o[0]), `data-k="${k}" data-i="${i}"`)).join('')}</div></div>`; }).join('');
     return `<div class="card rn-auds wide"><div class="sec">⚖️ Audiências <span>${R.aud.length ? `${R.aud.length} súdito(s)` : 'ninguém agora'}</span></div>${rows ? `<div class="rn-grid2">${rows}</div>` : '<p class="muted">Ninguém pede audiência agora. Os súditos voltam no mês que vem.</p>'}</div>`;
   },
-  fiefsHtml() {
-    const R = this.R(), esc = UI.esc.bind(UI), b = this.btn.bind(this), F = Object.entries(R.fiefs);
-    const rows = F.map(([vi, f]) => { const p = G.people[f.pid], v = World.villages[vi];
-      return `<div class="rn-row"><span><b>🏰 ${esc(v.name)} <i class="${f.rebel || f.loyal < 25 ? 'bad' : 'ok'}">${f.rebel ? 'EM REVOLTA' : 'lealdade ' + Math.round(f.loyal)}</i></b><small>${['Barão', 'Conde', 'Marquês'][f.rank || 0]} ${p ? esc(People.full(p)) : '?'} · tributo ${this.tribute(+vi)} 🪙/mês</small></span>
-        <span class="act-row">${f.rebel ? b('rgNego', 'Negociar 300', `data-v="${vi}"`) + b('rgCrush', 'Esmagar (10 soldados)', `data-v="${vi}"`) : b('rgHonor', '🎖️ Honrarias 100', `data-v="${vi}"`) + b('rgRevoke', 'Tomar de volta', `data-v="${vi}"`)}</span></div>`; }).join('');
-    const free = World.villages.map((v, vi) => ({ v, vi })).filter(x => this.fiefOk(x.vi) && !R.fiefs[x.vi]), nb = this.nobles().slice(0, 2);
-    const grant = free.length && nb.length ? free.slice(0, 4).map(x => `<div class="rn-row"><span><b>🏘️ ${esc(x.v.name)}</b><small>tributo ${this.tribute(x.vi)} 🪙/mês</small></span><span class="act-row">${nb.map(p => b('rgFief', `a ${esc(p.name)}`, `data-v="${x.vi}" data-p="${p.id}"`)).join('')}</span></div>`).join('') : '';
-    return `<div class="card rn-fiefs"><div class="sec">🏰 Vassalos <span>${F.length} feudo(s) · ${this.levy()} soldados nas guerras</span></div>${rows || '<p class="muted">Nenhum feudo ainda.</p>'}
-      <small class="muted">A lealdade cai todo mês: honrarias, bailes e o orçamento da corte seguram os barões. Dois insatisfeitos (ou um furioso) se revoltam.</small></div>
-      ${grant ? `<div class="card rn-grant"><div class="sec">🎁 Entregar uma vila como feudo</div>${grant}</div>` : ''}`;
-  },
   heirsHtml() {
     const R = this.R(), esc = UI.esc.bind(UI), K = this.kids();
     const rows = K.map(k => { const t = R.tutors[k.id]; Ranking.stats(k);
@@ -345,7 +312,7 @@ const Reign = {
   },
   budgetHtml() {
     const R = this.R(), b = R.budget, row = (k, n, d) => `<div class="rn-bud"><span><b>${n}</b><small>${d}</small></span><span class="wc-step"><button data-act="rgBud" data-k="${k}" data-d="-1" ${b[k] <= 0 ? 'disabled' : ''}>−</button><b>${b[k]}</b><button data-act="rgBud" data-k="${k}" data-d="1" ${b[k] >= 3 ? 'disabled' : ''}>+</button></span></div>`;
-    return `<div class="card rn-budget"><div class="sec">📊 Orçamento, moeda e alfândega <span>o orçamento só sai se houver ouro</span></div><div class="rn-grid2">${row('army', '⚔️ Exército', 'treino e moral')}${row('court', '🎭 Corte', 'lealdade de vassalos e nobres')}${row('works', '🏗️ Obras', 'vilas crescem mais rápido')}${row('church', '⛪ Igreja', 'clero e fé')}</div>${this.moneyHtml()}</div>`;
+    return `<div class="card rn-budget"><div class="sec">📊 Orçamento, moeda e alfândega <span>o orçamento só sai se houver ouro</span></div><div class="rn-grid2">${row('army', '⚔️ Exército', 'treino e moral')}${row('court', '🎭 Corte', 'lealdade das vilas e dos nobres')}${row('works', '🏗️ Obras', 'vilas crescem mais rápido')}${row('church', '⛪ Igreja', 'clero e fé')}</div>${this.moneyHtml()}</div>`;
   },
   // a moeda e a alfândega (dentro do quadro do orçamento)
   moneyHtml() {
@@ -359,7 +326,7 @@ const Reign = {
       <small class="muted">Treino deixa os soldados mais fortes; moral baixa faz parte da tropa fugir e, abaixo de 25, soldados desertam.</small></div>`;
   },
   // o baile e o bobo entram na grade das festas e cerimônias da Corte (uma linha cada)
-  ballHtml() { return `<div class="rn-it"><span class="rn-ic">💃</span><span class="rn-t"><b>Baile real</b><small>Nobreza, vassalos, conselho e grandes casas mais leais; o povo festeja (+4) · ${this.BALL_COST} 🪙 · a cada 3 meses</small></span>${this.btn('rgBall', 'Dar um baile', '', false, 'primary')}</div>`; },
+  ballHtml() { return `<div class="rn-it"><span class="rn-ic">💃</span><span class="rn-t"><b>Baile real</b><small>Nobreza, vilas, conselho e grandes casas mais leais; o povo festeja (+4) · ${this.BALL_COST} 🪙 · a cada 3 meses</small></span>${this.btn('rgBall', 'Dar um baile', '', false, 'primary')}</div>`; },
   jesterHtml() { const R = this.R(); return `<div class="rn-it ${R.court.jester ? 'on' : ''}"><span class="rn-ic">🃏</span><span class="rn-t"><b>Bobo da corte</b><small>O povo ri (+felicidade) e ele ouve tudo nos corredores (descobre complôs) · 15 🪙/mês</small></span><button class="${R.court.jester ? '' : 'primary'}" data-act="rgJester">${R.court.jester ? '✔ Contratado' : 'Contratar'}</button></div>`; },
   castleHtml(ci) {
     const lv = this.castleLv(ci), nx = CASTLE_LV[lv + 1];
@@ -386,7 +353,7 @@ const Reign = {
     if (pa && !pb) { const t = Reign.treaty(a, b, 'nonagg'); if (t) Reign.breakTreaty(b, 'nonagg'); }
     return dw0(a, b, why);
   };
-  // exército: vassalos mandam soldados; treino e moral no campo
+  // exército: as vilas leais e os reinos vassalos mandam soldados; treino e moral no campo
   const ar0 = War.armyOf.bind(War);
   War.armyOf = function (ci, cfg) {
     const a = ar0(ci, cfg);
@@ -428,11 +395,6 @@ const Reign = {
       case 'rgTab': Reign.show(d.t); return;
       case 'rgAns': Reign.answer(+d.i); break;
       case 'rgHear': Reign.hear(+d.k, +d.i); break;
-      case 'rgFief': Reign.grantFief(+d.v, +d.p); break;
-      case 'rgHonor': Reign.honor(+d.v); break;
-      case 'rgRevoke': Reign.revoke(+d.v); break;
-      case 'rgNego': { const f = R.fiefs[d.v]; if (c.treasury < 300) { UI.msg('Negociar custa 300 🪙.', 'bad'); break; } c.treasury -= 300; f.rebel = false; f.rebelMonths = 0; f.loyal = 50; UI.msg('🤝 O barão aceitou o acordo e voltou a pagar tributo.', 'gold'); break; }
-      case 'rgCrush': { if (c.garrison < 10) { UI.msg('Você precisa de 10 soldados na guarnição.', 'bad'); break; } c.garrison -= 4; Reign.revoke(+d.v); Court.addFame(2); Reign.rep('nobreza', -4); UI.msg('⚔️ A revolta foi esmagada: o feudo voltou à coroa.', 'gold'); break; }
       case 'rgSpy': Reign.plantSpy(+d.c); break;
       case 'rgMis': Reign.mission(+d.c, d.k); break;
       case 'rgPlot': Reign.resolvePlot(+d.i, d.h); break;

@@ -10,7 +10,7 @@ const RX = {
   SPEC: {
     reino: { cols: [['.rn-stats', '.rn-tax', '.rn-abd'], ['.rn-alerts', 'REST']], tpl: '1.1fr 1fr' },
     tesouro: { cols: [['.rn-fin'], ['REST'], ['.rn-store', '.rn-budget']], tpl: '1fr 1fr 1fr' },
-    vassalos: { cols: [['.rn-auds'], ['.rn-fiefs', '.rn-grant'], ['.rn-knights', 'REST']], tpl: '1.15fr 1fr 0.9fr', fill: ['.rn-fiefs'] },
+    vassalos: { cols: [['.rn-auds'], ['.rn-vils'], ['.rn-knights', 'REST']], tpl: '1fr 1.25fr 0.85fr', fill: ['.rn-vils'] },
     diplo: { cols: [['.rn-dips', 'REST']], tpl: '1fr', fill: ['.rn-dips'] },
     exercito: { cols: [['.rn-gar', '.rn-troop', '.rn-guards'], ['.rx-power', 'REST']], tpl: '1fr 1.15fr', fill: ['.rn-guards'] },
     obras: { cols: [['.rn-inv', '.rn-works', 'REST']], tpl: '1fr', fill: ['.rn-works'] },

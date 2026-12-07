@@ -38,7 +38,7 @@ Object.assign(Gate, {
   pay(s, n) {
     if (n <= 0) return;
     const d = this.data(s);
-    if (this.canConfig(s)) { P.gold += n; d.earned = (d.earned || 0) + n; return; }
+    if (this.canConfig(s)) { if (!Gov.toFund(this.homeVillage(s), n)) P.gold += n; d.earned = (d.earned || 0) + n; return; } // governador: caixa da vila
     const vi = this.homeVillage(s);
     if (vi >= 0 && typeof Money !== 'undefined') Money.toVillage(vi, n);
     else { const ci = this.realm(s); if (ci >= 0) G.civs[ci].treasury += n; }

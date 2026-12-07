@@ -13,9 +13,9 @@ module.exports = async () => {
       try {
         const side = 1, enemy = 2; Game.becomeRuler(side, 'teste'); UI.close(); G.civs[side].garrison = 30; G.civs[side].treasury = 8000; G.civs[enemy].treasury = 3000;
         // 1. o governador melhora a defesa
-        const myV = VillageAssault.mineTargets(side)[0]; myV.v.lord = 'player';
+        const myV = VillageAssault.mineTargets(side)[0]; myV.v.lord = 'player'; NpcWorks.state(myV.vi).fund = 5000; // a defesa sai do caixa da vila
         const g0 = VillageDef.gateMax(myV.vi); UI.act('vdef', { v: myV.vi, k: 'walls' }); ok(VillageDef.D(myV.v).walls === 1 && VillageDef.gateMax(myV.vi) > g0, 'o governador não melhorou a muralha');
-        ok(/Defesa da vila/.test(Reinado.village(myV.vi)), 'a página da vila não mostra a defesa');
+        UI.sel.rnVTab = 'mil'; ok(/Defesa da vila/.test(Reinado.village(myV.vi)), 'a aba Militar da vila não mostra a defesa');
         const other = VillageAssault.targets(side, enemy)[0]; const w0 = VillageDef.D(other.v).walls + VillageDef.D(other.v).towers + VillageDef.D(other.v).militia;
         ok(!VillageDef.upgrade(other.vi, 'walls'), 'quem não é governador mudou a defesa de outra vila');
         Era.S().start = G.day - 700; Math.random = () => 0; VillageDef.npcTick(); Math.random = r0; Era.S().start = G.day; // (as defesas da IA acompanham as eras)

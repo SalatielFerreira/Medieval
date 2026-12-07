@@ -2472,9 +2472,6 @@ const UI = {
       case 'kres': Game.kRes(+d.c, d.k, +d.n); break;
       case 'invest': Game.invest(+d.c, d.k); break;
       case 'kborder': Borders.expand(+d.c); break;
-      case 'vannex': { const vi = +d.v, ci = Borders.annexTarget(vi); if (ci < 0) break;
-        Dialog.confirm({ icon: '👑', title: 'Anexar ao reino', text: `${World.villages[vi].name} deixa de ser livre e passa a fazer parte do ${CIV_DEFS[ci].name}, levando a terra selvagem em volta (raio de 17 blocos). Você continua governador da vila.`, ok: 'Anexar' }, () => { Borders.annex(vi); this.refresh(); });
-        return; }
       case 'krecruit': Game.kRecruit(+d.c, +d.n || 1); break;
       case 'kescort': Game.kEscort(+d.c); break;
       case 'kfest': Game.kFestival(+d.c); break;

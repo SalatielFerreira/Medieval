@@ -20,7 +20,7 @@ module.exports = async () => {
       P.x = (pick.x + 2.5) * TILE; P.y = (pick.y + 2.5) * TILE;
       Urban.start('c:vgate'); G.mouse.wx = (pick.x + 0.5) * TILE; G.mouse.wy = (pick.y + 0.5) * TILE; Urban.click(); Urban.stop();
       const g = World.blocker(World.idx(pick.x, pick.y)); if (!g || g.type !== 'vgate') return { err: 'portão não instalado' };
-      const g0 = P.gold; Gate.caravanPass({ id: 1, from: (v.civ + 1) % 7, to: v.civ, path: [], pos: 0 }, g); const toll = P.gold - g0;
+      const g0 = P.gold, f0 = NpcWorks.fundOf(pick.vi); Gate.caravanPass({ id: 1, from: (v.civ + 1) % 7, to: v.civ, path: [], pos: 0 }, g); const toll = P.gold - g0 + NpcWorks.fundOf(pick.vi) - f0; // governador: o pedágio vai para o caixa da vila
       const foe = (v.civ + 1) % 7; Diplo.declareWar(foe, v.civ, 'teste'); v.raid = { by: foe, until: G.day + 9 };
       P.x = v.x * TILE; P.y = v.y * TILE; G.groups = {}; Game.ambient();
       const ring = e => Math.max(Math.abs(e.x / TILE - v.x), Math.abs(e.y / TILE - v.y) * 1.25);

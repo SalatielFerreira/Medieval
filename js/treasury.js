@@ -24,10 +24,10 @@ const Treasury = {
       // o tesoureiro do conselho: +3% dos impostos por ponto de competência
       const tr = typeof Court !== 'undefined' ? Court.member(ci, 'treasurer') : null;
       if (tr) add(inc, `💰 Tesoureiro (${tr.name})`, fc.income * tr.comp * 0.03);
-      // o Reinado: feudos, reinos vassalos e, no reino principal, alfândega, orçamento, bobo e o tutor de administração
+      // o Reinado: o repasse às vilas (governo.js), reinos vassalos e, no reino principal, alfândega, orçamento, bobo e o tutor de administração
       if (typeof Reign !== 'undefined') {
         const R = Reign.R(), main = Reign.main() === c;
-        add(inc, '🏰 Tributo dos feudos', Object.entries(R.fiefs).filter(([vi, f]) => !f.rebel && World.villages[vi] && !World.villages[vi].free && World.villages[vi].civ === ci).reduce((a, [vi]) => a + Reign.tribute(+vi), 0));
+        add(exp, '🏘️ Repasse às vilas', Gov.shareCost(ci), true);
         add(inc, '👑 Reinos vassalos', G.civs.filter(v => v.ruler !== 'player' && v.overlord === ci).reduce((a, v) => a + Math.round(v.treasury * 0.1), 0));
         if (main) {
           if (R.customs) add(inc, '🛃 Alfândega', Reign.customsIncome());
@@ -45,7 +45,7 @@ const Treasury = {
       }
       // leis (valem em todos os seus reinos)
       if (typeof Laws !== 'undefined') for (const k of Laws.L().active) if (LAWS[k] && LAWS[k].income) signed(`⚖️ Lei: ${LAWS[k].name}`, c.pop * LAWS[k].income);
-      // aluguel das obras das vilas do reino (o que o governador-herói recebe vai para o bolso dele, não para cá)
+      // aluguel das obras das vilas do reino (o da vila que o herói governa vai para o caixa dela, não para cá)
       if (typeof VillageWorks !== 'undefined') add(inc, '🏘️ Aluguel das obras das vilas', World.villages.reduce((a, v, vi) => v && v.civ === ci && v.lord !== 'player' ? a + VillageWorks.of(vi).reduce((s, x) => s + ((VWORKS[x.type] || {}).rent || 0), 0) : a, 0));
       // o imposto da colheita, no outono
       if (typeof HARVEST_TAX !== 'undefined' && Season.idx(next) === 2) add(inc, '🍂 Imposto da colheita', World.villages.filter(v => v && !v.free && v.civ === ci && !v.ruin).length * HARVEST_TAX);

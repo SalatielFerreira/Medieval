@@ -7721,3 +7721,32 @@ body:not(.small) .ldi.inv3 .pd-col { gap: 5px !important; }
 :is(.lg-box, .pd-slot, .tile, .stile).on:has(.ii-legend):is(*, #lg#lg#lg) { border-color: #fff0b0 !important; box-shadow: 0 0 0 2px rgba(255, 236, 160, .85), 0 0 18px rgba(255, 214, 90, .6), inset 0 0 12px rgba(255, 206, 80, .2) !important; }
 .av-t.bast { color: #ffd9a0 !important; background: rgba(224, 160, 80, .16) !important; border-color: rgba(224, 160, 80, .45) !important; }
 .pf3-nick { display: block; margin: 2px 0 4px; font-size: 12px; color: #d8c08a; font-style: italic; } .pf3-nick b { font-family: "Cinzel", Georgia, serif; font-style: normal; color: #ffe39a; }
+
+/* governo das vilas (governo.js): lealdade, caixa e a aba Vilas do reino */
+.gv-bar { display: block; height: 6px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; margin: 3px 0 2px; }
+.gv-bar > i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #6fbf5a, #9be07a); }
+.gv-bar.warn > i { background: linear-gradient(90deg, #d8a23a, #f0c860); }
+.gv-bar.bad > i { background: linear-gradient(90deg, #b8402e, #e06a4e); }
+.gv-row > span:first-child { min-width: 0; flex: 1; }
+.gv-row.bad { box-shadow: inset 3px 0 0 #e06a4e; }
+.gv-row .act-row button, .gv-share .act-row button { padding: 3px 7px; font-size: 11.5px; }
+.gv-pick { margin: -2px 0 6px 14px; padding-left: 8px; border-left: 2px solid rgba(240,200,96,.35); }
+.gv-sal { flex-wrap: wrap; }
+.gv-sal button { flex: 1 1 0; white-space: nowrap; }
+.gv-why > div, .gv-last > div { font-size: 12px; }
+.gv-realms .rn-row small, .gv-row small { white-space: normal; }
+/* a vila em duas abas (Infraestrutura e Militar): a faixa das abas ocupa uma linha a mais; cada coluna rola por dentro */
+body:not(.small) .kpage.kd2:has(> .vj) { display: flex !important; flex-direction: column; gap: 8px; }
+body:not(.small) .kpage.kd2:has(> .vj) > :not(.vj) { flex: none; margin-bottom: 0 !important; }
+body:not(.small) .kpage.kd2 > .vj { flex: 1 1 0; height: auto; min-height: 0; }
+.vj-col > .card.vj-fill { flex: 1 1 0; min-height: 70px; max-height: none !important; overflow-y: auto; scrollbar-width: thin; }
+.vj-col > .card.vj-fill > .sec { position: sticky; top: -7px; z-index: 2; background: inherit; }
+.vj .gv-fund .dt-desc, .vj .gv-side .dt-desc { font-size: 11px; line-height: 1.3; margin: 2px 0 4px; }
+.vj .gv-fund .act-row button, .vj .gv-side button, .vj .gv-realm button { padding: 3px 8px !important; font-size: 11.5px !important; min-height: 0 !important; }
+.vj .gv-why > div, .vj .gv-last > div, .vj .gv-realm .kv > div { padding: 2px 6px !important; }
+.vj .gv-realm small.muted, .vj .gv-realm p { font-size: 11px; }
+.rn-vils .gv-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.rn-vils .gv-row > span:first-child { display: block; }
+.rn-vils .gv-row > span:first-child b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rn-vils .gv-row > .act-row { justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+.rn-vils .gv-share { align-items: center; }

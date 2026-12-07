@@ -93,7 +93,7 @@ const VillageWorks = {
         }
       }
       v.prosper = Math.min(typeof PROSPER_MAX !== 'undefined' ? PROSPER_MAX : 140, (v.prosper || 0) + pm);
-      if (chief) { P.gold += rent; mine += rent; }
+      if (chief && Gov.toFund(vi, rent, 'rent')) { /* o aluguel vai para o caixa da vila que você governa */ }
       else if (c) { c.treasury += rent; if (king) mine += rent; }
       if (attract && Math.random() < Math.min(0.6, attract) && People.residents(vi).length < Families.vcap(v)) {
         // durante o jogo, a mudança da família é um pedaço próprio do mês (procurar quem se muda é pesado)

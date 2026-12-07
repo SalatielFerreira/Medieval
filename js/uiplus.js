@@ -26,7 +26,7 @@ const UIP = {
       if (R.dilemma) add('📜', 'O conselho real espera a sua decisão sobre um dilema.', () => UIP.goPage('x:reign', 'council'), 2, 'até o fim do mês');
       if (R.aud.length) add('⚖️', `${R.aud.length} súdito(s) pedem audiência.`, () => UIP.goPage('x:reign', 'aud'), 1, 'este mês');
       for (const p of R.plots.filter(x => x.found)) add('🗡️', `Complô descoberto: ${G.people[p.pid] ? G.people[p.pid].name : '?'} ${Reign.PLOT_TXT[p.kind]}.`, () => UIP.goPage('x:reign', 'spy'), 3);
-      for (const [vi, f] of Object.entries(R.fiefs)) { if (f.rebel) add('🏴', `Revolta do barão de ${World.villages[vi].name}: negocie ou esmague (${3 - (f.rebelMonths || 0)} mês(es)).`, () => UIP.goPage('x:reign', 'fiefs'), 3); else if (f.loyal < 25) add('🏰', `O barão de ${World.villages[vi].name} está insatisfeito (lealdade ${Math.round(f.loyal)}).`, () => UIP.goPage('x:reign', 'fiefs'), 2); }
+      for (const c of Reign.realms()) for (const x of Gov.villagesOf(c.id)) { const r = Gov.rec(x.vi); if (x.v.lord !== 'player' && r.unrest) add('🏴', `${x.v.name} ameaça deixar o reino (lealdade ${Math.round(Gov.loyal(x.vi))}, ${r.unrest}/${GOV_UNREST} meses): negocie ou esmague.`, () => UIP.goPage('x:reign', 'fiefs'), 3); }
       if (typeof Laws !== 'undefined' && Laws.L().cases.length) add('⚖️', `${Laws.L().cases.length} caso(s) esperando julgamento no tribunal.`, () => UIP.goPage('x:reign', 'law'), Laws.L().cases.some(c => G.day - c.day >= 2) ? 2 : 1, 'até 3 meses');
       if (R.army.morale < 30) add('🏃', `A moral da tropa está baixa (${Math.round(R.army.morale)}): soldados podem desertar.`, () => UIP.goPage('x:reign', 'army'), 2);
     }
@@ -262,7 +262,7 @@ const UIP = {
   const rs0 = MapView.renderSide.bind(MapView);
   MapView.renderSide = function () {
     rs0(); if (!this.side) return;
-    const L = UIP.layers(), names = { biz: '💼 Negócios', fav: '⭐ Favoritos', war: '⚔️ Guerras', faith: '⛪ Religiões', fair: '🎪 Feiras e leilões', fief: '🏰 Feudos', bank: '🏦 Bancos', elec: '🗳️ Eleições', crisis: '🚨 Crises', barb: '🏴 Bárbaros' };
+    const L = UIP.layers(), names = { biz: '💼 Negócios', fav: '⭐ Favoritos', war: '⚔️ Guerras', faith: '⛪ Religiões', fair: '🎪 Feiras e leilões', fief: '🏴 Vilas insatisfeitas', bank: '🏦 Bancos', elec: '🗳️ Eleições', crisis: '🚨 Crises', barb: '🏴 Bárbaros' };
     this.side.insertAdjacentHTML('afterbegin', `<div class="mv-sec mp-sec"><h4>🧭 Camadas</h4><div class="mv-layers">${Object.keys(names).map(k => `<button class="${L[k] ? 'on' : ''}" data-layer="${k}">${names[k]}</button>`).join('')}</div></div>`);
     if (!this.side.dataset.lay) { this.side.dataset.lay = '1'; this.side.addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if (!b) return; e.stopPropagation(); const L2 = UIP.layers(); L2[b.dataset.layer] = !L2[b.dataset.layer]; try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(G.settings)); } catch (er) { /* só nesta sessão */ } MapView.renderSide(); MapView.draw(); }, true); }
   };
@@ -286,7 +286,7 @@ const UIP = {
     if (L.elec && typeof Society !== 'undefined') World.villages.forEach((v, vi) => { const E = (Society.S().elect || {})[vi]; if (!E || !v) return; if (E.tie) mark(v.x - 3, v.y - 3, '⚖️', 'empate: você decide', 16); else if (E.next - G.day <= 1 || E.me) mark(v.x - 3, v.y - 3, '🗳️', z >= 3 ? `eleição ${Calendar.short(E.next)}` : '', 13); });
     if (L.crisis && typeof Bank !== 'undefined') World.capitals.forEach((cp, ci) => { const c = G.civs[ci]; if (!c || !cp) return; if (c.anarchy) mark(cp.x, cp.y - 6, '💥', 'anarquia', 18); else if (Bank.K(ci).crisis) mark(cp.x, cp.y - 6, '🚨', `crise ${Bank.K(ci).crisis}/${BANK_CRISIS}`, 16); });
     if (L.barb && typeof Bank !== 'undefined') for (const c of Bank.B().camps) mark(c.x + 1.5, c.y + 1.5, '🏴', z >= 3 ? 'bárbaros' : '', 14);
-    if (L.fief && typeof Reign !== 'undefined') for (const [vi, f] of Object.entries(Reign.R().fiefs)) { const v = World.villages[vi], p = G.people[f.pid]; if (v) mark(v.x + 2.5, v.y - 2.5, f.rebel ? '🏴' : '🏰', p ? `${['Barão', 'Conde', 'Marquês'][f.rank || 0]} ${p.name}` : '', 13); }
+    if (L.fief && typeof Gov !== 'undefined') World.villages.forEach((v, vi) => { if (!Gov.mineKing(v) || v.lord === 'player') return; const n = Math.round(Gov.loyal(vi)); if (n < 40 || Gov.rec(vi).unrest) mark(v.x + 2.5, v.y - 2.5, Gov.rec(vi).unrest ? '🏴' : '⚠️', z >= 2.5 ? `lealdade ${n}` : '', 13); });
     g.restore();
   };
   // ações

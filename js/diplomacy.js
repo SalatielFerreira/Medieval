@@ -174,7 +174,7 @@ const Diplo = {
 
 // ====================================================================== fronteiras do reino
 // O reino ganha terra selvagem (que não é de reino nenhum) de dois jeitos: expandindo as fronteiras
-// (Obras, pago pelo tesouro: a borda avança 5 blocos) ou anexando uma vila livre sua que fique perto.
+// (Obras, pago pelo tesouro: a borda avança 5 blocos) ou quando uma vila livre sua jura lealdade a ele (governo.js).
 // Cada ganho fica anotado em G.claims e é refeito na mesma ordem ao carregar o jogo.
 const BORDER_MAX = 8;
 const Borders = {
@@ -265,7 +265,7 @@ const Borders = {
     Towns.syncOwners();
     const n = this.claim(ci, v.x, v.y, 17);
     UI.banner(`👑 ${v.name} agora é do ${CIV_DEFS[ci].name}!`);
-    UI.msg(`${v.name} entrou no reino com ${n} blocos de terra em volta. Você continua governador da vila.`, 'gold');
+    UI.msg(`${v.name} entrou no reino com ${n} blocos de terra em volta.`, 'gold');
     Diplo.chronicle(`👑 ${v.name} foi anexada ao ${CIV_DEFS[ci].name}.`);
   },
 };

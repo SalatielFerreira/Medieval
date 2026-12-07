@@ -1697,7 +1697,6 @@ const Game = {
     if (G.mainRealm === ci) { const o = G.civs.find(x => x.ruler === 'player'); G.mainRealm = o ? o.id : null; }
     if (typeof Reign !== 'undefined' && G.urban && G.urban.reign) {
       const R = Reign.R();
-      for (const vi of Object.keys(R.fiefs)) { const v = World.villages[vi]; if (!v || v.civ === ci) { const p = G.people[R.fiefs[vi].pid]; if (p) p.baron = undefined; delete R.fiefs[vi]; } }
       if (R.dilemma && R.dilemma.ci === ci) R.dilemma = null;
       R.treaties = R.treaties.filter(t => t.a !== ci);
       // os complôs daquele reino (do conselho dele e os outros) acabam com ele

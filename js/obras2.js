@@ -93,7 +93,7 @@ const Oil = {
     }
     return [...t.content.childNodes].map(n => n.outerHTML || n.textContent || '').join('');
   };
-  for (const [tab, sels] of [['vassalos', '.rn-fiefs, .rn-auds, .rn-knights, .rn-grant'], ['corte', '.rn-heirs, .rn-chron']]) {
+  for (const [tab, sels] of [['vassalos', '.rn-vils, .rn-auds, .rn-knights'], ['corte', '.rn-heirs, .rn-chron']]) {
     const f0 = Reinado.T[tab].bind(Reinado.T);
     Reinado.T[tab] = function (...a) { const h = f0(...a); if (document.body.classList.contains('small')) return h; try { return scrollify(h, sels); } catch (e) { console.error(e); return h; } };
   }

@@ -67,13 +67,13 @@ module.exports = async () => {
       ok(Court.levelIn(B) < 0, 'declarar guerra ao reino que deu o título não tirou o título');
       Diplo.makePeace(A, B, 'teste');
 
-      // 5. feudos só de vilas do seu reino
-      const vA = vOf(A), vB = vOf(B), vFree = World.villages.findIndex(v => v && v.free);
-      ok(Reign.fiefOk(vA) && !Reign.fiefOk(vB), 'feudo aceito fora do reino (ou recusado dentro dele)');
-      if (vFree >= 0) ok(!Reign.fiefOk(vFree), 'vila livre aceita como feudo');
-      const fv = Reign.freeVillage(); ok(fv < 0 || World.villages[fv].civ === A, 'a vila oferecida como feudo não é do reino');
+      // 5. o rei só nomeia governador nas vilas do reino dele
+      const vA = World.villages.findIndex((v, vi) => v && v.civ === A && !v.free && !v.ruin && !(Capital.isCap && Capital.isCap(vi))), vB = vOf(B), vFree = World.villages.findIndex(v => v && v.free);
+      ok(Gov.canAppoint(vA) && !Gov.canAppoint(vB), 'nomeação aceita fora do reino (ou recusada dentro dele)');
+      if (vFree >= 0) ok(!Gov.canAppoint(vFree), 'nomeou governador numa vila livre');
+      const fv = Reign.freeVillage(); ok(fv < 0 || World.villages[fv].civ === A, 'a vila oferecida na audiência não é do reino');
       const nb = People.create({ age: 40, rank: 'knight', civ: B, home: { type: 'castle', civ: B } });
-      Reign.grantFief(vB, nb.id); ok(!Reign.R().fiefs[vB], 'entregou como feudo uma vila de outro reino');
+      Gov.appoint(vB, nb.id); ok(World.villages[vB].chief !== nb.id, 'nomeou governador numa vila de outro reino');
 
       // 6. fundar vila: em reino alheio não; no seu reino a vila nasce do reino
       const spot = ci => { for (let y = 10; y < WORLD_H - 10; y += 2) for (let x = 10; x < WORLD_W - 10; x += 2) if (World.terr[World.idx(x, y)] === ci && Families.siteOk(x, y) === true) return { x, y }; return null; };

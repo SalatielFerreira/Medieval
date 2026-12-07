@@ -54,8 +54,9 @@ const OnePage = {
   UI.act = function (a, d) { if (a === 'oppg') { const P = this.sel.opPg || (this.sel.opPg = {}); P[d.k] = (P[d.k] || 0) + +d.d; this.refresh(); return; } return a0(a, d); };
 }
 
-// a vila que você governa numa página: três colunas (prosperidade e economia · crescer, eleição e governo · defesa,
-// lojas e guardas); a era vira uma linha no quadro da prosperidade e as explicações longas viram dica
+// a vila que você governa numa página por aba, em três colunas: 🏗️ Infraestrutura (caixa e prosperidade · economia e
+// eleição · obras, lojas e como crescer) e ⚔️ Militar (o reino e a lealdade · mudar de lado · defesa e guardas); a era
+// vira uma linha no quadro da prosperidade e as explicações longas viram dica
 {
   const vg0 = Reinado.village.bind(Reinado);
   Reinado.village = function (vi) {
@@ -64,16 +65,18 @@ const OnePage = {
     try {
       const t = document.createElement('template'); t.innerHTML = html;
       const take = cls => { const e = t.content.querySelector(`.card.${cls}`); if (e) e.remove(); return e; };
-      const grow = take('va-grow'), econ = take('va-econ'), shops = take('va-shops'), guards = take('rn-guards'), tips = take('va-tips'), pol = take('pol-v'), acts = take('rn-vacts'), def = take('vd-card'), era = take('era-card');
+      const grow = take('va-grow'), econ = take('va-econ'), shops = take('va-shops'), guards = take('rn-guards'), tips = take('va-tips'), pol = take('pol-v'), acts = take('rn-vacts'), def = take('vd-card'), era = take('era-card'), fund = take('gv-fund'), realm = take('gv-realm'), side = take('gv-side');
       if (era && grow && typeof Era !== 'undefined') { const nr = Era.nextRoad(); grow.insertAdjacentHTML('beforeend', `<div class="vj-era" title="${UI.esc(era.textContent.trim())}">📜 Era: vilas até o nível ${Math.min(VILLAGE_MAX, 1 + Math.floor(Era.years() / ERA_VILLAGE))} · estradas até o nível ${Era.roadMax()}${nr ? ` · próxima melhoria em ${nr} anos` : ''}</div>`); }
       for (const c of [acts, def]) { const p = c && c.querySelector(':scope > p.dt-desc'); if (p) { c.title = p.textContent.trim(); p.remove(); } }
       { const sg = shops && shops.querySelector('.va-shopgrid'); if (sg) sg.classList.add('kscroll'); } // muitas lojas rolam por dentro
-      const col = list => `<div class="vj-col">${list.filter(Boolean).map(e => e.outerHTML).join('')}</div>`;
+      // (o último quadro de cada coluna estica até a base e rola por dentro quando não cabe)
+      const col = list => { const L = list.filter(Boolean); if (L.length) L[L.length - 1].classList.add('vj-fill', 'kscroll'); return `<div class="vj-col">${L.map(e => e.outerHTML).join('')}</div>`; };
       const rest = [...t.content.childNodes].map(n => n.outerHTML || n.textContent || '').join('');
       // sem guardas, o quadro deles vira uma linha dentro da defesa
       const noGuard = guards && !guards.querySelector('.crow, .rn-row, button');
       if (noGuard && def) { def.insertAdjacentHTML('beforeend', `<div class="vj-era">🛡️ ${UI.esc(guards.querySelector('.sec') ? guards.querySelector('.sec').textContent.trim() : 'Guardas')} · converse com um capanga e escolha "Mandar fazer guarda"</div>`); }
-      return `${rest}<div class="vj">${col([grow, econ])}${col([tips, pol])}${col([def, acts, shops, noGuard ? null : guards])}</div>`;
+      if (realm || side) return `${rest}<div class="vj vj-mil">${col([realm])}${col([side])}${col([def, noGuard ? null : guards])}</div>`;
+      return `${rest}<div class="vj">${col([fund, grow])}${col([econ, pol])}${col([acts, shops, tips])}</div>`;
     } catch (e) { console.error(e); return html; }
   };
 }

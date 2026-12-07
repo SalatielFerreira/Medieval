@@ -4,7 +4,7 @@
 // fraco a cada vila perdida (o portão aguenta menos).
 //  • 🛡️ A defesa da vila é do governador: a muralha (paliçada de madeira → paliçada reforçada → muralha de pedra →
 //    muralha alta), as torres (arqueiros) e a milícia (moradores armados). Você, governador, melhora na página da vila
-//    (Reinado → a vila); os governadores da IA melhoram sozinhos, conforme a vila prospera. As muralhas e os portões que
+//    (Reinado → a vila → Militar), com o caixa da vila; os governadores da IA melhoram sozinhos, conforme a vila prospera. As muralhas e os portões que
 //    o governador ergue na vila (Construir) também deixam o portão mais forte.
 //  • ⚔️ No Conselho de Guerra: "Conquistar uma vila" (as vilas do inimigo, com a defesa de cada uma). Na batalha, arrombe
 //    o portão e derrube quem comanda a vila (o governador ou o capitão da milícia).
@@ -26,16 +26,16 @@ const VillageDef = {
     const v = World.villages[vi], d = VDEF[k]; if (!v || !d) return false;
     if (!this.mine(vi)) { UI.msg('Só o governador decide a defesa da vila.', 'bad'); return false; }
     const D = this.D(v); if (D[k] >= d.max) return false;
-    const cost = d.cost[D[k] + 1]; if (P.gold < cost) { UI.msg(`Custa ${cost.toLocaleString('pt-BR')} 🪙.`, 'bad'); return false; }
-    P.gold -= cost; D[k]++; Sound.play('coin');
+    const cost = d.cost[D[k] + 1]; if (NpcWorks.fundOf(vi) < cost) { UI.msg(`Custa ${cost.toLocaleString('pt-BR')} 🪙 do caixa da vila (tem ${NpcWorks.fundOf(vi).toLocaleString('pt-BR')}).`, 'bad'); return false; }
+    NpcWorks.addFund(vi, -cost); Gov.spent(vi, '🛡️ Defesa', cost); D[k]++; Sound.play('coin');
     UI.msg(`${d.icon} ${v.name}: ${d.lv[D[k]]}.`, 'gold');
     return true;
   },
   card(vi) {
     const v = World.villages[vi], D = this.D(v), esc = UI.esc.bind(UI);
     return `<div class="card vd-card"><div class="sec">🛡️ Defesa da vila <span>portão ${this.gateMax(vi).toLocaleString('pt-BR')} · ${this.militia(vi) + this.soldiers(vi)} defensores</span></div>
-      <p class="dt-desc">Se um reino atacar ${esc(v.name)}, é isto que segura o portão. As muralhas e portões que você ergue na vila (Construir) também reforçam o portão.</p>
-      ${Object.entries(VDEF).map(([k, d]) => { const n = D[k], next = n < d.max ? d.cost[n + 1] : 0; return `<div class="vd-row"><span>${d.icon}</span><span><b>${d.name}: ${d.lv[n]}</b><i class="vd-pips">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</i></span>${n < d.max ? `<button data-act="vdef" data-v="${vi}" data-k="${k}" ${P.gold >= next ? '' : 'disabled'}>${d.lv[n + 1]} — ${next.toLocaleString('pt-BR')} 🪙</button>` : '<b class="ok">✓ máximo</b>'}</div>`; }).join('')}</div>`;
+      <p class="dt-desc">Se um reino atacar ${esc(v.name)}, é isto que segura o portão. As melhorias saem do caixa da vila; as muralhas e portões que você ergue na vila (Construir) também reforçam o portão.</p>
+      ${Object.entries(VDEF).map(([k, d]) => { const n = D[k], next = n < d.max ? d.cost[n + 1] : 0; return `<div class="vd-row"><span>${d.icon}</span><span><b>${d.name}: ${d.lv[n]}</b><i class="vd-pips">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</i></span>${n < d.max ? `<button data-act="vdef" data-v="${vi}" data-k="${k}" ${NpcWorks.fundOf(vi) >= next ? '' : 'disabled'} title="Pago com o caixa da vila">${d.lv[n + 1]} — ${next.toLocaleString('pt-BR')} 🪙</button>` : '<b class="ok">✓ máximo</b>'}</div>`; }).join('')}</div>`;
   },
   // os governadores da IA melhoram a defesa conforme a vila prospera
   npcTick() {
@@ -199,7 +199,7 @@ const VillageAssault = {
   };
   // a defesa na página da vila (governador)
   const vg0 = Reinado.village.bind(Reinado);
-  Reinado.village = function (vi) { return vg0(vi) + VillageDef.card(vi); };
+  Reinado.village = function (vi) { return vg0(vi) + (UI.sel.rnVTab === 'mil' ? VillageDef.card(vi) : ''); }; // na aba ⚔️ Militar da vila
   const mt0 = Lifesim.monthTick.bind(Lifesim);
   Lifesim.monthTick = function () { mt0(); try { VillageDef.npcTick(); } catch (e) { console.error(e); } };
   const a0 = UI.act.bind(UI);

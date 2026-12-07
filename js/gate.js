@@ -135,7 +135,7 @@ const Gate = {
     else v.prosper = Math.min(PROSPER_MAX, v.prosper + 0.25); // comércio que passa aquece a vila
     if (d.search && Shops.keeper(s) && Math.random() < 0.15) { const f = U.rint(40, 90); got += f; line += ` Na revista, contrabando apreendido: multa de ${f} 🪙.`; }
     d.cars++;
-    if (mine && got) { P.gold += got; d.earned += got; d.month += got; }
+    if (mine && got) { if (!Gov.toFund(World.villages.indexOf(v), got)) P.gold += got; d.earned += got; d.month += got; } // governador: vai para o caixa da vila
     this.log(s, line);
   },
 

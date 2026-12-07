@@ -585,7 +585,7 @@ const Chiefdom = {
     v.lord = 'player'; v.lordFam = undefined;
     Families.refresh();
     UI.banner(`🏘️ Governador de ${v.name}!`);
-    UI.msg(`${why} Agora você é o governador da vila: recebe impostos dos moradores e pode criar, mudar e demolir estradas e imóveis dentro dela (B → Obras).`, 'gold', true);
+    UI.msg(`${why} Agora você é o governador da vila: administra o caixa dela (obras, defesa e o seu salário) e pode criar, mudar e demolir estradas e imóveis dentro dela (B → Obras).`, 'gold', true);
     Progress.diary(`🏘️ Tornou-se governador de ${v.name}.`);
     Diplo.chronicle(`🏘️ ${G.name} ${G.surname} ${P.sex === 'f' ? 'é a nova governadora' : 'é o novo governador'} de ${v.name} (${Diplo.name(v.civ)}).`, true);
     Sound.play('levelup');

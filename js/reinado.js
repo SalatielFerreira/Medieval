@@ -6,14 +6,16 @@
 //    as abas Reino, Tesouro, Leis e justiça, Conselho, Vassalos e audiências, Diplomacia, Exército, Obras, Corte e Brasão
 //    (UI.sel.rnTab). O que é da dinastia (orçamento, moeda, alfândega, dilemas, complôs, espiões, audiências, generais,
 //    moral, herdeiros, baile, bobo, crônica e os tratados) aparece no reino principal; nos outros, um aviso leva até lá.
-//  • Papel de governador: uma página com o crescimento, a economia, as lojas, a eleição, os guardas e "Deixar o governo".
+//  • Papel de governador: duas abas (UI.sel.rnVTab) — 🏗️ Infraestrutura (o caixa da vila e o salário, o crescimento, a
+//    economia, as lojas, a eleição, as obras e "Deixar o governo") e ⚔️ Militar (o reino da vila, a lealdade, mudar de
+//    lado, os guardas e a defesa, que cercovila.js põe nesta aba). O governo das vilas (lealdade, caixa, repasse) é de governo.js.
 //  • Títulos e corte: títulos (com as vantagens e a renúncia de cada um), corte e relação com os reinos, como virar
 //    governador e fundar uma vila, e a Sociedade (UI.sel.crTab, como na antiga Coroa e títulos).
 // Saíram do menu Seus reinos (k:), Suas vilas (v:), Coroa e títulos (crown), Vilas e guardas (villages), Finanças do
 // reino (x:finance), Sociedade (x:society) e Tratados (x:pacts): Reinado.route() leva cada atalho antigo ao lugar novo.
 // Cada número, quadro e ação aparece num lugar só.
 
-const RN_TABS = [['reino', '📊', 'Reino'], ['tesouro', '💰', 'Tesouro'], ['leis', '⚖️', 'Leis e justiça'], ['conselho', '🎩', 'Conselho'], ['vassalos', '🏰', 'Vassalos e audiências'],
+const RN_TABS = [['reino', '📊', 'Reino'], ['tesouro', '💰', 'Tesouro'], ['leis', '⚖️', 'Leis e justiça'], ['conselho', '🎩', 'Conselho'], ['vassalos', '🏘️', 'Vilas e audiências'],
   ['diplo', '🤝', 'Diplomacia'], ['exercito', '⚔️', 'Exército'], ['obras', '🏗️', 'Obras'], ['corte', '🎭', 'Corte'], ['brasao', '⚜️', 'Brasão']];
 // as abas antigas da página do reino (ksub) e do Reinado (rgTab) → a aba nova
 const RN_KSUB = { resumo: 'reino', coroa: 'leis', economia: 'tesouro', obras: 'obras', exercito: 'exercito', conselho: 'conselho', diplo: 'diplo', brasao: 'brasao' };
@@ -77,7 +79,7 @@ const Reinado = {
     for (const r of (G.revolts || []).filter(r => !r.done && r.civ === ci)) out.push(['🔥', `A ${Families.name(Families.get(r.fam) || { surname: '?' })} se revoltou contra a coroa.`, 'reino']);
     if (typeof Bank !== 'undefined') { const K = Bank.K(ci); if (K.crisis) out.push(['🚨', `Crise financeira (${K.crisis}/${BANK_CRISIS}): o reino pode quebrar.`, 'tesouro']); else if (!Bank.has(ci)) out.push(['🏦', 'O reino não tem banco: ninguém cobre o tesouro no vermelho.', 'tesouro']); }
     if (Diplo.warsOf(ci).length) out.push(['⚔️', `Em guerra com ${Diplo.warsOf(ci).map(w => CIV_DEFS[w.a === ci ? w.b : w.a].short).join(', ')}.`, 'diplo']);
-    for (const [vi, f] of Object.entries(R.fiefs)) { const v = World.villages[vi]; if (v && v.civ === ci && f.rebel) out.push(['🏴', `O barão de ${v.name} se revoltou.`, 'vassalos']); }
+    out.push(...Gov.alerts(ci));
     if (main) {
       if (R.dilemma) out.push(['📜', 'O conselho espera a sua decisão sobre um dilema.', 'conselho']);
       const pl = R.plots.filter(p => p.found).length; if (pl) out.push(['🗡️', `${pl} complô(s) descoberto(s) esperando julgamento.`, 'conselho']);
@@ -195,12 +197,12 @@ const Reinado = {
       const council = `<div class="card rn-council"><div class="sec">🎩 O conselho de ${CIV_DEFS[ci].short} <span>competência ⭐, lealdade (a amizade com você) e ambição${c.stolen && Court.member(ci, 'spy') ? ` · desvios descobertos: ${c.stolen} 🪙` : ''}</span></div><div class="rn-seats">${seats}</div></div>`;
       return (main ? Reign.dilemmaHtml() + Reign.plotsHtml() : '') + council + (main ? Reign.spyHtml() : Reinado.elsewhere('Os dilemas, o julgamento dos complôs e os espiões'));
     },
-    // ---- Vassalos e audiências: os feudos deste reino, as audiências e os cavaleiros
+    // ---- Vilas e audiências: as vilas do reino (governo.js), as audiências e os cavaleiros
     vassalos(ci, c, main) {
       const kc = Crown.knightCandidates(ci), esc = UI.esc.bind(UI);
       const knights = `<div class="card rn-knights"><div class="sec">🗡️ Sagrar cavaleiros <span>150 🪙 do tesouro · os mais fortes do reino</span></div>${kc.slice(0, 4).map(p => `<div class="rn-row"><span><b>${p.sex === 'm' ? '🧔' : '👩'} ${esc(People.full(p))}</b><small>${People.title(p)}, ${p.age} anos · 💪 ${p.str} · ${esc(People.homeName(p))}</small></span>
         <span class="act-row"><button data-act="cknight" data-c="${ci}" data-id="${p.id}" ${c.treasury >= 150 ? '' : 'disabled'}>🗡️ Sagrar</button></span></div>`).join('') || '<p class="muted">Ninguém forte o bastante no reino agora.</p>'}</div>`;
-      return (main ? Reign.audHtml() : '') + Reign.fiefsHtml(ci) + knights + (main ? '' : Reinado.elsewhere('As audiências'));
+      return (main ? Reign.audHtml() : '') + Gov.kingCard(ci) + knights + (main ? '' : Reinado.elsewhere('As audiências'));
     },
     // ---- Diplomacia: uma linha por reino com a relação, a guerra e a paz, a aliança e os tratados
     diplo(ci, c, main) {
@@ -279,16 +281,21 @@ const Reinado = {
   },
   // ---------------------------------------------------------------- papel de governador
   village(vi) {
-    const v = World.villages[vi], esc = UI.esc.bind(UI), res = People.residents(vi).length, f = VillageEcon.forecast(vi);
+    const v = World.villages[vi], S = UI.sel, esc = UI.esc.bind(UI), res = People.residents(vi).length, f = VillageEcon.forecast(vi);
+    const tab = S.rnVTab === 'mil' ? 'mil' : 'infra', realm = Gov.realmVillage(v), loyal = realm ? Math.round(Gov.loyal(vi)) : null;
     const chip = (ic, label, val, cls) => `<span class="rg-chip ${cls || ''}"><i>${ic}</i><small>${label}</small><b>${val}</b></span>`;
     const raid = v.raid && v.raid.until >= G.day;
-    const band = `<div class="rg-top rn-vband"><span class="rg-arms"><span class="rn-vic">🏘️</span></span><span class="rg-who"><b>${esc(v.name)}</b><small>${v.free ? 'Vila livre' : esc(CIV_DEFS[v.civ].name)} · você é o governador</small></span>
-      ${chip('⭐', 'Nível', f.lvl)}${chip('👪', 'Moradores', `${res}/${Families.vcap(v)}`)}${chip('📈', 'Crescimento', (f.per >= 0 ? '+' : '−') + Math.abs(f.per).toFixed(2), f.per < 0 ? 'bad' : '')}${chip('🪙', 'Impostos/dia', res * Court.villageTax())}${raid ? chip('🔥', 'Alerta', 'saqueada', 'bad') : ''}</div>`;
-    const annex = Borders.annexTarget(vi);
-    const acts = `<div class="card rn-vacts"><div class="sec">🏛️ O governo da vila</div><p class="dt-desc">Como governador, use Construir → Reformas e Obras para mudar, demolir e erguer imóveis, estradas e muralhas dentro da vila.</p>
-      <div class="act-row"><button class="primary" data-act="vbuild">🏗️ Construir obras na vila</button><button data-act="vping" data-v="${vi}">📍 Marcar no mapa</button>${annex >= 0 ? `<button class="primary" data-act="vannex" data-v="${vi}" title="A vila entra no seu reino com a terra em volta">👑 Anexar ao ${esc(CIV_DEFS[annex].short)}</button>` : ''}<button class="danger" data-act="nbLeaveV" data-v="${vi}">Deixar o governo</button></div></div>`;
-    const guards = UI.guardsHtml({ kind: 'village', vi }) || '';
-    return band + VillageAdmin.cards(vi) + Politics.villageCard(vi) + guards + UI.vacancyHtml(x => x === vi) + acts;
+    const band = `<div class="rg-top rn-vband"><span class="rg-arms">${realm ? Heraldry.armsSvg(v.civ, 26) : '<span class="rn-vic">🏘️</span>'}</span><span class="rg-who"><b>${esc(v.name)}</b><small>${v.free ? 'Vila livre' : esc(CIV_DEFS[v.civ].name)} · você é o governador</small></span>
+      ${chip('⭐', 'Nível', f.lvl)}${chip('👪', 'Moradores', `${res}/${Families.vcap(v)}`)}${chip('📈', 'Crescimento', (f.per >= 0 ? '+' : '−') + Math.abs(f.per).toFixed(2), f.per < 0 ? 'bad' : '')}${chip('🏦', 'Caixa', NpcWorks.fundOf(vi).toLocaleString('pt-BR'))}${realm ? chip('🤝', 'Lealdade ao reino', loyal, loyal < 25 ? 'bad' : loyal < 50 ? 'warn' : '') : ''}${raid ? chip('🔥', 'Alerta', 'saqueada', 'bad') : ''}</div>`;
+    const warn = Gov.rec(vi).unrest ? ' <span class="badge">!</span>' : '';
+    const tabs = `<div class="tabs subtabs rn-tabs">${[['infra', '🏗️', 'Infraestrutura', ''], ['mil', '⚔️', 'Militar', warn]].map(([k, ic, l, b]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="rnVTab" data-t="${k}">${ic} ${l}${b}</button>`).join('')}</div>`;
+    let body;
+    if (tab === 'infra') {
+      const acts = `<div class="card rn-vacts"><div class="sec">🏛️ Obras e o cargo</div><p class="dt-desc">Construir → Reformas e Obras muda, demole e ergue imóveis, estradas e muralhas dentro da vila. O caixa da vila paga as obras; o que ele não cobre sai dos seus materiais.</p>
+        <div class="act-row"><button class="primary" data-act="vbuild">🏗️ Construir obras na vila</button><button data-act="vping" data-v="${vi}">📍 Marcar no mapa</button><button class="danger" data-act="nbLeaveV" data-v="${vi}">Deixar o governo</button></div></div>`;
+      body = Gov.fundCard(vi) + VillageAdmin.cards(vi) + Politics.villageCard(vi) + UI.vacancyHtml(x => x === vi) + acts;
+    } else body = Gov.realmCard(vi) + Gov.sideCard(vi) + (UI.guardsHtml({ kind: 'village', vi }) || `<div class="card rn-guards"><div class="sec">🛡️ Guardas na vila</div><p class="muted">Converse com um capanga e escolha “Mandar fazer guarda”.</p></div>`);
+    return band + tabs + body;
   },
   // ---------------------------------------------------------------- Títulos e corte (o visual da antiga Coroa e títulos)
   titles() {
@@ -326,12 +333,13 @@ const Reinado = {
     if (nv !== 'x:reign') return fr0(nav, pkey);
     const role = Reinado.role();
     if (role === 't') { const r = fr0('crown', 'rn/t/' + (this.sel.crTab || 'titulos')); try { Portfolio.paginate(); } catch (e) { console.error(e); } return r; }
-    return fr0('x:reign', 'rn/' + role + '/' + (role.startsWith('k:') ? this.sel.rnTab : ''));
+    return fr0('x:reign', 'rn/' + role + '/' + (role.startsWith('k:') ? this.sel.rnTab : role.startsWith('v:') ? (this.sel.rnVTab || 'infra') : ''));
   };
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'rnRole') { this.sel.rnRole = d.k; this.sel.cseat = null; Reinado.refresh(); return; }
     if (a === 'rnTab') { this.sel.rnTab = d.t; this.sel.cseat = null; Reinado.refresh(); return; }
+    if (a === 'rnVTab') { this.sel.rnVTab = d.t; Reinado.refresh(); return; }
     return a0(a, d);
   };
 }

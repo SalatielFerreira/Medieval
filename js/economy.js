@@ -247,8 +247,7 @@ const VillageAdmin = {
     const econ = `<div class="card va-econ"><div class="sec">💪 Poder econômico <span>${Math.round(VillageEcon.power(vi))} · para subir sem sorte: mais de ${Math.round((f.lvl - 1) * 0.2 * 50)}</span></div>
         <div class="kv">${parts.map(([ic, l, n]) => `<div>${ic} ${l}<b class="${n >= 0 ? 'ok' : 'bad'}">${n >= 0 ? '+' : ''}${Math.round(n)}</b></div>`).join('')}</div>
         <div class="sec va-sub">🪙 Rendas da vila <span>por mês</span></div>
-        <div class="kv"><div>Aluguéis das obras (vão para você, o governador)<b>${rent} 🪙</b></div>
-          ${typeof NpcWorks !== 'undefined' ? `<div>🏦 Caixa da vila (doações, festas, entradas)<b>${NpcWorks.fundOf(vi)} 🪙</b></div>` : ''}
+        <div class="kv"><div>Aluguéis das obras (vão para o caixa da vila)<b>${rent} 🪙</b></div>
           ${gates.map(s => { const d = Gate.peek(s) || {}; return `<div>🚪 Portão: pedágio ${d.toll || 0} 🪙 · entrada ${d.fee || 0} 🪙<b>${d.lastMonth !== undefined ? d.lastMonth : 0} 🪙 no mês passado</b></div>`; }).join('')}</div></div>`;
     const tips = `<div class="card va-tips"><div class="sec">💡 Como fazer a vila crescer</div><ul class="glog">${tipL.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
     // lojas e obras com responsável; os moradores sem emprego

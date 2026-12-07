@@ -120,8 +120,7 @@ const Capital = {
     // (na linha do título do reino, sem ocupar mais altura)
     return h.replace(/(<span class="rg-who"><b>[^<]*<\/b><small>)/, `$1<button class="link rn-caplink" data-act="capopen" data-c="${ci}" title="Mudar a capital do reino">👑 capital: ${UI.esc(cap ? cap.name : '—')}</button> · `);
   };
-  // a vila da capital fica com a coroa: não vira feudo de um vassalo
-  if (typeof Reign !== 'undefined' && Reign.fiefOk) { const fo0 = Reign.fiefOk.bind(Reign); Reign.fiefOk = function (vi, ...a) { return !Capital.isCap(vi) && fo0(vi, ...a); }; }
+  // (a vila da capital fica com a coroa: o rei não nomeia governador para ela — Gov.canAppoint, governo.js)
   UI.showCapital = function (ci) {
     const c = G.civs[ci], esc = UI.esc.bind(UI), vs = World.villages.map((v, i) => ({ v, i })).filter(x => x.v && !x.v.free && !x.v.ruin && x.v.civ === ci);
     this.open('👑 A capital do reino', `<div class="card"><p class="dt-desc">A capital cresce mais depressa e atrai a gente importante do reino (nobres, cavaleiros e mercadores ricos), mesmo que o castelo não fique lá.</p>

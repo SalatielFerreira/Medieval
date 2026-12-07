@@ -140,15 +140,7 @@ const Families = {
     this.crownTick();
     for (const r of G.revolts) if (!r.done) this.revoltDay(r);
     G.revolts = G.revolts.filter(r => !r.done || G.day - r.day < 12 * ECON_DAYS);
-    // impostos das vilas do jogador
-    const mine = World.villages.filter(v => v.lord === 'player');
-    if (mine.length) {
-      let g = 0; const held = [];
-      // vila de um reino em guerra com você não paga o governador inimigo (o imposto fica retido até a paz)
-      mine.forEach(v => { if (!v.free && Court.atOdds(v.civ)) { held.push(v.name); return; } g += People.residents(World.villages.indexOf(v)).length * Court.villageTax(); });
-      if (g) { P.gold += g; Game.note(`🏘️ Suas vilas pagaram ${g} 🪙 de impostos.`); }
-      if (held.length) Game.note(`🏘️ ${held.join(', ')} não pagou imposto: o reino está em guerra com você.`);
-    }
+    // (o governador não recebe mais imposto no bolso: o dinheiro da vila passa pelo caixa dela — governo.js)
   },
   // famílias sem ninguém vivo saem da lista (e seus empreendimentos fecham)
   retire() {
