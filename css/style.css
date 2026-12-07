@@ -7700,3 +7700,10 @@ body:not(.small) .kpage.kd2 > .rx { flex: 1 1 0; height: auto; min-height: 0; }
 body:not(.small) .snav-body:has(> .kpages > .kpage:only-child > .rx) > .kdots { display: none; }
 /* Títulos e corte: o título do quadro fica colado no alto (o espaço livre se distribui só entre o conteúdo) */
 body:not(.small) .kpg .tpair > .card:has(> .sec:first-child), body:not(.small) .kpg.kdesk[data-nav="crown"] > .court-inv:has(> .sec:first-child) { justify-content: space-between !important; }
+/* Mochila: o ícone do equipamento cabe na casa junto com o nome (antes o item equipado empurrava o nome para a borda) */
+body:not(.small) .ldi.inv3 .pd-slot { justify-content: center; gap: 3px; padding: 4px 2px !important; box-sizing: border-box; overflow: hidden; }
+body:not(.small) .ldi.inv3 .pd-ic { display: grid; place-items: center; width: 34px; height: 34px; font-size: 24px; flex: none; }
+body:not(.small) .ldi.inv3 .pd-ic .ii { width: 34px !important; height: 34px !important; }
+body:not(.small) .ldi.inv3 .pd-slot small { line-height: 1.1; flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body:not(.small) .ldi.inv3 .pd-col { gap: 5px !important; }
+@media (max-height: 600px) { body:not(.small) .ldi.inv3 .pd-slot { width: 58px !important; height: 58px !important; } body:not(.small) .ldi.inv3 .pd-col { gap: 4px !important; } }
