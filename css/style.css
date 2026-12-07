@@ -6995,9 +6995,6 @@ body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card >
 .rx-tesouro .rn-r { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px; } .rx-tesouro .rn-r > small:not(.ok) { display: none; } .rx-tesouro .rn-r > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rx-tesouro .rn-budget .rn-grid2 { grid-template-columns: 1fr 1fr; gap: 4px; } .rx-tesouro .rn-bud b { font-size: 12px; }
 .rx-tesouro .rn-fin > p { font-size: 11.5px; margin: 6px 0 0; }
-/* Títulos e corte: o título do quadro fica colado no alto, o conteúdo se distribui embaixo */
-body:not(.small) .kpg[data-nav="crown"] .card:has(> .sec) { padding-top: 46px !important; }
-body:not(.small) .kpg[data-nav="crown"] .card > .sec { position: absolute; top: 0; left: 0; right: 0; margin: 0 !important; }
 body:not(.small) .vj-col > .card { border-radius: 12px !important; border: 1px solid rgba(214, 174, 96, .24) !important; background: linear-gradient(180deg, rgba(62, 45, 26, .62), rgba(26, 19, 11, .72)) !important; }
 body:not(.small) .vj-col > .card > .sec, body:not(.small) .lj .sec { font-family: 'Cinzel', serif; color: #f0d48a !important; letter-spacing: .08em; }
 .pl-scroll { overflow-y: auto !important; scrollbar-width: thin; padding-right: 4px; }
@@ -7695,3 +7692,11 @@ body:not(.small) #panel .chest-layout .crow, body:not(.small) #panel .chest-layo
 body:not(.small) #panel .chest-layout .sec { display: flex !important; align-items: center; justify-content: flex-start !important; gap: 0; } body:not(.small) #panel .chest-layout .sec > span { margin-left: auto; font-family: var(--ui-font); font-size: 11px; letter-spacing: 0; color: #a8987a; text-transform: none; }
 body:not(.small) .tk2-por canvas { width: 168px !important; image-rendering: auto; }
 .dz-hc.you { cursor: default; background: linear-gradient(90deg, rgba(255, 210, 80, .16), rgba(255, 210, 80, .04)); border-color: rgba(255, 210, 80, .5); box-shadow: 0 0 10px rgba(255, 210, 80, .15); } .dz-hc.you b { color: #ffe39a; }
+/* Reinado emoldurado: a moldura ocupa todo o espaço que sobra abaixo das abas (em vez de uma altura fixa), e sem
+   páginas a mais a faixa das bolinhas some, para a moldura descer até a base da janela */
+body:not(.small) .kpage.kd2:has(> .rx) { display: flex !important; flex-direction: column; gap: 10px; }
+body:not(.small) .kpage.kd2:has(> .rx) > :not(.rx) { flex: none; margin-bottom: 0 !important; }
+body:not(.small) .kpage.kd2 > .rx { flex: 1 1 0; height: auto; min-height: 0; }
+body:not(.small) .snav-body:has(> .kpages > .kpage:only-child > .rx) > .kdots { display: none; }
+/* Títulos e corte: o título do quadro fica colado no alto (o espaço livre se distribui só entre o conteúdo) */
+body:not(.small) .kpg .tpair > .card:has(> .sec:first-child), body:not(.small) .kpg.kdesk[data-nav="crown"] > .court-inv:has(> .sec:first-child) { justify-content: space-between !important; }
