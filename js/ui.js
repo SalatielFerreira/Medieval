@@ -1546,14 +1546,14 @@ const UI = {
     const row = (k, n, to) => `<div class="crow"><span class="ri">${UI.ii(k)}</span><span><b>${ITEMS[k].name}</b><small>×${n} · peso ${Math.round(itemWeight(k) * n * 10) / 10}</small></span>
       <span class="act-row">${['1', '10', 'all'].map(q => `<button data-act="cmove" data-s="${sid}" data-k="${k}" data-q="${q}" data-to="${to}">${to === '1' ? '→' : '←'} ${q === 'all' ? 'Tudo' : q}</button>`).join('')}</span></div>`;
     const inv = Object.keys(P.inv).filter(k => !Object.values(P.equip).includes(k) || P.inv[k] > 1).sort((x, y) => ITEMS[x].cat.localeCompare(ITEMS[y].cat));
-    const stored = Object.keys(box).sort((x, y) => ITEMS[x].cat.localeCompare(ITEMS[y].cat));
+    const stored = Object.keys(box).sort((x, y) => ITEMS[x].name.localeCompare(ITEMS[y].name, 'pt')); // o baú em ordem alfabética
     const w = Store.weight(), cap = Store.capacity();
     const h = `<div class="chest-layout">
       <div class="card col"><div class="sec">Mochila <span class="${w > cap ? 'bad' : ''}">carga ${w} / ${cap}</span></div>
         <div class="scroll" data-scroll="cinv">${inv.length ? inv.map(k => row(k, P.inv[k], '1')).join('') : '<p class="muted">Mochila vazia.</p>'}</div></div>
       <div class="card col"><div class="sec">Baú <span>${stored.length} tipos de item</span></div>
         <div class="scroll" data-scroll="cbox">${stored.length ? stored.map(k => row(k, box[k], '0')).join('') : '<p class="muted">O baú está vazio.</p>'}</div></div></div>
-      <div class="act-row" style="margin-top:10px"><button class="primary" data-act="cstash" data-s="${sid}">📦 Guardar todos os recursos e materiais</button>
+      <div class="act-row" style="margin-top:10px"><button class="primary" data-act="cstash" data-s="${sid}">📦 Guardar todos os recursos e materiais</button><button class="primary" data-act="ctakeall" data-s="${sid}" ${stored.length ? '' : 'disabled'}>🎒 Pegar tudo do baú</button>
       <small class="muted">Itens no baú não pesam na mochila. Cada baú guarda o seu próprio conteúdo.</small></div>`;
     this.open('Baú', h, 'showChest', [sid], `${s.type === 'chest' ? 'Baú' : 'Baú da casa'} em ${s.x}, ${s.y}`);
   },
@@ -2479,6 +2479,7 @@ const UI = {
       case 'chest': this.showChest(+d.s); Sound.play('chest'); return;
       case 'cmove': Store.move(World.structs[+d.s], d.k, d.q, d.to === '1'); break;
       case 'cstash': Store.stashResources(World.structs[+d.s]); break;
+      case 'ctakeall': Store.takeAll(World.structs[+d.s]); break;
       case 'buyride': Ride.buy(d.k, +d.p); break;
       case 'hstall': Ride.leave(+d.s); break;
       case 'hfetch': Ride.fetch(+d.s); break;

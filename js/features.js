@@ -233,6 +233,11 @@ const Store = {
   stashResources(s) {
     for (const k of Object.keys(P.inv)) if (['Recursos', 'Materiais'].includes(ITEMS[k].cat)) this.move(s, k, 'all', true);
   },
+  // tudo o que está no baú vai para a mochila
+  takeAll(s) {
+    for (const k of Object.keys(this.box(s))) this.move(s, k, 'all', false);
+    if (this.over()) UI.msg('🎒 A mochila passou da carga: você anda mais devagar.', 'bad');
+  },
 };
 
 // ====================================================================== estações e clima
