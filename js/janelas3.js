@@ -48,7 +48,7 @@
       const fact = (e, c, v, l) => `<div class="pf3-f" style="--c:${c}"><span>${e}</span><b>${v}</b><small>${l}</small></div>`;
       head.outerHTML = `<div class="pf3-hero"><div class="pf3-bg"></div>
         <div class="pf3-por"><canvas class="pf3-pc" width="120" height="120"></canvas><span>${P.level}</span></div>
-        <div class="pf3-id"><small>o seu portfólio</small><h3>${this.esc(G.name)} ${this.esc(G.surname || '')}</h3><span class="pf3-title">${t.king ? '👑 ' : ''}${this.esc(t.text)}</span>
+        <div class="pf3-id"><small>o seu portfólio</small><h3>${this.esc(G.name)} ${this.esc(G.surname || '')}</h3>${typeof Nick !== 'undefined' && Nick.get() ? `<span class="pf3-nick">🗣️ o povo te chama de <b>${this.esc(Nick.full())}</b></span>` : ''}<span class="pf3-title">${t.king ? '👑 ' : ''}${this.esc(t.text)}</span>
           <div class="pf3-xp"><i style="width:${xp}%"></i></div><small class="pf3-xpt">nível ${P.level} · ${P.xp} / ${Game.xpNext()} XP</small></div>
         <div class="pf3-facts">${fact('🪙', '255,210,80', P.gold.toLocaleString('pt-BR'), 'ouro')}${fact('⭐', '255,170,70', (G.fame || 0).toLocaleString('pt-BR'), 'fama')}${fact('🎂', '236,110,180', P.age, 'anos')}${fact('📅', '112,128,255', `${MONTHS[cd.month][0].slice(0, 3)} · ${cd.year}`, 'mês e ano')}</div></div>`;
       const cv = this.panel.querySelector('canvas.pf3-pc');

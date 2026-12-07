@@ -85,12 +85,12 @@ const DZ = {
     Heroes.ensure();
     const esc = this.esc.bind(this), npc = Heroes.all(), PS = Progress.S();
     const you = { you: true, id: -1, name: `${G.name}${G.surname ? ' ' + G.surname : ''}`, civ: typeof Cid !== 'undefined' ? Cid.get() : G.civs.findIndex(c => c && c.ruler === 'player'), age: P.age,
-      hero: { fame: G.fame || 0, epi: 'você', wins: PS.battles || PS.wars_won || 0, kills: (PS.kill_guard || 0) + (PS.kill_lord || 0) + (PS.kill_knight || 0), deeds: [] } };
+      hero: { fame: G.fame || 0, epi: (typeof Nick !== 'undefined' && Nick.get()) || 'você', wins: PS.battles || PS.wars_won || 0, kills: (PS.kill_guard || 0) + (PS.kill_lord || 0) + (PS.kill_knight || 0), deeds: [] } };
     const all = [...npc, you].sort((a, b) => b.hero.fame - a.hero.fame), yourPos = all.indexOf(you) + 1, max = Math.max(150, ...all.map(q => q.hero.fame));
     const act = p => p.you ? 'data-you="1"' : `data-act="tk" data-op="open" data-id="${p.id}"`;
     const civN = ci => ci >= 0 && CIV_DEFS[ci] ? CIV_DEFS[ci].short : '';
     const arms = (ci, s) => ci >= 0 && CIV_DEFS[ci] ? Heraldry.armsSvg(ci, s) : '';
-    const row = (p, i) => `<div class="dz-row dz-hr dv-hr ${p.you ? 'you' : ''}" ${act(p)}><span class="dz-pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${arms(p.civ, 18)}<span class="dz-rn"><b>${esc(p.name)} <i>${esc(p.hero.epi)}</i></b><small>${civN(p.civ)} · ${p.hero.wins} vitórias · ${p.hero.kills} derrubados</small></span>${this.bar(p.hero.fame / max * 100)}<span class="dz-rv">${p.hero.fame}</span></div>`;
+    const row = (p, i) => `<div class="dz-row dz-hr dv-hr ${p.you ? 'you' : ''}" ${act(p)}><span class="dz-pos">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${arms(p.civ, 18)}<span class="dz-rn"><b>${esc(p.name)} <i>${esc(p.hero.epi)}</i></b><small>${[civN(p.civ), `${p.hero.wins} vitórias`, `${p.hero.kills} derrubados`].filter(Boolean).join(' · ')}</small></span>${this.bar(p.hero.fame / max * 100)}<span class="dz-rv">${p.hero.fame}</span></div>`;
     const pod = [1, 0, 2].map(i => all[i]).map((p, k) => p ? `<div class="dz-pod dv-pod p${[2, 1, 3][k]} ${p.you ? 'you' : ''}" ${act(p)}><span class="dz-pm">${['🥈', '🥇', '🥉'][k]}</span>${arms(p.civ, [30, 40, 28][k])}<b>${esc(p.name)}</b><i>${esc(p.hero.epi)}</i><em>${p.hero.fame} de fama</em><div class="dz-pb"></div></div>` : '').join('');
     const famosos = this.wrap(`<div class="ax-cols" style="grid-template-columns:1fr 1.05fr">
       <div class="aj-box ax-box dz-podbox"><div class="ax-h">${this.ic('🏆', '255,210,80')}<b>Os mais famosos</b><small>dos sete reinos</small></div><div class="dz-pods">${pod}</div>
