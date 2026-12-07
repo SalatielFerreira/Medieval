@@ -1690,7 +1690,7 @@ const UI = {
     const GROUP = { talk: 'conv', compliment: 'conv', giftmenu: 'conv', insult: 'conv', flirt: 'heart', date: 'heart', propose: 'heart', child: 'heart', breakup: 'heart',
       gossip: 'conv', fav: 'conv', grecruit: 'work', religion: 'heart', sTip: 'conv', sLoan: 'work', sRepay: 'work', sSecret: 'conv', sKeep: 'conv', sSpread: 'conv', sBlack: 'conv', sDinner: 'heart', sConfront: 'heart', sDivorce: 'heart', sArrange: 'heart', sDuel: 'conv', pBribe: 'work', loanask: 'work', midwife: 'heart', shopnpc: 'work', hiremenu: 'work', bizfire: 'work', recruit: 'work', equipc: 'work', stance: 'work', dismiss: 'work', guardmenu: 'work', unguard: 'work', profmenu: 'work',
       fally: 'house', funally: 'house', fenemy: 'house', fpeace: 'house', church: 'other', vchallenge: 'other', attack: 'other', bribe: 'work',
-      congrats: 'conv', condole: 'conv', advice: 'conv', drink: 'fun', dice: 'fun', spar: 'fun', story: 'fun', cupid: 'heart', forgive: 'work' };
+      congrats: 'conv', condole: 'conv', advice: 'conv', drink: 'fun', dice: 'fun', spar: 'fun', story: 'fun', cupid: 'heart', forgive: 'work', aCase: 'heart', aMeet: 'heart', aEnd: 'heart', aSorry: 'heart' };
     const GN = { conv: '💬 Conversa', heart: '💕 Coração', fun: '🎲 Passatempos', work: '🤝 Trabalho e capangas', house: '🏛️ Casas', other: '✨ Outros' };
     const split = lab => { const m = lab.match(/^(\S+)\s+(.*)$/); return m ? [m[1], m[2]] : ['•', lab]; };
     const groups = {};
