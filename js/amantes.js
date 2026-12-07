@@ -245,3 +245,13 @@ const Bastards = {
     return out;
   };
 }
+// na árvore da família: os bastardos aparecem entre os seus filhos (com o sobrenome da mãe) e o cartão diz de quem são
+if (typeof Arvore !== 'undefined') {
+  const cd1 = Arvore.card.bind(Arvore);
+  Arvore.card = function (q, o) {
+    const h = cd1(q, o); if (!Bastards.mine(q)) return h;
+    const other = G.people[(q.parents || []).find(id => id !== 'player')];
+    const t = `<i class="av-t bast">${q.recognized && q.kin ? '👑 reconhecid' + (q.sex === 'f' ? 'a' : 'o') : '🌙 bastard' + (q.sex === 'f' ? 'a' : 'o')}${other ? ' · de ' + UI.esc(other.name) : ''}</i>`;
+    return h.includes('<span class="av-tags">') ? h.replace('<span class="av-tags">', '<span class="av-tags">' + t) : h.replace('</small></span>', `</small><span class="av-tags">${t}</span></span>`);
+  };
+}

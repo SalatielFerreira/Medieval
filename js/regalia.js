@@ -116,5 +116,18 @@ const Regalia = {
     const k = typeof x === 'string' ? x : this._itemKey.get(x);
     return k && Regalia.is(k) ? `<i class="ii-legend" title="✨ Peça de leilão">${h}</i>` : h;
   };
+  // a casa onde o item lendário está (na mochila, no equipamento, nas lojas, no baú, no banco... em todo lugar) fica
+  // dourada: procura, subindo a partir do ícone, o primeiro quadro com borda ou fundo e marca com .lg-box
+  const boxOf = el => {
+    for (let e = el.parentElement, n = 0; e && n < 5 && e !== document.body; e = e.parentElement, n++) {
+      const c = getComputedStyle(e);
+      if (/^(inline|contents)$/.test(c.display)) continue;
+      if ((parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') || (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none') return e.offsetWidth < 260 && e.offsetHeight < 260 ? e : null;
+    }
+    return null;
+  };
+  let lgQ = false;
+  const lgScan = () => { lgQ = false; for (const el of document.querySelectorAll('.ii-legend:not([data-lg])')) { el.dataset.lg = '1'; const b = boxOf(el); if (b) { b.classList.add('lg-box'); el.classList.add('lg-in'); } } };
+  new MutationObserver(() => { if (!lgQ) { lgQ = true; requestAnimationFrame(lgScan); } }).observe(document.body, { childList: true, subtree: true });
   for (const k of Object.keys(ITEMS)) if (Regalia.is(k) && ITEMS[k].desc !== undefined && ITEMS[k].desc.indexOf('Peça de leilão') < 0) ITEMS[k].desc = '✨ Peça de leilão. ' + ITEMS[k].desc;
 }

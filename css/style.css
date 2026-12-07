@@ -7707,12 +7707,16 @@ body:not(.small) .ldi.inv3 .pd-ic .ii { width: 34px !important; height: 34px !im
 body:not(.small) .ldi.inv3 .pd-slot small { line-height: 1.1; flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body:not(.small) .ldi.inv3 .pd-col { gap: 5px !important; }
 @media (max-height: 600px) { body:not(.small) .ldi.inv3 .pd-slot { width: 58px !important; height: 58px !important; } body:not(.small) .ldi.inv3 .pd-col { gap: 4px !important; } }
-/* Item lendário: a própria casa fica dourada (borda, brilho e fundo), sem o segundo quadrado em volta do ícone; o ✨
-   continua no canto. (":is(*, #lg)" só aumenta a força da regra, para vencer as cores de cada janela) */
+/* Item lendário: a casa onde ele está fica dourada em todo lugar (borda, brilho que pulsa e fundo), sem estrelinha e
+   sem o segundo quadrado em volta do ícone. O regalia.js marca a casa com .lg-box (e o ícone com .lg-in); a lista
+   abaixo cobre as casas conhecidas antes da marca chegar. (":is(*, #lg#lg#lg)" só aumenta a força da regra, para vencer as
+   cores de cada janela) */
 @keyframes legendBox { 50% { box-shadow: 0 0 0 1px rgba(255, 226, 138, .7), 0 0 18px rgba(255, 214, 90, .6), inset 0 0 14px rgba(255, 206, 80, .22); } }
-:is(.pd-slot, .tile, .inv3-big, .ldi-iic, .dt-ic, .ii-big, .bank-it, .tc-it):has(.ii-legend):is(*, #lg) {
+.ii-legend::after { content: none !important; display: none !important; }
+:is(.lg-box, :is(.pd-slot, .tile, .stile, .inv3-big, .ldi-iic, .dt-ic, .ii-big, .bank-it, .tc-it):has(> * .ii-legend, > .ii-legend)):is(*, #lg#lg#lg) {
   border-color: #e8b923 !important; background: radial-gradient(circle at 50% 38%, rgba(255, 214, 90, .26), rgba(60, 40, 8, .55) 75%) !important;
   box-shadow: 0 0 0 1px rgba(232, 185, 35, .45), 0 0 12px rgba(255, 206, 80, .4), inset 0 0 10px rgba(255, 206, 80, .15) !important; animation: legendBox 2.4s ease-in-out infinite; }
-:is(.pd-slot, .tile, .inv3-big, .ldi-iic, .dt-ic, .ii-big, .bank-it, .tc-it):has(.ii-legend) .ii-legend:is(*, #lg) { box-shadow: none !important; animation: none !important; border-radius: 0; }
-:is(.pd-slot, .tile):has(.ii-legend) small:is(*, #lg) { color: #ffe39a !important; }
-:is(.pd-slot, .tile).on:has(.ii-legend):is(*, #lg) { border-color: #fff0b0 !important; box-shadow: 0 0 0 2px rgba(255, 236, 160, .85), 0 0 18px rgba(255, 214, 90, .6), inset 0 0 12px rgba(255, 206, 80, .2) !important; }
+:is(.lg-in, :is(.lg-box, .pd-slot, .tile, .stile, .inv3-big, .ldi-iic, .dt-ic, .ii-big, .bank-it, .tc-it) .ii-legend):is(*, #lg#lg#lg) { box-shadow: none !important; animation: none !important; border-radius: 0; }
+:is(.lg-box, .pd-slot, .tile):has(.ii-legend) small:is(*, #lg#lg#lg) { color: #ffe39a !important; }
+:is(.lg-box, .pd-slot, .tile, .stile).on:has(.ii-legend):is(*, #lg#lg#lg) { border-color: #fff0b0 !important; box-shadow: 0 0 0 2px rgba(255, 236, 160, .85), 0 0 18px rgba(255, 214, 90, .6), inset 0 0 12px rgba(255, 206, 80, .2) !important; }
+.av-t.bast { color: #ffd9a0 !important; background: rgba(224, 160, 80, .16) !important; border-color: rgba(224, 160, 80, .45) !important; }
