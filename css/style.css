@@ -7694,3 +7694,4 @@ body:not(.small) #panel .chest-layout > :last-child p.muted::before { content: '
 body:not(.small) #panel .chest-layout .crow, body:not(.small) #panel .chest-layout .rrow, body:not(.small) #panel .chest-layout .tile { border-radius: 12px !important; }
 body:not(.small) #panel .chest-layout .sec { display: flex !important; align-items: center; justify-content: flex-start !important; gap: 0; } body:not(.small) #panel .chest-layout .sec > span { margin-left: auto; font-family: var(--ui-font); font-size: 11px; letter-spacing: 0; color: #a8987a; text-transform: none; }
 body:not(.small) .tk2-por canvas { width: 168px !important; image-rendering: auto; }
+.dz-hc.you { cursor: default; background: linear-gradient(90deg, rgba(255, 210, 80, .16), rgba(255, 210, 80, .04)); border-color: rgba(255, 210, 80, .5); box-shadow: 0 0 10px rgba(255, 210, 80, .15); } .dz-hc.you b { color: #ffe39a; }

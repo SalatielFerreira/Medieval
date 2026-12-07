@@ -84,7 +84,7 @@ const DZ = {
   heroes() {
     Heroes.ensure();
     const esc = this.esc.bind(this), npc = Heroes.all(), PS = Progress.S();
-    const you = { you: true, id: -1, name: `${G.name}${G.surname ? ' ' + G.surname : ''}`, civ: G.civs.findIndex(c => c && c.ruler === 'player'), age: P.age,
+    const you = { you: true, id: -1, name: `${G.name}${G.surname ? ' ' + G.surname : ''}`, civ: typeof Cid !== 'undefined' ? Cid.get() : G.civs.findIndex(c => c && c.ruler === 'player'), age: P.age,
       hero: { fame: G.fame || 0, epi: 'você', wins: PS.battles || PS.wars_won || 0, kills: (PS.kill_guard || 0) + (PS.kill_lord || 0) + (PS.kill_knight || 0), deeds: [] } };
     const all = [...npc, you].sort((a, b) => b.hero.fame - a.hero.fame), yourPos = all.indexOf(you) + 1, max = Math.max(150, ...all.map(q => q.hero.fame));
     const act = p => p.you ? 'data-you="1"' : `data-act="tk" data-op="open" data-id="${p.id}"`;
@@ -96,9 +96,12 @@ const DZ = {
       <div class="aj-box ax-box dz-podbox"><div class="ax-h">${this.ic('🏆', '255,210,80')}<b>Os mais famosos</b><small>dos sete reinos</small></div><div class="dz-pods">${pod}</div>
         <div class="dz-you">${this.ic('🌟', '255,210,80')}<div><b>A sua fama: ${(G.fame || 0).toLocaleString('pt-BR')} · ${yourPos}º lugar entre ${all.length}</b><small>Vencer batalhas e derrubar heróis inimigos aumenta a sua fama. Os heróis do seu reino lutam ao seu lado.</small></div></div></div>
       ${this.box('dz-list', '📜', '214,174,96', 'Os heróis por fama', yourPos > 10 ? `você: ${yourPos}º` : '', `<div class="dz-scroll kscroll">${all.map(row).join('')}</div>`)}</div>`);
-    const reinos = this.wrap(`<div class="dz-civs kscroll">${G.civs.filter(c => CIV_DEFS[c.id]).map(c => { const L = Heroes.of(c.id), war = Diplo.warsOf(c.id).length, col = Game.civColor(c.id);
-      return `<div class="aj-box ax-box dz-civ" style="--cc:${col}"><div class="ax-h">${arms(c.id, 24)}<b>${esc(CIV_DEFS[c.id].short)}</b><small>${war ? '⚔️ em guerra' : '🕊️ em paz'} · ${L.length} ${L.length === 1 ? 'herói' : 'heróis'}</small></div><div class="ax-in">
-        ${L.map(p => `<div class="dz-hc" data-act="tk" data-op="open" data-id="${p.id}"><span>${p.hero.fame >= 150 ? '👑' : p.hero.fame >= 80 ? '🥇' : '🏅'}</span><div><b>${esc(p.name)} <i>${esc(p.hero.epi)}</i></b>${this.bar(p.hero.fame / max * 100)}<small>${p.hero.deeds[0] ? esc(p.hero.deeds[0].t) : 'ainda sem feitos'}</small></div><em>${p.hero.fame}</em></div>`).join('') || '<div class="dz-none"><small>Nenhum herói agora.</small></div>'}</div></div>`; }).join('')}</div>`);
+    // por reino: você entra no reino que governa (ou no da sua cidadania), na ordem da fama; sem reino, num quadro à parte
+    const hc = p => `<div class="dz-hc ${p.you ? 'you' : ''}" ${act(p)}><span>${p.you ? '⭐' : p.hero.fame >= 150 ? '👑' : p.hero.fame >= 80 ? '🥇' : '🏅'}</span><div><b>${esc(p.name)} <i>${esc(p.hero.epi)}</i></b>${this.bar(p.hero.fame / max * 100)}<small>${p.you ? `${p.hero.wins} vitórias · ${p.hero.kills} derrubados` : p.hero.deeds[0] ? esc(p.hero.deeds[0].t) : 'ainda sem feitos'}</small></div><em>${p.hero.fame}</em></div>`;
+    const reinos = this.wrap(`<div class="dz-civs kscroll">${G.civs.filter(c => CIV_DEFS[c.id]).map(c => { const L0 = Heroes.of(c.id), war = Diplo.warsOf(c.id).length, col = Game.civColor(c.id);
+      const L = you.civ === c.id ? [...L0, you].sort((a, b) => b.hero.fame - a.hero.fame) : L0;
+      return `<div class="aj-box ax-box dz-civ" style="--cc:${col}"><div class="ax-h">${arms(c.id, 24)}<b>${esc(CIV_DEFS[c.id].short)}</b><small>${war ? '⚔️ em guerra' : '🕊️ em paz'} · ${you.civ === c.id ? `${L0.length} + você` : `${L0.length} ${L0.length === 1 ? 'herói' : 'heróis'}`}</small></div><div class="ax-in">
+        ${L.map(hc).join('') || '<div class="dz-none"><small>Nenhum herói agora.</small></div>'}</div></div>`; }).join('')}${you.civ >= 0 && CIV_DEFS[you.civ] ? '' : `<div class="aj-box ax-box dz-civ" style="--cc:#6a5a44"><div class="ax-h"><span>🏕️</span><b>Sem reino</b><small>sem cidadania</small></div><div class="ax-in">${hc(you)}</div></div>`}</div>`);
     const F = Heroes.fallen();
     const lendas = this.wrap(this.box('dz-full', '⚰️', '160,150,140', 'Lendas caídas', `${F.length}`, F.length ? `<div class="dz-fallen kscroll">${F.map(f => `<div class="dz-f">${this.ic('✝', '160,150,140')}<div><b>${esc(f.name)} <i>${esc(f.epi)}</i></b><small>${esc(Heroes.civName(f.civ))} · caiu ${esc(f.cause)}${f.by ? ' diante de ' + esc(f.by) : ''} · ${Calendar.short(f.day)} · ${f.wins} vitórias</small></div><em>${f.fame}<small>fama</small></em></div>`).join('')}</div>` : '<div class="dz-none">⚰️<small>Nenhum herói caiu ainda.</small></div>'));
     return Services.subs('dyher', [['famosos', '🏆', 'Os mais famosos', famosos], ['reinos', '🏰', 'Por reino', reinos], ['lendas', '⚰️', `Lendas caídas${F.length ? ` (${F.length})` : ''}`, lendas]]);
