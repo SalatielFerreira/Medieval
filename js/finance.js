@@ -144,7 +144,8 @@ const Fin = {
       body = `<div class="card"><div class="sec">🤝 Pedidos de empréstimo <span>novos todo mês</span></div>${asks || '<p class="muted">Ninguém pedindo dinheiro agora. Volte no mês que vem.</p>'}</div>
         <div class="card"><div class="sec">🧾 Quem te deve</div>${debts || '<p class="muted">Ninguém te deve nada.</p>'}<p class="dt-desc">No prazo, o devedor paga tudo; quem não tem paga parte e ganha mais dois meses (até duas vezes). Depois disso, o calote vira boato — e mágoa.</p></div>`;
     } else if (sub === 'vilas') {
-      const here = World.villages.map((v, i) => ({ v, i, d: U.dist(P.x / TILE, P.y / TILE, v.x, v.y) })).sort((a, b) => (b.v.lord === 'player') - (a.v.lord === 'player') || (this.vinv(b.i) > 0) - (this.vinv(a.i) > 0) || a.d - b.d).slice(0, 10);
+      // todas as vilas do mapa: as que você governa e as que já têm o seu dinheiro primeiro, depois as mais perto
+      const here = World.villages.map((v, i) => ({ v, i, d: v ? U.dist(P.x / TILE, P.y / TILE, v.x, v.y) : 0 })).filter(x => x.v && !x.v.removed).sort((a, b) => (b.v.lord === 'player') - (a.v.lord === 'player') || (this.vinv(b.i) > 0) - (this.vinv(a.i) > 0) || a.d - b.d);
       const vl = here.map(({ v, i }) => { const n = this.vinv(i);
         return '<div class="crow"><span class="ri">🏘️</span><span><b>' + UI.esc(v.name) + '</b><small>nível ' + (v.level || 1) + ' · ' + (v.free ? 'vila livre' : CIV_DEFS[v.civ].short) + (v.lord === 'player' ? ' · você governa' : '') + ' · poder econômico ' + Math.round(VillageEcon.power(i)) + (n ? ' · você investiu ' + n + ' 🪙' : '') + '</small></span>'
           + '<span class="act-row">' + [1, 100, 500, 1000, 5000].map(k => '<button data-act="fin" data-op="vinv" data-v="' + i + '" data-n="' + k + '" ' + (P.gold >= k ? '' : 'disabled') + '>+' + k + '</button>').join('') + (n ? '<button data-act="fin" data-op="vout" data-v="' + i + '">Retirar (−20%)</button>' : '') + '</span></div>'; }).join('');

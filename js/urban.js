@@ -478,7 +478,7 @@ const Urban = {
     if (k === 'u:unroad') return { name: 'Remover estrada', icon: '⛏️', sub: 'reforma', can: true, btn: '⛏️ Remover estradas',
       desc: 'Remove qualquer estrada ou ponte que você quiser: as que já vêm no mapa, as das vilas e dos castelos e as que os outros abriram (o terreno volta a ser campo, floresta ou rio). Clique ou arraste sobre a estrada.' };
     if (k === 'u:move') return { name: 'Mudar de lugar', icon: '🔀', sub: 'reforma', can: true, btn: '🔀 Escolher a construção',
-      desc: 'Clique numa construção e depois no novo lugar. As suas mudam em qualquer lugar; casas, lojas, muralhas e outros imóveis das vilas só como governador (dentro da vila) ou rei (no reino todo). O castelo só o rei muda de lugar, sempre dentro do reino. Cavernas, acampamentos e santuários não saem do lugar.' };
+      desc: 'Clique numa construção e depois no novo lugar. As suas mudam em qualquer lugar; casas, lojas, muralhas e outros imóveis das vilas só como governador (dentro da vila) ou rei (no reino todo). O castelo e os templos das sociedades só o rei muda de lugar, sempre dentro do reino. Cavernas, acampamentos e santuários não saem do lugar.' };
     if (k === 'u:demolish') return { name: 'Demolir', icon: '💥', sub: 'reforma', can: true, btn: '💥 Escolher a construção',
       desc: 'Derruba uma construção e devolve metade do material. As suas podem ser demolidas em qualquer lugar; imóveis das vilas só pelo governador ou pelo rei.' };
     const d = CIVIC[k.slice(2)];

@@ -243,3 +243,30 @@ const Lodges = {
   const mt0 = Lifesim.monthTick.bind(Lifesim);
   Lifesim.monthTick = function () { mt0(); try { for (const x of Lodges.L().list) Lodges.head(x.k, x.ci); } catch (e) { console.error(e); } };
 }
+
+// Os templos das sociedades nos reinos: o rei do reino pode mudá-los de lugar (Construir → Reformas → Mudar de lugar),
+// sempre dentro do reino. Ninguém demole (o templo é da sociedade). A posição nova fica na lista dos templos (Lodges.L).
+{
+  const lodgeKing = s => G.civs[s.owner] && G.civs[s.owner].ruler === 'player';
+  const mv0 = Urban.movable.bind(Urban);
+  Urban.movable = function (s) {
+    if (s && s.type === 'soc_lodge') return lodgeKing(s) ? null : `Só o rei de ${CIV_DEFS[s.owner] ? CIV_DEFS[s.owner].short : 'este reino'} pode mudar este templo de lugar.`;
+    return mv0(s);
+  };
+  const dm0 = Urban.demolish.bind(Urban);
+  Urban.demolish = function (s) { if (s && s.type === 'soc_lodge') { UI.msg('Os templos das sociedades não podem ser demolidos: o rei só pode mudá-los de lugar.', 'bad'); return false; } return dm0(s); };
+  const pe0 = Urban.placeErr.bind(Urban);
+  Urban.placeErr = function (def, tx, ty, s, civic) {
+    if (s && s.type === 'soc_lodge') {
+      for (const [x, y] of [[tx, ty], [tx + s.w - 1, ty], [tx, ty + s.h - 1], [tx + s.w - 1, ty + s.h - 1]]) if (!World.inb(x, y) || World.terr[World.idx(x, y)] !== s.owner) return 'O templo precisa ficar dentro do reino';
+      return Graves.spotErr(s, tx, ty, false, s.w, s.h);
+    }
+    return pe0(def, tx, ty, s, civic);
+  };
+  const rl0 = Urban.relocate.bind(Urban);
+  Urban.relocate = function (s, nx, ny, quiet) {
+    const ox = s.x, oy = s.y, r = rl0(s, nx, ny, quiet);
+    if (s && s.type === 'soc_lodge') { const L = Lodges.L().list, x = L.find(q => q.k === s.soc && q.ci === s.owner && q.x === ox && q.y === oy) || L.find(q => q.k === s.soc && q.ci === s.owner); if (x) { x.x = s.x; x.y = s.y; } }
+    return r;
+  };
+}
