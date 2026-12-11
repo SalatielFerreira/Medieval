@@ -168,17 +168,25 @@ People.openVacancies = function () {
   Places.enterRoom = function (src) { if (Shops.isShop(src) && !Shops.keeper(src)) Shops.ensure(); return er0(src); };
   const def0 = Places.def.bind(Places);
   Places.def = function (s) { return def0(s) || Work.def(s); };
+  // o balcão do seu empreendimento sem responsável de loja: aberto de dia quando há funcionários contratados (um deles
+  // atende: comprar e vender); à noite fecha. Com responsável, é ele quem atende (como antes)
+  const counter = s => {
+    if (!s || s.owner !== 'player' || typeof Biz === 'undefined' || !Biz.list().includes(s) || Shops.keeper(s)) return null;
+    const ws = Biz.workers(s); if (!ws.length) return { label: 'Balcão — fechado: contrate moradores para abrir', msg: 'Ninguém trabalha aqui: contrate moradores das vilas (no prédio, por fora) para abrir o balcão.' };
+    if (Routine.phase() !== 'day') return { label: 'Balcão — fechado (abre de manhã)', msg: `Fechado: ${ws.length === 1 ? ws[0].name + ' volta' : 'os funcionários voltam'} de manhã para abrir o balcão.` };
+    return { open: true, label: `Balcão — comprar e vender (atende: ${ws[0].name})` };
+  };
   const fl0 = Places.furnLabel.bind(Places);
   Places.furnLabel = function (f) {
     const s = G.place && G.place.src;
-    if (f.act === 'work') { const k = s && Shops.keeper(s); return k ? `Falar com ${k.name} (${People.title(k)})` : 'Balcão — ninguém cuidando agora'; }
+    if (f.act === 'work') { const c = counter(s); if (c) return c.label; const k = s && Shops.keeper(s); return k ? `Falar com ${k.name} (${People.title(k)})` : 'Balcão — ninguém cuidando agora'; }
     if (f.act === 'orig') return (s && Game.interactLabel(s)) || 'Usar';
     return fl0(f);
   };
   const use0 = Places.use.bind(Places);
   Places.use = function (f) {
     const s = G.place && G.place.src;
-    if (f.act === 'work') { const k = s && Shops.keeper(s); if (k) UI.showTalk(k.id); else UI.msg('Ninguém está cuidando deste lugar agora.'); return; }
+    if (f.act === 'work') { const c = counter(s); if (c) { if (c.open) UI.showBizShop(s.id); else UI.msg(c.msg); return; } const k = s && Shops.keeper(s); if (k) UI.showTalk(k.id); else UI.msg('Ninguém está cuidando deste lugar agora.'); return; }
     if (f.act === 'orig') { Game.useStruct(s); return; }
     return use0(f);
   };
@@ -353,7 +361,7 @@ Object.assign(FURN_EXTRA, {
   const fl1 = Places.furnLabel.bind(Places);
   Places.furnLabel = function (f) {
     const s = G.place && G.place.src, sk = f.act === 'work' && Work.shopOf(s);
-    if (sk) { const k = Shops.keeper(s); return k ? `Balcão — negociar com ${k.name} (${People.title(k)})` : 'Balcão — ninguém cuidando agora'; }
+    if (sk) { const k = Shops.keeper(s); if (k) return `Balcão — negociar com ${k.name} (${People.title(k)})`; }
     return fl1(f);
   };
 }

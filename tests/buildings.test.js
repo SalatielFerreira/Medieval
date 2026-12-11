@@ -23,7 +23,7 @@ module.exports = async () => {
         if (!(G.place && G.place.kind === 'room')) { bad.push(s.type + ': não entrou'); continue; }
         if (!Shops.keeper(s) && !BIZ_JOBS[s.type]) bad.push(s.type + ': sem responsável'); // nos empreendimentos o responsável é quem você contrata
         const counter = Places.furn.find(f => f.act === 'work');
-        if (Work.shopOf(s) && counter) { Places.use(counter); if (!document.querySelector('.trd-head, .shopowner')) bad.push(s.type + ': balcão não negocia'); UI.close(); }
+        if (Work.shopOf(s) && counter) { UI.close(); UI.panel.innerHTML = ''; Places.use(counter); if (!UI.panel.querySelector('.trd-head, .shopowner, .bzs-head')) bad.push(s.type + ': balcão não negocia'); UI.close(); } // (no seu empreendimento sem responsável, o balcão é o seu: .bzs-head)
         Places.exit(true); UI.close();
       }
       return bad;
