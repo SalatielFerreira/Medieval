@@ -1,4 +1,4 @@
-// Empreendimentos em páginas (Painel, Seus empreendimentos, Contas, Concorrência), cada uma cabendo na janela, com o
+// Empreendimentos em páginas (Painel, Seus empreendimentos e as páginas de Negócios; sem Contas, Concorrência nem Ocorrências), cada uma cabendo na janela, com o
 // histórico mês a mês: quanto entrou, salários, lucro e a comparação com o mês anterior.
 'use strict';
 const { open } = require('./harness');
@@ -26,7 +26,10 @@ module.exports = async () => {
       ok(UI.panel.querySelectorAll('.bzb-col').length === 4, 'o gráfico não tem os 4 meses');
       ok(/subindo|caindo|igual/.test(UI.panel.querySelector('.bzb-trend').textContent), 'o painel não diz se os ganhos sobem ou caem');
       ok(fits(), 'o Painel não cabe na janela');
-      for (const t of ['lista', 'contas', 'rival']) { UI.act('bzbtab', { t }); ok(UI.sel.bzTab === t, 'a aba ' + t + ' não abriu'); ok(fits(), 'a página ' + t + ' não cabe na janela'); }
+      const tabs = [...UI.panel.querySelectorAll('.bzb-tabs .tab')].map(b => b.textContent);
+      ok(tabs.length === 5 && !tabs.some(t => /Contas|Concorrência|Ocorrências/.test(t)), 'as abas Contas, Concorrência ou Ocorrências ainda aparecem: ' + tabs.join(' | '));
+      ok(typeof Rivalry === 'undefined' && !('log' in Commerce.st()) && typeof Commerce.log === 'undefined', 'a concorrência ou o registro de ocorrências continuam no jogo');
+      for (const t of ['lista']) { UI.act('bzbtab', { t }); ok(UI.sel.bzTab === t, 'a aba ' + t + ' não abriu'); ok(fits(), 'a página ' + t + ' não cabe na janela'); }
       // muitos empreendimentos: a lista vira páginas e nenhum fica cortado
       for (let i = 0; i < 12; i++) hire(build(['biz_mill', 'biz_farm', 'biz_bakery'][i % 3]));
       UI.sel.bzPg = {}; UI.act('bzbtab', { t: 'lista' });

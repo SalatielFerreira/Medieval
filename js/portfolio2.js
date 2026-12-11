@@ -2,7 +2,7 @@
 // Negócios (dentro de Empreendimentos, entre Seus empreendimentos e Contas) e Grandes Casas (Portfólio) redesenhados: cabem na janela sem rolar (páginas no alto e o que não couber vira
 // partes ◀ 1/2 ▶, com Services.subs/paginate), mais organizados e bonitos. Os botões e as ações são os mesmos de antes.
 //  📊 Negócios: 🏭 os negócios em cartões (lucro do mês, quanto já devolveu, estado, funcionários, insumos, seguro e
-//     sócio) · 📜 Encomendas (em andamento × pedidos abertos) · 🎪 Feiras e leilões · 📒 Ocorrências (linha do tempo).
+//     sócio) · 📜 Encomendas (em andamento × pedidos abertos) · 🎪 Feiras e leilões.
 //  🏛️ Grandes Casas: 🏆 Pódio (a sua casa e as três maiores) · 📜 Ranking (todas, com influência, riqueza, gente e
 //     lealdade) · 🗺️ Por reino (as maiores casas de cada reino) · ⚠️ Inquietas (lealdade baixa e revoltas).
 const NegBoard = {
@@ -30,7 +30,7 @@ const NegBoard = {
   parts(tab) {
     const S = Commerce.st(), L = Biz.list(), esc = this.esc.bind(this), m = this.money.bind(this);
     const mine = Commerce.mine(), offers = Commerce.offers(), f = Commerce.fair(), a = Commerce.auction();
-    const tabs = [['biz', `🏭 Negócios (${L.length})`], ['contracts', `📜 Encomendas${mine.length ? ` (${mine.length})` : ''}`], ['market', `🎪 Feiras e leilões${f || a ? ' •' : ''}`], ['log', '📒 Ocorrências']];
+    const tabs = [['biz', `🏭 Negócios (${L.length})`], ['contracts', `📜 Encomendas${mine.length ? ` (${mine.length})` : ''}`], ['market', `🎪 Feiras e leilões${f || a ? ' •' : ''}`]];
     let body;
     if (tab === 'biz') {
       const t = Biz.totals();
@@ -42,14 +42,11 @@ const NegBoard = {
       body = `<div class="nb-k2"><div class="card"><div class="sec">📦 Em andamento <span>${mine.length}/4</span></div>${mine.map(k => row(k, `<button class="primary" data-act="bbdeliver" data-k="${k.id}" ${Inv.count(k.item) >= k.n ? '' : ''}>Entregar</button>`)).join('') || '<div class="sv-none">📦<small>Nenhuma encomenda aceita.</small></div>'}</div>
         <div class="card"><div class="sec">📜 Pedidos abertos <span>${offers.length}</span></div><div class="sv-pl">${offers.map(k => row(k, `<button data-act="bbtake" data-k="${k.id}" ${mine.length >= 4 ? 'disabled' : ''}>Aceitar</button>`)).join('')}</div>${offers.length ? '' : '<div class="sv-none">📜<small>Nenhum pedido agora: volte no mês que vem.</small></div>'}</div></div>
         <small class="muted">A entrega sai da mochila e, se faltar, do estoque dos seus negócios. Atrasar custa relação e fama.</small>`;
-    } else if (tab === 'market') {
+    } else {
       const bid = a ? Math.round(Math.max(a.price, a.top || 0) * 1.1) : 0;
       body = `<div class="nb-mk"><div class="nb-mc fair ${f ? 'on' : ''}"><span class="nb-mi">🎪</span><small>Feira</small>${f ? `<h3>${esc(f.name)}</h3><p>em ${CIV_DEFS[f.ci].name} até ${Calendar.short(f.until)}</p><div class="nb-mt"><span>💰 venda +20%</span><span>🛒 compra −10%</span><span>🏭 negócios do reino +15%</span></div>` : '<h3>Nenhuma feira agora</h3><p>Elas acontecem nas viradas de estação, cada vez num reino.</p>'}</div>
         <div class="nb-mc auc ${a ? 'on' : ''}"><span class="nb-mi">🔨</span><small>Leilão</small>${a ? `<h3>${UI.ii(a.item)} ${esc(ITEMS[a.item].name)}</h3><p>no castelo de ${CIV_DEFS[a.ci].short} · fecha em ${Calendar.short(a.until)}</p><div class="nb-mt"><span>lance atual <b>${m(Math.max(a.price, a.top || 0))} 🪙</b></span>${a.mine ? `<span>seu lance <b>${m(a.mine)} 🪙</b></span>` : ''}</div><button class="primary" data-act="bbbid" data-c="${a.ci}" ${P.gold >= bid ? '' : 'disabled'}>Dar lance — ${m(bid)} 🪙</button>` : '<h3>Nenhum leilão agora</h3><p>Os castelos leiloam peças raras de tempos em tempos.</p>'}</div>
         <div class="nb-mc"><span class="nb-mi">📈</span><small>Oferta e procura</small><h3>Os preços se mexem</h3><p>Vender muito do mesmo item num reino derruba o preço lá por alguns meses; comprar muito, sobe. Reinos ricos pagam mais por luxo, e cada cultura tem os seus gostos (veja o castelo de cada reino).</p></div></div>`;
-    } else {
-      body = S.log.length ? `<div class="card nb-log"><div class="sec">📒 Ocorrências dos seus negócios <span>${S.log.length}</span></div><div class="sv-tl sv-pl">${S.log.map(x => `<div><em>${Calendar.short(x.d)}</em><span>${esc(x.t)}</span></div>`).join('')}</div></div>`
-        : '<div class="sv-none">📒<small>Nada ainda: greves, roubos, incêndios, sócios e encomendas aparecem aqui.</small></div>';
     }
     return { tabs, body };
   },
@@ -116,12 +113,12 @@ const Houses = {
   // Negócios: a janela redesenhada (as ações e o lugar no Portfólio continuam os de antes)
   // (o Portfólio monta a página com a função "crua" guardada em UIP._raw.board)
   const raw = function (tab) {
-    tab = tab || UI.sel.bbTab || 'biz'; if (!['biz', 'contracts', 'market', 'log'].includes(tab)) tab = 'biz'; UI.sel.bbTab = tab;
+    tab = tab || UI.sel.bbTab || 'biz'; if (!['biz', 'contracts', 'market'].includes(tab)) tab = 'biz'; UI.sel.bbTab = tab;
     UI.open('📊 Painel dos negócios', `<div class="bboard">${NegBoard.html(tab)}</div>`, 'showBizBoard', [tab], 'Seus negócios, encomendas, feiras e leilões');
   };
   if (typeof UIP !== 'undefined' && UIP._raw) UIP._raw.board = raw;
   // Negócios entra em Empreendimentos: as quatro páginas ficam entre Seus empreendimentos e Contas
-  BizBoard.TABS.splice(2, 0, ['nb_biz', '🏭', 'Negócios'], ['nb_contracts', '📜', 'Encomendas'], ['nb_market', '🎪', 'Feiras e leilões'], ['nb_log', '📒', 'Ocorrências']);
+  BizBoard.TABS.splice(2, 0, ['nb_biz', '🏭', 'Negócios'], ['nb_contracts', '📜', 'Encomendas'], ['nb_market', '🎪', 'Feiras e leilões']);
   const bh0 = BizBoard.html.bind(BizBoard);
   BizBoard.html = function () {
     const h = bh0(), t = UI.sel.bzTab; if (!/^nb_/.test(t || '')) return h;
@@ -132,7 +129,7 @@ const Houses = {
   PF_GONE['x:board'] = 'biz';
   UI.showBizBoard = function (tab) {
     if ((tab || this.sel.bbTab) === 'guilds') { this.sel.bbTab = 'biz'; this.sel.knav = 'x:ordens'; return this.showKingdom(); } // as guildas agora são as sociedades
-    tab = tab || this.sel.bbTab || 'biz'; if (!['biz', 'contracts', 'market', 'log'].includes(tab)) tab = 'biz';
+    tab = tab || this.sel.bbTab || 'biz'; if (!['biz', 'contracts', 'market'].includes(tab)) tab = 'biz';
     this.sel.bbTab = tab; this.sel.bzTab = 'nb_' + tab; this.sel.knav = 'biz'; return this.showKingdom();
   };
   // Grandes Casas e Linhagens

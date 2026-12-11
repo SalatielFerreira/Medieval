@@ -105,7 +105,6 @@ const Contracts = {
     this.log(m); UI.msg(m, 'bad', true); Progress.diary(m);
     if (fam && !fam.player) {
       for (const p of Families.members(fam)) p.aff = Math.max(-100, (p.aff || 0) - 60);
-      fam.grudge = (fam.grudge || 0) + 100;
       const h = Families.head(fam) || Families.adults(fam)[0]; if (h) Court.npcWar(h);
     }
     const ci = fam && fam.civ >= 0 ? fam.civ : -1;

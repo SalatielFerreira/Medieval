@@ -3,13 +3,12 @@
 //  📊 Painel: quanto entrou, salários e lucro do último mês comparados com o mês anterior, a previsão do próximo, o
 //     gráfico dos últimos 12 meses, os destaques e a produção
 //  💼 Seus empreendimentos: um cartão por empreendimento, com o resultado do mês, a tendência e o gráfico do lucro
-//  📒 Contas: a tabela de cada empreendimento (último mês e desde o início) · ⚔️ Concorrência
 // O que não cabe se divide em partes (◀ 1/2 ▶). O histórico fica em s.earn.hist ([faturamento, salários, mês], até 12),
 // gravado quando o mês fecha.
 const BZ_HIST = 12;
 
 const BizBoard = {
-  TABS: [['painel', '📊', 'Painel'], ['lista', '💼', 'Seus empreendimentos'], ['contas', '📒', 'Contas'], ['rival', '⚔️', 'Concorrência']],
+  TABS: [['painel', '📊', 'Painel'], ['lista', '💼', 'Seus empreendimentos']],
   hist(s) {
     const e = Biz.earn(s);
     if (!e.hist) e.hist = e.last ? [[e.last.rev, e.last.wages, G.day - 1]] : []; // jogos salvos antes: começa pelo último mês
@@ -96,22 +95,14 @@ const BizBoard = {
           <div class="bz-made">${madeHtml || `<span class="muted">${biz.length ? 'Contrate moradores para começar a produzir.' : 'Nada produzindo ainda: construa um empreendimento e contrate moradores das vilas.'}</span>`}</div>
           ${P.gold < wages * 3 && wages ? '<div class="bz-warn">⚠️ Pouco ouro para os salários: sem pagamento, os funcionários se revoltam.</div>' : ''}</div>
       </div>`;
-    } else if (tab === 'lista') {
+    } else {
       body = `<div class="bzb-page bzb-lista bzb-pg">${biz.map(b => { const d = BIZ_TYPES[b.type], n = Biz.workerCount(b), x = lastOf(b), r = x.L ? x.L[0] : 0, w = x.L ? x.L[1] : 0;
         return `<div class="bzb-card ${n ? '' : 'idle'}"><div class="bzb-ch"><span class="bz-ic">${Game.buildIcon(b.type)}</span><b>${BUILDINGS[b.type].name}</b>
             <span class="bz-seats">${Array.from({ length: d.slots }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<small>${n}/${d.slots}</small></span></div>
           <div class="bzb-cn"><span><small>Entrou</small><b class="ok">+${m(r)}</b></span><span><small>Salários</small><b class="bad">−${m(w)}</b></span><span><small>Lucro</small><b class="${r - w >= 0 ? 'ok' : 'bad'}">${m(r - w)}</b>${this.delta(r - w, x.P && x.P[0] - x.P[1])}</span></div>
           <div class="bzb-cf">${this.spark(x.h) || `<small class="muted">${x.L ? '1 mês fechado' : 'sem mês fechado'}</small>`}<small class="muted">${b.till ? `caixa ${m(b.till)} 🪙` : n ? '' : 'sem funcionários'}</small><button data-act="bizopen" data-s="${b.id}">Abrir</button></div></div>`; }).join('')
         || '<div class="bzb-empty">💼<small>Nenhum ainda. Construa uma Fazenda Comercial, Moinho, Serraria, Pedreira, Mina, Ferraria, Empório ou a sua Taverna, e contrate moradores das vilas próximas.</small></div>'}</div>`;
-    } else if (tab === 'contas') {
-      const rows = biz.map(b => { const x = lastOf(b), e = Biz.earn(b), r = x.L ? x.L[0] : 0, w = x.L ? x.L[1] : 0;
-        return `<div class="bzb-tr"><span>${Game.buildIcon(b.type)} ${BUILDINGS[b.type].name}</span><span class="ok">+${m(r)}</span><span class="bad">−${m(w)}</span><b class="${r - w >= 0 ? 'ok' : 'bad'}">${m(r - w)}</b><span>${this.delta(r - w, x.P && x.P[0] - x.P[1])}</span><b class="${e.rev - e.wages >= 0 ? 'ok' : 'bad'}">${m(e.rev - e.wages)}</b></div>`; }).join('');
-      body = `<div class="bzb-page bzb-contas"><div class="card bzb-table"><div class="sec">📒 Contas de cada empreendimento <span>${biz.length} ${biz.length === 1 ? 'empreendimento' : 'empreendimentos'}</span></div>
-          <div class="bzb-tr head"><span>Empreendimento</span><span>Entrou (mês)</span><span>Salários (mês)</span><span>Lucro (mês)</span><span>vs. anterior</span><span>Lucro total</span></div>
-          <div class="bzb-rows bzb-pg">${rows || '<small class="muted">Nenhum empreendimento ainda.</small>'}</div>
-          <div class="bzb-tr tot"><span>Total</span><span class="ok">+${m(lr)}</span><span class="bad">−${m(lw)}</span><b class="${lr - lw >= 0 ? 'ok' : 'bad'}">${m(lr - lw)}</b><span>${this.delta(lr - lw, PV && PV[0] - PV[1])}</span><b class="${T.profit >= 0 ? 'ok' : 'bad'}">${m(T.profit)}</b></div>
-          <small class="muted">Entrou = ouro do caixa + valor do que foi produzido (pelo preço de venda). A sua Taverna conta o que vendeu no balcão.</small></div></div>`;
-    } else body = `<div class="bzb-page bzb-rival">${typeof Rivalry !== 'undefined' ? Rivalry.html() : ''}<small class="muted">Cada empreendimento seu numa vila tira fregueses das lojas que vendem o mesmo. Preços justos acalmam; indenizar resolve.</small></div>`;
+    }
     return head + body;
   },
   // o que não cabe vira páginas (◀ 1/2 ▶) no lugar das abas

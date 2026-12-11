@@ -134,7 +134,6 @@ const Secret = {
     if ((G.assassins || 0) > 0) { const f = typeof Hitmen !== 'undefined' ? Hitmen.payer() : null; out.push(f ? `a ${Families.name(f)} pagou assassinos para matar você.` : 'alguém na corte pagou assassinos para matar você.'); }
     const mine = G.civs.filter(c => c.ruler === 'player');
     for (const c of mine) for (const o of G.civs) if (o.id !== c.id && !o.dead && !Diplo.atWar(c.id, o.id) && Diplo.rel(c.id, o.id) < -40) out.push(`o rei de ${CIV_DEFS[o.id].short} fala em guerra contra ${CIV_DEFS[c.id].short}.`);
-    for (const f of Object.values(G.fams || {})) if (f.grudge >= 30) out.push(`a ${Families.name(f)} guarda rancor dos seus negócios${f.grudge >= 60 ? ' e planeja sabotar você' : ''}.`);
     for (const c of G.civs) if (!c.dead && c.ruler !== 'player' && (c.happy || 0) < 30) out.push(`o povo de ${CIV_DEFS[c.id].short} está à beira da revolta.`);
     const rich = Object.values(G.fams || {}).filter(f => !f.player && f.wealth > 2000).sort((a, b) => b.wealth - a.wealth)[0];
     if (rich) out.push(`a ${Families.name(rich)} esconde ${Math.round(rich.wealth).toLocaleString('pt-BR')} 🪙 nos cofres.`);

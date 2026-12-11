@@ -30,8 +30,22 @@ const News = {
   mark(p, icon, months) { if (p && p.alive) { p.ev = { icon, until: G.day + (months || 2) }; } },
   fame(p, n) { if (p) p.fame = (p.fame || 0) + n; },
   // ------------------------------------------------------------ todo mês
+  // destaques do mês: quem mais enriqueceu vira notícia
+  prosper() {
+    const gains = [];
+    for (const p of People.living()) {
+      if (!p.alive || p.kin || p.capanga || !People.PURSE[p.rank]) continue;
+      const cur = People.purse(p), prev = p._lastPurse === undefined ? cur : p._lastPurse; p._lastPurse = cur;
+      if (cur - prev >= 120) gains.push([cur - prev, p]);
+    }
+    gains.sort((a, b) => b[0] - a[0]);
+    for (const [g, p] of gains.slice(0, 2)) {
+      p.fame = (p.fame || 0) + 1;
+      Diplo.chronicle(`📣 ${People.full(p)}, ${People.title(p).toLowerCase()} de ${People.homeName(p)}, prosperou: ganhou ${g} 🪙 este mês${p.fame >= 3 ? ' e já é um dos nomes mais conhecidos da região' : ''}.`);
+    }
+  },
   monthTick() {
-    this.rise();
+    this.rise(); this.prosper();
     // vilas que perderam movimento (as que crescem já viram notícia pela crônica)
     World.villages.forEach((v, vi) => {
       const lv = v.level || 1;

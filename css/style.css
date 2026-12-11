@@ -4629,7 +4629,7 @@ body.small .kpg .cr-page.cr-tit > .tpair, body.small .kpg .cr-page.cr-soc { grid
 body.small .kpg .cr-page.cr-pow > .nb-pow { grid-template-columns: 1fr; }
 body.small .kpg .cr-page.cr-2 { grid-template-columns: 1fr; }
 
-/* Empreendimentos em páginas: Painel, Seus empreendimentos, Contas e Concorrência (js/bizboard.js) */
+/* Empreendimentos em páginas: Painel e Seus empreendimentos (js/bizboard.js) */
 body:not(.small) #panel .kpg.kdesk[data-nav="biz"] { height: 100% !important; grid-template-columns: 1fr !important; grid-template-rows: auto auto minmax(0, 1fr) !important; grid-auto-rows: auto; }
 #panel .snav-body.kfit:has(.kpg[data-nav="biz"]) { overflow: hidden !important; }
 .bzb-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
@@ -4667,15 +4667,7 @@ body:not(.small) #panel .kpg.kdesk[data-nav="biz"] { height: 100% !important; gr
 .bzb-cn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .bzb-cn > span { display: flex; flex-direction: column; } .bzb-cn small { font-size: 11px; color: #a8987a; } .bzb-cn b { font-size: 15px; }
 .bzb-cf { display: flex; align-items: center; gap: 8px; } .bzb-cf button { margin-left: auto; }
 .bzb-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 24px; } .bzb-spark i { width: 6px; background: #9be37a; border-radius: 2px 2px 0 0; } .bzb-spark i.neg { background: #ff8a7a; }
-.bzb-contas { grid-template-rows: minmax(0, 1fr); }
-.bzb-table { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
-.bzb-rows { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden; flex: 1; }
-.bzb-tr { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr; gap: 8px; align-items: center; font-size: 13px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.18); }
-.bzb-tr.head { background: none; font-size: 11.5px; color: #a8987a; text-transform: uppercase; letter-spacing: 0.04em; }
-.bzb-tr.tot { background: rgba(214, 174, 96, 0.12); font-weight: 700; }
-.bzb-rival { grid-auto-rows: max-content; align-content: start; overflow: auto; }
 body.small .bzb-painel, body.small .bzb-lista { grid-template-columns: 1fr; } body.small .bzb-kpis { grid-template-columns: repeat(2, 1fr); }
-body.small .bzb-tr { grid-template-columns: 1.6fr 1fr 1fr 1fr; } body.small .bzb-tr > :nth-child(5), body.small .bzb-tr > :nth-child(6) { display: none; }
 body.small .bzb-page { overflow: visible; }
 /* a janela do Haras (aberta lá dentro) e o mercado de cavalos do Estábulo */
 .hs-win { display: flex; flex-direction: column; gap: 12px; } .hs-stmkt { margin-top: 12px; } .hs-stmkt .hs-mkt { margin-top: 6px; }
@@ -4925,7 +4917,6 @@ body.small .ju-cells { grid-template-columns: repeat(2, 1fr); }
 .nb-mc.on { border-color: #e8c06a; background: radial-gradient(ellipse at 50% 0%, rgba(232, 192, 106, .18), rgba(0, 0, 0, .25) 70%); }
 .nb-mi { font-size: 40px; } .nb-mc > small { color: #c8a080; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; } .nb-mc h3 { margin: 0; font-size: 17px; color: #f6e2a8; } .nb-mc p { margin: 0; font-size: 12.5px; color: #cdbb93; }
 .nb-mt { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; } .nb-mt span { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, .35); color: #e8dcc0; }
-.nb-log { margin: 0 !important; }
 /* grandes casas */
 .gc-crest { display: inline-flex; }
 .hs2-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; align-items: stretch; }
@@ -5611,7 +5602,7 @@ body.small .kpg[data-nav="biz"] .bzb-card { padding: 6px 9px; gap: 4px; }
 /* celular: nenhum quadro encolhe para caber (encolhido, ele rolaria por dentro); o paginador leva o resto para a página seguinte */
 body.small .kpg.kpage:is([data-nav="biz"], [data-nav="crown"], [data-nav="tree"]) > :is(.card, .court-inv, .rel-card) { flex: none !important; min-height: auto !important; }
 body.small .kpg.kpage[data-nav="crown"] { height: auto !important; }
-body.small .kpg .bzb-rows, body.small .kpg .ln-ties { overflow: visible !important; flex: none !important; max-height: none !important; }
+body.small .kpg .ln-ties { overflow: visible !important; flex: none !important; max-height: none !important; }
 body.small .kpg .nb-k2 .card, body.small .kpg > .card { overflow: visible; }
 /* celular, Reinado → Títulos e corte: os papéis e as abas na mesma linha */
 body.small .kpg.kpage[data-nav="crown"]:has(> .rn-roles) { display: grid !important; grid-template-columns: max-content minmax(0, 1fr); align-content: start; gap: 4px 6px; }
@@ -5628,9 +5619,6 @@ body:not(.small) .kpage.kd2[data-nav="x:reign"] > .card.law-court { grid-column:
 .kpg[data-nav="x:reign"] .law-court .law-case > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .kpg[data-nav="x:reign"] .law-court .act-row { flex-wrap: nowrap; gap: 3px; } .kpg[data-nav="x:reign"] .law-court .act-row button { padding: 0 6px; white-space: nowrap; }
 .kpg[data-nav="x:reign"] .law-court > small.muted { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* Empreendimentos → Concorrência: as famílias com rancor em duas colunas (no computador, em partes ◀ 1/2 ▶ se passarem) */
-.riv-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; align-content: start; }
-body:not(.small) .bzb-rival { overflow: hidden; } body:not(.small) .bzb-rival > .card { overflow: hidden; }
 body.small .og-edg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; } body.small .og-er { padding: 1px 5px; font-size: 10.5px; } body.small .og-ed { padding: 5px 8px; } body.small .og-er span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* celular: menos folga entre os quadros de cada página; os números do painel dos empreendimentos numa fileira só */
 body.small .kpg.kpage:not(.kd2) { row-gap: 6px; }

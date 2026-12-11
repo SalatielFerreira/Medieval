@@ -33,8 +33,7 @@ const WORK_LV = ['Aprendiz', 'Ajudante', 'Oficial', 'Experiente', 'Mestre'], WOR
 
 const Commerce = {
   U() { G.urban = G.urban || {}; return G.urban; },
-  st() { const u = this.U(); return u.com || (u.com = { sat: {}, contracts: [], cseq: 1, guilds: null, myGuild: null, member: null, fair: null, auction: null, log: [] }); },
-  log(t) { const L = this.st().log; L.unshift({ d: G.day, t }); if (L.length > 30) L.length = 30; },
+  st() { const u = this.U(); return u.com || (u.com = { sat: {}, contracts: [], cseq: 1, guilds: null, myGuild: null, member: null, fair: null, auction: null }); },
   // valor de reposição de um prédio (para seguro, conserto e sócios)
   value(s) { return Math.round(Order.costValue(BUILDINGS[s.type].cost)); },
   // ---------------------------------------------------------------- 1. insumos
@@ -115,7 +114,6 @@ const Commerce = {
     P.gold += pay; Court.addFame(k.fame); Game.addRelation(k.ci, 3);
     this.st().contracts = this.st().contracts.filter(x => x !== k);
     Sound.play('coin'); UI.msg(`📜 Encomenda entregue a ${k.from}: +${pay} 🪙, +${k.fame} de fama e +3 de relação.`, 'gold'); Progress.diary(`📜 Entregou ${k.n} ${ITEMS[k.item].name} para ${k.from}.`);
-    this.log(`Encomenda entregue: ${k.n} ${ITEMS[k.item].name} (+${pay} 🪙)`);
   },
   // ---------------------------------------------------------------- 4. manutenção e riscos
   cond(s) { if (s.cond === undefined) s.cond = 100; return s.cond; },
@@ -135,7 +133,6 @@ const Commerce = {
       s.cond = Math.max(0, s.cond - 45);
       if (s.insured) { const pay = Math.round(loss * 0.9 + this.repairCost(s)); P.gold += pay; UI.msg(`🔥 Incêndio no seu ${name}! O seguro pagou ${pay} 🪙.`, 'bad', true); }
       else UI.msg(`🔥 Incêndio no seu ${name}: perdas de ${loss} 🪙 e o prédio ficou danificado. (Um seguro teria coberto.)`, 'bad', true);
-      this.log(`Incêndio: ${name}`);
     }
     if (!this.guarded(s) && Math.random() < 0.025 && (s.till || 0) > 20) {
       const loss = Math.round(s.till * 0.4); s.till -= loss;
@@ -143,7 +140,6 @@ const Commerce = {
       const who = typeof Bands !== 'undefined' ? Bands.rob(s, loss) : null, took = who ? `${who} levou` : 'Ladrões levaram';
       if (s.insured) { P.gold += loss; UI.msg(`🦹 ${took} ${loss} 🪙 do caixa do ${name}. O seguro devolveu tudo.`, 'bad'); }
       else UI.msg(`🦹 ${took} ${loss} 🪙 do caixa do ${name}. Uma torre de vigia, um quartel ou um pelourinho por perto afasta os ladrões.`, 'bad', true);
-      this.log(`Roubo: ${name} (−${loss} 🪙)${who ? ' · ' + who : ''}`);
     }
   },
   // ---------------------------------------------------------------- 5. funcionários
@@ -155,13 +151,13 @@ const Commerce = {
       if (now > before) { p.raise = (p.raise || 0) + 1; People.addAff(p, 3); UI.msg(`🎓 ${p.name} virou ${WORK_LV[now]} no seu ${BUILDINGS[s.type].name}: produz mais e o salário subiu 1 🪙.`, 'gold'); }
       // a concorrência tenta levar os bons
       if (now >= 3 && Math.random() < 0.05) {
-        if (p.aff < 25) { Biz.fire(p); People.addAff(p, 8); UI.msg(`🏃 ${p.name} (${WORK_LV[now]}) aceitou a proposta de um concorrente e deixou o seu ${BUILDINGS[s.type].name}. Amizade alta segura os bons funcionários.`, 'bad', true); this.log(`${p.name} foi trabalhar para a concorrência`); }
+        if (p.aff < 25) { Biz.fire(p); People.addAff(p, 8); UI.msg(`🏃 ${p.name} (${WORK_LV[now]}) aceitou a proposta de um concorrente e deixou o seu ${BUILDINGS[s.type].name}. Amizade alta segura os bons funcionários.`, 'bad', true); }
         else UI.msg(`🤝 Um concorrente tentou levar ${p.name}, mas ${p.sex === 'f' ? 'ela' : 'ele'} recusou por lealdade a você.`);
       }
     }
     // greve: gente insatisfeita para tudo por um mês
     const unhappy = Biz.workers(s).filter(p => p.aff < -4);
-    if (Biz.workers(s).length >= 2 && unhappy.length >= Math.ceil(Biz.workers(s).length / 2) && Math.random() < 0.5) { s.strike = G.day + 1; UI.msg(`✊ Greve no seu ${BUILDINGS[s.type].name}! Os funcionários cruzaram os braços. Negocie no painel dos negócios.`, 'bad', true); this.log(`Greve: ${BUILDINGS[s.type].name}`); }
+    if (Biz.workers(s).length >= 2 && unhappy.length >= Math.ceil(Biz.workers(s).length / 2) && Math.random() < 0.5) { s.strike = G.day + 1; UI.msg(`✊ Greve no seu ${BUILDINGS[s.type].name}! Os funcionários cruzaram os braços. Negocie no painel dos negócios.`, 'bad', true); }
   },
   settle(s) { const ws = Biz.workers(s), cost = ws.length * 12; if (P.gold < cost) { UI.msg(`O acordo custa ${cost} 🪙 (12 por funcionário).`, 'bad'); return; } P.gold -= cost; for (const p of ws) { People.addAff(p, 15); p.purse = People.purse(p) + 12; } s.strike = 0; UI.msg(`🤝 Acordo fechado: ${cost} 🪙 de bônus e todos voltaram ao trabalho.`, 'gold'); },
   // ---------------------------------------------------------------- 6. guildas
@@ -220,7 +216,6 @@ const Commerce = {
     const need = this.recruitNeed(p), old = this.guildOf(p);
     if (p.aff < need) { People.addAff(p, -2); return { text: old ? `Deixar a ${this.GUILDS[old].name}? Mal te conheço...` : 'Ainda não confio tanto em você.', note: `Precisa de amizade ${need} (agora ${Math.round(p.aff)}). ${old && this.master(old) === p ? 'É a mestra/o mestre da guilda dela: pede muito mais.' : ''}` }; }
     p.guild = 'player'; S.myGuild.members.push(p.id); S.myGuild.rep += old && this.master(old) === p ? 10 : 2; People.addAff(p, 5);
-    if (old) this.log(`${p.name} deixou a ${this.GUILDS[old].name} pela sua guilda`);
     return { text: old ? `Está decidido: deixo a ${this.GUILDS[old].name} e entro na ${S.myGuild.name}!` : `Conte comigo na ${S.myGuild.name}!`, note: `🏛️ ${p.name} entrou na sua guilda (${S.myGuild.members.length + 0} membros). Mensalidade: +3 🪙 por mês.` };
   },
   myMembers() { const G0 = this.st().myGuild; if (!G0) return []; G0.members = G0.members.filter(id => G.people[id] && G.people[id].alive && G.people[id].guild === 'player'); return G0.members.map(id => G.people[id]); },
@@ -274,7 +269,6 @@ const Commerce = {
     for (const s of Biz.list()) {
       this.risks(s); this.staff(s);
       if (s.partner) { const p = G.people[s.partner.pid], e = Biz.earn(s), cut = Math.round((e.lastPaid || 0) * s.partner.share); if (!p || !p.alive) s.partner = null; else if (cut > 0 && P.gold >= cut) { P.gold -= cut; p.purse = People.purse(p) + cut; s.partner.got += cut; } }
-      if (s.inF < 0.99 && s.inMiss && s.inMiss.length && Biz.workers(s).length) this.log(`${BUILDINGS[s.type].name}: faltou ${s.inMiss.join(', ')}`);
     }
     // guilda: mensalidade de quem é membro; a sua guilda recebe dos membros
     if (S.member) { if (P.gold >= 5) P.gold -= 5; else { UI.msg(`Você foi expulso da ${this.GUILDS[S.member].name} por não pagar a mensalidade.`, 'bad'); S.member = null; } }
@@ -282,7 +276,7 @@ const Commerce = {
     // oferta e procura voltam ao normal aos poucos
     for (const ci in S.sat) for (const k in S.sat[ci]) { S.sat[ci][k] *= 0.6; if (Math.abs(S.sat[ci][k]) < 1) delete S.sat[ci][k]; }
     // encomendas vencidas
-    for (const k of S.contracts.filter(x => x.taken && x.due < G.day)) { Game.addRelation(k.ci, -5); Court.addFame(-1); UI.msg(`📜 Você não entregou a encomenda de ${k.n} ${ITEMS[k.item].name} para ${k.from}: −5 de relação e −1 de fama.`, 'bad', true); this.log(`Encomenda perdida: ${k.from}`); }
+    for (const k of S.contracts.filter(x => x.taken && x.due < G.day)) { Game.addRelation(k.ci, -5); Court.addFame(-1); UI.msg(`📜 Você não entregou a encomenda de ${k.n} ${ITEMS[k.item].name} para ${k.from}: −5 de relação e −1 de fama.`, 'bad', true); }
     S.contracts = S.contracts.filter(x => !(x.taken && x.due < G.day));
     this.genContracts();
     // feira de estação
@@ -370,7 +364,7 @@ const Commerce = {
 {
   UI.showBizBoard = function (tab) {
     const S = Commerce.st(), L = Biz.list(); tab = tab || this.sel.bbTab || 'biz'; this.sel.bbTab = tab;
-    const tabs = [['biz', '🏭 Negócios'], ['contracts', '📜 Encomendas'], ['market', '🎪 Feiras e leilões'], ['log', '📒 Ocorrências']];
+    const tabs = [['biz', '🏭 Negócios'], ['contracts', '📜 Encomendas'], ['market', '🎪 Feiras e leilões']];
     let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="bboard" data-t="${k}">${n}</button>`).join('')}</div>`;
     if (tab === 'biz') {
       const t = Biz.totals();
@@ -406,8 +400,6 @@ const Commerce = {
       h += `<div class="card"><div class="sec">🎪 Feira</div><p>${f ? `<b>${f.name}</b> em ${CIV_DEFS[f.ci].name} até ${Calendar.short(f.until)}: lá você vende 20% mais caro, compra 10% mais barato, e os negócios do reino vendem 15% mais.` : 'Nenhuma feira agora. Elas acontecem nas viradas de estação, cada vez num reino.'}</p></div>
         <div class="card"><div class="sec">🔨 Leilão</div>${a ? `<p><b>${UI.esc(ITEMS[a.item].name)}</b> no castelo de ${CIV_DEFS[a.ci].short} · lance atual: ${Math.max(a.price, a.top || 0)} 🪙${a.mine ? ` (seu: ${a.mine} 🪙)` : ''} · fecha em ${Calendar.short(a.until)}.</p><div class="act-row"><button class="primary" data-act="bbbid" data-c="${a.ci}">Dar lance (${Math.round(Math.max(a.price, a.top || 0) * 1.1)} 🪙)</button></div>` : '<p>Nenhum leilão agora.</p>'}</div>
         <div class="card"><div class="sec">📈 Oferta e procura</div><p class="dt-desc">Vender muito do mesmo item num reino derruba o preço lá por alguns meses; comprar muito, sobe. Reinos ricos pagam mais por luxo, e cada cultura tem os seus gostos (veja o castelo de cada reino).</p></div>`;
-    } else {
-      h += `<div class="list">${S.log.map(x => `<div class="item"><span class="ic">📒</span><div class="info"><b>${UI.esc(x.t)}</b><small>${Calendar.short(x.d)}</small></div></div>`).join('') || '<p class="muted">Nada ainda.</p>'}</div>`;
     }
     this.open('📊 Painel dos negócios', `<div class="bboard">${h}</div>`, 'showBizBoard', [tab], 'Seus negócios, encomendas, guildas e mercados');
   };

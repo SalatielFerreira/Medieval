@@ -270,9 +270,8 @@ const Soc2 = {
   },
   intimidate() {
     if (!this.spend(300)) return;
-    const S = this.S(); S.karma = Math.max(-100, S.karma - 10); S.infl += 3; let n = 0;
-    for (const f of Object.values(G.fams || {})) if (f.grudge > 0) { f.grudge = Math.max(0, f.grudge - 40); n++; }
-    const t = `😨 Recados anônimos na porta das casas rivais: ${n ? `${n} famílias engoliram o rancor` : 'ninguém mais ousa falar mal de você'}. O medo da irmandade cresce.`;
+    const S = this.S(); S.karma = Math.max(-100, S.karma - 10); S.infl += 3;
+    const t = `😨 Recados anônimos na porta das casas rivais: ninguém mais ousa falar mal de você. O medo da irmandade cresce.`;
     this.log(t); UI.msg(t, 'bad');
   },
   karmaName() { const k = this.S().karma; return k >= 40 ? 'benfeitora' : k >= 10 ? 'respeitada' : k > -10 ? 'discreta' : k > -40 ? 'temida' : 'sombria'; },
