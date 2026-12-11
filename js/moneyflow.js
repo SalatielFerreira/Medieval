@@ -56,7 +56,6 @@ NpcWorks.fundOf = function (vi) { return World.villages[vi] ? Math.round(this.st
   Money.wrap(Society, 'run', (n, [vi]) => Money.toVillage(vi, n));
   Money.wrap(Society, 'campaign', (n, [vi]) => Money.toVillage(vi, n));
   Money.wrap(Politics, 'party', (n, [vi]) => Money.toVillage(vi, n));
-  Money.wrap(Society, 'banquet', n => { const vi = Money.villageHere(); if (vi >= 0) Money.toVillage(vi, n); else Money.toMarket(n); });
   // compras sem comerciante
   Money.wrap(Farm, 'buyAnimal', n => Money.toMarket(n));
   if (typeof Horses !== 'undefined') Money.wrap(Horses, 'buy', n => Money.toMarket(n));

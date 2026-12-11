@@ -25,7 +25,7 @@ module.exports = async () => {
       UI.act('knav', { k: 'x:finance' }); ok(UI.sel.knav === 'x:reign' && UI.sel.rnTab === 'tesouro' && html().includes('Entradas') && html().includes('Saídas'), 'as finanças (Reinado → Tesouro) sem o extrato');
       Reign.show('money'); ok(UI.cur.fn === 'showKingdom' && UI.sel.knav === 'x:reign' && UI.sel.rnTab === 'tesouro', 'Reinado não abriu no Portfólio');
       UI.act('rgTab', { t: 'army' }); ok(UI.cur.fn === 'showKingdom' && UI.sel.rnTab === 'exercito', 'trocar aba do Reinado saiu do Portfólio');
-      Society.show('events'); ok(UI.sel.knav === 'x:reign' && UI.sel.rnRole === 't' && UI.sel.crTab === 'sociedade', 'Sociedade não abriu no Portfólio');
+      Society.show('friends'); ok(UI.sel.knav === 'x:reign' && UI.sel.rnRole === 't' && UI.sel.crTab === 'sociedade', 'Sociedade não abriu no Portfólio');
       UI.showBizBoard('contracts'); ok(UI.sel.knav === 'biz' && UI.sel.bzTab === 'nb_contracts', 'Negócios não abriu em Empreendimentos');
       const L = UIP.alerts(); ok(Array.isArray(L), 'avisos'); ok(L.some(a => /conselho/.test(a.text)) || !Reign.R().dilemma, 'dilema não virou aviso');
       UI.act('knav', { k: 'x:alerts' }); ok(UI.sel.knav === 'overview', 'o atalho antigo dos Avisos não abriu a Visão geral');

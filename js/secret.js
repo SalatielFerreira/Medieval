@@ -13,10 +13,9 @@
 //       de prisão encurta; irmãos não aceitam matar você nem entram para bandos contra você;
 //    💰 investimentos: os seus empreendimentos rendem mais (e mais ainda os do ofício da sociedade); vendas e encomendas
 //       10% melhores (como era a guilda);
-//    ⚔️ exército: cavaleiros da sociedade seguem você e, nas guerras do seu reino, irmãos soldados entram no exército;
-//    🕯️ segredos e influência: cartas com os segredos do mês (assassinos contratados, quem fala em guerra, famílias com
-//       rancor), a relação com os reinos de reis irmãos sobe todo mês e os irmãos votam em você nas eleições das vilas.
-// O estado de antes (G.urban.korder) continua o mesmo; os convites e os segredos ficam em G.urban.secret.
+//    ⚔️ exército: cavaleiros irmãos seguem você (recrutados no templo) e, nas guerras do seu reino, irmãos soldados entram no exército;
+//    🕯️ influência: a relação com os reinos de reis irmãos sobe todo mês e os irmãos votam em você nas eleições das vilas.
+// O estado de antes (G.urban.korder) continua o mesmo; os convites ficam em G.urban.secret.
 const SECRET_SOC = {
   smiths:    { name: 'Cavaleiros Templários', icon: '✠', col: '#e8e4dc', cross: '#b8202a', mat: 'silver', lvl: 5, fame: 30, strict: true, oath: 'Não cometer crimes e não tirar vidas inocentes.', likes: ['bandits', 'camp', 'donate'], motto: 'Non nobis, Domine.' },
   merchants: { name: 'Illuminati', icon: '👁️', col: '#1a2a4a', cross: '#e8c06a', mat: 'gold', lvl: 4, fame: 40, oath: 'Guardar os segredos da sociedade e fazer o ouro trabalhar.', likes: ['donate', 'guardians', 'camp'], motto: 'A luz por trás do trono.' },
@@ -40,7 +39,7 @@ SECRET_RANKS.forEach((n, i) => { if (KO_RANKS[i]) KO_RANKS[i][0] = n; });
 for (const [k, d] of Object.entries(KORDERS)) KOrders.makeItems(k, d);
 
 const Secret = {
-  S() { const u = G.urban || (G.urban = {}); return u.secret || (u.secret = { invites: {}, asked: {}, secrets: [], seeded: false }); },
+  S() { const u = G.urban || (G.urban = {}); return u.secret || (u.secret = { invites: {}, asked: {}, seeded: false }); },
   key() { const k = KOrders.S().key; return k && k !== 'own' ? k : null; },
   member() { return !!KOrders.S().key; },
   rank() { return this.member() ? KOrders.rank() : -1; },
@@ -126,18 +125,6 @@ const Secret = {
     const k = this.key(), r = this.rank();
     // influência: os reinos de reis irmãos gostam mais de você
     if (k) for (const c of G.civs) if (this.kingBro(c.id)) Game.addRelation(c.id, 1 + r);
-    // segredos: a carta do mês
-    if (r >= 1 && Math.random() < 0.6) { const t = this.secret(); if (t) { S.secrets.unshift({ day: G.day, t }); if (S.secrets.length > 8) S.secrets.length = 8; UI.msg(`🕯️ Uma carta lacrada dos irmãos: ${t}`, 'gold'); } }
-  },
-  secret() {
-    const out = [];
-    if ((G.assassins || 0) > 0) { const f = typeof Hitmen !== 'undefined' ? Hitmen.payer() : null; out.push(f ? `a ${Families.name(f)} pagou assassinos para matar você.` : 'alguém na corte pagou assassinos para matar você.'); }
-    const mine = G.civs.filter(c => c.ruler === 'player');
-    for (const c of mine) for (const o of G.civs) if (o.id !== c.id && !o.dead && !Diplo.atWar(c.id, o.id) && Diplo.rel(c.id, o.id) < -40) out.push(`o rei de ${CIV_DEFS[o.id].short} fala em guerra contra ${CIV_DEFS[c.id].short}.`);
-    for (const c of G.civs) if (!c.dead && c.ruler !== 'player' && (c.happy || 0) < 30) out.push(`o povo de ${CIV_DEFS[c.id].short} está à beira da revolta.`);
-    const rich = Object.values(G.fams || {}).filter(f => !f.player && f.wealth > 2000).sort((a, b) => b.wealth - a.wealth)[0];
-    if (rich) out.push(`a ${Families.name(rich)} esconde ${Math.round(rich.wealth).toLocaleString('pt-BR')} 🪙 nos cofres.`);
-    return out.length ? U.pick(out) : null;
   },
   // ---------------------------------------------------------------- a página
   esc(s) { return UI.esc(s); },
@@ -150,8 +137,8 @@ const Secret = {
     const kb = G.civs.filter(c => this.kingBro(c.id)), inv = Math.round(SECRET_INV[Math.max(0, r)] * 100);
     return [['🛡️', 'Proteção dos irmãos', kb.length ? `${kb.map(c => CIV_DEFS[c.id].short).join(', ')}: ${r >= 2 ? 'o caso é abafado' : 'multa pela metade'}; pena de prisão menor` : 'Nenhum rei irmão agora: os irmãos não aceitam matar você'],
       ['💰', 'Investimentos', `+${inv}% nos seus empreendimentos${k ? ` (+${inv + 10}% nos de ${Commerce.GUILDS[k] ? Commerce.GUILDS[k].trade : 'ofício'})` : ''}; vendas e encomendas +10%`],
-      ['⚔️', 'Exército', `${KOrders.knights().length} ${KOrders.knights().length === 1 ? 'cavaleiro segue' : 'cavaleiros seguem'} você · +${SECRET_ARMY[Math.max(0, r)]} irmãos soldados nas guerras do seu reino`],
-      ['🕯️', 'Segredos e influência', `${r >= 1 ? 'cartas com os segredos do mês' : 'cartas a partir de Companheiro'} · relação +${1 + Math.max(0, r)}/mês com reis irmãos · votos dos irmãos nas eleições`]];
+      ['⚔️', 'Exército', `${KOrders.knights().length} ${KOrders.knights().length === 1 ? 'cavaleiro irmão segue' : 'cavaleiros irmãos seguem'} você (templo → Cavaleiros) · +${SECRET_ARMY[Math.max(0, r)]} irmãos soldados nas guerras do seu reino`],
+      ['🕯️', 'Influência', `relação +${1 + Math.max(0, r)}/mês com reis irmãos · votos dos irmãos nas eleições`]];
   },
   page() {
     this.seed();
@@ -167,18 +154,16 @@ const Secret = {
           <div class="card sc-ben"><div class="sec">✨ O que a sociedade faz por você</div>${this.benefits(r, k).map(b => `<div class="sc-b"><span>${b[0]}</span><b>${b[1]}</b><small>${esc(b[2])}</small></div>`).join('')}</div>
           <div class="sc-side">
             ${K.key !== 'own' ? `<div class="card"><div class="sec">📜 Missão secreta do mês</div>${m ? `<div class="sc-mis"><span>${M.icon}</span><div><b>${M.text}</b><small>${prog ? `progresso ${prog} · ` : ''}até ${Calendar.short(m.until)}</small></div>${m.k === 'donate' ? `<button class="primary" data-act="ko" data-op="donate" ${P.gold >= 250 ? '' : 'disabled'}>Doar 250 🪙</button>` : ''}</div>` : '<small class="muted">A próxima missão chega no mês que vem.</small>'}</div>` : ''}
-            <div class="card"><div class="sec">🕯️ Cartas lacradas <span>segredos</span></div>${S.secrets.length ? S.secrets.slice(0, 5).map(s => `<div class="sc-sec"><em>${Calendar.short(s.day)}</em><span>${esc(s.t)}</span></div>`).join('') : `<small class="muted">${r >= 1 ? 'Nenhum segredo ainda: as cartas chegam na virada do mês.' : 'Os irmãos só contam segredos a partir de Companheiro.'}</small>`}</div>
           </div>
           <div class="card sc-bros"><div class="sec">🤝 Irmãos poderosos <span>${k ? `${this.brothers(k).length} irmãos` : 'a sua sociedade'}</span></div>${bros.length ? bros.map(([ic, p, t]) => `<div class="sc-bro"><span>${ic}</span><b>${esc(People.full(p))}</b><small>${esc(t)}</small></div>`).join('') : '<small class="muted">Nenhum poderoso entre os irmãos ainda.</small>'}
             ${k ? `<small class="muted sc-cr">🔨 e ${pw.crafts} mestres de ofício (${esc(Commerce.GUILDS[k] ? Commerce.GUILDS[k].trade : '')})</small>` : ''}
-            <div class="sec sc-sub">🛡️ Cavaleiros que seguem você <span>${KOrders.knights().length}</span></div>${KOrders.knights().map(p => `<div class="sc-bro"><span>${d.icon}</span><b>${esc(People.full(p))}</b><small>${p.korderWait ? 'esperando vaga' : 'com você'}</small></div>`).join('') || '<small class="muted">A partir de Companheiro, a sociedade manda cavaleiros para seguir você.</small>'}
-            ${r >= 1 ? `<div class="act-row"><button data-act="ko" data-op="armor">🛡️ Pegar o manto da sociedade</button></div>` : ''}</div>
+            </div>
         </div>
         <div class="sc-quit"><button class="danger" data-act="ko" data-op="leave">🏳️ Deixar a sociedade</button></div>`;
     }
     const inv = Object.entries(S.invites);
     const ben = [['🛡️', 'Irmãos protegem', 'Um rei irmão alivia a multa e a prisão; irmãos não aceitam matar você.'], ['💰', 'Investimentos', 'Os seus empreendimentos rendem mais; vendas e encomendas melhores.'],
-      ['⚔️', 'Exército', 'Cavaleiros da sociedade seguem você e irmãos lutam nas suas guerras.'], ['🕯️', 'Segredos e influência', 'Cartas com os segredos do mês, reis irmãos mais amigos e votos nas eleições.']];
+      ['⚔️', 'Exército', 'Cavaleiros irmãos seguem você e irmãos lutam nas suas guerras.'], ['🕯️', 'Influência', 'Reis irmãos mais amigos e votos nas eleições.']];
     const cards = Object.entries(SECRET_SOC).map(([k, s]) => {
       const pw = this.powerful(k), f = this.friends(k), iv = S.invites[k], best = f.length ? Math.round(f[0].aff) : 0, ch = this.chance(best), bl = f.length ? this.blocked(k, best) : null;
       const btn = iv ? `<button class="primary" data-act="sec" data-op="accept" data-k="${k}">🕯️ Aceitar o convite</button>`
@@ -277,7 +262,7 @@ const Secret = {
   const ni0 = Board.navItems.bind(Board);
   Board.navItems = function () { return ni0().map(it => it[0] === 'x:ordens' ? ['x:ordens', '🕯️', 'Sociedades secretas', Object.keys(Secret.S().invites).length ? '!' : it[3], !!Object.keys(Secret.S().invites).length] : it); };
   const kp0 = UI.kPage.bind(UI);
-  UI.kPage = function (nav) { if (nav === 'x:ordens') return UI.pageHead('🕯️', 'Sociedades secretas', 'Irmãos, graus, segredos e proteção — só por convite') + Secret.page(); return kp0(nav); };
+  UI.kPage = function (nav) { if (nav === 'x:ordens') return UI.pageHead('🕯️', 'Sociedades secretas', 'Irmãos, graus, cavaleiros e proteção — só por convite') + Secret.page(); return kp0(nav); };
   // a página cabe na janela: o que não couber vira partes (◀ 1/2 ▶)
   const sk0 = UI.showKingdom.bind(UI);
   UI.showKingdom = function (...a) { const r = sk0(...a); if (this.sel.knav === 'x:ordens') { try { Services.paginate(); } catch (e) { console.error(e); } } return r; };

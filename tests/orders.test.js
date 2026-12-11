@@ -26,7 +26,7 @@ module.exports = async () => {
       for (let k = 0; k < 2; k++) { KOrders.S().mission = { k: 'bandits', until: G.day + 3, base: Progress.S().kill_bandit || 0 }; Progress.add('kill_bandit', 8); KOrders.monthTick(); }
       ok(KOrders.rank() === 1 && KOrders.rankName() === 'Cavaleiro', 'não subiu a Cavaleiro (o segundo grau dos Templários): ' + KOrders.rankName());
       ok(Inv.count('ko_tabard_smiths') && Inv.count('ko_helm_smiths'), 'não ganhou o manto');
-      ok(KOrders.knights().length === 1, 'nenhum cavaleiro da sociedade');
+      ok(KOrders.knights().length === 0, 'a sociedade ainda inventa cavaleiros para seguir você');
       // investimentos: os empreendimentos rendem mais
       const s = { type: 'biz_smithy', workers: [] }; const f0 = Biz.forecast.call(Biz, s);
       ok(f0 && typeof f0.gold === 'number', 'a previsão dos empreendimentos quebrou');
@@ -36,8 +36,8 @@ module.exports = async () => {
       ok((Crime.W()[c.id].bounty - w0) === 50, 'o rei irmão não cortou a multa: ' + (Crime.W()[c.id].bounty - w0));
       ok(Prison.sentence(c.id, 600).brother === king, 'o rei irmão não encurtou a pena');
       king.ssoc = old;
-      // segredos (Companheiro ou mais)
-      G.assassins = 2; const t = Secret.secret(); ok(typeof t === 'string' && t.length > 5, 'não há segredos');
+      // as cartas com segredos não existem mais
+      ok(!Secret.secret && !('secretario' in SOC2_POSTS), 'as cartas com segredos ainda existem');
       // doação
       KOrders.S().mission = { k: 'donate', until: G.day + 3, base: 0 }; const g0 = P.gold; KOrders.donate(); ok(P.gold === g0 - 250 && KOrders.S().pts === 3, 'a doação não contou');
       // juramento (Templários são estritos): três crimes e é expulso
@@ -49,16 +49,16 @@ module.exports = async () => {
       UI.showBizBoard('guilds'); ok(UI.sel.knav === 'x:ordens', 'a aba Guildas não levou às sociedades');
       // fundar a sua
       Game.becomeRuler(1, 't'); UI.close();
-      KOrders.found('Irmandade do Sol', KO_COLORS[1]); ok(KOrders.S().key === 'own' && KOrders.rank() === 3 && KOrders.knights().length >= 1, 'não fundou a sociedade');
-      KOrders.monthTick(); ok(KOrders.S().own.knights === 2, 'a sociedade não armou cavaleiro novo');
+      KOrders.found('Irmandade do Sol', KO_COLORS[1]); ok(KOrders.S().key === 'own' && KOrders.rank() === 3 && KOrders.knights().length === 0, 'não fundou a sociedade (ou inventou cavaleiros)');
+      KOrders.monthTick(); ok(KOrders.knights().length === 0, 'o mês inventou um cavaleiro');
       UI.sel.knav = 'x:ordens'; UI.showKingdom(); ok(html().includes('Irmandade do Sol'), 'a página não mostra a sua sociedade');
       return bad;
     });
     fails.push(...r);
     await page.evaluate(() => Game.save()); await page.evaluate(() => Game.load(3));
     await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });
-    const k = await page.evaluate(() => [KOrders.S().key, !!ITEMS.ko_tabard_own, KOrders.knights().length]);
-    if (k[0] !== 'own' || !k[1] || !k[2]) fails.push('a sociedade não voltou ao carregar: ' + JSON.stringify(k));
+    const k = await page.evaluate(() => [KOrders.S().key, !!ITEMS.ko_tabard_own]);
+    if (k[0] !== 'own' || !k[1]) fails.push('a sociedade não voltou ao carregar: ' + JSON.stringify(k));
   } finally { await close(); }
   return fails.concat(errors.map(e => 'erro no jogo: ' + e));
 };

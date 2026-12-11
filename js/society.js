@@ -6,13 +6,10 @@
 //  3. Níveis de amizade: conhecido → colega → amigo → melhor amigo → confidente, cada um com um benefício.
 //  4. Romance: o cônjuge pede atenção (o casamento esfria se você some), ciúme, traição, divórcio, dote e casamento
 //     arranjado dos seus filhos com outras casas (selando alianças).
-//  5. Eventos: banquetes com convidados (cuidado com desafetos na mesma mesa) e convites para casamentos, batizados e
-//     aniversários (faltar ofende).
-//  6. Segredos: guardar (confiança), espalhar (derrubar alguém) ou chantagear (ouro, com risco de denúncia).
-//  7. Honra: insulto em público cria um rival, que desafia para duelo; quem perde um parente pelas suas mãos guarda
+//  5. Honra: insulto em público cria um rival, que desafia para duelo; quem perde um parente pelas suas mãos guarda
 //     vingança e, adulto, vem cobrar.
-//  8. Política local: eleições nas vilas, conselho de anciãos, candidatura, campanha e apoio a candidatos.
-//  9. Visitas: moradores aparecem na sua casa (presente, cobrança, reclamação) e você convida para jantar.
+//  6. Política local: eleições nas vilas, conselho de anciãos, candidatura, campanha e apoio a candidatos.
+//  7. Visitas: moradores aparecem na sua casa (presente, cobrança, reclamação) e você convida para jantar.
 
 const SOC_GROUPS = {
   nobreza:    { name: 'Nobreza',    icon: '👑', good: 'convites para banquetes da corte e 5% de desconto em luxo', bad: 'os nobres te desprezam: luxo 5% mais caro' },
@@ -20,13 +17,13 @@ const SOC_GROUPS = {
   povo:       { name: 'Povo',       icon: '👪', good: 'o povo te protege: testemunhas raramente denunciam você e trazem dicas', bad: 'o povo te denuncia por qualquer coisa' },
   mercadores: { name: 'Mercadores', icon: '💰', good: 'preços 5% melhores nas lojas', bad: 'preços 5% piores nas lojas' },
   guildas:    { name: 'Guildas',    icon: '🏛️', good: 'recrutar para a sua guilda pede 10 a menos de amizade e encomendas 10% melhores', bad: 'as guildas dificultam: recrutar pede 10 a mais' },
-  submundo:   { name: 'Submundo',   icon: '🗡️', good: 'mercado negro, informantes que vendem segredos e guardas que aceitam suborno', bad: 'os ladrões te escolhem como alvo' },
+  submundo:   { name: 'Submundo',   icon: '🗡️', good: 'mercado negro, mercado negro e guardas que aceitam suborno', bad: 'os ladrões te escolhem como alvo' },
 };
-const FRIEND_LV = [[90, 'Confidente', 'Confidente', 'conta segredos e testemunha a seu favor no tribunal'], [70, 'Melhor amigo', 'Melhor amiga', 'empresta sem juros e defende você em brigas'],
+const FRIEND_LV = [[90, 'Confidente', 'Confidente', 'testemunha a seu favor no tribunal'], [70, 'Melhor amigo', 'Melhor amiga', 'empresta sem juros e defende você em brigas'],
   [45, 'Amigo', 'Amiga', '10% de desconto e ajuda quando pedida'], [25, 'Colega', 'Colega', 'dá dicas de mercado e de boatos'], [10, 'Conhecido', 'Conhecida', '']];
 
 const Society = {
-  S() { G.urban = G.urban || {}; return G.urban.soc || (G.urban.soc = { rep: {}, invites: [], secrets: [], elect: {}, vend: [], visitDay: -1, banquetDay: -1 }); },
+  S() { G.urban = G.urban || {}; return G.urban.soc || (G.urban.soc = { rep: {}, elect: {}, vend: [], visitDay: -1 }); },
   // ---------------------------------------------------------------- 1. rede de amizades
   ties(p) {
     if (p.ties && p.ties.v === 1) return p.ties;
@@ -83,37 +80,6 @@ const Society = {
     }
     const rs = Rumors.known(p).filter(r => r.about !== p.id); return rs.length ? `Ouvi dizer: ${U.pick(rs.slice(0, 6)).text}` : 'Nada de novo por aqui, amigo.';
   },
-  // ---------------------------------------------------------------- 6. segredos
-  SECRET_KINDS: [
-    ['debt', p => `${p.name} deve dinheiro a um agiota e esconde da família.`],
-    ['affair', p => `${p.name} tem um caso escondido.`],
-    ['theft', p => `${p.name} roubou da loja onde trabalhava, anos atrás.`],
-    ['gold', p => `${p.name} enterrou um pote de moedas atrás de casa.`],
-    ['faith', p => `${p.name} reza escondido para outra fé.`],
-    ['past', p => `${p.name} já foi bandido de estrada na juventude.`],
-  ],
-  secretOf(p) { if (!p.sec) { const [k, f] = this.SECRET_KINDS[Math.floor(U.hash2(p.id, 5, 31) * this.SECRET_KINDS.length)]; p.sec = { k, text: f(p) }; } return p.sec; },
-  knows(p) { return this.S().secrets.some(s => s.pid === p.id && !s.used); },
-  learn(p, how) { if (this.knows(p) || !p.alive) return null; const s = this.secretOf(p); this.S().secrets.push({ pid: p.id, text: s.text, k: s.k, day: G.day }); UI.msg(`🤫 Segredo descoberto${how ? ' (' + how + ')' : ''}: ${s.text}`, 'gold', true); return s; },
-  useSecret(p, how) {
-    const rec = this.S().secrets.find(s => s.pid === p.id && !s.used); if (!rec) return null;
-    if (how === 'keep') { rec.used = 'keep'; People.addAff(p, 15); return { text: 'Você... sabe? E vai guardar? Obrigado. Não vou esquecer isso.', note: `🤫 Você prometeu guardar o segredo: amizade +15 (${p.name} confia mais em você).` }; }
-    if (how === 'spread') {
-      rec.used = 'spread'; const hv = p.home && p.home.type === 'village' ? p.home.idx : -1;
-      if (hv >= 0) Rumors.atV(hv, rec.text); for (const q of this.circle(p).friends) People.addAff(q, -2);
-      Mind.feel(p, 'sad', 60); p.shame = G.day + 6; this.rep('povo', -1);
-      if (rec.k === 'gold') { const g = U.rint(40, 160); P.gold += g; UI.msg(`🪙 Você achou o pote de moedas: +${g} 🪙.`, 'gold'); }
-      if (Math.random() < 0.5) { People.addAff(p, -40); p.rival = true; return { text: 'Foi VOCÊ quem espalhou?! Você vai pagar por isso!', note: `🗣️ O segredo correu a vila: ${p.name} caiu em desgraça (e descobriu que foi você: agora é seu rival).` }; }
-      return { text: 'Todo mundo está falando de mim... quem teria contado?', note: `🗣️ O segredo correu a vila: ${p.name} caiu em desgraça.` };
-    }
-    if (how === 'blackmail') {
-      rec.used = 'blackmail'; const ci = p.home && p.home.type === 'village' && World.villages[p.home.idx] ? World.villages[p.home.idx].civ : p.civ;
-      if (Math.random() < 0.28 && !this.good('submundo')) { People.addAff(p, -50); p.rival = true; Crime.commit(ci, 'chantagem', 150, null, null, true); return { text: 'Chantagem? Vou direto aos guardas!', note: '⚖️ Deu errado: você foi denunciado por chantagem.' }; }
-      const g = Math.max(20, Math.round(People.purse(p) * 0.35)); p.purse = Math.max(0, People.purse(p) - g); P.gold += g; People.addAff(p, -30); this.rep('submundo', 3);
-      return { text: 'Está bem... pegue e suma. E nem uma palavra!', note: `💰 Chantagem: +${g} 🪙. ${p.name} agora te odeia em silêncio.` };
-    }
-    return null;
-  },
   // ---------------------------------------------------------------- 4. romance
   spouse() { return G.family && G.family.spouse !== null && G.family.spouse !== undefined ? People.get(G.family.spouse) : null; },
   partner() { return this.spouse() || People.living().find(o => o.alive && (o.dating || o.engaged)); },
@@ -151,35 +117,6 @@ const Society = {
     Diplo.chronicle(`💍 ${People.full(c)} e ${People.full(p)} se casaram: as casas ${G.surname} e ${f ? f.surname : p.surname} agora são aliadas.`, true);
     Progress.diary(`💍 Arranjou o casamento de ${c.name} com ${People.full(p)}.`);
     return { text: `Será uma honra unir as nossas casas!`, note: `💍 ${c.name} casou com ${p.name}. As casas viraram aliadas${d ? ` e o dote foi de ${d} 🪙` : ''}.` };
-  },
-  // ---------------------------------------------------------------- 5. eventos sociais
-  invite(p, kind) {
-    if (!p || !p.alive || p.aff < 20 || this.S().invites.some(i => i.pid === p.id && i.kind === kind)) return;
-    const vi = p.home && p.home.type === 'village' ? p.home.idx : -1; if (vi < 0) return;
-    const names = { wedding: 'o casamento', baptism: 'o batizado do bebê', birthday: 'o aniversário' };
-    this.S().invites.push({ pid: p.id, kind, vi, until: G.day + 1, name: names[kind] });
-    UI.msg(`💌 ${p.name} convida você para ${names[kind]} em ${World.villages[vi].name} (até ${Calendar.short(G.day + 1)}). Vá até a vila e confirme a presença na janela Sociedade.`, 'gold');
-  },
-  attend(i) {
-    const p = G.people[i.pid], v = World.villages[i.vi]; if (!p || !v) return;
-    if (U.dist(P.x / TILE, P.y / TILE, v.x, v.y) > 22) { UI.msg(`Você precisa estar em ${v.name} para ir.`, 'bad'); return; }
-    People.addAff(p, 12); const f = Families.of(p); if (f) for (const q of Families.members(f)) if (q !== p) People.addAff(q, 4);
-    this.rep(this.groupOf(p), 2); this.rep('povo', 1);
-    this.S().invites = this.S().invites.filter(x => x !== i);
-    UI.msg(`🎉 Você foi a ${i.name} de ${p.name}: amizade +12 e toda a família gostou.`, 'gold');
-  },
-  // banquete: convidados ganham amizade; desafetos na mesma mesa podem brigar
-  banquet(ids) {
-    if (this.S().banquetDay === G.day) { UI.msg('Você já deu um banquete este mês.', 'bad'); return; }
-    const guests = ids.map(id => G.people[id]).filter(p => p && p.alive); if (!guests.length) { UI.msg('Escolha pelo menos um convidado.', 'bad'); return; }
-    const cost = 30 + guests.length * 15; if (P.gold < cost) { UI.msg(`O banquete custa ${cost} 🪙.`, 'bad'); return; }
-    P.gold -= cost; this.S().banquetDay = G.day;
-    const wine = Inv.count('wine') >= guests.length; if (wine) Inv.add('wine', -guests.length);
-    const lines = [];
-    for (const g of guests) { People.addAff(g, 10 + (wine ? 5 : 0)); if (this.canRom(g)) g.rom = Math.min(100, g.rom + 3); this.rep(this.groupOf(g), 1.5); }
-    for (const a of guests) for (const b of guests) if (a.id < b.id && (this.ties(a).foes.includes(b.id) || this.ties(b).foes.includes(a.id))) { People.addAff(a, -8); People.addAff(b, -8); lines.push(`${a.name} e ${b.name} brigaram na mesa`); Rumors.atP(`Briga no banquete de ${G.name}: ${a.name} e ${b.name} saíram no tapa.`); }
-    Court.addFame(Math.min(5, Math.ceil(guests.length / 2)));
-    UI.msg(`🍷 Banquete para ${guests.length} convidados (${cost} 🪙${wine ? ', com vinho' : ''}): amizade de todos subiu e +${Math.min(5, Math.ceil(guests.length / 2))} de fama.${lines.length ? ' Mas ' + lines.join('; ') + '.' : ''}`, lines.length ? 'bad' : 'gold', true);
   },
   canRom(p) { return People.canRomance(p) && (p.dating || p.spouse === 'player'); },
   // ---------------------------------------------------------------- 7. honra e vingança
@@ -277,12 +214,6 @@ const Society = {
   // ---------------------------------------------------------------- o mês
   monthTick() {
     const S = this.S();
-    // convites que venceram
-    for (const i of S.invites.filter(x => x.until < G.day)) { const p = G.people[i.pid]; if (p && p.alive) { People.addAff(p, -8); UI.msg(`💌 Você faltou a ${i.name} de ${p.name}: ${p.sex === 'f' ? 'ela' : 'ele'} ficou magoad${p.sex === 'f' ? 'a' : 'o'} (−8).`, 'bad'); } }
-    S.invites = S.invites.filter(x => x.until >= G.day);
-    // aniversários dos amigos
-    const bday = People.living().filter(p => p.alive && p.aff >= 40 && !p.kin && p.home.type === 'village' && U.hash2(p.id, 3, 7) * 12 < 1 && (Calendar.of(G.day).month || 0) === Math.floor(U.hash2(p.id, 4, 7) * 12));
-    for (const p of bday.slice(0, 1)) this.invite(p, 'birthday');
     this.romanceTick();
     // rivais desafiam; vinganças de família amadurecem
     for (const p of People.living()) if (p.alive && p.vendetta && p.age >= 16 && !p.rival) { p.rival = true; UI.msg(`🗡️ ${People.full(p)} cresceu e jurou vingar ${p.vendetta}.`, 'bad', true); }
@@ -304,31 +235,27 @@ const Society = {
   // janela da sociedade
   show(tab) {
     tab = tab || UI.sel.socTab || 'rep'; UI.sel.socTab = tab; const S = this.S();
-    const tabs = [['rep', '📊 Reputação'], ['friends', '💚 Amigos'], ['events', '🎉 Eventos'], ['politics', '🗳️ Política'], ['secrets', '🤫 Segredos']];
+    const tabs = [['rep', '📊 Reputação'], ['friends', '💚 Amigos'], ['politics', '🗳️ Política']];
+    if (!tabs.some(t => t[0] === tab)) { tab = 'rep'; UI.sel.socTab = tab; }
     let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="socTab" data-t="${k}">${n}</button>`).join('')}</div>`;
     if (tab === 'rep') {
       h += Object.entries(SOC_GROUPS).map(([g, d]) => { const v = this.repOf(g); return `<div class="card soc-rep"><div class="sec">${d.icon} ${d.name} <span class="${v >= 30 ? 'ok' : v <= -30 ? 'bad' : ''}">${v > 0 ? '+' : ''}${v}</span></div>
         <div class="soc-bar"><i style="left:50%;width:${Math.abs(v) / 2}%;${v < 0 ? `transform:translateX(-100%);background:#c84a3a` : 'background:#5fb35f'}"></i></div>
         <p class="dt-desc">${v >= 30 ? '✔ ' + d.good : v <= -30 ? '✖ ' + d.bad : `Com +30: ${d.good}. Com −30: ${d.bad}.`}</p></div>`; }).join('');
     } else if (tab === 'friends') {
-      const L = People.living().filter(p => p.alive && p.aff >= 10 && !p.kin).sort((a, b) => b.aff - a.aff).slice(0, 30);
-      h += `<p class="dt-desc">Níveis: ${FRIEND_LV.slice().reverse().map(x => `<b>${x[1]}</b> (${x[0]}+)${x[3] ? ': ' + x[3] : ''}`).join(' · ')}.</p>`;
-      h += `<div class="list">${L.map(p => { const lv = FRIEND_LV.find(x => p.aff >= x[0]); return `<div class="item"><span class="ic">${p.rival ? '⚔️' : '💚'}</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${lv ? (p.sex === 'f' ? lv[2] : lv[1]) : ''} · amizade ${Math.round(p.aff)} · ${SOC_GROUPS[this.groupOf(p)].name}</small></div><button data-act="tk" data-op="open" data-id="${p.id}">💬</button></div>`; }).join('') || '<p class="muted">Ninguém ainda.</p>'}</div>`;
-      const rv = this.rivals(); if (rv.length) h += `<h3>Rivais</h3><div class="list">${rv.map(p => `<div class="item"><span class="ic">⚔️</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${p.vendetta ? 'vingança: ' + UI.esc(p.vendetta) : 'rival de honra'}</small></div></div>`).join('')}</div>`;
-    } else if (tab === 'events') {
-      h += `<div class="card"><div class="sec">💌 Convites</div>${S.invites.length ? `<div class="list">${S.invites.map((i, k) => { const p = G.people[i.pid]; return `<div class="item"><span class="ic">🎉</span><div class="info"><b>${UI.esc(i.name)} de ${UI.esc(p ? p.name : '?')}</b><small>em ${UI.esc(World.villages[i.vi].name)} · até ${Calendar.short(i.until)}</small></div><button class="primary" data-act="socGo" data-i="${k}">Comparecer</button></div>`; }).join('')}</div>` : '<p class="muted">Nenhum convite agora.</p>'}</div>`;
-      const cand = People.living().filter(p => p.alive && p.met && p.aff >= 10 && !p.kin && p.spouse !== 'player').sort((a, b) => b.aff - a.aff).slice(0, 16), sel = UI.sel.banq || [];
-      h += `<div class="card"><div class="sec">🍷 Dar um banquete <span>${30 + sel.length * 15} 🪙</span></div><p class="dt-desc">Escolha até 8 convidados. Todos ganham amizade (com vinho na mochila, mais); nobres e padres à mesa sobem a sua reputação com eles. Cuidado: desafetos na mesma mesa brigam.</p>
-        <div class="soc-guests">${cand.map(p => `<button class="${sel.includes(p.id) ? 'on' : ''}" data-act="socPick" data-p="${p.id}">${UI.esc(p.name)} <small>${SOC_GROUPS[this.groupOf(p)].icon}</small></button>`).join('')}</div>
-        <div class="act-row"><button class="primary" data-act="socBanquet" ${sel.length && S.banquetDay !== G.day ? '' : 'disabled'}>🍷 Servir o banquete</button></div></div>`;
+      // só quem é Amigo para cima (amizade 45+), todos, com rolagem; família, cônjuge e capangas têm as janelas deles
+      const MIN = FRIEND_LV.find(x => x[1] === 'Amigo')[0];
+      const L = People.living().filter(p => p.alive && p.aff >= MIN && !p.kin && p.spouse !== 'player' && !p.dating && !p.engaged && !p.capanga).sort((a, b) => b.aff - a.aff);
+      const lvs = FRIEND_LV.filter(x => x[0] >= MIN).reverse().map(x => `<span><b>${x[1]}</b> ${x[0]}+${x[3] ? ' · ' + x[3] : ''}</span>`).join('');
+      h += `<div class="soc-fr2"><div class="card soc-fr"><div class="sec">💚 Amigos <span>${L.length} · amizade ${MIN}+</span></div><div class="soc-lv">${lvs}</div>
+        <div class="soc-fl kscroll">${L.map(p => { const lv = FRIEND_LV.find(x => p.aff >= x[0]); return `<div class="item"><span class="ic">${p.rival ? '⚔️' : '💚'}</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${p.sex === 'f' ? lv[2] : lv[1]} · amizade ${Math.round(p.aff)} · ${SOC_GROUPS[this.groupOf(p)].name} · ${UI.esc(People.homeName(p))}</small></div><button data-act="tk" data-op="open" data-id="${p.id}" title="Conversar">💬</button></div>`; }).join('') || `<p class="muted">Ninguém com amizade ${MIN} ou mais ainda. Converse, elogie e presenteie para fazer amigos.</p>`}</div></div>`;
+      const rv = this.rivals();
+      h += rv.length ? `<div class="card soc-rv"><div class="sec">⚔️ Rivais <span>${rv.length}</span></div><div class="soc-fl kscroll">${rv.map(p => `<div class="item"><span class="ic">⚔️</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${p.vendetta ? 'vingança: ' + UI.esc(p.vendetta) : 'rival de honra'}</small></div></div>`).join('')}</div></div>` : '';
+      h += '</div>';
     } else if (tab === 'politics') {
       h += Politics.page(); // eleições das vilas, os tronos e as notícias (politics.js)
-    } else {
-      const L = S.secrets.filter(s => !s.used);
-      h += `<p class="dt-desc">Segredos vêm dos seus confidentes, de conversas de taverna e, com o submundo a seu favor, de informantes. Na conversa com a pessoa você decide: guardar, espalhar ou chantagear.</p><div class="list">${L.map(s => { const p = G.people[s.pid]; return `<div class="item"><span class="ic">🤫</span><div class="info"><b>${UI.esc(s.text)}</b><small>${p ? UI.esc(People.full(p)) : ''}</small></div>${p ? `<button data-act="tk" data-op="open" data-id="${p.id}">💬</button>` : ''}</div>`; }).join('') || '<p class="muted">Você não sabe segredo nenhum... ainda.</p>'}</div>
-        ${this.good('submundo') ? `<div class="act-row"><button data-act="socInformant">🗡️ Pagar um informante (60 🪙)</button></div>` : ''}`;
     }
-    UI.open('🤝 Sociedade', `<div class="soc">${h}</div>`, 'showSociety', [tab], 'Reputação, amigos, eventos, política e segredos');
+    UI.open('🤝 Sociedade', `<div class="soc">${h}</div>`, 'showSociety', [tab], 'Reputação, amigos e política');
   },
 };
 
@@ -390,11 +317,6 @@ const Society = {
   // ladrões preferem quem o submundo odeia
   const ct0 = Crime.monthTick.bind(Crime);
   Crime.monthTick = function () { const r = ct0(); if (Society.bad('submundo') && Math.random() < 0.15 && P.gold > 20) { const g = Math.min(80, Math.round(P.gold * 0.04)); P.gold -= g; UI.msg(`🗡️ Um batedor de carteira te achou na multidão: −${g} 🪙. O submundo não gosta de você.`, 'bad'); } return r; };
-  // NPCs se casam e têm filhos: convites
-  const mr0 = People.marry.bind(People);
-  People.marry = function (a, b) { const r = mr0(a, b); if (a.spouse !== 'player' && b !== 'player' && typeof b === 'object' && !a.kin && !b.kin) { const host = a.aff >= b.aff ? a : b; Society.invite(host, 'wedding'); } return r; };
-  const dv0 = Birth.deliver.bind(Birth);
-  Birth.deliver = function (m) { const r = dv0(m); if (m && m.alive) Society.invite(m, 'baptism'); return r; };
   // quem perde um parente pelas suas mãos jura vingança
   const kl0 = Game.kill.bind(Game);
   Game.kill = function (e, src) {
@@ -434,8 +356,6 @@ const Society = {
     if (lv >= 2) acts.push(['sTip', '💡 Pedir uma dica']);
     if (lv >= 4 && !p.lent && People.purse(p) >= 40) acts.push(['sLoan', `💰 Pedir emprestado sem juros (até ${Math.min(300, Math.round(People.purse(p) * 0.5))} 🪙)`]);
     if (p.lent) acts.push(['sRepay', `💰 Devolver ${p.lent} 🪙`]);
-    if (lv >= 5 && !Society.knows(p) && !p.secTold) acts.push(['sSecret', '🤫 Pedir um segredo ao confidente']);
-    if (Society.knows(p)) { acts.push(['sKeep', '🤐 Prometer guardar o segredo']); acts.push(['sSpread', '🗣️ Espalhar o segredo']); acts.push(['sBlack', '💀 Chantagear']); }
     if (p.aff >= 25 && p.age >= 16) acts.push(['sDinner', '🍽️ Convidar para jantar']);
     if (p.spouse === 'player') { if (p.affair !== undefined) acts.push(['sConfront', '💔 Perguntar sobre os boatos']); acts.push(['sDivorce', '💔 Pedir o divórcio']); }
     if (p.spouse === null && !p.kin && p.age >= 16 && Society.heirsToWed().some(c => c.sex !== p.sex)) acts.push(['sArrange', `💍 Propor casamento com um filho seu`]);
@@ -447,10 +367,6 @@ const Society = {
       case 'sTip': return { text: Society.tip(p), note: '💡 Dica de amigo.' };
       case 'sLoan': { const n = Math.min(300, Math.round(People.purse(p) * 0.5)); p.purse -= n; P.gold += n; p.lent = n; p.lentDay = G.day; return { text: 'Para você, sem juros. Devolve quando der.', note: `💰 +${n} 🪙 emprestados (devolva em até 6 meses).` }; }
       case 'sRepay': { if (P.gold < p.lent) return { text: 'Sem pressa.', note: `Você precisa de ${p.lent} 🪙.` }; P.gold -= p.lent; p.purse = People.purse(p) + p.lent; People.addAff(p, 5); const n = p.lent; p.lent = 0; return { text: 'Palavra cumprida! É por isso que confio em você.', note: `Devolveu ${n} 🪙 (amizade +5).` }; }
-      case 'sSecret': { p.secTold = true; const s = Society.learn(p, 'confidente'); return { text: s ? `Só para você: ${s.text.replace(p.name, 'eu')}` : 'Não tenho mais segredos para você.', note: '' }; }
-      case 'sKeep': return Society.useSecret(p, 'keep');
-      case 'sSpread': return Society.useSecret(p, 'spread');
-      case 'sBlack': return Society.useSecret(p, 'blackmail');
       case 'sDinner': return Society.dinner(p);
       case 'sConfront': return Society.confront(p);
       case 'sDivorce': return Society.divorce(p);
@@ -467,7 +383,6 @@ const Society = {
     if (t.conf !== null && name(t.conf) && t.conf !== t.best) out.push(`<span>🤝 Confidente: ${UI.esc(name(t.conf))}</span>`);
     const foes = t.foes.map(name).filter(Boolean); if (foes.length) out.push(`<span>😠 Desafetos: ${UI.esc(foes.join(', '))}</span>`);
     if (p.rival) out.push(`<span class="tag" style="background:#7a2a1a">⚔️ ${p.vendetta ? 'Vingança' : 'Rival'}</span>`);
-    if (Society.knows(p)) out.push('<span class="tag" style="background:#3a2a5a">🤫 Você sabe um segredo</span>');
     return out;
   };
   // janelas: sociedade no Portfólio; testemunha na prisão
@@ -480,13 +395,9 @@ const Society = {
   UI.act = function (a, d) {
     switch (a) {
       case 'socTab': Society.show(d.t); return;
-      case 'socPick': { const L = this.sel.banq || (this.sel.banq = []), id = +d.p, i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else if (L.length < 8) L.push(id); Society.show('events'); return; }
-      case 'socBanquet': Society.banquet(this.sel.banq || []); this.sel.banq = []; Society.show('events'); return;
-      case 'socGo': { const i = Society.S().invites[+d.i]; if (i) Society.attend(i); Society.show('events'); return; }
       case 'socRun': Society.run(+d.v); Society.show('politics'); return;
       case 'socCampaign': Society.campaign(+d.v); Society.show('politics'); return;
       case 'socSupport': Society.support(+d.v, +d.p); Society.show('politics'); return;
-      case 'socInformant': { if (P.gold < 60) { UI.msg('O informante quer 60 🪙.', 'bad'); return; } const p = U.pick(People.living().filter(q => q.alive && q.age >= 18 && !q.kin && !Society.knows(q) && U.dist(P.x / TILE, P.y / TILE, (World.villages[q.home.idx] || { x: -999 }).x, (World.villages[q.home.idx] || { y: -999 }).y) < 50)); if (!p) return; P.gold -= 60; Society.learn(p, 'informante'); Society.show('secrets'); return; }
       case 'socWitness': { const w = Crime.wanted(+d.c); if (w) { w.bounty = Math.round(w.bounty / 2); G.urban.soc.witDay = G.day; UI.msg('🧑‍⚖️ O seu confidente jurou a seu favor: a multa caiu pela metade.', 'gold'); } UI.showArrest(+d.c); return; }
     }
     return a0(a, d);

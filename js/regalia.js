@@ -112,8 +112,7 @@ const Regalia = {
   const ii0 = UI.ii.bind(UI);
   UI.ii = function (x) {
     const h = ii0(x); if (!x) return h;
-    if (!this._itemKey) this._itemKey = new Map(Object.entries(ITEMS).map(([k, v]) => [v, k]));
-    const k = typeof x === 'string' ? x : this._itemKey.get(x);
+    const k = this.itemKey(x);
     return k && Regalia.is(k) ? `<i class="ii-legend" title="✨ Peça de leilão">${h}</i>` : h;
   };
   // a casa onde o item lendário está (na mochila, no equipamento, nas lojas, no baú, no banco... em todo lugar) fica

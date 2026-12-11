@@ -32,7 +32,6 @@ const UIP = {
     }
     if (typeof Society !== 'undefined') {
       const S = Society.S();
-      for (const i of S.invites) { const p = G.people[i.pid]; add('💌', `${p ? p.name : '?'} convida você para ${i.name} em ${World.villages[i.vi].name}.`, () => UIP.goPage('x:society', 'events'), 1, `até ${Calendar.short(i.until)}`); }
       const sp = Society.spouse(); if (sp && sp.rom < 45) add('💔', `${sp.name} sente a sua falta (romance ${Math.round(sp.rom)}).`, () => UI.showTalk(sp.id), 2);
       for (const p of People.living().filter(q => q.alive && q.lent)) add('💸', `Você deve ${p.lent} 🪙 a ${p.name} (amizade em risco).`, () => UI.showTalk(p.id), G.day - (p.lentDay || 0) >= 5 ? 2 : 1);
       for (const [vi, E] of Object.entries(S.elect)) if (E.tie) add('⚖️', `Empate na eleição de ${World.villages[vi].name}: você decide quem governa.`, () => World.villages[vi].lord === 'player' ? Reinado.go('v:' + vi) : UIP.goPage('x:society', 'politics'), 3, `até ${Calendar.short(E.tie.day + 1)}`);

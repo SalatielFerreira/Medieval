@@ -51,7 +51,7 @@ module.exports = async () => {
       UI.act('crtab', { t: 'titulos' }); at('crtab', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'titulos');
       UI.sel.knav = 'villages'; UI.showKingdom(); at('villages', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'vilas');
       UI.sel.knav = 'x:society'; UI.showKingdom(); at('x:society', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'sociedade');
-      Society.show('events'); at('Society.show', () => UI.sel.rnRole === 't' && UI.sel.socTab === 'events');
+      Society.show('friends'); at('Society.show', () => UI.sel.rnRole === 't' && UI.sel.socTab === 'friends');
       Reign.show('jus'); at('Reign.show(jus)', () => UI.sel.rnRole === 'k:1' && UI.sel.rnTab === 'leis' && /Cela 1/.test(UI.panel.textContent));
       Reign.show('fiefs'); at('Reign.show(fiefs)', () => UI.sel.rnTab === 'vassalos');
       UIP.goPage('x:reign', 'money'); at('UIP.goPage(money)', () => UI.sel.rnTab === 'tesouro');

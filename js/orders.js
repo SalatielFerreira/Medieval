@@ -53,9 +53,9 @@ const KOrders = {
   leave(why) {
     const S = this.S(), d = this.def(); if (!S.key) return;
     if (S.key !== 'own') S.left[S.key] = G.day;
-    for (const p of People.living()) if (p.alive && p.korder) { p.korder = null; if (p.capanga) { p.capanga = false; for (const e of G.ents) if (e.npc === p) e.dead = true; G.spawned.delete(p.id); } }
+    for (const p of this.knights()) this.release(p);
     Object.assign(S, { key: null, pts: 0, viol: 0, mission: null, own: null });
-    UI.msg(`${d.icon} ${why || 'Você deixou a ordem'}. Os cavaleiros dela voltaram para o comando.`, 'bad', true);
+    UI.msg(`${d.icon} ${why || 'Você deixou a ordem'}. Os cavaleiros dela voltaram para casa.`, 'bad', true);
     Progress.diary(`${d.icon} Deixou a ${d.name}${why ? ` (${why})` : ''}.`);
   },
   // ---------------------------------------------------------------- missões
@@ -79,10 +79,9 @@ const KOrders = {
   promote(r) {
     const d = this.def(), [name] = KO_RANKS[r];
     UI.banner(`${d.icon} ${name} da ${d.name}!`);
-    UI.msg(`${d.icon} Você agora é ${name} da ${d.name}${r >= 1 ? ': já pode vestir a armadura da ordem e comandar cavaleiros' : ''}.`, 'gold', true);
+    UI.msg(`${d.icon} Você agora é ${name} da ${d.name}${r >= 1 ? ': já pode vestir o kit da sociedade e recrutar cavaleiros irmãos no templo' : ''}.`, 'gold', true);
     Progress.diary(`${d.icon} Subiu a ${name} da ${d.name}.`);
     if (r >= 1) this.armor();
-    this.muster();
   },
   // o kit da sociedade: elmo, gibão, grevas e botas, tudo na cor da sociedade (a cor principal), com o símbolo dela
   // (a cor da cruz) no peito e na crista do elmo; os ícones também saem nas cores da sociedade
@@ -90,14 +89,23 @@ const KOrders = {
   kitKeys(k) { return k ? this.KIT.map(x => `ko_${x[0]}_${k}`) : []; },
   armorKeys() { return this.kitKeys(this.S().key); },
   mixCol(c, t, f) { const h = x => { x = String(x || '#777').replace('#', ''); if (x.length === 3) x = x.split('').map(q => q + q).join(''); return [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16) || 0); }; const A = h(c), B = h(t); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); },
+  // os desenhos do kit: gibão com a cruz da sociedade, elmo fechado com penacho, grevas com joelheiras e botas de placa
+  // (m = cor da sociedade, d = sombra, l = brilho, x = cor da cruz)
+  KIT_ART: {
+    tabard: x => (m, d, l) => `<path d="M9 4 L13 3 Q16 6.5 19 3 L23 4 L26 9 L23 11 L23 28 L9 28 L9 11 L6 9 Z" fill="${m}" stroke="${d}" stroke-width="1.4"/><path d="M6 9 L9 11 L9 15 L5.5 13 Z M26 9 L23 11 L23 15 L26.5 13 Z" fill="${d}"/><path d="M13 3 Q16 6.5 19 3" stroke="${l}" stroke-width="1.3" fill="none"/><rect x="14.5" y="8" width="3" height="12" fill="${x}"/><rect x="11" y="11.5" width="10" height="3" fill="${x}"/><rect x="9" y="21" width="14" height="2.2" fill="${d}"/><rect x="14.8" y="20.6" width="2.6" height="3" rx=".5" fill="#d9b45a" stroke="#8a6a20" stroke-width=".6"/><path d="M11 24 L11 27 M21 24 L21 27" stroke="${l}" stroke-width="1" opacity=".6"/>`,
+    helm: x => (m, d, l) => `<path d="M16 5 Q19 0.5 25 1.5 Q21 3 19.5 6.5 Z" fill="${x}" stroke="${d}" stroke-width=".8"/><path d="M7.5 13 Q7.5 5 16 5 Q24.5 5 24.5 13 L24.5 26 Q16 29.5 7.5 26 Z" fill="${m}" stroke="${d}" stroke-width="1.5"/><rect x="9.5" y="13" width="13" height="2.4" rx=".6" fill="#1a1410"/><rect x="15" y="15.4" width="2" height="11" fill="${x}"/><circle cx="11.5" cy="20" r=".9" fill="#1a1410"/><circle cx="11.5" cy="23" r=".9" fill="#1a1410"/><circle cx="20.5" cy="20" r=".9" fill="#1a1410"/><circle cx="20.5" cy="23" r=".9" fill="#1a1410"/><path d="M10.5 10 Q12.5 7 16 7" stroke="${l}" stroke-width="1.4" fill="none"/>`,
+    greaves: x => (m, d, l) => `<path d="M8.5 3 L14.5 3 L14 27 L8 27 Z M17.5 3 L23.5 3 L24 27 L18 27 Z" fill="${m}" stroke="${d}" stroke-width="1.4"/><rect x="8.5" y="3" width="6" height="2.5" fill="${x}"/><rect x="17.5" y="3" width="6" height="2.5" fill="${x}"/><ellipse cx="11.3" cy="13.5" rx="3.6" ry="2.6" fill="${l}" stroke="${d}" stroke-width="1"/><ellipse cx="20.7" cy="13.5" rx="3.6" ry="2.6" fill="${l}" stroke="${d}" stroke-width="1"/><path d="M10 18 L10 25 M19.5 18 L19.5 25" stroke="${l}" stroke-width="1.2"/>`,
+    boots: x => (m, d, l) => `<path d="M7 4 L15 4 L15 19 L25 20.5 Q29.5 26 25.5 28 L7 28 Z" fill="${m}" stroke="${d}" stroke-width="1.5"/><rect x="7" y="4" width="8" height="3.2" fill="${x}"/><path d="M7 12 L15 12 M15 20 L15 28 M19 20.6 L19 28 M22.5 21 L22.5 28" stroke="${d}" stroke-width="1.2"/><path d="M9 8 L9 26" stroke="${l}" stroke-width="1.3"/><path d="M7 26.3 L27.5 26.3" stroke="${d}" stroke-width="1.8"/>`,
+  },
   makeItems(k, d) {
     if (!d) return;
-    const col = d.col || '#5a4a8a', cr = d.cross || '#e8d8a0', icons = { tabard: d.icon || '🛡️', helm: '⛑️', greaves: '👖', boots: '👢' };
+    const col = d.col || '#5a4a8a', cr = d.cross || '#e8d8a0', icons = { tabard: d.icon || '🛡️', helm: '🪖', greaves: '🦵', boots: '🥾' };
     if (typeof MAT !== 'undefined') MAT['soc_' + k] = [col, this.mixCol(col, '#000000', 0.45), this.mixCol(col, '#ffffff', 0.4)];
     for (const [part, slot, nm, price, def, shape, dark] of this.KIT) {
       const id = `ko_${part}_${k}`, c = dark ? this.mixCol(col, '#000000', dark) : col;
       if (!ITEMS[id] || ITEMS[id].color !== c) ITEMS[id] = { name: `${nm} da ${d.name}`, icon: icons[part], cat: 'Armaduras', price, slot, def, color: c, korder: k, key: id, ...(part === 'tabard' || part === 'helm' ? { crest: cr } : {}) };
-      ART_ITEMS[id] = [shape, 'soc_' + k]; if (typeof ART_CACHE !== 'undefined') delete ART_CACHE[id];
+      if (typeof ART_SHAPES !== 'undefined') { ART_SHAPES[id] = this.KIT_ART[part](cr); ART_ITEMS[id] = [id, 'soc_' + k]; } else ART_ITEMS[id] = [shape, 'soc_' + k];
+      if (typeof ART_CACHE !== 'undefined') delete ART_CACHE[id];
     }
   },
   // pega o kit que faltar (e, com wear, veste tudo)
@@ -107,25 +115,18 @@ const KOrders = {
   },
   // os cavaleiros da sociedade com o kit inteiro
   dress(p) { const k = p && p.korder; if (!k) return; this.makeItems(k, k === 'own' ? this.S().own : KORDERS[k]); for (const id of this.kitKeys(k)) if (ITEMS[id]) p.equip[ITEMS[id].slot] = id; },
-  // cavaleiros da ordem que seguem você
+  // cavaleiros irmãos que seguem você (recrutados no templo: aba Cavaleiros)
   knights() { return People.living().filter(p => p.alive && p.korder); },
-  muster() {
-    const S = this.S(), d = this.def(); if (!d) return;
-    const want = S.key === 'own' ? Math.min(6, S.own.knights || 0) : KO_RANKS[this.rank()][2];
-    let n = this.knights().length;
-    while (n < want) {
-      const p = People.create({ rank: 'knight', age: U.rint(22, 40), sex: Math.random() < 0.8 ? 'm' : 'f', trait: U.pick(['leal', 'corajoso', 'orgulhoso']), civ: -1, home: { type: 'wild' } });
-      p.korder = S.key; p.loyal = 80; p.met = true;
-      this.dress(p); p.equip.weapon = 'iron_sword';
-      n++;
-      this.call(p);
-    }
+  // devolve o cavaleiro à vida dele (a roupa de antes e a casa)
+  release(p) {
+    if (!p) return; p.korder = null; p.korderWait = false; if (p.koOld) { p.equip = p.koOld; delete p.koOld; }
+    if (p.capanga) { p.capanga = false; for (const e of G.ents) if (e.npc === p) e.dead = true; G.spawned.delete(p.id); }
   },
   call(p) {
     if (p.capanga) return true;
     if (Game.allies().length >= Game.followerCap()) { p.korderWait = true; return false; }
     p.capanga = true; p.korderWait = false; Game.spawnCapanga(p);
-    UI.msg(`${this.def().icon} ${People.full(p)}, cavaleir${p.sex === 'f' ? 'a' : 'o'} da ordem, se apresentou para seguir você.`, 'gold');
+    UI.msg(`${this.def().icon} ${People.full(p)}, cavaleir${p.sex === 'f' ? 'a' : 'o'} da sociedade, agora segue você.`, 'gold');
     return true;
   },
   // juramento quebrado
@@ -147,19 +148,16 @@ const KOrders = {
     const e = this.canFound(); if (e) { UI.msg(e, 'bad'); return; }
     name = String(name || '').trim().slice(0, 40) || `Ordem de ${G.surname || G.name}`;
     P.gold -= 4000;
-    const S = this.S(); Object.assign(S, { key: 'own', pts: 0, viol: 0, mission: null, own: { name, icon: '⚜️', col: KO_COLORS.includes(col) ? col : KO_COLORS[0], cross: '#f0e0b0', mat: 'gold', knights: 1, since: G.day, oath: 'A palavra do líder é a lei.' } });
-    UI.banner(`⚜️ ${name}`); UI.msg(`⚜️ Você fundou a ${name} e é o líder dela. Todo mês ela arma um cavaleiro novo (até 6), com soldo de 20 🪙 cada.`, 'gold', true);
+    const S = this.S(); Object.assign(S, { key: 'own', pts: 0, viol: 0, mission: null, own: { name, icon: '⚜️', col: KO_COLORS.includes(col) ? col : KO_COLORS[0], cross: '#f0e0b0', mat: 'gold', since: G.day, oath: 'A palavra do líder é a lei.' } });
+    UI.banner(`⚜️ ${name}`); UI.msg(`⚜️ Você fundou a ${name} e é o líder dela. No templo você recruta cavaleiros irmãos para seguir você.`, 'gold', true);
     Progress.diary(`⚜️ Fundou a ${name}.`); Diplo.chronicle(`⚜️ ${G.name} ${G.surname || ''} fundou a ${name}.`, true);
-    this.armor(); this.muster();
+    this.armor();
   },
   // ---------------------------------------------------------------- todo mês
   monthTick() {
     const S = this.S(), d = this.def(); if (!d) return;
     if (S.key === 'own') {
-      const n = this.knights().length, pay = n * 20;
-      if (P.gold >= pay) P.gold -= pay; else { const c = G.civs.find(x => x.ruler === 'player'); if (c && c.treasury >= pay) c.treasury -= pay; else { for (const p of this.knights().slice(-1)) { p.korder = null; p.capanga = false; G.spawned.delete(p.id); } UI.msg('⚜️ Sem soldo, um cavaleiro deixou a sua ordem.', 'bad'); } }
-      if (pay) Game.note(`⚜️ Soldo dos cavaleiros da ${d.name}: −${pay} 🪙.`);
-      S.own.knights = Math.min(6, (S.own.knights || 0) + 1); this.muster(); Court.addFame(1);
+      Court.addFame(1);
       return;
     }
     const m = S.mission;
@@ -170,7 +168,6 @@ const KOrders = {
       else UI.msg(`${d.icon} Você não cumpriu a missão da ${d.name} a tempo.`, 'bad');
       if (this.S().key) this.newMission();
     } else if (!m) this.newMission();
-    for (const p of this.knights()) if (p.korderWait) this.call(p);
   },
   // ---------------------------------------------------------------- a página
   page() {
@@ -178,12 +175,9 @@ const KOrders = {
     if (d) {
       const r = this.rank(), next = KO_RANKS[r + 1], m = S.mission, M = m && KO_MISSIONS[m.k];
       const prog = m && M.stat ? `${Math.min(this.progress(), M.need)}/${M.need}` : '';
-      const kn = this.knights().map(p => `<span class="ko-kn">${d.icon} ${esc(People.full(p))}${p.korderWait ? ' <small>(esperando vaga)</small>' : ''}</span>`).join('');
       return `<div class="card ko-me" style="--ko:${d.col};--kx:${d.cross}"><div class="ko-banner"><span>${d.icon}</span></div><div><h3>${esc(d.name)}</h3><small>${this.rankName()}${S.key !== 'own' ? ` · ${S.pts} missões${next ? ` · ${next[0]} com ${next[1]}${r + 1 === 3 ? ' e 120 de fama' : ''}` : ''}` : ` · fundada por você · ${this.knights().length}/6 cavaleiros`}</small>
           <p class="dt-desc">⚖️ Juramento: ${esc(d.oath)}${S.key !== 'own' ? ` · quebras: ${S.viol}/3` : ''}</p></div></div>
         ${S.key !== 'own' ? `<div class="card"><div class="sec">📜 Missão do mês</div>${m ? `<div class="ko-mis"><span>${M.icon}</span><div><b>${M.text}</b><small>${prog ? `progresso ${prog} · ` : ''}até ${Calendar.short(m.until)}</small></div>${m.k === 'donate' ? `<button class="primary" data-act="ko" data-op="donate" ${P.gold >= 250 ? '' : 'disabled'}>Doar 250 🪙</button>` : ''}</div>` : '<p class="muted">Nenhuma missão agora.</p>'}</div>` : ''}
-        <div class="card"><div class="sec">🛡️ Cavaleiros que obedecem a você <span>${this.knights().length}</span></div>${kn || '<p class="muted">A partir de Cavaleiro, a ordem manda cavaleiros para seguir você.</p>'}
-          ${r >= 1 ? `<div class="act-row"><button data-act="ko" data-op="armor">🛡️ Pegar a armadura da ordem</button></div>` : ''}</div>
         <div class="act-row"><button class="danger" data-act="ko" data-op="leave">🏳️ Deixar a ordem</button></div>`;
     }
     const rows = Object.entries(KORDERS).map(([k, o]) => { const e = this.why(k); return `<div class="crow ko-row" style="--ko:${o.col};--kx:${o.cross}"><span class="ri ko-ic">${o.icon}</span><span><b>${o.name}</b><small>Juramento: ${o.oath} · nível ${o.lvl}, fama ${o.fame}${o.piety ? `, fé ${o.piety}` : ''}</small></span>

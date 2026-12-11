@@ -226,10 +226,17 @@ const UI = {
   refresh() { if (this.cur) this[this.cur.fn](...this.cur.args); },
 
   // ícone de um item para as janelas: o desenho (quando o item tem um) ou o emoji
+  // a chave de um item (itens criados depois, como o kit da sua sociedade, entram na hora)
+  itemKey(x) {
+    if (!x) return null; if (typeof x === 'string') return x;
+    if (!this._itemKey) this._itemKey = new Map(Object.entries(ITEMS).map(([k, v]) => [v, k]));
+    let k = this._itemKey.get(x);
+    if (k === undefined) { k = (x.key && ITEMS[x.key] === x ? x.key : Object.keys(ITEMS).find(q => ITEMS[q] === x)) || ''; this._itemKey.set(x, k); }
+    return k || null;
+  },
   ii(x) {
     if (!x) return '';
-    if (!this._itemKey) this._itemKey = new Map(Object.entries(ITEMS).map(([k, v]) => [v, k]));
-    const k = typeof x === 'string' ? x : this._itemKey.get(x), art = k && itemArt(k);
+    const k = this.itemKey(x), art = k && itemArt(k);
     return art ? `<i class="ii">${art}</i>` : (typeof x === 'string' ? (ITEMS[x] ? ITEMS[x].icon : '') : x.icon);
   },
   // os avisos no canto da tela foram removidos: as chamadas continuam, mas não mostram nada
