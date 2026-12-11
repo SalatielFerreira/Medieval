@@ -101,7 +101,10 @@ const Secret = {
     for (const k in S.invites) if (S.invites[k].until < G.day) delete S.invites[k];
     if (!this.member()) {
       // um irmão amigo convida
-      if (!Object.keys(S.invites).length) for (const k of Object.keys(SECRET_SOC).sort((a, b) => ((this.friends(b)[0] || {}).aff || 0) - ((this.friends(a)[0] || {}).aff || 0))) { const f = this.friends(k)[0]; if (!f || this.blocked(k, f.aff)) continue; if (Math.random() < this.chance(f.aff)) { this.invite(k, f); break; } }
+      // o irmão mais amigo de cada sociedade, numa passada só pelo povo (antes: o povo todo a cada comparação)
+      const best = {};
+      if (!Object.keys(S.invites).length) for (const p of G.people) { if (!p.alive || !p.met || (p.aff || 0) < 15 || p.age < 16) continue; for (const k in SECRET_SOC) if (this.isBro(p, k) && (!best[k] || p.aff > best[k].aff)) best[k] = p; }
+      if (!Object.keys(S.invites).length) for (const k of Object.keys(SECRET_SOC).sort((a, b) => ((best[b] || {}).aff || 0) - ((best[a] || {}).aff || 0))) { const f = best[k]; if (!f || this.blocked(k, f.aff)) continue; if (Math.random() < this.chance(f.aff)) { this.invite(k, f); break; } }
       return;
     }
     const k = this.key(), r = this.rank();

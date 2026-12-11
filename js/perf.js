@@ -54,14 +54,23 @@ const Perf = {
   // Durante o jogo, a virada do mês faz na hora só o essencial; os sistemas pesados entram numa fila e rodam nos quadros
   // seguintes, poucos milissegundos por quadro. Testes, dormir e passar meses preso continuam de uma vez.
   queue: [], live: false, slicing: false, notes: null,
-  defer(o, name, label) {
+  // Um sistema que vira fatia: chamado durante a virada, entra na fila; chamado de dentro da própria fatia (o embrulho
+  // de fora, ver redefer), roda na hora.
+  deferred: [], running: null,
+  defer(o, name, label, key) {
     const f = o[name]; if (typeof f !== 'function') return;
-    o[name] = function (...a) { if (Perf.slicing) { const t = () => f.apply(o, a); t.label = label || name; Perf.queue.push(t); return; } return f.apply(this, a); };
+    const k = key || {}, L = label || name;
+    const w = o[name] = function (...a) { if (Perf.slicing && Perf.running !== k) { const t = () => f.apply(o, a); t.label = L; t.key = k; Perf.queue.push(t); return; } return f.apply(this, a); };
+    if (!key) this.deferred.push({ o, name, label: L, key: k, w }); else { const e = this.deferred.find(x => x.key === k); if (e) e.w = w; }
   },
+  // Os módulos carregados depois deste arquivo embrulham por fora os sistemas que viram fatia (ex.: Lifesim.monthTick, com
+  // os casos, o governo das vilas e as patentes): sem isso, o código deles rodava de uma vez na virada, e antes do mês.
+  // Com o jogo carregado, o embrulho de fora vira a fatia (e o de dentro roda junto, na ordem certa).
+  redefer() { for (const e of this.deferred) if (e.o[e.name] !== e.w) this.defer(e.o, e.name, e.label, e.key); },
   runTask(t) {
-    const led = Game.ledger; Game.ledger = this.notes || (this.notes = []); this.slicing = true;
+    const led = Game.ledger, run0 = this.running; Game.ledger = this.notes || (this.notes = []); this.slicing = true; this.running = t.key || null;
     const t0 = performance.now();
-    try { t(); } catch (e) { console.warn('mês em fatias', e); } finally { this.slicing = false; Game.ledger = led; const d = performance.now() - t0; this.cost.set(t.label, Math.max(d, (this.cost.get(t.label) || 0) * 0.7)); if (this.stats) this.stats[t.label] = Math.max(this.stats[t.label] || 0, d); }
+    try { t(); } catch (e) { console.warn('mês em fatias', e); } finally { this.slicing = false; this.running = run0; Game.ledger = led; const d = performance.now() - t0; this.cost.set(t.label, Math.max(d, (this.cost.get(t.label) || 0) * 0.7)); if (this.stats) this.stats[t.label] = Math.max(this.stats[t.label] || 0, d); }
   },
   // quanto cada tipo de pedaço costuma levar: um pedaço pesado não começa no fim do tempo do quadro (fica para o próximo)
   cost: new Map(),
@@ -125,6 +134,15 @@ const Perf = {
     if (Perf.queue.length) Perf.month = { day: G.day, gold: P.gold };
     Perf.dirty(); return r;
   };
+  // e o mês de cada módulo carregado depois deste arquivo vira uma fatia própria (antes rodavam todos juntos)
+  const LATE = ['Integrity.monthTick', 'Nobility.monthTick', 'Pacts.monthTick', 'Board.record', 'COMP.monthTick', 'Beasts.monthTick', 'KOrders.monthTick',
+    'LawsPlus.monthTick', 'OutLaw.monthTick', 'Horses.monthTick', 'NpcWorks.monthTick', 'ObrasPlus.monthTick', 'Secret.monthTick', 'Justice.monthTick',
+    'Soc2.monthTick', 'Capital.monthTick', 'CastleRoads.ensure', 'Grown.monthTick', 'Contracts.monthTick', 'MercOrders.monthTick', 'VillageDef.npcTick',
+    'Era.tick', 'Oil.npcTick', 'Hitmen.monthTick', 'Bounty.monthTick', 'Taxes.monthTick', 'Lovers.monthTick', 'Nick.check', 'Gov.monthTick', 'Patente.monthTick'];
+  window.addEventListener('gameloaded', () => {
+    for (const k of LATE) { const [on, fn] = k.split('.'); let o = null; try { o = Function('return typeof ' + on + " !== 'undefined' ? " + on + ' : null')(); } catch (e) { o = null; } if (o && typeof o[fn] === 'function') Perf.defer(o, fn, k); }
+    Perf.redefer();
+  });
   for (const [o, n] of [[Towns, 'dayTick'], [Families, 'dayTick'], [Lifesim, 'monthTick'], [Diplo, 'tickDay'], [Caravans, 'dayTick'], [Battles, 'dayTick'], [Biz, 'dayTick'], [Market, 'dayTick'], [Content, 'monthTick'], [Society, 'monthTick'], [Politics, 'monthTick'], [Bank, 'monthTick'], [Commerce, 'monthTick'], [Reign, 'monthTick'], [Religion, 'monthTick'], [VillageWorks, 'monthTick'], [News, 'monthTick']]) if (o) Perf.defer(o, n, (Object.entries({ Towns, Families, Lifesim, Diplo, Caravans, Battles, Biz, Market, Content, Society, Politics, Bank, Commerce, Reign, Religion, VillageWorks, News }).find(([, v]) => v === o) || ['?'])[0] + '.' + n);
   // dentro das vilas e das famílias, cada subsistema vira uma fatia própria
   for (const [o, n, l] of [[Towns, 'settle', 'Towns.settle'], [NpcRoads, 'tick', 'NpcRoads.tick'], [NpcRoads, 'upgradeTick', 'NpcRoads.upgradeTick'], [NpcRoads, 'travelTick', 'NpcRoads.travelTick'],

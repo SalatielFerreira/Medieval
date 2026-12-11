@@ -13,7 +13,7 @@ const { open } = require('./harness');
 // limites de páginas por aba: [computador, celular]; a chave é o começo do rótulo "<menu> | <abas abertas>"
 // (o primeiro que casar vale; "*" é o padrão). Os do celular são folgados para as listas de um jogo de alguns meses.
 const LIMITES = [
-  ['x:reign | k:1/leis', [3, 10]], ['x:reign | k:1/tesouro', [1, 5]], ['x:reign | k:1/conselho', [1, 5]], ['x:reign | k:1/diplo', [1, 5]],
+  ['x:reign | k:1/leis', [3, 10]], ['x:reign | k:1/tesouro', [1, 6]], ['x:reign | k:1/conselho', [1, 5]], ['x:reign | k:1/diplo', [1, 5]],
   ['x:reign | k:1/brasao', [1, 5]], ['x:reign | k:1/obras', [1, 6]], ['x:reign | k:1/corte', [1, 4]], ['x:reign | k:1/vassalos', [1, 6]], ['x:reign | k:1', [1, 3]],
   ['x:reign | v:', [3, 10]], ['x:reign | t/titulos', [1, 6]], ['x:reign | t', [1, 4]],
   ['families | ranking', [1, 16]], ['families | reinos', [1, 8]], ['families | inquietas', [1, 8]],

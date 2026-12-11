@@ -43,7 +43,7 @@ const Nobility = {
   // ---------------------------------------------------------------- deixar o poder
   leaveVillage(vi) {
     const v = World.villages[vi]; if (!v || v.lord !== 'player') return;
-    const pool = Politics.pool(vi), p = pool.sort((a, b) => Politics.val(vi, b) - Politics.val(vi, a))[0];
+    const p = Politics.best(vi);
     v.lord = undefined;
     if (p) { v.chief = p.id; v.elected = p.id; v.lordFam = p.fam; }
     const E = Society.E(vi); E.next = G.day + 1; E.me = false;

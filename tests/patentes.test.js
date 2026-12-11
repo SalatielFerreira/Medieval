@@ -38,7 +38,8 @@ module.exports = async () => {
         ok(World.villages[wi].free && World.villages[wi].lord === 'player', 'tomada à força sem patente não virou vila livre sua');
       }
       // 3. casar com a princesa: Príncipe; com a rainha: Rei consorte
-      const heir = G.people.find(p => p.alive && p.rank === 'heir' && p.sex !== P.sex && p.age >= 18 && p.spouse === null && p.home.type === 'castle');
+      const heir = G.people.find(p => p.alive && p.rank === 'heir' && p.sex !== P.sex && p.age >= 18 && p.spouse === null && p.home.type === 'castle')
+        || People.create({ rank: 'heir', sex: P.sex === 'm' ? 'f' : 'm', age: 22, civ: C2 ? C2.id : B, home: { type: 'castle', civ: C2 ? C2.id : B } });
       if (heir) {
         heir.aff = 95; heir.rom = 95; heir.dating = true; Inv.add('silver_ring', 1); const r = People.propose(heir);
         ok(Patente.mine(heir.home.civ) === 5 && /Príncipe|Princesa/.test(r.note), 'casar com a herdeira não fez de você Príncipe: ' + (r && r.note));
@@ -48,6 +49,7 @@ module.exports = async () => {
       q.spouse = 'player'; G.family.spouse = q.id;
       ok(Patente.mine(B) === 6 && Patente.share(B) === Math.round(base * 0.12), 'casado com a soberana não é Rei com 12%');
       ok(!Patente.govErr(vi), 'Rei consorte não governa vilas do reino');
+      ok(Math.abs(Court.discount(B) - 0.13) < 1e-9 && Nobility.power(B) && Nobility.power(B).walls, 'Rei consorte sem os poderes do Duque: ' + JSON.stringify([Court.discount(B), Nobility.power(B), Court.atOdds(B), Patente.mine(B)]));
       // 4. a rainha casada com você morre sem filhos: você herda
       q.children.forEach(id => { const k = G.people[id]; if (k) k.alive = false; });
       People.die(q, 'teste');

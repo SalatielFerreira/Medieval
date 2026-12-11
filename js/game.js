@@ -1711,7 +1711,7 @@ const Game = {
     let n = 0;
     World.villages.forEach((v, vi) => {
       if (!v || v.lord !== 'player' || v.free || !G.civs[v.civ] || G.civs[v.civ].ruler !== 'player') return;
-      const pool = Politics.pool(vi), p = pool.sort((a, b) => Politics.val(vi, b) - Politics.val(vi, a))[0];
+      const p = Politics.best(vi);
       v.lord = undefined;
       if (p) { v.chief = p.id; v.elected = p.id; v.lordFam = p.fam; }
       const E = Society.E(vi); E.next = Math.min(E.next || G.day + 1, G.day + 1); E.me = false; delete E.tie;

@@ -70,16 +70,21 @@ const Politics = {
   // inscrições nos 3 meses antes da eleição: o governador tenta a reeleição e quem tem feitos e fama se candidata
   pool(vi) { return People.residents(vi).filter(p => p.age >= 25 && (!p.kin || p.grown) && !p.capanga && p.spouse !== 'player' && p.rank !== 'child'); },
   val(vi, p) { const s = this.score(vi, p.id); return s.d * 1.2 + s.f + s.r * 0.3; },
+  // o morador mais respeitado da vila (a maior nota), numa passada só
+  best(vi) { let b = null, bv = -Infinity; for (const p of this.pool(vi)) { const x = this.val(vi, p); if (x > bv) { bv = x; b = p; } } return b; },
   registerTick(vi, force) {
     const v = World.villages[vi], E = Society.E(vi); if (!v || E.tie) return;
     if (!force && E.next - G.day > 3) return;
     Society.candidates(vi);
     const cur = v.chief !== undefined && v.chief !== 'player' ? G.people[v.chief] : null;
     const add = (p, why) => { if (!p || E.reg.includes(p.id) || E.reg.length >= 3) return; E.reg.push(p.id); if (why) Rumors.atV(vi, `${p.name} ${why}.`); };
+    // cada nota uma vez só (a nota percorre a vila inteira; antes era recalculada em cada comparação da ordenação)
+    const vm = new Map(), V = p => { let x = vm.get(p); if (x === undefined) vm.set(p, x = this.val(vi, p)); return x; };
+    const dm = new Map(), DF = p => { let x = dm.get(p); if (x === undefined) dm.set(p, x = this.deeds(vi, p.id) + this.fame(p.id)); return x; };
     if (cur && cur.alive && cur.home.type === 'village' && cur.home.idx === vi && (force || Math.random() < 0.8)) add(cur, 'vai tentar a reeleição');
-    for (const p of this.pool(vi).filter(p => p !== cur && !E.reg.includes(p.id)).sort((a, b) => this.deeds(vi, b.id) + this.fame(b.id) - this.deeds(vi, a.id) - this.fame(a.id)).slice(0, 6).sort((a, b) => this.val(vi, b) - this.val(vi, a)).slice(0, 4)) if (force ? E.reg.length < 2 : Math.random() < 0.3) add(p, `se candidatou a governador de ${v.name}`);
+    for (const p of this.pool(vi).filter(p => p !== cur && !E.reg.includes(p.id)).sort((a, b) => DF(b) - DF(a)).slice(0, 6).sort((a, b) => V(b) - V(a)).slice(0, 4)) if (force ? E.reg.length < 2 : Math.random() < 0.3) add(p, `se candidatou a governador de ${v.name}`);
     // ninguém se inscreveu: o conselho da vila indica o morador com mais feitos e fama
-    if (force && !E.reg.length && !(E.me || v.lord === 'player')) { const p = this.pool(vi).sort((a, b) => this.val(vi, b) - this.val(vi, a))[0]; add(p, 'foi indicado pelo conselho da vila'); }
+    if (force && !E.reg.length && !(E.me || v.lord === 'player')) { const p = this.pool(vi).sort((a, b) => V(b) - V(a))[0]; add(p, 'foi indicado pelo conselho da vila'); }
   },
   ties() { return Object.keys(Society.S().elect).filter(vi => Society.S().elect[vi].tie && World.villages[vi]).map(Number); },
   // feitos dos moradores todo mês (ofício, governo e doações), e o tempo apaga um pouco

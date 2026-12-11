@@ -124,6 +124,12 @@ const Patente = {
     const c = G.civs[ci]; if (c && c.ruler !== 'player' && Patente.mine(ci) < PT_GOV) return `Para continuar governando a vila em ${CIV_DEFS[ci].short} você precisa ser no mínimo ${Patente.name(PT_GOV, P.sex)} de lá.`;
     return null;
   };
+  // Príncipe e Rei consorte têm no mínimo os poderes do Duque (voz, foro, muralha e desconto) no reino
+  const royal = ci => { const c = G.civs[ci]; return !!c && c.ruler !== 'player' && Patente.mine(ci) >= 5 && !Court.atOdds(ci); };
+  const pw0 = Nobility.power.bind(Nobility);
+  Nobility.power = function (ci) { return royal(ci) ? NOBLE_POWERS[NOBLE_POWERS.length - 1] : pw0(ci); };
+  const dc0 = Court.discount.bind(Court);
+  Court.discount = function (ci) { return Math.max(dc0(ci), royal(ci) ? 0.05 + 4 * 0.02 : 0); };
   // o cartão "Governo das vilas" do reino: a patente entra nas exigências
   const cc0 = UI.chiefCard.bind(UI);
   UI.chiefCard = function (ci) {
