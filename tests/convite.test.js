@@ -13,8 +13,8 @@ module.exports = async () => {
       const free = () => People.living().find(p => p.alive && p.age >= 18 && !p.capanga && !p.kin && !Secret.socOf(p) && p.home.type === 'village');
       const acts = p => { const a = []; Lifesim.acts(p, a); return a; };
       const ficha = p => Social.html(p);
-      const panel = () => { const t = document.createElement('div'); t.innerHTML = Secret.page(); return [...t.querySelectorAll('.scx-c .scx-bro')]; };
-      const listed = p => { const L = panel(), i = L.findIndex(b => +b.dataset.id === p.id); return i < 0 ? -1 : /recrutad/.test(L[i].textContent) ? i : -2; };
+      const panel = () => { const t = document.createElement('div'); t.innerHTML = Secret.page(); return [...t.querySelectorAll('.scx-c .scx-row')]; };
+      const listed = p => { const L = panel(), i = L.findIndex(b => +b.querySelector('.scx-bt').dataset.id === p.id); return i < 0 ? -1 : /recrutad/.test(L[i].textContent) ? i : -2; };
       // sem sociedade: a ficha diz "nenhuma" e não há convite
       const p = free(); p.met = true;
       ok(/Sociedade/.test(ficha(p)) && /nenhuma/.test(ficha(p)), 'a ficha não mostra que a pessoa não é de sociedade');
@@ -66,6 +66,20 @@ module.exports = async () => {
       const w = free(); w.met = true; w.aff = 100; roll(0.999); r = Soc2.recruit(w.id); Math.random = r0;
       ok(Secret.socOf(w) === 'own' && /Ordem do Teste/.test(ficha(w)), 'o convite para a sua sociedade não funcionou');
       ok(listed(w) === 0 && listed(p) === -1, 'o painel da sociedade fundada não mostra os membros certos: ' + listed(w) + ' ' + listed(p));
+      // contar: você e o irmão = 2 membros (no painel e no Templo); dar um cargo e graduar (você é o líder)
+      ok(Secret.count() === Secret.brothers('own').length + 1 && Secret.brothers('own').includes(w), 'a contagem da sociedade fundada não inclui o irmão e você: ' + Secret.count());
+      { const t2 = document.createElement('div'); t2.innerHTML = Secret.page(); const n = Secret.brothers('own').length + 1; ok(new RegExp(n + ' membros? · você e mais ' + (n - 1)).test(t2.textContent), 'o painel não conta você e os irmãos: ' + (t2.querySelector('.scx-c .sec') || {}).textContent); ok(t2.querySelector('.scx-me'), 'o painel não mostra você entre os membros'); }
+      w.age = Math.max(w.age, 20); w.aff = Math.max(w.aff, 60);
+      ok(Soc2.pickList().includes(w), 'o irmão da sociedade fundada não aparece para receber cargo');
+      ok(Soc2.appoint('tesoureiro', w.id) && Soc2.holder('tesoureiro') === w, 'não deu o cargo ao irmão da sociedade fundada');
+      ok(/Tesoureiro/.test(Social.html(w)), 'a ficha não mostra o cargo do irmão');
+      ok(Soc2.canGrade() && Soc2.gradeOf(w) === 0, 'o líder não pode graduar ou o irmão não começa no 1º grau');
+      ok(Soc2.grade(w.id, 1) && Soc2.gradeOf(w) === 1, 'não graduou o irmão');
+      Soc2.grade(w.id, 1); ok(!Soc2.grade(w.id, 1) && Soc2.gradeOf(w) === 2, 'graduou acima do grau logo abaixo do líder: ' + Soc2.gradeOf(w));
+      ok(Soc2.grade(w.id, -1) && Soc2.gradeOf(w) === 1, 'não rebaixou o irmão');
+      { const t2 = document.createElement('div'); t2.innerHTML = Secret.page(); ok(t2.querySelector(`[data-op="grade"][data-k="${w.id}"]`), 'o painel não tem os botões de graduar'); }
+      UI.sel.knav = 'x:ordens'; UI.showKingdom(); UI.act('tp', { op: 'grade', k: String(w.id), d: '1' }); ok(Soc2.gradeOf(w) === 2 && UI.cur.fn === 'showKingdom', 'graduar pelo painel não funcionou ou trocou de janela'); UI.close();
+      Soc2.show('loja'); ok(/membros/.test(UI.panel.querySelector('.bk3-chips').textContent), 'o Templo não mostra quantos membros'); UI.close();
       return out;
     });
     fails.push(...out);

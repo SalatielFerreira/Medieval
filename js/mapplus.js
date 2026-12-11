@@ -25,14 +25,15 @@ const MAP_IMPORTANT = new Set(['port', 'arena', 'prison', 'bank', 'cathedral', '
 
 const MapPlus = {
   off() { const S = UI.sel; return S.mapOff || (S.mapOff = { home: true }); },
-  name(s) { return (CIV_STRUCTS[s.type] && CIV_STRUCTS[s.type].name) || (BUILDINGS[s.type] && BUILDINGS[s.type].name) || s.sname || s.type; },
-  icon(s) { if (MAP_ICON[s.type]) return MAP_ICON[s.type]; const b = Game.buildIcon ? Game.buildIcon(s.type) : ''; return typeof b === 'string' && b && !b.includes('<') ? b : '🏠'; },
+  // os templos das sociedades secretas: de qual sociedade é cada um (o nome e o ícone dela)
+  name(s) { if (s.type === 'soc_lodge' && typeof Lodges !== 'undefined') return `${Lodges.name(s.soc, s.owner)} · ${Secret.socName(s.soc) || 'sociedade secreta'}`; return (CIV_STRUCTS[s.type] && CIV_STRUCTS[s.type].name) || (BUILDINGS[s.type] && BUILDINGS[s.type].name) || s.sname || s.type; },
+  icon(s) { if (s.type === 'soc_lodge' && typeof Secret !== 'undefined') { const d = Secret.socDef(s.soc); return (d && d.icon) || '🕯️'; } if (MAP_ICON[s.type]) return MAP_ICON[s.type]; const b = Game.buildIcon ? Game.buildIcon(s.type) : ''; return typeof b === 'string' && b && !b.includes('<') ? b : '🏠'; },
   cat(s) {
     const t = s.type;
     if (t === 'camp' || t === 'cave') return 'danger';
     if (s.owner === 'player') return BIZ_TYPES[t] ? 'biz' : 'mine';
     if (['castle', 'prison', 'arena', 'bank', 'barracks', 'vtower', 'watchtower', 'archer_tower', 'vgate'].includes(t)) return 'power';
-    if (['chapel', 'cathedral', 'shrine', 'cemetery', 'oratory', 'vbath', 'vclinic'].includes(t)) return 'faith';
+    if (['chapel', 'cathedral', 'shrine', 'cemetery', 'oratory', 'vbath', 'vclinic', 'soc_lodge'].includes(t)) return 'faith';
     if (['port', 'stable', 'vstable', 'haras', 'relay', 'dock'].includes(t)) return 'travel';
     if (BIZ_TYPES[t]) return 'biz';
     if (/field|farm|garden|orchard|coop|pen|pigsty|beehive|flax|herb|mushroom|dovecote|fishpond|granary/.test(t)) return 'farm';

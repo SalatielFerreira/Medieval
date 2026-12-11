@@ -7957,3 +7957,30 @@ body.small .cx-cols, body.small .cx-hist, body.small .cx-cols.cx-w { height: aut
 body.small .cx-log { height: 55vh; min-height: 0; overflow-y: auto; } body.small .cx-sc { flex: none; } body.small .cx-chart { height: 160px; flex: none; }
 body.small .cx-top { flex-wrap: wrap; } body.small .cx-chip { flex: 1 1 45%; }
 .scx-bro small i.ok { white-space: nowrap; font-style: normal; font-weight: 700; } /* "🎖️ recrutado por você" (templo.js) */
+/* Templo → Rede: a lista de recrutar (todos sem sociedade) rola por dentro, com a busca pelo nome no alto */
+.tp-rec { display: flex; flex-direction: column; min-height: 0; }
+.tp-rec .tp-q { width: 100%; margin: 4px 0 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(214, 174, 96, .3); background: rgba(0, 0, 0, .3); color: #f1e4c6; font: inherit; font-size: 12.5px; }
+.tp-rec .tp-clist { max-height: calc(100vh - 352px); min-height: 120px; overflow-y: auto; scrollbar-width: thin; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; }
+.tp-rec .tp-cand[hidden] { display: none; }
+.tp-rec .tp-cand { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+/* painel da sociedade: cada irmão com o grau; o líder sobe e desce o grau (⬆️ ⬇️); "Você" no topo */
+.scx-bro.scx-row { grid-template-columns: minmax(0, 1fr) auto; padding: 0; align-items: center; }
+.scx-bro.scx-row .scx-bt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 6px; padding: 5px 7px; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; font: inherit; color: inherit; cursor: pointer; min-width: 0; }
+.scx-bro.scx-row .scx-bt:hover { border-color: rgba(214, 174, 96, .45); background: rgba(214, 174, 96, .1); }
+.scx-bro.scx-row .scx-bt span { grid-row: 1 / span 2; align-self: center; }
+.scx-gr { display: flex; gap: 3px; padding-right: 6px; } .scx-gr button { padding: 2px 6px; min-height: 0; font-size: 12px; }
+.scx-bro.scx-me { border: 1px solid rgba(214, 174, 96, .35); background: rgba(214, 174, 96, .1); }
+/* a janela de fundar a sua sociedade: nome e brasão · graus e templo · cargos, costumes e o botão */
+.sf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; height: 100%; min-height: 0; align-items: start; }
+.sf-grid > .card { margin: 0; }
+.sf-top { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; } .sf-emb { flex: none; display: inline-flex; }
+.sf-name { flex: 1; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 3px; } .sf-name input { width: 100%; }
+.sf-l { display: block; margin: 6px 0 3px; font-size: 11px; color: #c9b48a; }
+.sf-pick { display: flex; flex-wrap: wrap; gap: 4px; }
+.sf-pick button { min-height: 0; width: 30px; height: 30px; padding: 0; font-size: 16px; border-radius: 7px; }
+.sf-col button, .sf-x button { background: var(--v) !important; border: 2px solid rgba(0, 0, 0, .5); width: 26px; height: 26px; }
+.sf-pick button.on { outline: 2px solid #ffd54a; outline-offset: 1px; }
+.sf-go { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; } .sf-go small { font-size: 11px; }
+.sf-grid textarea { width: 100%; }
+.sf-grid .lg-form label { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.sf-grid .lg-form label.sf-name { display: flex !important; }

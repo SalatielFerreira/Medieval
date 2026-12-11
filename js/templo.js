@@ -56,7 +56,7 @@ const Soc2 = {
   log(t) { const S = this.S(); S.log.unshift({ day: G.day, t }); if (S.log.length > 14) S.log.length = 14; },
   // ---------------------------------------------------------------- poder das sociedades
   power(k) {
-    const own = k === 'own' || k === this.key(), B = k === 'own' ? [] : Secret.brothers(k), fams = new Set();
+    const own = k === 'own' || k === this.key(), B = Secret.brothers(k), fams = new Set();
     let kings = 0, nobles = 0, knights = 0, crafts = 0, wealth = 0;
     for (const p of B) {
       if (G.civs.some(c => !c.dead && c.rulerId === p.id && c.ruler !== 'player')) kings++; else if (['consort', 'heir'].includes(p.rank)) nobles++; else if (p.rank === 'knight') knights++; else crafts++;
@@ -82,7 +82,7 @@ const Soc2 = {
     const k = this.key(); if (!k) return;
     if (!this.temple()) { UI.msg('Construa o Templo da sociedade para receber os irmãos.', 'bad'); return; }
     if (!this.netOk()) { UI.msg('Os irmãos já se reuniram neste mês: volte no mês que vem.', 'bad'); return; }
-    const S = this.S(), B = k === 'own' ? [] : Secret.brothers(k).filter(p => p.age >= 18);
+    const S = this.S(), B = Secret.brothers(k).filter(p => p.age >= 18);
     if (P.gold < 50 && S.vault < 50) { UI.msg('O banquete dos irmãos custa 50 🪙.', 'bad'); return; }
     if (S.vault >= 50) S.vault -= 50; else P.gold -= 50;
     S.netDay = G.day; S.infl += 2; Progress.add('soc_net');
@@ -91,12 +91,21 @@ const Soc2 = {
     const t = met.length ? `🤝 Banquete na loja: você conversou com ${met.map(p => People.full(p)).join(', ')} (+8 de amizade cada) e a influência subiu.` : '🤝 Banquete na loja: a influência subiu.';
     this.log(t); UI.msg(t, 'gold'); this.check();
   },
-  candidates() {
-    const k = this.key(); if (!k || k === 'own') return [];
-    const imp = p => NOBLE_RANKS.includes(p.rank) || ['knight', 'merchant', 'trader'].includes(p.rank) || G.civs.some(c => c.rulerId === p.id) || Chiefdom.vilOf(p) >= 0;
-    return People.living().filter(p => p.alive && p.met && p.age >= 18 && !p.kin && p.spouse !== 'player' && !p.capanga && !Secret.socOf(p) && imp(p))
-      .sort((a, b) => (b.aff || 0) - (a.aff || 0)).slice(0, 12);
+  // todos que podem ser convidados (sem sociedade, 16+ anos): a sua família primeiro, depois pela patente — reis,
+  // consortes, príncipes, governadores, cavaleiros, os "Dom"/"Dona" e o povo pela ordem do ofício — e a amizade
+  candStep(p) {
+    if (G.civs.some(c => !c.dead && c.rulerId === p.id)) return 0;
+    if (p.rank === 'consort') return 1; if (p.rank === 'heir') return 2;
+    if (Chiefdom.vilOf(p) >= 0) return 3; if (p.rank === 'knight') return 4; if (p.gentry) return 5;
+    return 5 + ((RANKS[p.rank] || {}).order || 9);
   },
+  candidates() {
+    if (!this.key()) return [];
+    const L = People.living().filter(p => p.alive && p.age >= 16 && !Secret.socOf(p)).map(p => ({ p, f: Court.relLabel(p) ? 0 : 1, s: this.candStep(p) }));
+    return L.sort((a, b) => a.f - b.f || a.s - b.s || (b.p.met ? 1 : 0) - (a.p.met ? 1 : 0) || (b.p.aff || 0) - (a.p.aff || 0) || a.p.name.localeCompare(b.p.name)).map(x => x.p);
+  },
+  // a busca pelo nome (sem acento, sem maiúscula)
+  plain(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); },
   // ---- convidar alguém para a sua sociedade (na conversa ou no Templo, a mesma regra): quem decide é a amizade —
   // 100 aceita sempre, abaixo de 20 nunca, no meio a chance sobe com ela; quem já é de uma sociedade não aceita;
   // cada pessoa ouve a proposta uma vez por mês
@@ -132,11 +141,25 @@ const Soc2 = {
     return { text: ch ? 'Ainda não confio o bastante em você para jurar segredo.' : 'Mal conheço você. Não entro em sociedade nenhuma a seu convite.',
       note: `Amizade ${aff}: ${ch ? `a chance era ${Math.round(ch * 100)}%` : 'com menos de 20 ninguém aceita'}; com 100 é garantido. Tente no mês que vem.` };
   },
-  postable() { const k = this.key(); if (!k || k === 'own') return []; return Secret.brothers(k).filter(p => this.postWhy(p) === null); },
+  postable() { const k = this.key(); if (!k) return []; return Secret.brothers(k).filter(p => this.postWhy(p) === null); },
   // por que um irmão não pode assumir um cargo (null: pode)
   postWhy(p) { return !p || !p.alive ? 'morreu' : p.age < 18 ? 'jovem demais' : p.capanga ? 'segue você como capanga' : !p.met ? 'vocês ainda não se conhecem' : (p.aff || 0) < 20 ? `amizade ${Math.round(p.aff || 0)} (precisa de 20)` : null; },
+  // ---- os graus dos irmãos: quem tem o grau mais alto (o líder) gradua os outros, até o grau logo abaixo do seu
+  gradeNames() { const k = this.key(); const L = typeof SocLore !== 'undefined' && k ? SocLore.of(k).ranks : null; return L && L.length === 4 ? L : SECRET_RANKS; },
+  gradeOf(p) { return p && p.socRankK === this.key() ? p.socRank || 0 : 0; },
+  canGrade() { return this.rank() >= KO_RANKS.length - 1; },
+  grade(pid, d) {
+    const p = People.get(pid), N = this.gradeNames(), top = N.length - 2;
+    if (!this.canGrade()) { UI.msg('Só quem tem o grau mais alto (' + N[N.length - 1] + ') gradua os irmãos.', 'bad'); return false; }
+    if (!p || !Secret.myBro(p)) { UI.msg('Escolha um irmão da sociedade.', 'bad'); return false; }
+    const g0 = this.gradeOf(p), g = U.clamp(g0 + d, 0, top);
+    if (g === g0) { UI.msg(d > 0 ? p.name + ' já está no grau mais alto abaixo do seu (' + N[top] + ').' : p.name + ' já está no primeiro grau.', 'bad'); return false; }
+    p.socRank = g; p.socRankK = this.key(); People.addAff(p, d > 0 ? 5 : -8);
+    const t = (d > 0 ? '⬆️ ' : '⬇️ ') + People.full(p) + ' agora é ' + N[g] + ' da ' + Secret.socName(this.key()) + '.'; this.log(t); UI.msg(t, d > 0 ? 'gold' : 'bad');
+    return true;
+  },
   // os irmãos para escolher (os que podem primeiro, depois pela amizade)
-  pickList() { const k = this.key(); if (!k || k === 'own') return []; return Secret.brothers(k).filter(p => p.alive && p.age >= 18 && !p.capanga).sort((a, b) => (this.postWhy(a) === null ? 0 : 1) - (this.postWhy(b) === null ? 0 : 1) || (b.aff || 0) - (a.aff || 0)); },
+  pickList() { const k = this.key(); if (!k) return []; return Secret.brothers(k).filter(p => p.alive && p.age >= 18 && !p.capanga).sort((a, b) => (this.postWhy(a) === null ? 0 : 1) - (this.postWhy(b) === null ? 0 : 1) || (b.aff || 0) - (a.aff || 0)); },
   appoint(post, pid) {
     if (!this.admin()) { UI.msg(`Só a partir de ${SOC2_TITLES[2]} se nomeiam os cargos.`, 'bad'); return false; }
     const S = this.S(), p = People.get(pid), why = this.postWhy(p);
@@ -170,9 +193,9 @@ const Soc2 = {
     return null;
   },
   candList(key) {
-    const k = this.key(); if (!k || k === 'own') return [];
+    const k = this.key(); if (!k) return [];
     const ci = key[0] === 'k' ? +key.slice(1) : -1, res = key[0] === 'g' ? People.residents(+key.slice(1)) : Secret.brothers(k);
-    return res.filter(p => p.alive && p.age >= 18 && Secret.isBro(p, k) && !p.capanga && !p.kin && p.spouse !== 'player')
+    return res.filter(p => p.alive && p.age >= 18 && Secret.myBro(p) && !p.capanga && !p.kin && p.spouse !== 'player')
       .sort((a, b) => (this.candWhy(key, a) ? 1 : 0) - (this.candWhy(key, b) ? 1 : 0) || (ci >= 0 ? (Lodges.civOf(b) === ci) - (Lodges.civOf(a) === ci) : 0) || (NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank)) || (b.aff || 0) - (a.aff || 0)).slice(0, 30);
   },
   nominate(key, pid) {
@@ -207,7 +230,7 @@ const Soc2 = {
     if (!this.spend(800)) return;
     const k = this.key();
     if (Math.random() < ch) {
-      const bro = cd ? cd.p : k !== 'own' ? People.residents(vi).find(p => p.age >= 20 && Secret.isBro(p, k) && p !== old) : null;
+      const bro = cd ? cd.p : People.residents(vi).find(p => p.age >= 20 && Secret.myBro(p) && p !== old);
       if (bro) this.seatGov(vi, bro); else { delete v.chief; delete v.elected; }
       this.S().infl += 6;
       const t = `🕯️ A sociedade derrubou ${People.full(old)}, governador de ${v.name}${bro ? `: o irmão ${People.full(bro)} assumiu` : ''}.`;
@@ -224,7 +247,7 @@ const Soc2 = {
     const ch = this.kingChance(ci), king = People.get(c.rulerId), old = c.rulerName, cd = this.cand('k' + ci);
     if (!this.spend(this.KING_COST)) return;
     if (Math.random() < ch && king) {
-      let heir = cd && cd.p !== king ? cd.p : k !== 'own' ? Secret.brothers(k).filter(p => p.alive && p.age >= 20 && p !== king && !(typeof Patente !== 'undefined' && Patente.of(p, ci) < PT_THRONE) && !p.capanga && !p.kin && p.spouse !== 'player' && !G.civs.some(o => o.rulerId === p.id)).sort((a, b) => (Families.civOf ? (Families.civOf(b) === ci) - (Families.civOf(a) === ci) : 0) || NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank))[0] : null;
+      let heir = cd && cd.p !== king ? cd.p : k ? Secret.brothers(k).filter(p => p.alive && p.age >= 20 && p !== king && !(typeof Patente !== 'undefined' && Patente.of(p, ci) < PT_THRONE) && !p.capanga && !p.kin && p.spouse !== 'player' && !G.civs.some(o => o.rulerId === p.id)).sort((a, b) => (Families.civOf ? (Families.civOf(b) === ci) - (Families.civOf(a) === ci) : 0) || NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank))[0] : null;
       People.die(king, 'derrubado por uma sociedade secreta');
       if (heir) { for (const p of People.living()) if (p.alive && p.rank === 'ruler' && p.civ === ci && p !== heir) p.rank = 'knight'; Succession.seat(c, heir, 'ruler'); People.addAff(heir, 20); }
       delete this.S().cand['k' + ci];
@@ -259,7 +282,7 @@ const Soc2 = {
     const S = this.S(), k = this.key();
     // mensalidades: todo irmão paga o valor que o líder definiu (do próprio bolso); alguns ainda fazem doações
     const due = this.duesValue(); let paid = 0, n = 0, don = 0, dn = 0, me = 0, late = 0; const out = [];
-    if (k !== 'own') for (const p of Secret.brothers(k)) {
+    if (k) for (const p of Secret.brothers(k)) {
       if (!p.alive || p.age < 18 || p.capanga) continue;
       const pu = People.purse(p);
       if (due > 0 && pu >= due) { p.purse = pu - due; paid += due; n++; p.socMiss = 0; }
@@ -287,15 +310,15 @@ const Soc2 = {
   DUES_MAX: 1000000, EXPEL_AFTER: 12,
   // expulsar um irmão da sociedade (perde os cargos e a candidatura)
   expel(p, why) {
-    const k = this.key(); if (!p || !k || k === 'own') return;
-    if (p.ssoc === k) p.ssoc = null; p.socOut = k; p.socMiss = 0;
+    const k = this.key(); if (!p || !k) return;
+    if (p.ssoc === k) p.ssoc = null; if (k === 'own' && p.guild === 'player') p.guild = null; p.socOut = k; p.socMiss = 0;
     const S = this.S(); for (const q in S.posts) if (S.posts[q] === p.id) delete S.posts[q]; for (const q in S.cand) if (S.cand[q].pid === p.id) delete S.cand[q];
-    const t = `⛔ ${People.full(p)} foi expulso da ${SECRET_SOC[k] ? SECRET_SOC[k].name : 'sociedade'}: ${why}.`; this.log(t); if (p.met) UI.msg(t, 'bad');
+    const t = `⛔ ${People.full(p)} foi expulso da ${Secret.socName(k) || 'sociedade'}: ${why}.`; this.log(t); if (p.met) UI.msg(t, 'bad');
   },
   // irmãos em atraso com a mensalidade (os mais atrasados primeiro)
-  late() { const k = this.key(); if (!k || k === 'own') return []; return Secret.brothers(k).filter(p => p.alive && (p.socMiss || 0) > 0).sort((a, b) => b.socMiss - a.socMiss); },
+  late() { const k = this.key(); if (!k) return []; return Secret.brothers(k).filter(p => p.alive && (p.socMiss || 0) > 0).sort((a, b) => b.socMiss - a.socMiss); },
   // quantos irmãos têm dinheiro para pagar um valor
-  canPay(v) { const k = this.key(); if (!k || k === 'own') return [0, 0]; const L = Secret.brothers(k).filter(p => p.alive && p.age >= 18 && !p.capanga); return [L.filter(p => People.purse(p) >= v).length, L.length]; },
+  canPay(v) { const k = this.key(); if (!k) return [0, 0]; const L = Secret.brothers(k).filter(p => p.alive && p.age >= 18 && !p.capanga); return [L.filter(p => People.purse(p) >= v).length, L.length]; },
   duesValue() { const S = this.S(), k = this.key(); return S.dues !== undefined && S.duesKey === k ? S.dues : (this.DUES[k] !== undefined ? this.DUES[k] : 10); },
   leader() { const k = this.key(); return k === 'own' || (!!k && this.rank() >= 3); },
   leaderName() {
@@ -350,8 +373,10 @@ const Soc2 = {
     const bros = mem.sort((a, b) => byMe(b) - byMe(a) || (byMe(a) && (b.socDay || 0) - (a.socDay || 0)) || wt(b) - wt(a) || (b.met ? 1 : 0) - (a.met ? 1 : 0) || (b.aff || 0) - (a.aff || 0))
       .map(p => [icon(p), p, wt(p) === 4 ? `Rei de ${cname(p)}` : People.title(p)]);
     const kn = KOrders.knights();
-    const cardC = `<section class="card scx-card scx-c"><div class="sec">🤝 Os irmãos <span>${mem.length} ${mem.length === 1 ? 'membro' : 'membros'} · clique para conversar</span></div>
-        <div class="scx-list">${bros.length ? bros.map(([ic, p, t]) => `<button class="scx-bro scx-click" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><span>${ic}</span><b>${esc(People.full(p))}</b><small>${esc(t)} · ${esc(People.homeName ? People.homeName(p) : '')}${p.met ? ` · amizade ${Math.round(p.aff || 0)}` : ' · ainda não se conhecem'}${byMe(p) ? ` · <i class="ok">🎖️ recrutad${p.sex === 'f' ? 'a' : 'o'} por você</i>` : ''}</small><em>💬</em></button>`).join('') : '<p class="muted">Nenhum rei, nobre ou cavaleiro entre os irmãos ainda.</p>'}
+    const N = this.gradeNames(), lead = this.canGrade(), me = `<div class="scx-bro scx-me"><span>⭐</span><b>Você</b><small>${esc(N[Math.max(0, r)] || '')}${lead ? ' · gradua os irmãos' : ''}</small></div>`;
+    const cardC = `<section class="card scx-card scx-c"><div class="sec">🤝 Os irmãos <span>${mem.length + 1} ${mem.length ? 'membros' : 'membro'} · você e mais ${mem.length}</span></div>
+        <div class="scx-list">${me}${bros.map(([ic, p, t]) => { const g = this.gradeOf(p);
+          return `<div class="scx-bro scx-row"><button class="scx-bt" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><span>${ic}</span><b>${esc(People.full(p))}</b><small>🎓 ${esc(N[g] || '')} · ${esc(t)} · ${esc(People.homeName ? People.homeName(p) : '')}${p.met ? ` · amizade ${Math.round(p.aff || 0)}` : ' · ainda não se conhecem'}${byMe(p) ? ` · <i class="ok">🎖️ recrutad${p.sex === 'f' ? 'a' : 'o'} por você</i>` : ''}</small></button>${lead ? `<span class="scx-gr"><button data-act="tp" data-op="grade" data-k="${p.id}" data-d="1" ${g >= N.length - 2 ? 'disabled' : ''} title="Subir para ${esc(N[g + 1] || '')}">⬆️</button><button data-act="tp" data-op="grade" data-k="${p.id}" data-d="-1" ${g <= 0 ? 'disabled' : ''} title="Descer para ${esc(N[g - 1] || '')}">⬇️</button></span>` : ''}</div>`; }).join('')}
 </div>
         <div class="sec scx-sub">🛡️ Cavaleiros que seguem você <span>${kn.length}</span></div>
         <div class="scx-kn">${kn.length ? kn.map(p => `<span class="scx-chip">${d.icon} ${esc(People.full(p))}${p.korderWait ? ' · esperando vaga' : ''}</span>`).join('') : `<small class="muted">${r >= 1 ? 'Nenhum cavaleiro agora.' : 'A partir de Companheiro a sociedade manda cavaleiros.'}</small>`}
@@ -382,10 +407,9 @@ const Soc2 = {
         <div class="sco-steps">${steps.map((x, i) => `<div><i>${i + 1}</i><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div></div>
       ${inv.length ? `<div class="sco-invbar">🕯️ Você tem ${inv.length === 1 ? 'um convite' : inv.length + ' convites'} esperando: aceite no cartão da sociedade.</div>` : ''}
       <div class="sco-main"><div class="sco-grid">${cards}</div>
-        <div class="card sco-found"><div class="sec">✨ Fundar a sua</div><p class="dt-desc">Em vez de entrar numa, crie a sua sociedade: você é o líder desde o primeiro dia e escolhe o nome, a cor, os graus, os cargos e os costumes.</p>
-          <input id="koName" maxlength="40" placeholder="Irmandade de ${esc(G.surname || G.name)}"><div class="sco-cols">${KO_COLORS.map(c => `<button class="ko-col" data-act="ko" data-op="col" data-c="${c}" style="background:${c}" ${UI.sel.koCol === c ? 'data-on="1"' : ''}></button>`).join('')}</div>
+        <div class="card sco-found"><div class="sec">✨ Fundar a sua</div><p class="dt-desc">Em vez de entrar numa, crie a sua sociedade: você é o líder desde o primeiro dia e escolhe o nome, o brasão, os graus, os cargos e os costumes (uma vez só, na criação), e um templo dela nasce em cada reino.</p>
           <div class="sco-req">${['100 de fama', 'governar um reino ou ser Conde', '4.000 🪙'].map(t => `<span>• ${t}</span>`).join('')}</div>
-          <button class="primary" data-act="ko" data-op="found" ${fe ? 'disabled' : ''}>🕯️ Fundar — 4.000 🪙</button>${fe ? `<small class="muted">${esc(fe)}</small>` : ''}</div></div></div>`;
+          <button class="primary" data-act="ko" data-op="found" ${fe ? 'disabled' : ''}>✨ Criar a sua sociedade</button>${fe ? `<small class="muted">${esc(fe)}</small>` : ''}</div></div></div>`;
   },
   // ---------------------------------------------------------------- a janela do templo
   TABS: [['loja', '🏛️ A loja'], ['tesouro', '💰 Tesouro'], ['rede', '🤝 Rede e cargos'], ['poder', '⚔️ Poder'], ['missoes', '📜 Missões e graus']],
@@ -404,11 +428,11 @@ const Soc2 = {
       body = `<div class="card tp-me" style="--c:${d.col};--x:${d.cross}"><div class="sec">${d.icon} ${esc(d.name)} <span>${pos}º poder do mundo</span></div>
           <div class="bp-big"><b>${esc(this.title())}</b><small>o seu grau${adm ? ' · você administra o cofre, os cargos e o poder' : ` · a partir de ${SOC2_TITLES[2]} você administra`}</small></div>
           ${kv('⚔️ Poder da sociedade', pw.power)}${kv('💰 Riqueza (famílias dos irmãos + loja)', pw.wealth.toLocaleString('pt-BR') + ' 🪙')}${kv('🕯️ Influência', pw.infl)}
-          ${kv('👑 Reis irmãos', pw.kings)}${kv('🎖️ Nobres e cavaleiros', pw.nobles + pw.knights)}${kv('🔨 Mestres de ofício', pw.crafts)}
+          ${kv('🤝 Membros', `${pw.brothers + 1} · você e mais ${pw.brothers}`)}${kv('👑 Reis irmãos', pw.kings)}${kv('🎖️ Nobres e cavaleiros', pw.nobles + pw.knights)}${kv('🔨 Mestres de ofício', pw.crafts)}
           ${kv('⚖️ Fama da irmandade', this.karmaName(), S.karma >= 10 ? 'ok' : S.karma <= -10 ? 'bad' : '')}${kv('😨 Só declara guerra à sua família quem tem influência', this.fearBar() + '+')}</div>
         <div class="card"><div class="sec">🏛️ Os templos</div>${this.temple() ? `<p class="dt-desc">O templo da ${esc(d.name)} está de pé. Os irmãos se reúnem aqui: networking, recrutamento, o cofre e os cargos.</p>${kv('🏛️ Manutenção', '20 🪙 por mês (do cofre)')}` : `<p class="dt-desc">Os irmãos se reúnem nos templos da sociedade em cada reino (perto das capitais). Construa também o seu <b>Templo da Sociedade</b> (Construir → Baús e estábulo) para receber os irmãos em casa.</p>`}
-          ${k !== 'own' && typeof Lodges !== 'undefined' ? `<div class="sec" style="margin-top:10px">🏛️ ${esc(SocLore.of(k).temple)}s nos reinos</div>${Lodges.listHtml(k)}` : ''}</div>
-        <div class="card"><div class="sec">🌍 As sociedades no mundo</div>${rank.map((x, i) => `<div class="crow ${x.k === k ? 'tp-mine' : ''}"><span class="ri">${x.d ? x.d.icon : '🕯️'}</span><span><b>${i + 1}. ${esc(x.d ? x.d.name : x.k)}</b><small>👑 ${x.kings} · 🎖️ ${x.nobles + x.knights} · ${x.brothers} irmãos · ${x.wealth.toLocaleString('pt-BR')} 🪙</small><i class="ex-risk tp-pw"><i style="width:${Math.round(x.power / Math.max(1, rank[0].power) * 100)}%"></i></i></span><b>${x.power}</b></div>`).join('')}</div>`;
+          ${typeof Lodges !== 'undefined' ? `<div class="sec" style="margin-top:10px">🏛️ ${esc(SocLore.of(k).temple)}s nos reinos</div>${Lodges.listHtml(k)}` : ''}</div>
+        <div class="card"><div class="sec">🌍 As sociedades no mundo</div>${rank.map((x, i) => `<div class="crow ${x.k === k ? 'tp-mine' : ''}"><span class="ri">${x.d ? x.d.icon : '🕯️'}</span><span><b>${i + 1}. ${esc(x.d ? x.d.name : x.k)}</b><small>👑 ${x.kings} · 🎖️ ${x.nobles + x.knights} · ${x.k === k ? `${x.brothers + 1} ${x.brothers ? 'membros' : 'membro'}` : `${x.brothers} ${x.brothers === 1 ? 'irmão' : 'irmãos'}`} · ${x.wealth.toLocaleString('pt-BR')} 🪙</small><i class="ex-risk tp-pw"><i style="width:${Math.round(x.power / Math.max(1, rank[0].power) * 100)}%"></i></i></span><b>${x.power}</b></div>`).join('')}</div>`;
     } else if (tab === 'tesouro') {
       const tot = Object.values(S.inv).reduce((a, n) => a + n, 0);
       body = `<div class="card"><div class="sec">💰 Cofre da loja <span>${adm ? 'você administra' : `só a partir de ${SOC2_TITLES[2]}`}</span></div>
@@ -442,12 +466,15 @@ const Soc2 = {
           <div class="tp-plist">${L.length ? L.filter(p => !Object.entries(S.cand).some(([kk, c]) => kk !== key && c.pid === p.id)).map(p => { const why = this.candWhy(key, p); return UI.pickRow(p, { on: cd && cd.p === p, sub: `${esc(People.title ? People.title(p) : p.rank)} · ${esc(People.homeName ? People.homeName(p) : '')}${!gov && Lodges.civOf(p) === ci ? ' · do reino' : ''}`, info: `${p.met ? `💛 amizade ${Math.round(p.aff || 0)}` : 'ainda não se conhecem'}${why ? ` · <i class="bad">${esc(why)}</i>` : ''}`, btn: cd && cd.p === p ? '<b class="ok">✓ indicado</b>' : `<button class="${why ? '' : 'primary'}" data-act="tp" data-op="nom" data-k="${key}" data-i="${p.id}" ${why || !adm ? 'disabled' : ''}>Indicar</button>` }); }).join('') : `<p class="muted">${gov ? 'Nenhum irmão mora nesta vila. Recrute alguém de lá (aba Rede e cargos).' : 'A sua sociedade ainda não tem irmãos para o trono.'}</p>`}</div>
           <div class="act-row tp-pbar"><button data-act="tp" data-op="candx">◀ Voltar</button>${cd ? `<button data-act="tp" data-op="uncand" data-k="${key}" ${adm ? '' : 'disabled'}>Retirar a indicação</button>` : ''}</div></div>`;
     } else if (tab === 'rede') {
-      const C = this.candidates(), tr = S.tried || {};
+      const C = this.candidates(), tr = S.tried || {}, q = UI.sel.tpQ || '', qq = this.plain(q);
       body = `<div class="card"><div class="sec">🤝 Networking <span>uma vez por mês</span></div><p class="dt-desc">Um banquete no templo (50 🪙, do cofre ou do seu bolso): você conhece irmãos, a amizade com eles sobe e a influência da loja cresce.</p>
           <div class="act-row">${B('net', 0, this.netOk() ? '🍷 Reunir os irmãos' : '✔ Os irmãos já se reuniram', !!this.temple() && this.netOk())}</div>${this.temple() ? '' : '<small class="muted">Precisa do Templo da Sociedade.</small>'}
-          <div class="sec" style="margin-top:10px">🏅 Cargos da loja</div>${Object.entries(SOC2_POSTS).map(([q, Q2]) => { const h = this.holder(q); return `<div class="crow"><span class="ri">${Q2.icon}</span><span><b>${Q2.name}: ${h ? esc(People.full(h)) : '<i>vago</i>'}</b><small>${Q2.desc}</small></span><span class="act-row">${B('post', q, h ? '👤 Trocar' : '👤 Escolher', adm && k !== 'own')}</span></div>`; }).join('')}</div>
-        <div class="card bk3-wide"><div class="sec">🎖️ Recrutar gente importante <span>${C.length} que você conhece</span></div><p class="dt-desc">Nobres, cavaleiros, mercadores, governadores e reis que você conhece. A chance sobe com a amizade (100 aceita sempre, abaixo de 20 ninguém aceita); cada um ouve a proposta uma vez por mês. Também dá para convidar conversando com a pessoa.</p>
-          ${C.length ? C.map(p => `<div class="crow"><span class="ri">${G.civs.some(c => c.rulerId === p.id) ? '👑' : NOBLE_RANKS.includes(p.rank) ? '🎖️' : p.rank === 'knight' ? '🛡️' : '💼'}</span><span><b>${esc(People.full(p))}</b><small>${esc(People.title ? People.title(p) : p.rank)} · amizade ${Math.round(p.aff || 0)}</small></span><span class="act-row">${B('rec', p.id, tr[p.id] === G.day ? 'Já ouviu' : '🕯️ Convidar', k !== 'own' && tr[p.id] !== G.day)}</span></div>`).join('') : '<p class="muted">Conheça nobres, cavaleiros e mercadores (converse com eles) para poder recrutá-los.</p>'}</div>`;
+          <div class="sec" style="margin-top:10px">🏅 Cargos da loja</div>${Object.entries(SOC2_POSTS).map(([q, Q2]) => { const h = this.holder(q); return `<div class="crow"><span class="ri">${Q2.icon}</span><span><b>${Q2.name}: ${h ? esc(People.full(h)) : '<i>vago</i>'}</b><small>${Q2.desc}</small></span><span class="act-row">${B('post', q, h ? '👤 Trocar' : '👤 Escolher', adm)}</span></div>`; }).join('')}</div>
+        <div class="card bk3-wide tp-rec"><div class="sec">🎖️ Recrutar <span class="tp-qn">${C.length} sem sociedade</span></div><p class="dt-desc">Todos que ainda não são de uma sociedade: a sua família primeiro, depois reis, príncipes, governadores, cavaleiros e o povo. A chance sobe com a amizade (100 aceita sempre, abaixo de 20 ninguém aceita); cada um ouve a proposta uma vez por mês. Também dá para convidar conversando com a pessoa.</p>
+          <input class="tp-q" type="search" maxlength="30" placeholder="🔍 Buscar pelo nome" value="${esc(q)}" aria-label="Buscar pelo nome">
+          <div class="tp-clist kscroll">${C.length ? C.map(p => { const done = tr[p.id] === G.day, ch = Math.round(this.recruitChance(p) * 100), nm = this.plain(People.full(p));
+            return `<div class="tp-cand" data-n="${esc(nm)}" ${qq && !nm.includes(qq) ? 'hidden' : ''}>${UI.pickRow(p, { sub: `${esc(People.title(p))} · ${esc(People.homeName(p))}`, info: p.met ? `💛 ${Math.round(p.aff || 0)} · ${ch}%` : 'não se conhecem · 0%', btn: B('rec', p.id, done ? 'Já ouviu' : '🕯️ Convidar', !done) })}</div>`; }).join('')
+            : '<p class="muted">Ninguém sem sociedade por perto.</p>'}<p class="muted tp-qnone" ${qq && !C.some(p => this.plain(People.full(p)).includes(qq)) ? '' : 'hidden'}>Ninguém com esse nome.</p></div></div>`;
     } else if (tab === 'poder') {
       const gv = this.govTargets(), kt = this.kingTargets(), ok = pw.power >= this.KING_POWER;
       body = `<div class="card"><div class="sec">⚖️ Bem ou mal <span>${this.karmaName()}</span></div><i class="ex-risk tp-karma"><i style="width:${Math.round((S.karma + 100) / 2)}%"></i></i>
@@ -468,7 +495,7 @@ const Soc2 = {
     const rail = this.TABS.map(([t, l]) => { const m2 = l.match(/^(\S+)\s+(.*)$/); return `<button class="bk3-tab ${t === tab ? 'on' : ''}" data-act="tp" data-op="tab" data-k="${t}"><span class="bk3-ti">${m2[1]}</span><span class="bk3-tl"><b>${m2[2]}</b><small>${t === 'tesouro' ? Math.round(S.vault).toLocaleString('pt-BR') + ' 🪙' : t === 'poder' ? 'poder ' + pw.power : t === 'loja' ? this.title() : t === 'rede' ? (this.netOk() ? 'reunião disponível' : 'reunião feita') : (r >= 3 ? 'sem missões' : KOrders.S().mission ? 'missão ativa' : '')}</small></span></button>`; }).join('');
     const html = `<div class="bk3 tp3" style="--c:${d.col};--x:${d.cross}"><aside class="bk3-rail"><div class="bk3-id"><span class="bk3-seal tp-seal">${d.icon}</span><span><b>${esc(d.name)}</b><small>${esc(this.title())}</small></span></div>
         <nav class="bk3-tabs">${rail}</nav><div class="bk3-purse"><small>Cofre da loja</small><b>${Math.round(S.vault).toLocaleString('pt-BR')} 🪙</b></div></aside>
-      <section class="bk3-main"><header class="bk3-top"><span class="bk3-pi">${(this.TABS.find(t => t[0] === tab) || this.TABS[0])[1].split(' ')[0]}</span><span class="bk3-pt"><b>${(this.TABS.find(t => t[0] === tab) || this.TABS[0])[1].replace(/^\S+\s+/, '')}</b><small>${esc(d.motto || d.oath || '')}</small></span><span class="bk3-chips"><span class="bk3-chip">⚔️ poder ${pw.power}</span><span class="bk3-chip">🪙 ${P.gold.toLocaleString('pt-BR')} no bolso</span></span>${(tab === 'tesouro' || tab === 'poder') && typeof BankView !== 'undefined' ? `<span class="bk3-amtsel"><small>Valor</small>${BankView.AMTS.map(a => `<button type="button" data-amt="${a}" class="${a === BankView.amt ? 'on' : ''}">${a.toLocaleString('pt-BR')}</button>`).join('')}</span>` : ''}</header>
+      <section class="bk3-main"><header class="bk3-top"><span class="bk3-pi">${(this.TABS.find(t => t[0] === tab) || this.TABS[0])[1].split(' ')[0]}</span><span class="bk3-pt"><b>${(this.TABS.find(t => t[0] === tab) || this.TABS[0])[1].replace(/^\S+\s+/, '')}</b><small>${esc(d.motto || d.oath || '')}</small></span><span class="bk3-chips"><span class="bk3-chip">🤝 ${pw.brothers + 1} ${pw.brothers ? 'membros' : 'membro'}</span><span class="bk3-chip">⚔️ poder ${pw.power}</span><span class="bk3-chip">🪙 ${P.gold.toLocaleString('pt-BR')} no bolso</span></span>${(tab === 'tesouro' || tab === 'poder') && typeof BankView !== 'undefined' ? `<span class="bk3-amtsel"><small>Valor</small>${BankView.AMTS.map(a => `<button type="button" data-amt="${a}" class="${a === BankView.amt ? 'on' : ''}">${a.toLocaleString('pt-BR')}</button>`).join('')}</span>` : ''}</header>
         <div class="bk3-body" data-tab="tp-${tab}">${body}</div></section></div>`;
     UI.open(`🏛️ Templo da ${d.name}`, html, 'showTemple', [tab], this.title());
     if (typeof BankView !== 'undefined') {
@@ -548,6 +575,8 @@ if (!WIDE_PANELS.includes('showTemple')) WIDE_PANELS.push('showTemple');
       case 'div': Soc2.divest(d.k, n); break;
       case 'net': Soc2.network(); break;
       case 'rec': Soc2.recruit(+d.k); break;
+      // (os graus também se dão no painel do Portfólio: lá a janela continua a mesma)
+      case 'grade': Soc2.grade(+d.k, +d.d); if (!(UI.cur && UI.cur.fn === 'showTemple')) { UI.refresh(); return; } break;
       case 'post': UI.sel.tpPick = d.k; break;
       case 'pick': if (Soc2.appoint(d.k, +d.i)) UI.sel.tpPick = null; break;
       case 'vacate': Soc2.vacate(d.k); UI.sel.tpPick = null; break;
@@ -621,3 +650,17 @@ if (!WIDE_PANELS.includes('showTemple')) WIDE_PANELS.push('showTemple');
     return tk0(d);
   };
 }
+
+// a busca da lista de recrutar (Templo → Rede): filtra na hora, sem redesenhar (o campo não perde o foco); o texto
+// fica em UI.sel.tpQ para valer também depois de convidar
+document.addEventListener('input', e => {
+  const el = e.target; if (!el || !el.matches || !el.matches('.tp-q')) return;
+  UI.sel.tpQ = el.value; const qq = Soc2.plain(el.value), card = el.closest('.tp-rec'); if (!card) return;
+  let n = 0; const rows = card.querySelectorAll('.tp-cand');
+  for (const r of rows) { const on = !qq || r.dataset.n.includes(qq); r.hidden = !on; if (on) n++; }
+  const c = card.querySelector('.tp-qn'); if (c) c.textContent = qq ? `${n} de ${rows.length}` : `${rows.length} sem sociedade`;
+  const none = card.querySelector('.tp-qnone'); if (none) none.hidden = !(qq && rows.length && !n);
+});
+
+// a janela de fundar a sua sociedade (soclore.js) ocupa a tela toda: o formulário tem muitos campos
+if (!WIDE_PANELS.includes('showSocFound')) WIDE_PANELS.push('showSocFound');

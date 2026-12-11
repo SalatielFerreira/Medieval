@@ -48,7 +48,8 @@ const Secret = {
   // a sociedade de cada pessoa fica em p.ssoc (p.soc é a ficha da conversa; jogos salvos antigos guardavam o nome lá)
   ssoc(p) { if (p && typeof p.soc === 'string') { p.ssoc = p.soc; p.soc = {}; } return p ? p.ssoc : undefined; },
   isBro(p, k) { const m = this.ssoc(p); return !!p && p.alive && (m === k || (!m && typeof Commerce !== 'undefined' && Commerce.guildOf(p) === k)); },
-  myBro(p) { const k = this.key(); return !!k && this.isBro(p, k); },
+  // é da mesma sociedade que você? (também na que você fundou)
+  myBro(p) { const k = KOrders.S().key; return !!k && this.socOf(p) === k; },
   // a sociedade de uma pessoa (a chave de SECRET_SOC, 'own' = a que você fundou, ou null): a escolhida, a do ofício
   // ou a sua; quem foi expulso não conta (Secret.isBro já sabe disso)
   socOf(p) {
@@ -58,10 +59,13 @@ const Secret = {
     return own && (this.ssoc(p) === 'own' || (typeof Commerce !== 'undefined' && Commerce.guildOf(p) === 'player')) ? 'own' : null;
   },
   // os membros de uma sociedade (também a que você fundou)
-  members(k) { return !k ? [] : k === 'own' ? G.people.filter(p => p.age >= 16 && this.socOf(p) === 'own') : this.brothers(k).filter(p => p.alive); },
+  members(k) { return k ? this.brothers(k) : []; },
+  // quantos membros a sua sociedade tem contando você (você e um irmão = 2)
+  count() { const k = KOrders.S().key; return k ? this.brothers(k).length + 1 : 0; },
   socDef(k) { return k === 'own' ? KOrders.S().own || { name: 'Sua sociedade', icon: '⚜️' } : SECRET_SOC[k]; },
   socName(k) { const d = this.socDef(k); return d ? d.name : ''; },
-  brothers(k) { return G.people.filter(p => this.isBro(p, k) && p.age >= 16); },
+  // os irmãos (16+ anos, vivos); a sociedade que você fundou ('own') também tem os dela
+  brothers(k) { if (k === 'own') return KOrders.S().key === 'own' ? G.people.filter(p => p.alive && p.age >= 16 && this.socOf(p) === 'own') : []; return G.people.filter(p => this.isBro(p, k) && p.age >= 16); },
   // os poderosos de cada sociedade: reis, nobres e cavaleiros (sorteados uma vez; os reis novos decidem quando assumem)
   seed() {
     const S = this.S(), keys = Object.keys(SECRET_SOC);

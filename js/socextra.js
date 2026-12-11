@@ -57,9 +57,11 @@ const SocX = {
     if (ring.size) C.link([...ring], ring);
     World.touchArea(s.x - 30, s.y - 30, s.w + 60, s.h + 60);
   },
-  // os templos que faltam (a Thule nos jogos salvos) e as estradas
+  // os templos que faltam (a Thule nos jogos salvos, a sua sociedade quando você funda: um em cada reino, num lugar
+  // limpo) e as estradas; deixou a sua sociedade, os templos dela somem
   ensure() {
-    const L = Lodges.L(), keys = Object.keys(SECRET_SOC);
+    const L = Lodges.L(), own = KOrders.S().key === 'own', keys = Object.keys(SECRET_SOC).concat(own ? ['own'] : []);
+    if (!own && L.list.some(x => x.k === 'own')) { for (const x of L.list) if (x.k === 'own') { const s = Lodges.struct('own', x.ci); if (s) World.removeStruct(s); delete L.heads[Lodges.key('own', x.ci)]; } L.list = L.list.filter(x => x.k !== 'own'); if (World.chunks) World.chunks.clear(); }
     for (const c of G.civs) {
       if (!c || c.dead || !World.capitals[c.id]) continue;
       const taken = L.list.filter(x => x.ci === c.id).map(x => ({ x: x.x, y: x.y }));
@@ -77,7 +79,7 @@ const SocX = {
   // só os irmãos entram no templo; lá dentro, o tema da sociedade
   const df0 = Places.def.bind(Places);
   Places.def = function (s) {
-    if (s && s.type === 'soc_lodge') { if (Secret.key() !== s.soc) return null; const R = LODGE_ROOMS[s.soc] || LODGE_ROOMS.crafts; return { lay: 'lodge_' + (LODGE_ROOMS[s.soc] ? s.soc : 'crafts'), theme: R.theme, name: () => Lodges.name(s.soc, s.owner) }; }
+    if (s && s.type === 'soc_lodge') { if (KOrders.S().key !== s.soc) return null; const R = LODGE_ROOMS[s.soc] || LODGE_ROOMS.crafts; return { lay: 'lodge_' + (LODGE_ROOMS[s.soc] ? s.soc : 'crafts'), theme: R.theme, name: () => Lodges.name(s.soc, s.owner) }; }
     return df0(s);
   };
   const fl0 = Places.furnLabel.bind(Places);
@@ -102,5 +104,8 @@ const SocX = {
   Game.load = async function (...a) { const r = await ld0(...a); if (G.state === 'play') run(); return r; };
   // o rótulo: irmão entra; quem não é fala com o líder na porta
   const il0 = Game.interactLabel.bind(Game);
-  Game.interactLabel = function (s) { if (s && s.type === 'soc_lodge') return `${Lodges.name(s.soc, s.owner)} — ${Secret.key() === s.soc ? 'Entrar' : `só irmãos · falar com o ${SocLore.of(s.soc).head}`}`; return il0(s); };
+  Game.interactLabel = function (s) { if (s && s.type === 'soc_lodge') return `${Lodges.name(s.soc, s.owner)} — ${KOrders.S().key === s.soc ? 'Entrar' : `só irmãos · falar com o ${SocLore.of(s.soc).head}`}`; return il0(s); };
 }
+
+// deixou a sua sociedade (a que você fundou): os templos dela somem na hora
+{ const lv0 = KOrders.leave.bind(KOrders); KOrders.leave = function (...a) { const own = this.S().key === 'own', r = lv0(...a); if (own) try { SocX.ensure(); } catch (e) { console.error(e); } return r; }; }
