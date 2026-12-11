@@ -94,19 +94,43 @@ const Soc2 = {
   candidates() {
     const k = this.key(); if (!k || k === 'own') return [];
     const imp = p => NOBLE_RANKS.includes(p.rank) || ['knight', 'merchant', 'trader'].includes(p.rank) || G.civs.some(c => c.rulerId === p.id) || Chiefdom.vilOf(p) >= 0;
-    return People.living().filter(p => p.alive && p.met && p.age >= 18 && !p.kin && p.spouse !== 'player' && !p.capanga && !Secret.ssoc(p) && !(typeof Commerce !== 'undefined' && Commerce.guildOf(p)) && imp(p))
+    return People.living().filter(p => p.alive && p.met && p.age >= 18 && !p.kin && p.spouse !== 'player' && !p.capanga && !Secret.socOf(p) && imp(p))
       .sort((a, b) => (b.aff || 0) - (a.aff || 0)).slice(0, 12);
   },
+  // ---- convidar alguém para a sua sociedade (na conversa ou no Templo, a mesma regra): quem decide é a amizade —
+  // 100 aceita sempre, abaixo de 20 nunca, no meio a chance sobe com ela; quem já é de uma sociedade não aceita;
+  // cada pessoa ouve a proposta uma vez por mês
+  recruitChance(p) { const a = (p && p.aff) || 0; return a >= 100 ? 1 : a < 20 ? 0 : Math.min(0.95, (a - 20) / 80); },
+  // por que não dá para convidar (null: dá; 'other': já é de outra sociedade)
+  recruitWhy(p) {
+    const k = this.key(); if (!k) return 'Você não é de nenhuma sociedade.';
+    if (!p || !p.alive) return 'Não há ninguém para convidar.';
+    if (p.age < 16) return 'Jovem demais para o juramento.';
+    const o = Secret.socOf(p); if (o === k) return 'Já é seu irmão na sociedade.';
+    if (o) return 'other';
+    if (((this.S().tried || {})[p.id] || -99) === G.day) return 'Já ouviu a proposta neste mês.';
+    return null;
+  },
   recruit(pid) {
-    const k = this.key(), p = People.get(pid); if (!k || k === 'own' || !p) return;
-    const S = this.S(); S.tried = S.tried || {};
-    if ((S.tried[pid] || -99) === G.day) { UI.msg(`${People.full(p)} já ouviu a proposta neste mês.`, 'bad'); return; }
-    S.tried[pid] = G.day;
-    const pw = this.power(k).power, ch = U.clamp(((p.aff || 0) - 10) / 90 + pw / 1500 + (this.rank() * 0.05), 0.05, 0.95);
+    const k = this.key(), p = People.get(pid), why = this.recruitWhy(p), nm = Secret.socName(k);
+    if (why === 'other') {
+      const o = Secret.socName(Secret.socOf(p));
+      UI.msg(`${People.full(p)} já é da ${o} e não pode servir a duas sociedades.`, 'bad');
+      return { text: `Já fiz o meu juramento à ${o}. Não sirvo a duas sociedades.`, note: 'Quem já é de uma sociedade secreta não entra em outra.' };
+    }
+    if (why) { UI.msg(`${p ? People.full(p) + ': ' : ''}${why}`, 'bad'); return { text: why, note: '' }; }
+    const S = this.S(); S.tried = S.tried || {}; S.tried[pid] = G.day;
+    const ch = this.recruitChance(p), aff = Math.round(p.aff || 0);
     if (Math.random() < ch) {
       p.ssoc = k; delete p.socOut; p.socMiss = 0; S.infl += G.civs.some(c => c.rulerId === p.id) ? 15 : NOBLE_RANKS.includes(p.rank) ? 6 : 3; People.addAff(p, 10); Progress.add('soc_recruit');
-      const t = `🎖️ ${People.full(p)} fez o juramento: agora é irmão da ${SECRET_SOC[k].name}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
-    } else { People.addAff(p, -4); UI.msg(`${People.full(p)} recusou o convite secreto (chance era ${Math.round(ch * 100)}%).`, 'bad'); }
+      // na sociedade que veio da sua guilda, quem entra também conta para a guilda
+      if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
+      const t = `🎖️ ${People.full(p)} fez o juramento: agora é ${p.sex === 'f' ? 'irmã' : 'irmão'} da ${nm}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
+      return { text: `Será uma honra. Conte comigo na ${nm}.`, note: `🕯️ ${p.name} entrou na ${nm} (amizade ${aff}).` };
+    }
+    People.addAff(p, -4); UI.msg(`${People.full(p)} recusou o convite secreto (chance era ${Math.round(ch * 100)}%).`, 'bad');
+    return { text: ch ? 'Ainda não confio o bastante em você para jurar segredo.' : 'Mal conheço você. Não entro em sociedade nenhuma a seu convite.',
+      note: `Amizade ${aff}: ${ch ? `a chance era ${Math.round(ch * 100)}%` : 'com menos de 20 ninguém aceita'}; com 100 é garantido. Tente no mês que vem.` };
   },
   postable() { const k = this.key(); if (!k || k === 'own') return []; return Secret.brothers(k).filter(p => this.postWhy(p) === null); },
   // por que um irmão não pode assumir um cargo (null: pode)
@@ -421,7 +445,7 @@ const Soc2 = {
       body = `<div class="card"><div class="sec">🤝 Networking <span>uma vez por mês</span></div><p class="dt-desc">Um banquete no templo (50 🪙, do cofre ou do seu bolso): você conhece irmãos, a amizade com eles sobe e a influência da loja cresce.</p>
           <div class="act-row">${B('net', 0, this.netOk() ? '🍷 Reunir os irmãos' : '✔ Os irmãos já se reuniram', !!this.temple() && this.netOk())}</div>${this.temple() ? '' : '<small class="muted">Precisa do Templo da Sociedade.</small>'}
           <div class="sec" style="margin-top:10px">🏅 Cargos da loja</div>${Object.entries(SOC2_POSTS).map(([q, Q2]) => { const h = this.holder(q); return `<div class="crow"><span class="ri">${Q2.icon}</span><span><b>${Q2.name}: ${h ? esc(People.full(h)) : '<i>vago</i>'}</b><small>${Q2.desc}</small></span><span class="act-row">${B('post', q, h ? '👤 Trocar' : '👤 Escolher', adm && k !== 'own')}</span></div>`; }).join('')}</div>
-        <div class="card bk3-wide"><div class="sec">🎖️ Recrutar gente importante <span>${C.length} que você conhece</span></div><p class="dt-desc">Nobres, cavaleiros, mercadores, governadores e reis que você conhece. A chance sobe com a amizade e o poder da sociedade; cada um ouve a proposta uma vez por mês.</p>
+        <div class="card bk3-wide"><div class="sec">🎖️ Recrutar gente importante <span>${C.length} que você conhece</span></div><p class="dt-desc">Nobres, cavaleiros, mercadores, governadores e reis que você conhece. A chance sobe com a amizade (100 aceita sempre, abaixo de 20 ninguém aceita); cada um ouve a proposta uma vez por mês. Também dá para convidar conversando com a pessoa.</p>
           ${C.length ? C.map(p => `<div class="crow"><span class="ri">${G.civs.some(c => c.rulerId === p.id) ? '👑' : NOBLE_RANKS.includes(p.rank) ? '🎖️' : p.rank === 'knight' ? '🛡️' : '💼'}</span><span><b>${esc(People.full(p))}</b><small>${esc(People.title ? People.title(p) : p.rank)} · amizade ${Math.round(p.aff || 0)}</small></span><span class="act-row">${B('rec', p.id, tr[p.id] === G.day ? 'Já ouviu' : '🕯️ Convidar', k !== 'own' && tr[p.id] !== G.day)}</span></div>`).join('') : '<p class="muted">Conheça nobres, cavaleiros e mercadores (converse com eles) para poder recrutá-los.</p>'}</div>`;
     } else if (tab === 'poder') {
       const gv = this.govTargets(), kt = this.kingTargets(), ok = pw.power >= this.KING_POWER;
@@ -575,5 +599,24 @@ if (!WIDE_PANELS.includes('showTemple')) WIDE_PANELS.push('showTemple');
     const r = pa0(k, ...a);
     try { const m = KOrders.S().mission, M = m && KO_MISSIONS[m.k]; if (M && M.stat === k) Soc2.check(); } catch (e) { /* sem sociedade */ }
     return r;
+  };
+}
+
+// na conversa: convidar a pessoa para a sua sociedade (a mesma regra do Templo, Soc2.recruit). Quem já é de outra
+// sociedade recusa; o convite da guilda antiga (commerce.js) sai quando a sua sociedade é a que veio dela
+{
+  const ac0 = Lifesim.acts.bind(Lifesim);
+  Lifesim.acts = function (p, acts) {
+    ac0(p, acts);
+    const k = Soc2.key(); if (!k || !p || p.capanga || p.age < 16) return;
+    if (k === 'own') for (let i = acts.length - 1; i >= 0; i--) if (acts[i][0] === 'grecruit') acts.splice(i, 1);
+    const why = Soc2.recruitWhy(p); if (why === 'Já é seu irmão na sociedade.') return;
+    const tail = why === 'other' ? '' : why ? ' · já ouviu neste mês' : ` · chance ${Math.round(Soc2.recruitChance(p) * 100)}%`;
+    acts.push(['scinv', `🕯️ Convidar para a ${Secret.socName(k)}${tail}`]);
+  };
+  const tk0 = UI.talkAct.bind(UI);
+  UI.talkAct = function (d) {
+    if (d && d.op === 'scinv') { const p = People.get(+d.id); if (p) this.showTalk(p.id, Soc2.recruit(p.id)); return; }
+    return tk0(d);
   };
 }

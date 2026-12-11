@@ -49,6 +49,16 @@ const Secret = {
   ssoc(p) { if (p && typeof p.soc === 'string') { p.ssoc = p.soc; p.soc = {}; } return p ? p.ssoc : undefined; },
   isBro(p, k) { const m = this.ssoc(p); return !!p && p.alive && (m === k || (!m && typeof Commerce !== 'undefined' && Commerce.guildOf(p) === k)); },
   myBro(p) { const k = this.key(); return !!k && this.isBro(p, k); },
+  // a sociedade de uma pessoa (a chave de SECRET_SOC, 'own' = a que você fundou, ou null): a escolhida, a do ofício
+  // ou a sua; quem foi expulso não conta (Secret.isBro já sabe disso)
+  socOf(p) {
+    if (!p || !p.alive) return null;
+    for (const k in SECRET_SOC) if (this.isBro(p, k)) return k;
+    const own = KOrders.S().key === 'own';
+    return own && (this.ssoc(p) === 'own' || (typeof Commerce !== 'undefined' && Commerce.guildOf(p) === 'player')) ? 'own' : null;
+  },
+  socDef(k) { return k === 'own' ? KOrders.S().own || { name: 'Sua sociedade', icon: '⚜️' } : SECRET_SOC[k]; },
+  socName(k) { const d = this.socDef(k); return d ? d.name : ''; },
   brothers(k) { return G.people.filter(p => this.isBro(p, k) && p.age >= 16); },
   // os poderosos de cada sociedade: reis, nobres e cavaleiros (sorteados uma vez; os reis novos decidem quando assumem)
   seed() {

@@ -179,6 +179,14 @@ const Social = {
     const known = (p.known && p.known.wealth) || p.aff >= 60 || p.kin;
     return known ? `${lvl} · ${w} 🪙` : `${lvl.replace(/💰/g, '').trim() === 'Pobre' ? 'Parece pobre' : 'Parece ' + lvl.replace(/💰/g, '').trim().toLowerCase()} <small class="muted">· 🔒 valor exato: pague uma bebida</small>`;
   },
+  // a sociedade secreta da pessoa (e o cargo na loja, se for sua irmã ou seu irmão)
+  socTxt(p) {
+    if (typeof Secret === 'undefined') return '';
+    const k = Secret.socOf(p); if (!k) return '— nenhuma';
+    const d = Secret.socDef(k), mine = k === KOrders.S().key, ir = p.sex === 'f' ? 'sua irmã' : 'seu irmão';
+    const post = mine && typeof Soc2 !== 'undefined' && typeof SOC2_POSTS !== 'undefined' ? Object.keys(SOC2_POSTS).find(q => Soc2.S().posts[q] === p.id) : null;
+    return `${d.icon || '🕯️'} ${UI.esc(d.name)}${mine ? ` <small class="ok">· ${ir}${post ? ` · ${SOC2_POSTS[post].name}` : ''}</small>` : ''}`;
+  },
   row(label, val) { return val ? `<div class="pf-r"><span>${label}</span><b>${val}</b></div>` : ''; },
   html(p) {
     Ranking.stats(p);
@@ -197,7 +205,8 @@ const Social = {
       + this.row('Casa', fam ? `<button class="pf-p" data-act="famview" data-f="${p.fam}">🏛️ ${UI.esc(Families.name(fam))}</button>${Families.isChief(p) ? ' <small>chefe da casa</small>' : ''}` : '')
       + this.row('Nasceu', p.maiden && p.maiden !== p.surname ? `família ${UI.esc(p.maiden)}` : '');
     const workCard = this.row('Ofício', `${UI.esc(People.title(p))}${p.gentry ? ` · ${p.sex === 'f' ? 'Dona' : 'Dom'} ⚜️` : ''}`)
-      + this.row('Loja', shop ? `🏪 ${UI.esc(sdef ? sdef.name : 'loja própria')} em ${UI.esc(People.homeName(p))}` : '')
+      + this.row('Sociedade', p.age >= 16 ? this.socTxt(p) : '')
+      + this.row('Loja', shop ?`🏪 ${UI.esc(sdef ? sdef.name : 'loja própria')} em ${UI.esc(People.homeName(p))}` : '')
       + this.row('Trabalha', p.job !== undefined && p.job !== null && World.structs[p.job] ? `💼 no seu ${UI.esc(BUILDINGS[World.structs[p.job].type].name)}` : '')
       + this.row('Carreira', p.career ? `🎓 ${CAREER_LVL[p.career.lvl]} de ${UI.esc(Careers.tradeName(p.career.trade, 'm').toLowerCase())}${master && master !== p ? ` · mestre: ${this.link(master)}` : ''}` : '')
       + this.row('Riqueza', p.age >= 16 ? this.wealthTxt(p) : '')

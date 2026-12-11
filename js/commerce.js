@@ -358,7 +358,9 @@ const Commerce = {
   const ch0 = Lifesim.chips.bind(Lifesim);
   Lifesim.chips = function (p) {
     const out = ch0(p), g = Commerce.guildOf(p);
-    if (g) out.push(`<span>🏛️ ${UI.esc(Commerce.guildName(g))}${g !== 'player' && Commerce.master(g) === p ? ' · mestre' : ''}</span>`);
+    // a guilda do ofício é a sociedade secreta (secret.js): a etiqueta mostra a sociedade de verdade da pessoa
+    const k = typeof Secret !== 'undefined' ? Secret.socOf(p) : g;
+    if (k) out.push(`<span>🕯️ ${UI.esc(typeof Secret !== 'undefined' ? Secret.socName(k) : Commerce.guildName(g))}${k === g && g !== 'player' && Commerce.master(g) === p ? ' · mestre' : ''}</span>`);
     if (p.job !== undefined && p.job !== null && World.structs[p.job]) out.push(`<span>🎓 ${WORK_LV[Commerce.lv(p)]}</span>`);
     return out;
   };
