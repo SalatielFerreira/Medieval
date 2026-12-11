@@ -689,3 +689,17 @@ Gate.wallAuthErr = function (tx, ty, what) {
     return r;
   };
 }
+
+// O governador ergue os muros do menu Construir (Muro de Pedra e Paliçada) em qualquer lugar do reino da vila dele, como a
+// muralha: ali ele conta como autoridade (sem o "só o rei de lá constrói aqui" nem o "encostado demais").
+{
+  const cb1 = Game.canBuild.bind(Game);
+  Game.canBuild = function (k, tx, ty) {
+    if (!WallDrag.isWall(k) || !BUILDINGS[k]) return cb1(k, tx, ty);
+    const b = BUILDINGS[k], vi = Gate.realmVillage(Math.floor(tx + b.w / 2), Math.floor(ty + b.h / 2));
+    if (vi < 0) return cb1(k, tx, ty);
+    const au0 = Urban.authority;
+    Urban.authority = function (x, y) { return au0.call(this, x, y) || { kind: 'chief', vi, civ: World.villages[vi].civ }; };
+    try { return cb1(k, tx, ty); } finally { Urban.authority = au0; }
+  };
+}
