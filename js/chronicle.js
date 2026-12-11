@@ -42,7 +42,7 @@ const News = {
     const now = this.L().filter(n => n.day === G.day);
     if (now.length) {
       const top = now.slice().sort((a, b) => b.w - a.w)[0];
-      UI.msg(`📰 O Pregoeiro: ${top.text}${now.length > 1 ? ` (mais ${now.length - 1} ${now.length === 2 ? 'notícia' : 'notícias'} no Diário → Notícias)` : ''}`, '', true);
+      UI.msg(`📰 O Pregoeiro: ${top.text}`, '', true);
     }
   },
   // subir (e cair) na vida — no máximo um caso de cada tipo por mês, para cada notícia valer

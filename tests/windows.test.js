@@ -2,7 +2,7 @@
 // pouco conteúdo têm o tamanho dele, sem sair da tela.
 'use strict';
 const { open } = require('./harness');
-const WINS = ['UI.showInventory()', 'UI.showCrafting(null)', 'UI.showBuild()', "UI.sel.knav='overview'; UI.showKingdom()", "UI.sel.dtab='news'; UI.showDiary()",
+const WINS = ['UI.showInventory()', 'UI.showCrafting(null)', 'UI.showBuild()', "UI.sel.knav='overview'; UI.showKingdom()", "UI.sel.dtab='ach'; UI.showDiary()",
   'UI.showSettings()', 'UI.showHelp()', 'UI.showTalk(X.npc)', 'UI.showGift(X.npc)', 'UI.showHire(X.npc)', 'UI.showProf(X.npc)', 'UI.showGuard(X.npc)', 'UI.showEquipC(X.npc)',
   'UI.showCastle(1)', 'UI.showFamily(X.fam)', 'UI.showBiz(X.bz)', 'UI.showBizShop(X.bz)', 'UI.showFinance()', "UI.showLoans('merchant', 0, X.npc)",
   'UI.showRest(X.house)', 'UI.showChest(X.house)', 'UI.showStable(X.stable)', 'UI.showFarm()', 'UI.showBarracks()', 'UI.showArsenal(null)', 'UI.showCemetery(0)', 'UI.showWarEnvoy(0, 1)'];

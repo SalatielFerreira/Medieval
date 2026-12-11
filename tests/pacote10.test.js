@@ -13,7 +13,7 @@ module.exports = async () => {
       // 1. membros clicáveis
       const k = 'crafts', S = Secret.S(); S.invites[k] = { by: (Secret.brothers(k)[0] || {}).id || 0, until: G.day + 3 }; Secret.accept(k);
       UI.sel.knav = 'x:ordens'; UI.showKingdom();
-      const rows = UI.panel.querySelectorAll('.scx-bro.scx-click');
+      const rows = UI.panel.querySelectorAll('.scx-row .scx-bt');
       ok(rows.length === Secret.brothers(k).filter(p => p.alive).length && rows.length > 0, `membros na página: ${rows.length} de ${Secret.brothers(k).length}`);
       if (rows[0]) { rows[0].click(); ok(UI.cur && UI.cur.fn === 'showTalk', 'clicar no membro não abriu a conversa'); }
       // 2. imposto

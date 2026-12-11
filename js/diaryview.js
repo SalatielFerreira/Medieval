@@ -1,5 +1,5 @@
 'use strict';
-// Diário do herói redesenhado: Conquistas, Notícias, Estatísticas, Ranking e Heróis em páginas que cabem na janela (o
+// Diário do herói redesenhado: Conquistas, Ranking e Heróis em páginas que cabem na janela (o
 // que não couber vira partes ◀ 1/2 ▶, com Services.subs/paginate). Os dados e as ações são os de antes.
 const DY_TITLES = [[0, '🌱', 'Novato'], [10, '🗡️', 'Aventureiro'], [25, '🛡️', 'Veterano'], [45, '⚔️', 'Campeão'], [70, '👑', 'Lenda'], [95, '🌟', 'Imortal']];
 
@@ -20,38 +20,6 @@ const DiaryView = {
     return Services.subs('dyach', [['resumo', '🏆', 'Resumo', resumo],
       ['got', '✅', `Conquistadas (${got.length})`, got.length ? `<div class="dv-agrid sv-pl">${got.slice().sort((a, b) => G.ach[b.id] - G.ach[a.id]).map(a => card(a, true)).join('')}</div>` : '<div class="sv-none">🏆<small>Nenhuma conquista ainda.</small></div>'],
       ['todo', '🔒', `A conquistar (${ACHIEVEMENTS.length - got.length})`, `<div class="dv-agrid sv-pl">${ACHIEVEMENTS.filter(a => !G.ach[a.id]).map(a => card(a, false)).join('')}</div>`]]);
-  },
-  // 📰 notícias
-  news() {
-    const cat = NEWS_CATS.some(c => c[0] === UI.sel.ncat) ? UI.sel.ncat : 'all', all = News.L(), list = cat === 'all' ? all : all.filter(n => n.cat === cat), esc = this.esc.bind(this);
-    const icon = c => (NEWS_CATS.find(x => x[0] === c) || NEWS_CATS[0])[1];
-    const talk = id => id !== null && id !== undefined && G.people[id] && G.people[id].alive ? ` data-act="tk" data-op="open" data-id="${id}"` : '';
-    const recent = all.filter(n => G.day - n.day <= 1), top = (recent.length ? recent : all).slice().sort((a, b) => b.w - a.w || b.day - a.day)[0];
-    const item = n => { const m = n.text.match(/^(\S+)\s+(.*)$/s), lead = m && !/[A-Za-zÀ-ú0-9]/.test(m[1]) ? m : null; return `<div class="nw-item ${talk(n.pid) ? 'link' : ''}" data-cat="${n.cat}"${talk(n.pid)}><span class="nw-ic">${lead ? lead[1] : icon(n.cat)}</span><span>${esc(lead ? lead[2] : n.text)}</span><em>${Calendar.short(n.day)}</em></div>`; };
-    const fam = News.famous().slice(0, 5);
-    const counts = NEWS_CATS.filter(c => c[0] !== 'all').map(([k, ic, lab]) => `<button class="dv-nc" data-act="ncat" data-k="${k}"><span>${ic}</span><b>${all.filter(x => x.cat === k).length}</b><small>${lab}</small></button>`).join('');
-    const manchetes = `${top ? `<div class="dv-head nw-top"${talk(top.pid)}><span class="dv-kick">📯 ${top.day === G.day ? 'Manchete do mês' : 'Última manchete'} · ${Calendar.short(top.day)}</span><b>${esc(top.text)}</b></div>` : ''}
-      <div class="dv-ncs">${counts}</div>
-      <div class="dv-two"><div class="card"><div class="sec">⭐ Gente em destaque</div>${fam.map((p, i) => `<div class="rk-row"${talk(p.id)}><span class="rk-m">${['🥇', '🥈', '🥉'][i] || '⭐'}</span><span class="rk-n"><b>${esc(People.full(p))}</b><small>${esc(People.title(p))} · ${esc(People.homeName(p))}</small></span><span class="rk-v">⭐ ${p.fame}</span></div>`).join('') || '<small class="muted">Ninguém se destacou ainda.</small>'}</div>
-        <div class="card"><div class="sec">🕰️ As mais recentes</div><div class="dv-recent">${all.slice(0, 6).map(item).join('') || '<small class="muted">Nada ainda.</small>'}</div></div></div>`;
-    const todas = `<div class="tabs nw-cats">${NEWS_CATS.map(([k, ic, lab]) => { const n = k === 'all' ? all.length : all.filter(x => x.cat === k).length; return `<button class="nw-cat ${k === cat ? 'on' : ''}" data-act="ncat" data-k="${k}">${ic} ${lab} <small>${n}</small></button>`; }).join('')}</div>
-      ${list.length ? `<div class="card dv-feed"><div class="nw-list sv-pl">${list.slice(0, 120).map(item).join('')}</div></div>` : '<div class="sv-none">📰<small>Nada por aqui ainda.</small></div>'}`;
-    return Services.subs('dynews', [['manchetes', '📯', 'Manchetes', manchetes], ['todas', '📰', `Todas as notícias (${all.length})`, todas]]);
-  },
-  // 📊 estatísticas
-  stats() {
-    const st = G.stats || {}, kills = Object.keys(st).filter(k => k.startsWith('kill_')).reduce((a, k) => a + st[k], 0);
-    const W = [['🪓', 'árvores cortadas', st.trees, 30], ['⛏️', 'rochas quebradas', st.ores, 220], ['🌿', 'plantas colhidas', st.plants, 110], ['🎣', 'peixes pescados', st.fish, 200], ['🌱', 'sementes plantadas', st.planted, 95], ['🌾', 'alimentos colhidos', st.harvested, 45], ['🔨', 'itens criados', st.crafted, 25], ['🏗️', 'construções', st.built, 15]];
-    const C = [['⚔️', 'abatidos', kills, 0], ['🗡️', 'bandidos derrotados', st.kill_bandit, 350], ['☠️', 'governadores derrotados', st.bosses, 280], ['🏕️', 'acampamentos destruídos', st.camps, 20], ['🛡️', 'golpes bloqueados', st.blocks, 210], ['🏆', 'batalhas vencidas', st.battlesWon, 45], ['🐫', 'caravanas salvas', st.caravansSaved, 120], ['🏴', 'caravanas saqueadas', st.caravansRobbed, 0]];
-    const V = [['💰', 'baús abertos', st.chests, 45], ['🍺', 'bebidas tomadas', st.drinks, 35], ['🍻', 'lucro da taverna', st.tavernGold, 40], ['💍', 'casamentos', st.marriages, 330], ['👶', 'filhos', st.children, 300], ['🌟', 'nível', P.level, 50], ['📅', 'meses vividos', G.day, 260], ['🪙', 'ouro agora', P.gold, 45]];
-    const tile = ([ic, l, v, hue]) => `<div class="dy-st dv-st" style="--hue:${hue}"><span class="dy-ic">${ic}</span><b>${(v || 0).toLocaleString('pt-BR')}</b><small>${l}</small></div>`;
-    const grid = L => `<div class="dv-sgrid">${L.map(tile).join('')}</div>`;
-    const best = W.concat(C, V.slice(0, 5)).filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 5), mx = Math.max(1, ...best.map(x => x[2]));
-    const xpPct = typeof Game.xpNeed === 'function' ? Math.round((P.xp || 0) / Math.max(1, Game.xpNeed()) * 100) : 0;
-    const resumo = `<div class="dv-hero"><div class="dv-lv"><small>nível</small><b>${P.level}</b>${this.bar(xpPct, 'gold')}</div>
-        <div class="dv-facts"><div><span>📅</span><b>${G.day}</b><small>${G.day === 1 ? 'mês vivido' : 'meses vividos'}</small></div><div><span>🪙</span><b>${P.gold.toLocaleString('pt-BR')}</b><small>ouro</small></div><div><span>🏆</span><b>${Object.keys(G.ach || {}).length}</b><small>conquistas</small></div><div><span>⚔️</span><b>${kills}</b><small>abatidos</small></div><div><span>🌟</span><b>${G.fame || 0}</b><small>fama</small></div></div></div>
-      <div class="card dv-best"><div class="sec">🏅 Os seus maiores feitos</div>${best.map(([ic, l, v]) => `<div class="dv-br"><span>${ic}</span><b>${v.toLocaleString('pt-BR')}</b><small>${l}</small>${this.bar(v / mx * 100)}</div>`).join('') || '<small class="muted">Nada ainda: corte árvores, pesque, lute, construa!</small>'}</div>`;
-    return Services.subs('dystats', [['resumo', '🌟', 'Resumo', resumo], ['trab', '⚒️', 'Trabalho', grid(W)], ['comb', '⚔️', 'Combate', grid(C)], ['vida', '🍻', 'Vida', grid(V)]]);
   },
   // 🏅 ranking
   rank() {
@@ -100,7 +68,7 @@ const DiaryView = {
     this.open = (...x) => { got = x; };
     try { sd0(...a); } finally { this.open = op; }
     if (!got) return;
-    const tab = ['ach', 'news', 'stats', 'rank', 'heroes'].includes(this.sel.dtab) ? this.sel.dtab : 'ach', H = HEADS[tab];
+    const tab = ['ach', 'rank', 'heroes'].includes(this.sel.dtab) ? this.sel.dtab : 'ach', H = HEADS[tab];
     const t = document.createElement('template'); t.innerHTML = got[1];
     const body = t.content.querySelector('.snav-body');
     if (body) body.innerHTML = `<div class="kpg">${this.pageHead(H[0], H[1], H[2]())}${DiaryView[tab]()}</div>`;

@@ -2100,9 +2100,9 @@ const UI = {
   // cada seção do diário em quadros (o paginador arruma: páginas nas telas pequenas, grade no computador)
   showDiaryM() {
     const S = this.sel, st = G.stats || {};
-    const tab = ['ach', 'news', 'stats', 'rank', 'heroes'].includes(S.dtab) ? S.dtab : 'ach'; // (Dinastia, Contas e Diário saíram)
+    const tab = ['ach', 'rank', 'heroes'].includes(S.dtab) ? S.dtab : 'ach'; // (Dinastia, Contas, Diário, Notícias e Estatísticas saíram)
     const got = ACHIEVEMENTS.filter(a => G.ach[a.id]);
-    const groups = [['', [['ach', '🏆', 'Conquistas', got.length], ['news', '📰', 'Notícias'], ['stats', '📊', 'Estatísticas'], ['rank', '🏅', 'Ranking'], ['heroes', '⚔️', 'Heróis']]]];
+    const groups = [['', [['ach', '🏆', 'Conquistas', got.length], ['rank', '🏅', 'Ranking'], ['heroes', '⚔️', 'Heróis']]]];
     const tile = (ic, label, val, hue) => `<div class="dy-st" style="--hue:${hue}"><span class="dy-ic">${ic}</span><b>${val || 0}</b><small>${label}</small></div>`;
     let page = '';
     if (tab === 'ach') {
@@ -2115,16 +2115,6 @@ const UI = {
           <div class="dy-ach-side"><div class="sec">${last.length ? 'Últimas conquistas' : 'Comece por aqui'}</div>${(last.length ? last.map(a => mini(a, true)) : next.map(a => mini(a, false))).join('')}</div></div>
         <div class="card dy-ach"><div class="sec">Todas as conquistas <span>${pct}%</span></div><div class="dy-grid">${ACHIEVEMENTS.slice().sort((a, b) => !!G.ach[b.id] - !!G.ach[a.id]).map(a =>
           `<div class="dy-a ${G.ach[a.id] ? 'got' : ''}"><span class="dy-medal">${a.icon}</span><div><b>${a.name}</b><small>${a.desc}</small></div></div>`).join('')}</div></div>`;
-    } else if (tab === 'stats') {
-      const kills = Object.keys(st).filter(k => k.startsWith('kill_')).reduce((a, k) => a + st[k], 0);
-      const card = (title, items) => `<div class="card dy-stats kalone"><div class="sec">${title}</div><div class="dy-sgrid">${items.map(x => tile(...x)).join('')}</div></div>`;
-      page = this.pageHead('📊', 'Estatísticas', 'Tudo o que você já fez nesta vida')
-        + card('⚒️ Trabalho', [['🪓', 'árvores cortadas', st.trees, 30], ['⛏️', 'rochas quebradas', st.ores, 220], ['🌿', 'plantas colhidas', st.plants, 110], ['🎣', 'peixes pescados', st.fish, 200],
-          ['🌱', 'sementes plantadas', st.planted, 95], ['🌾', 'alimentos colhidos', st.harvested, 45], ['🔨', 'itens criados', st.crafted, 25], ['🏗️', 'construções', st.built, 15]])
-        + card('⚔️ Combate', [['⚔️', 'abatidos', kills, 0], ['🗡️', 'bandidos derrotados', st.kill_bandit, 350], ['☠️', 'governadores derrotados', st.bosses, 280], ['🏕️', 'acampamentos destruídos', st.camps, 20],
-          ['🛡️', 'golpes bloqueados', st.blocks, 210], ['🏆', 'batalhas vencidas', st.battlesWon, 45], ['🐫', 'caravanas salvas', st.caravansSaved, 120], ['🏴', 'caravanas saqueadas', st.caravansRobbed, 0]])
-        + card('🍻 Vida', [['💰', 'baús abertos', st.chests, 45], ['🍺', 'bebidas tomadas', st.drinks, 35], ['🍻', 'lucro da taverna', st.tavernGold, 40], ['💍', 'casamentos', st.marriages, 330],
-          ['👶', 'filhos', st.children, 300], ['🌟', 'nível', P.level, 50], ['📅', 'meses vividos', G.day, 260], ['🪙', 'ouro agora', P.gold, 45]]);
     } else if (tab === 'dyn') {
       const kids = G.people.filter(p => p.kin === 'child');
       const heroes = [...(G.dynasty || []), { name: G.name, sex: P.sex, age: P.age, level: P.level, cur: true, kingdoms: G.civs.filter(c => c.ruler === 'player').map(c => CIV_DEFS[c.id].short) }];
@@ -2152,8 +2142,6 @@ const UI = {
           ['💪', 'Força', you.str, 'str'], ['🧠', 'Inteligência', you.int, 'int'], ['⭐', 'Nível', you.level, 'level']].map(([ic, l, v, k]) =>
           `<div class="rk-chip"><span class="rk-ci">${ic}</span><span><b>${v}</b><small>${l} · ${Ranking.place(rows, k)}º</small></span></div>`).join('')}</div></div>
           <div class="rk-grid">${cards}</div>`;
-    } else if (tab === 'news') {
-      page = News.page();
     } else if (tab === 'heroes') {
       page = Heroes.page();
     } else if (tab === 'contas') {
