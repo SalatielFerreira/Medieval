@@ -15,7 +15,7 @@ const MONTH_ORDER = {
     // pessoas e famílias
     'Grown.monthTick', 'Lovers.monthTick', 'Games.monthTick', 'Heroes.monthTick', 'COMP.monthTick', 'Beasts.monthTick',
     // sociedade, política e reino
-    'Society.monthTick', 'Politics.monthTick', 'Gov.monthTick', 'Patente.monthTick', 'Nobles.monthTick', 'Nobility.monthTick', 'Reign.monthTick', 'Laws.monthTick',
+    'Society.monthTick', 'Politics.monthTick', 'VilaProd.monthTick', 'Gov.monthTick', 'Patente.monthTick', 'Nobles.monthTick', 'Nobility.monthTick', 'Reign.monthTick', 'Laws.monthTick',
     'LawsPlus.monthTick', 'Pacts.monthTick', 'Religion.monthTick', 'Secret.monthTick', 'Soc2.monthTick', 'Lodges.heads', 'KOrders.monthTick',
     'Mercs.monthTick', 'Contracts.monthTick', 'VillageDef.npcTick', 'Era.tick',
     // justiça

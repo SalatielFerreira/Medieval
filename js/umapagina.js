@@ -62,6 +62,8 @@ const OnePage = {
   Reinado.village = function (vi) {
     const html = vg0(vi);
     if (document.body.classList.contains('small')) return html;
+    // 📦 Produção (vilaprod.js): a página é dela; a era fica na Infraestrutura
+    if (UI.sel.rnVTab === 'prod') { const t = document.createElement('template'); t.innerHTML = html; const e = t.content.querySelector('.era-card'); if (e) e.remove(); return t.innerHTML; }
     try {
       const t = document.createElement('template'); t.innerHTML = html;
       const take = cls => { const e = t.content.querySelector(`.card.${cls}`); if (e) e.remove(); return e; };

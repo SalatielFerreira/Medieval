@@ -1,6 +1,6 @@
 // Governo das vilas: lealdade de cada vila ao reino (e a separação), o repasse do rei ao caixa das vilas, o caixa da
 // vila que você governa (salário, defesa, sem imposto no bolso), as ações do rei (verba, soldados, nomear, negociar),
-// jurar lealdade a outro reino e declarar a vila livre, os feudos antigos virando governadores, as duas abas da vila
+// jurar lealdade a outro reino e declarar a vila livre, os feudos antigos virando governadores, as três abas da vila
 // (uma página cada) e o salvar/carregar.
 'use strict';
 const { open } = require('./harness');
@@ -22,12 +22,12 @@ module.exports = async () => {
       // 3. a defesa sai do caixa (não do bolso)
       NpcWorks.state(vg).fund = 5000; const g2 = P.gold, D0 = VillageDef.D(v).towers;
       VillageDef.upgrade(vg, 'towers'); ok(VillageDef.D(v).towers === D0 + 1 && P.gold === g2 && NpcWorks.fundOf(vg) === 5000 - VDEF.towers.cost[D0 + 1], 'a defesa não foi paga com o caixa');
-      // 4. as duas abas da vila, uma página cada
-      for (const t of ['infra', 'mil']) {
+      // 4. as três abas da vila (Infraestrutura, Produção e Militar), uma página cada
+      for (const t of ['infra', 'prod', 'mil']) {
         UI.sel.rnVTab = t; Reinado.go('v:' + vg);
-        const sel = t === 'infra' ? '.gv-fund' : '.gv-realm';
+        const sel = t === 'infra' ? '.gv-fund' : t === 'prod' ? '.vp-card' : '.gv-realm';
         ok(UI.panel.querySelector(sel), `a aba ${t} não mostrou ${sel}`);
-        ok(UI.panel.querySelectorAll('.rn-tabs .tab').length === 2, 'a vila não tem as duas abas');
+        ok(UI.panel.querySelectorAll('.rn-tabs .tab').length === 3, 'a vila não tem as três abas');
         ok(UI.panel.querySelectorAll('.kpg.kpage').length === 1, `a aba ${t} passou de uma página: ${UI.panel.querySelectorAll('.kpg.kpage').length}`);
         UI.close();
       }

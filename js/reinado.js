@@ -282,19 +282,20 @@ const Reinado = {
   // ---------------------------------------------------------------- papel de governador
   village(vi) {
     const v = World.villages[vi], S = UI.sel, esc = UI.esc.bind(UI), res = People.residents(vi).length, f = VillageEcon.forecast(vi);
-    const tab = S.rnVTab === 'mil' ? 'mil' : 'infra', realm = Gov.realmVillage(v), loyal = realm ? Math.round(Gov.loyal(vi)) : null;
+    const tab = ['mil', 'prod'].includes(S.rnVTab) ? S.rnVTab : 'infra', realm = Gov.realmVillage(v), loyal = realm ? Math.round(Gov.loyal(vi)) : null;
     const chip = (ic, label, val, cls) => `<span class="rg-chip ${cls || ''}"><i>${ic}</i><small>${label}</small><b>${val}</b></span>`;
     const raid = v.raid && v.raid.until >= G.day;
     const band = `<div class="rg-top rn-vband"><span class="rg-arms">${realm ? Heraldry.armsSvg(v.civ, 26) : '<span class="rn-vic">🏘️</span>'}</span><span class="rg-who"><b>${esc(v.name)}</b><small>${v.free ? 'Vila livre' : esc(CIV_DEFS[v.civ].name)} · você é o governador</small></span>
       ${chip('⭐', 'Nível', f.lvl)}${chip('👪', 'Moradores', `${res}/${Families.vcap(v)}`)}${chip('📈', 'Crescimento', (f.per >= 0 ? '+' : '−') + Math.abs(f.per).toFixed(2), f.per < 0 ? 'bad' : '')}${chip('🏦', 'Caixa', NpcWorks.fundOf(vi).toLocaleString('pt-BR'))}${realm ? chip('🤝', 'Lealdade ao reino', loyal, loyal < 25 ? 'bad' : loyal < 50 ? 'warn' : '') : ''}${raid ? chip('🔥', 'Alerta', 'saqueada', 'bad') : ''}</div>`;
     const warn = Gov.rec(vi).unrest ? ' <span class="badge">!</span>' : '';
-    const tabs = `<div class="tabs subtabs rn-tabs">${[['infra', '🏗️', 'Infraestrutura', ''], ['mil', '⚔️', 'Militar', warn]].map(([k, ic, l, b]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="rnVTab" data-t="${k}">${ic} ${l}${b}</button>`).join('')}</div>`;
+    const tabs = `<div class="tabs subtabs rn-tabs">${[['infra', '🏗️', 'Infraestrutura', ''], ['prod', '📦', 'Produção', ''], ['mil', '⚔️', 'Militar', warn]].map(([k, ic, l, b]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="rnVTab" data-t="${k}">${ic} ${l}${b}</button>`).join('')}</div>`;
     let body;
     if (tab === 'infra') {
-      const acts = `<div class="card rn-vacts"><div class="sec">🏛️ Obras e o cargo</div><p class="dt-desc">Construir → Reformas e Obras muda, demole e ergue imóveis, estradas e muralhas dentro da vila. O caixa da vila paga as obras; o que ele não cobre sai dos seus materiais.</p>
+      const acts = `<div class="card rn-vacts"><div class="sec">🏛️ Obras e o cargo</div><p class="dt-desc">Construir → Reformas e Obras muda, demole e ergue imóveis, estradas e muralhas dentro da vila. As obras usam primeiro o material do armazém da vila (📦 Produção); o que faltar, o caixa compra, e só depois saem os seus materiais.</p>
         <div class="act-row"><button class="primary" data-act="vbuild">🏗️ Construir obras na vila</button><button data-act="vping" data-v="${vi}">📍 Marcar no mapa</button><button class="danger" data-act="nbLeaveV" data-v="${vi}">Deixar o governo</button></div></div>`;
       body = Gov.fundCard(vi) + VillageAdmin.cards(vi) + Politics.villageCard(vi) + UI.vacancyHtml(x => x === vi) + acts;
-    } else body = Gov.realmCard(vi) + Gov.sideCard(vi) + (UI.guardsHtml({ kind: 'village', vi }) || `<div class="card rn-guards"><div class="sec">🛡️ Guardas na vila</div><p class="muted">Converse com um capanga e escolha “Mandar fazer guarda”.</p></div>`);
+    } else if (tab === 'prod') body = VilaProd.page(vi);
+    else body = Gov.realmCard(vi) + Gov.sideCard(vi) + (UI.guardsHtml({ kind: 'village', vi }) || `<div class="card rn-guards"><div class="sec">🛡️ Guardas na vila</div><p class="muted">Converse com um capanga e escolha “Mandar fazer guarda”.</p></div>`);
     return band + tabs + body;
   },
   // ---------------------------------------------------------------- Títulos e corte (o visual da antiga Coroa e títulos)

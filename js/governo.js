@@ -169,6 +169,7 @@ const Gov = {
       if (own) { st.fund += own; inc.push(['🏘️ Renda da vila', own]); }
       if (r.mIn && r.mIn.rent) inc.push(['🏛️ Aluguéis das obras', r.mIn.rent]);
       if (r.mIn && r.mIn.toll) inc.push(['🚪 Pedágio dos portões', r.mIn.toll]);
+      if (r.mIn && r.mIn.prod) inc.push(['📦 Sobras do armazém vendidas', r.mIn.prod]);
       const R = NpcWorks.realm(v), gr = R.npc ? Math.min(NpcWorks.grant(v, R), Math.max(0, Math.floor(R.c.treasury))) : 0;
       if (gr) { R.c.treasury -= gr; st.fund += gr; inc.push([`👑 Verba de ${CIV_DEFS[v.civ].short}`, gr]); }
       const lvl = this.sal(vi), want = this.salary(vi, lvl), sal = Math.min(want, Math.max(0, Math.floor(st.fund)));
@@ -320,7 +321,7 @@ const Gov = {
     const last = L && (L.inc.length || L.exp.length) ? `<div class="kv gv-last">${L.inc.map(x => line(x, 'ok')).join('')}${L.exp.map(x => line(x, 'bad')).join('')}</div>` : '<p class="muted">O primeiro mês ainda não fechou.</p>';
     const sal = GOV_SAL.map(([ic, n, hint], k) => `<button class="${lv === k ? 'primary' : ''}" data-act="gvSal" data-v="${vi}" data-k="${k}" title="${hint || `${this.rate(vi)} 🪙 por morador (4 se você for Duque ou mais do reino)`}">${ic} ${n}${k ? ` · ${this.salary(vi, k)} 🪙` : ''}</button>`).join('');
     return `<div class="card gv-fund"><div class="sec">🏦 Caixa de ${esc(v.name)} <span>${fund.toLocaleString('pt-BR')} 🪙 · a renda da vila junta até ${NpcWorks.fundMax(v).toLocaleString('pt-BR')}</span></div>
-      <p class="dt-desc">Entram: renda da vila, aluguéis das obras, pedágio, ${v.free ? '' : 'verba do reino, '}doações e festas. Saem: as obras que você ergue aqui (o que faltar sai dos seus materiais), a defesa e o seu salário.</p>
+      <p class="dt-desc">Entram: renda da vila, aluguéis das obras, pedágio, ${v.free ? '' : 'verba do reino, '}doações e festas. Saem: o que o armazém da vila não tem para as obras (📦 Produção), a ampliação das produções, a defesa e o seu salário.</p>
       <div class="sec va-sub">👤 Seu salário de governador <span>por mês, do caixa</span></div><div class="act-row gv-sal">${sal}</div>
       <div class="sec va-sub">📒 O mês passado</div>${last}</div>`;
   },
@@ -389,13 +390,13 @@ const Gov = {
   // os soldados do rei na vila defendem o portão
   const so0 = VillageDef.soldiers.bind(VillageDef);
   VillageDef.soldiers = function (vi) { const r = Gov.S().v[vi]; return so0(vi) + ((r && r.troops) || 0); };
-  // obras na vila que você governa: o caixa paga o valor em Salin; sem caixa, os seus materiais
+  // obras na vila que você governa: primeiro o armazém da vila, o que faltar o caixa compra e, sem caixa, os seus materiais (vilaprod.js)
   const in0 = Urban.info.bind(Urban);
   Urban.info = function (k) {
     const r = in0(k);
     if (r && typeof k === 'string' && k.startsWith('c:') && CIVIC[k.slice(2)] && !OP_KEEP.includes(k.slice(2))) {
       const vi = Gov.hereVi();
-      if (vi >= 0) { const n = Gov.price(k.slice(2)), ok = NpcWorks.fundOf(vi) >= n; r.sub += ` · 🏦 ${ok ? 'o caixa paga' : 'caixa sem'} ${n} 🪙`; if (ok && !r.can && !Inv.has(r.cost || {})) r.can = true; }
+      if (vi >= 0) { const pl = VilaProd.plan(vi, CIVIC[k.slice(2)].cost); r.sub += ` · ${VilaProd.planTxt(pl)}`; if (pl.ok && !r.can && !Inv.has(r.cost || {})) r.can = true; }
     }
     return r;
   };
@@ -403,14 +404,15 @@ const Gov = {
   Urban.click = function () {
     const type = this.mode && this.mode.startsWith('c:') ? this.mode.slice(2) : null;
     if (!type || !CIVIC[type] || OP_KEEP.includes(type)) return ck0();
-    const d = CIVIC[type], p = this.ghost(d.w, d.h), vi = this.villageNear(Math.floor(p.x + d.w / 2), Math.floor(p.y + d.h / 2), VILLAGE_R + 2), n = Gov.price(type);
-    if (vi < 0 || !Gov.govFund(vi) || ObrasPlus.home(p.x, p.y, d.w, d.h).mine || NpcWorks.fundOf(vi) < n) return ck0();
-    // o caixa paga: os materiais ficam com você
+    const d = CIVIC[type], p = this.ghost(d.w, d.h), vi = this.villageNear(Math.floor(p.x + d.w / 2), Math.floor(p.y + d.h / 2), VILLAGE_R + 2);
+    if (vi < 0 || !Gov.govFund(vi) || ObrasPlus.home(p.x, p.y, d.w, d.h).mine) return ck0();
+    const pl = VilaProd.plan(vi, d.cost); if (!pl.ok) return ck0(); // nem o armazém, nem o caixa, nem você: a obra avisa o que falta
+    // a vila paga (armazém e caixa) e, se for preciso, os seus materiais completam
     const h0 = Inv.has, p0 = Inv.pay, n0 = World.structs.length;
     Inv.has = function (c) { return c === d.cost ? true : h0.call(Inv, c); };
     Inv.pay = function (c) { if (c !== d.cost) return p0.call(Inv, c); };
     try { ck0(); } finally { Inv.has = h0; Inv.pay = p0; }
-    if (World.structs.length > n0) { NpcWorks.addFund(vi, -n); Gov.spent(vi, '🏗️ Obras', n); UI.msg(`🏦 O caixa de ${World.villages[vi].name} pagou ${n} 🪙 pela obra.`, 'gold'); }
+    if (World.structs.length > n0) { VilaProd.pay(vi, pl); UI.msg(`🏗️ ${d.name} em ${World.villages[vi].name}: ${VilaProd.planTxt(pl)}.`, 'gold'); }
   };
   // ações
   const a0 = UI.act.bind(UI);
