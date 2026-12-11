@@ -1285,7 +1285,7 @@ const UI = {
         <span><b>${post.kind === 'spot' ? 'Ficar aqui de guarda' : this.esc(Guards.name(post))}</b><small>${sub}${post.kind === 'spot' ? '' : ` · ${n}/${cap}`}</small></span><span class="rs ${n >= cap ? 'mat' : 'ok'}">${here ? 'Aqui' : n >= cap ? 'Lotado' : 'Mandar'}</span></button>`;
     };
     const rows = row(Guards.here(), 'parado neste lugar · patrulha e defende') +
-      Guards.places().map(post => row(post, post.kind === 'village' ? 'sua vila (governador) · guardas' : 'seu castelo (rei) · guardas')).join('') +
+      Guards.places().map(post => row(post, post.kind === 'village' ? 'sua vila (governador) · guardas' : post.kind === 'fort' ? 'sua fortaleza · guardas' : 'seu castelo (rei) · guardas')).join('') +
       '<div class="sec" style="margin-top:8px">Esperar numa vila ou cidade</div>' + Guards.nearPlaces(6).map(post => row(post, (post.kind === 'village' ? 'vila' : 'cidade do castelo') + ' · a ' + MapView.distText(Guards.spot(post).x, Guards.spot(post).y))).join('');
     this.open('🛡️ Guarda de ' + this.esc(p.name), `${this.personScene(p, `Onde ${this.esc(p.name)} vai montar guarda? ${p.sex === 'f' ? 'Ela' : 'Ele'} patrulha o lugar, enfrenta bandidos, rebeldes e soldados inimigos e ajuda a defender quando um exército ataca. Guardas não contam no limite de seguidores, mas continuam recebendo soldo (4 🪙 por dia).`, 'red')}
       <div class="list">${rows}</div><div class="btns"><button data-act="tk" data-op="open" data-id="${id}">← Voltar à conversa</button></div>`, 'showGuard', [id]);

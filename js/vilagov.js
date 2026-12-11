@@ -38,10 +38,10 @@ const VilaGov = {
   repel(vi) { const v = World.villages[vi], g = this.peek(v); return Math.min(0.9, g.guard * 0.05 + VG_PATROL[g.patrol][2] / 100 + (this.enclosed(vi) ? 0.2 : 0)); },
   // ---------------------------------------------------------------- cercar a vila
   // a volta dos quarteirões (2 blocos para fora): muro no chão livre, portão em cada estrada que cruza
-  ring(vi) {
-    const v = World.villages[vi], out = { walls: [], gates: [], done: 0, total: 0 };
-    if (!v) return out;
-    const x0 = v.x - PLAN_HX - 2, x1 = v.x + PLAN_HX + 2, y0 = v.y - PLAN_HY - 2, y1 = v.y + PLAN_HY + 2;
+  ring(vi) { const v = World.villages[vi]; return v ? this.ringBox(v.x - PLAN_HX - 2, v.y - PLAN_HY - 2, v.x + PLAN_HX + 2, v.y + PLAN_HY + 2) : { walls: [], gates: [], done: 0, total: 0 }; },
+  // a volta de um retângulo (a vila ou o castelo com os prédios dele)
+  ringBox(x0, y0, x1, y1) {
+    const out = { walls: [], gates: [], done: 0, total: 0 };
     const road = (x, y) => World.inb(x, y) && (World.tiles[World.idx(x, y)] === T.ROAD || World.tiles[World.idx(x, y)] === T.BRIDGE);
     const seen = new Set();
     // um bloco da volta: já murado conta; chão livre vira muro; estrada que cruza vira portão; estrada que corre junto da
@@ -85,9 +85,11 @@ const VilaGov = {
     const r = this.ring(vi), cost = r.walls.length * VG_WALL_COST + r.gates.length * VG_GATE_COST;
     if (!r.walls.length && !r.gates.length) { UI.msg(`🧱 ${v.name} já está cercada.`); return false; }
     if (NpcWorks.fundOf(vi) < cost) { UI.msg(`🧱 Cercar ${v.name} custa ${cost.toLocaleString('pt-BR')} 🪙 do caixa (tem ${Math.floor(NpcWorks.fundOf(vi)).toLocaleString('pt-BR')}).`, 'bad'); return false; }
-    // quem está em cima de um bloco da volta (você ou um morador) não impede: o muro só não vai onde há gente parada agora
-    const px = Math.floor(P.x / TILE), py = Math.floor(P.y / TILE);
-    // o fim de rua que vira muro não pode desligar as vilas: se desligar, ali vai um portão
+    return this.build(r, vi, cost => { if (NpcWorks.fundOf(vi) < cost) { UI.msg(`🧱 Cercar ${v.name} custa ${cost.toLocaleString('pt-BR')} 🪙 do caixa.`, 'bad'); return false; } NpcWorks.addFund(vi, -cost); Gov.spent(vi, '🧱 Muralha em volta', cost); return true; }, [v.x - PLAN_HX - 3, v.y - PLAN_HY - 3, PLAN_HX * 2 + 7, PLAN_HY * 2 + 7], v.name);
+  },
+  // ergue a volta: o fim de rua que vira muro não pode desligar as vilas (se desligar, ali vai um portão); pay(custo) cobra
+  build(r, vi, pay, area, name) {
+    const px = Math.floor(P.x / TILE), py = Math.floor(P.y / TILE); // o muro não vai onde você está parado
     if (r.walls.some(p => p.road)) {
       const E = Urban.E(), net0 = Pack.nets();
       for (const p of r.walls.filter(q => q.road)) {
@@ -97,13 +99,32 @@ const VilaGov = {
       }
     }
     const cost2 = r.walls.length * VG_WALL_COST + r.gates.length * VG_GATE_COST;
-    if (NpcWorks.fundOf(vi) < cost2) { UI.msg(`🧱 Cercar ${v.name} custa ${cost2.toLocaleString('pt-BR')} 🪙 do caixa.`, 'bad'); return false; }
-    NpcWorks.addFund(vi, -cost2); Gov.spent(vi, '🧱 Muralha em volta', cost2);
+    if (!pay(cost2)) return false;
     for (const p of r.walls) { if (p.x === px && p.y === py) continue; const i = World.idx(p.x, p.y); if (p.road) { const g = Urban.groundOf(i); World.tiles[i] = g; Urban.E().roads[i] = g; if (World.roadLv) World.roadLv[i] = 0; } World.obj[i] = 0; World.freeHidden(i); Urban.addCivic('vwall', p.x, p.y, vi); }
     for (const p of r.gates) { const s = Urban.addCivic('vgate', p.x, p.y, vi); if (s) { const d = Gate.data(s); d.auto = true; Gate.apply(s); } }
-    World.touchArea(v.x - PLAN_HX - 3, v.y - PLAN_HY - 3, PLAN_HX * 2 + 7, PLAN_HY * 2 + 7); World.chunks.clear();
-    Sound.play('build'); UI.msg(`🧱 ${v.name} foi cercada: ${r.walls.length} trechos de muralha e ${r.gates.length} ${r.gates.length === 1 ? 'portão' : 'portões'}.`, 'gold');
+    World.touchArea(...area); World.chunks.clear(); if (typeof Fort !== 'undefined') Fort.dirty = true;
+    Sound.play('build'); UI.msg(`🧱 ${name} foi cercad${/^Castelo/.test(name) ? 'o' : 'a'}: ${r.walls.length} trechos de muralha e ${r.gates.length} ${r.gates.length === 1 ? 'portão' : 'portões'}.`, 'gold');
     return true;
+  },
+  // ---------------------------------------------------------------- o rei cerca o castelo (com os prédios dele)
+  castleBox(ci) {
+    const cs = World.structs.find(s => s && !s.removed && s.type === 'castle' && s.owner === ci); if (!cs) return null;
+    let x0 = cs.x, y0 = cs.y, x1 = cs.x + cs.w - 1, y1 = cs.y + cs.h - 1;
+    for (const s of World.structs) if (s && !s.removed && !s.hidden && s.owner === ci && PACK_CASTLE.includes(s.type) && U.dist(s.x, s.y, cs.x, cs.y) < 50) { x0 = Math.min(x0, s.x); y0 = Math.min(y0, s.y); x1 = Math.max(x1, s.x + s.w - 1); y1 = Math.max(y1, s.y + s.h - 1); }
+    return { x0: x0 - 2, y0: y0 - 2, x1: x1 + 2, y1: y1 + 2 };
+  },
+  castleRing(ci) { const b = this.castleBox(ci); return b ? this.ringBox(b.x0, b.y0, b.x1, b.y1) : { walls: [], gates: [], done: 0, total: 0 }; },
+  castleEnclose(ci) {
+    const c = G.civs[ci]; if (!c || c.ruler !== 'player') return false;
+    const r = this.castleRing(ci), b = this.castleBox(ci); if (!r.walls.length && !r.gates.length) { UI.msg('🧱 O castelo já está cercado.'); return false; }
+    const vi = c.capVi !== undefined && World.villages[c.capVi] ? c.capVi : -1;
+    return this.build(r, vi, cost => { if (c.treasury < cost) { UI.msg(`🧱 Cercar o castelo custa ${cost.toLocaleString('pt-BR')} 🪙 do tesouro.`, 'bad'); return false; } c.treasury -= cost; return true; }, [b.x0 - 1, b.y0 - 1, b.x1 - b.x0 + 3, b.y1 - b.y0 + 3], 'Castelo de ' + CIV_DEFS[ci].short);
+  },
+  castleCard(ci) {
+    const c = G.civs[ci], r = this.castleRing(ci), cost = r.walls.length * VG_WALL_COST + r.gates.length * VG_GATE_COST, pct = r.total ? Math.round(r.done / r.total * 100) : 0;
+    return `<div class="card vg-walls vg-castle"><div class="sec">🧱 Muralha do castelo <span>${pct}% cercado</span></div><div class="vg-bar"><i style="width:${pct}%"></i></div>
+      <div class="vg-row"><b>🏰 Cercar o castelo e os prédios dele</b><small>${r.walls.length || r.gates.length ? `catedral, banco, cemitério, arena e prisão ficam dentro · faltam ${r.walls.length} trechos e ${r.gates.length} ${r.gates.length === 1 ? 'portão' : 'portões'} (um em cada estrada que sai) · do tesouro` : 'o castelo já está todo cercado'}</small>
+        <div class="vg-opts"><button class="primary" data-act="vg" data-op="castle" data-c="${ci}" ${cost > 0 && c.treasury >= cost ? '' : 'disabled'}>🧱 Cercar o castelo${cost ? ` · ${cost.toLocaleString('pt-BR')} 🪙` : ''}</button></div></div></div>`;
   },
   side(vi, s) { const v = World.villages[vi], dx = s.x - v.x, dy = (s.y - v.y) * 1.25; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'leste' : 'oeste') : (dy > 0 ? 'sul' : 'norte'); },
   gates(vi) { return Gate.list().filter(s => (Gate.homeVillage ? Gate.homeVillage(s) : s.village) === vi); },
@@ -171,6 +192,7 @@ const VilaGov = {
         : '<p class="muted">A vila ainda não tem portão: cerque a vila ou erga um pelo Construir (sobre a estrada, entre muros).</p>'}</div>`;
   },
   act(d) {
+    if (d.op === 'castle') { this.castleEnclose(+d.c); Sound.play('ui'); UI.refresh(); return; }
     const vi = +d.v, v = World.villages[vi], g = v && this.G(v); if (!v || !this.mine(vi)) return;
     const n = d.n;
     if (d.op === 'tax') { const t = +n; if (t > this.cap(vi).cap) { UI.msg(`🧾 O rei só libera até ${this.cap(vi).cap}%.`, 'bad'); return; } g.tax = t; }
@@ -190,6 +212,9 @@ const VilaGov = {
   Month.on('VilaGov.monthTick', () => VilaGov.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) { if (a === 'vg') return VilaGov.act(d); return a0(a, d); };
+  // o rei cerca o castelo (aba Exército)
+  const ex0 = Reinado.T.exercito.bind(Reinado.T);
+  Reinado.T.exercito = function (ci, ...a) { return ex0(ci, ...a) + VilaGov.castleCard(ci); };
   // o imposto e o incentivo entram no poder econômico (aparecem na lista, com o resto)
   const pa0 = VillageEcon.parts.bind(VillageEcon);
   VillageEcon.parts = function (vi) {

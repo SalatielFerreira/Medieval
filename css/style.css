@@ -7990,3 +7990,4 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .vg-g b { display: block; font-size: 12.5px; color: #fff3d6; } .vg-g small { font-size: 11px; color: #b8a888; }
 .vg-g button { padding: 3px 9px !important; min-height: 0 !important; font-size: 12px; }
 .vg-walls { display: flex; flex-direction: column; } .vg-walls .vg-gl { flex: 1; }
+.fort-name { display: flex; gap: 6px; margin: 4px 0 8px; } .fort-name input { flex: 1; } .fort-perks li { font-size: 12px; }
