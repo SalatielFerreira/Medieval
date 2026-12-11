@@ -91,7 +91,7 @@ const Rivalry = {
   // destaques do mês: quem mais enriqueceu vira notícia
   highlights() {
     const gains = [];
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || p.kin || p.capanga || !People.PURSE[p.rank]) continue;
       const cur = People.purse(p), prev = p._lastPurse === undefined ? cur : p._lastPurse; p._lastPurse = cur;
       if (cur - prev >= 120) gains.push([cur - prev, p]);

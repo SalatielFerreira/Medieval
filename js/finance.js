@@ -36,7 +36,7 @@ const Fin = {
   // quem pede: moradores adultos com a bolsa curta, sem dívida
   newAsks() {
     const D = this.D(); D.asks = D.asks.filter(a => { const p = G.people[a.pid]; return p && p.alive && !p.debt && a.until >= G.day; });
-    const pool = G.people.filter(p => p.alive && !p.kin && !p.capanga && p.age >= 18 && p.home.type === 'village' && !p.debt && People.purse(p) < 120 && !D.asks.some(a => a.pid === p.id) && !People.isCourt(p));
+    const pool = People.living().filter(p => p.alive && !p.kin && !p.capanga && p.age >= 18 && p.home.type === 'village' && !p.debt && People.purse(p) < 120 && !D.asks.some(a => a.pid === p.id) && !People.isCourt(p));
     while (D.asks.length < 3 && pool.length) {
       const p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
       const months = U.rint(2, 6), amount = U.pick([50, 80, 120, 200, 300, 500]), rate = U.pick([0.1, 0.15, 0.2, 0.3]);
@@ -56,7 +56,7 @@ const Fin = {
     People.addAff(p, 8); if (typeof Mind !== 'undefined') Mind.remember(p, 'loan');
     UI.msg(`💰 Você emprestou ${a.amount} 🪙 a ${People.full(p)}: devolve ${a.total} 🪙 em ${a.months} ${a.months === 1 ? 'mês' : 'meses'}.`, 'gold'); Sound.play('coin');
   },
-  debtors() { return G.people.filter(p => p.alive && p.debt && p.debt.lender === 'player'); },
+  debtors() { return People.living().filter(p => p.alive && p.debt && p.debt.lender === 'player'); },
   collect(p) {
     const d = p.debt; if (!d) return;
     if (G.day < d.due) return;

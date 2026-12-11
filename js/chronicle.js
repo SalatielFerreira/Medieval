@@ -47,7 +47,7 @@ const News = {
   },
   // subir (e cair) na vida — no máximo um caso de cada tipo por mês, para cada notícia valer
   rise() {
-    const ppl = G.people.filter(p => p.alive && (!p.kin || p.grown) && !p.capanga && p.spouse !== 'player' && p.age >= 18);
+    const ppl = People.living().filter(p => p.alive && (!p.kin || p.grown) && !p.capanga && p.spouse !== 'player' && p.age >= 18);
     // 1) mestre de ofício junta dinheiro e abre um negócio com a família
     const masters = ppl.filter(p => p.career && p.career.lvl >= 1 && !p.shop && People.purse(p) >= 200 && !p._opened);
     const m = U.pick(masters);
@@ -123,7 +123,7 @@ const News = {
   },
   // ------------------------------------------------------------ a página do Pregoeiro (Diário → Notícias)
   famous() {
-    return G.people.filter(p => p.alive && !p.kin && (p.fame || 0) > 0).sort((a, b) => (b.fame || 0) - (a.fame || 0) || People.purse(b) - People.purse(a)).slice(0, 6);
+    return People.living().filter(p => p.alive && !p.kin && (p.fame || 0) > 0).sort((a, b) => (b.fame || 0) - (a.fame || 0) || People.purse(b) - People.purse(a)).slice(0, 6);
   },
   page() {
     const cat = NEWS_CATS.some(c => c[0] === UI.sel.ncat) ? UI.sel.ncat : 'all';
@@ -172,9 +172,9 @@ const News = {
   Birth.deliver = function (m) { const f = m && m.spouse !== null && G.people[m.spouse]; const r = dl0(m); News.mark(m, '👶', 3); if (f) News.mark(f, '👶', 3); return r; };
   const cm0 = Careers.monthTick.bind(Careers);
   Careers.monthTick = function () {
-    const lv = new Map(); for (const p of G.people) if (p.alive && p.career) lv.set(p, p.career.lvl);
+    const lv = new Map(); for (const p of People.living()) if (p.alive && p.career) lv.set(p, p.career.lvl);
     const r = cm0();
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || !p.career) continue;
       const was = lv.has(p) ? lv.get(p) : null;
       if (was === null && p.career.lvl === 0) News.mark(p, '🎓', 2);

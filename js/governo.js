@@ -189,7 +189,7 @@ const Gov = {
     if (!this.canAppoint(vi)) { UI.msg(`🏘️ ${v.name} não é uma vila do seu reino onde você possa nomear o governador.`, 'bad'); return false; }
     const prev = this.gov(vi); if (prev && prev !== 'player' && prev !== p) People.addAff(prev, -15);
     // o nomeado vem morar na vila com a família
-    for (const q of G.people) if (q.alive && !q.capanga && q.spouse !== 'player' && (q === p || q.id === p.spouse || ((q.parents || []).includes(p.id) && q.age < 16))) { q.home = { type: 'village', idx: vi }; q.civ = v.civ; }
+    for (const q of People.living()) if (q.alive && !q.capanga && q.spouse !== 'player' && (q === p || q.id === p.spouse || ((q.parents || []).includes(p.id) && q.age < 16))) { q.home = { type: 'village', idx: vi }; q.civ = v.civ; }
     if (typeof Perf !== 'undefined' && Perf.resDirty) Perf.resDirty();
     v.chief = p.id; v.elected = p.id; v.lordFam = p.fam;
     const r = this.rec(vi); r.appt = p.id; r.loyal = U.clamp(this.loyal(vi) + 10, 0, 100);
@@ -199,7 +199,7 @@ const Gov = {
     return true;
   },
   // nobres e cavaleiros que podem governar uma vila (quem já governa uma não entra)
-  nobles() { return G.people.filter(p => p.alive && p.age >= 20 && !p.kin && !p.capanga && p.spouse !== 'player' && (p.rank === 'knight' || (typeof NOBLE_RANKS !== 'undefined' && NOBLE_RANKS.includes(p.rank) && p.rank !== 'ruler')) && !Families.isChief(p)); },
+  nobles() { return People.living().filter(p => p.alive && p.age >= 20 && !p.kin && !p.capanga && p.spouse !== 'player' && (p.rank === 'knight' || (typeof NOBLE_RANKS !== 'undefined' && NOBLE_RANKS.includes(p.rank) && p.rank !== 'ruler')) && !Families.isChief(p)); },
   aid(vi, n) {
     const v = World.villages[vi], c = v && G.civs[v.civ]; if (!this.mineKing(v)) return;
     if (c.treasury < n) { UI.msg(`A verba custa ${n} 🪙 do tesouro.`, 'bad'); return; }

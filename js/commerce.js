@@ -182,7 +182,7 @@ const Commerce = {
     p.guild = g || null; return p.guild;
   },
   guildName(g) { return g === 'player' ? (this.st().myGuild ? this.st().myGuild.name : 'Sua guilda') : this.GUILDS[g] ? this.GUILDS[g].name : ''; },
-  members(g) { return G.people.filter(p => p.alive && p.age >= 16 && this.guildOf(p) === g); },
+  members(g) { return People.living().filter(p => p.alive && p.age >= 16 && this.guildOf(p) === g); },
   master(g) { return this.members(g).sort((a, b) => (b.bizXp || 0) + b.age / 10 - (a.bizXp || 0) - a.age / 10)[0] || null; },
   guildOfBiz(t) { return Object.keys(this.GUILDS).find(k => this.GUILDS[k].biz.includes(t)) || null; },
   join(g) {
@@ -246,7 +246,7 @@ const Commerce = {
   // ---------------------------------------------------------------- 8. sócios
   partnerCands(s) {
     const v = this.value(s);
-    return G.people.filter(p => p.alive && p.age >= 25 && !p.capanga && !p.kin && (['merchant', 'trader', 'knight', 'innkeeper'].includes(p.rank) || NOBLE_RANKS.includes(p.rank)) && People.purse(p) >= v * 0.4 && p.aff >= 10).slice(0, 4);
+    return People.living().filter(p => p.alive && p.age >= 25 && !p.capanga && !p.kin && (['merchant', 'trader', 'knight', 'innkeeper'].includes(p.rank) || NOBLE_RANKS.includes(p.rank)) && People.purse(p) >= v * 0.4 && p.aff >= 10).slice(0, 4);
   },
   takePartner(s, pid) {
     const p = G.people[pid]; if (!p || s.partner) return;

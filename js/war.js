@@ -47,7 +47,7 @@ const War = {
   // limites do conselho: soldados da guarnição e catapultas que o tesouro (ou o seu bolso) paga
   limits(wc) { const c = G.civs[wc.side]; return { soldiers: wc.own ? Math.min(WAR_MAX, c.garrison) : 0, cats: Math.min(4, Math.floor((wc.own ? c.treasury : P.gold) / WAR_CAT_COST)) }; },
   clampCfg(wc) { const L = this.limits(wc), c = wc.cfg; c.soldiers = U.clamp(c.soldiers | 0, 0, L.soldiers); c.cats = U.clamp(c.cats | 0, 0, L.cats); c.archers = U.clamp(c.archers | 0, 0, 70); if (!FORMATIONS[c.form]) c.form = 'linha'; },
-  knightsOf(ci) { return G.people.filter(p => p.alive && p.rank === 'knight' && !p.capanga && p.home.type === 'castle' && p.home.civ === ci).length; },
+  knightsOf(ci) { return People.living().filter(p => p.alive && p.rank === 'knight' && !p.capanga && p.home.type === 'castle' && p.home.civ === ci).length; },
   // o que cada rei leva: o seu lado pela configuração; o rei inimigo leva quase tudo (guarda uma reserva se for grande)
   armyOf(ci, cfg) {
     const c = G.civs[ci];

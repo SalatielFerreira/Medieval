@@ -631,8 +631,8 @@ const Guards = {
     return !!G.civs[post.civ];
   },
   cap(post) { return post.kind === 'spot' ? GUARD_CAP.spot : this.mine(post) ? GUARD_CAP[post.kind] : GUARD_CAP.away; },
-  at(post) { return G.people.filter(p => p.alive && p.capanga && this.same(p.post, post)); },
-  all() { return G.people.filter(p => p.alive && p.capanga && p.post); },
+  at(post) { return People.living().filter(p => p.alive && p.capanga && this.same(p.post, post)); },
+  all() { return People.living().filter(p => p.alive && p.capanga && p.post); },
   // ponto de guarda (em blocos): a praça da vila ou a frente do portão do castelo
   spot(post) {
     if (post.kind === 'spot') return { x: post.x + 0.5, y: post.y + 0.5 };

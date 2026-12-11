@@ -51,7 +51,7 @@ const Mind = {
     return null;
   },
   monthTick() {
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || !p.mood) continue;
       const m = p.mood; for (const k in m) m[k] = Math.round(m[k] * 0.6);
       if (p.mourn > G.day) m.sad = Math.max(m.sad, 45);
@@ -126,7 +126,7 @@ const Birth = {
     if (m.home.type === 'village') Rumors.atV(m.home.idx, `${People.full(m)} está esperando um bebê!`);
   },
   monthTick() {
-    for (const m of G.people) {
+    for (const m of People.living()) {
       if (!m.alive) continue;
       if (m.preg && m.preg.father !== 'player' && G.day >= m.preg.due) { this.deliver(m); continue; }
       if (m.preg || m.sex !== 'f' || m.age < 18 || m.age > 42 || m.spouse === null || m.spouse === 'player') continue;
@@ -174,7 +174,7 @@ const Birth = {
 // ====================================================================== funerais, luto, testamento e herança
 const Funerals = {
   L() { return G.funerals || (G.funerals = []); },
-  family(p) { const ids = [...(p.children || []), ...(p.parents || []), ...(p.spouse !== null && p.spouse !== 'player' ? [p.spouse] : [])]; for (const q of G.people) if (q.alive && q !== p && q.parents && p.parents && q.parents.some(x => p.parents.includes(x))) ids.push(q.id); return [...new Set(ids)].map(id => G.people[id]).filter(q => q && q.alive && !q.kin); },
+  family(p) { const ids = [...(p.children || []), ...(p.parents || []), ...(p.spouse !== null && p.spouse !== 'player' ? [p.spouse] : [])]; for (const q of People.living()) if (q.alive && q !== p && q.parents && p.parents && q.parents.some(x => p.parents.includes(x))) ids.push(q.id); return [...new Set(ids)].map(id => G.people[id]).filter(q => q && q.alive && !q.kin); },
   before(p) { return { purse: p.purse || 0, kids: (p.children || []).map(id => G.people[id]).filter(c => c && c.alive && c.age >= 14 && !c.kin), shop: p.shop, rank: p.rank, home: p.home, x: P.x, y: P.y }; },
   after(p, cause, snap) {
     const fam = this.family(p), vi = p.home && p.home.type === 'village' ? p.home.idx : -1;
@@ -260,9 +260,9 @@ const Careers = {
     return null;
   },
   // o mestre de um ofício na vila (dono da loja do ofício)
-  masterOf(vi, trade) { return G.people.find(q => q.alive && q.rank === trade && q.home.type === 'village' && q.home.idx === vi && (q.shop || trade === 'hunter')) || null; },
+  masterOf(vi, trade) { return People.living().find(q => q.alive && q.rank === trade && q.home.type === 'village' && q.home.idx === vi && (q.shop || trade === 'hunter')) || null; },
   monthTick() {
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || p.kin || p.capanga) continue;
       // sonho de criança (aos 10 anos)
       if (p.age >= 10 && p.age < 14 && !p.dream) {
@@ -295,7 +295,7 @@ const Careers = {
   },
   successor(vi, trade, old) {
     const kids = old ? (old.children || []).map(id => G.people[id]).filter(c => c && c.alive && c.age >= 18 && !c.kin && !c.capanga && !c.shop && !People.isCourt(c)) : [];
-    const pros = G.people.filter(q => q.alive && q.career && q.career.trade === trade && q.career.lvl >= 1 && !q.shop && q.home.type === 'village' && q.home.idx === vi && !q.capanga);
+    const pros = People.living().filter(q => q.alive && q.career && q.career.trade === trade && q.career.lvl >= 1 && !q.shop && q.home.type === 'village' && q.home.idx === vi && !q.capanga);
     return kids.find(c => c.career && c.career.trade === trade) || pros.sort((a, b) => b.career.lvl - a.career.lvl || b.career.xp - a.career.xp)[0] || kids[0] || null;
   },
   retire(p) {
@@ -308,7 +308,7 @@ const Careers = {
   },
   // a loja de quem morreu ficou sem ninguém: o melhor oficial assume
   fillShop(okey, rank) {
-    if (!TRADES[rank] || G.people.some(q => q.alive && q.shop === okey)) return;
+    if (!TRADES[rank] || People.living().some(q => q.alive && q.shop === okey)) return;
     const s = Shops.byKey(okey); if (!s || s.village === undefined) return;
     const q = this.successor(s.village, rank, null); if (!q) return;
     q.rank = rank; q.shop = okey; q.career = q.career || { trade: rank, lvl: 1, master: -1, xp: 40 };
@@ -364,7 +364,7 @@ const Loans = {
     }
     G.loans = this.L().filter(l => l.left > 0);
     // dívidas dos moradores (a sua Casa de Câmbio empresta e cobra)
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || p.kin || p.capanga || p.age < 18 || p.home.type !== 'village') continue;
       if (p.debt) {
         if (G.day < p.debt.due) continue;
@@ -436,7 +436,7 @@ const Crime = {
       }
     }
     // presos cumprem a pena
-    for (const p of G.people) if (p.alive && p.jail && p.jail <= G.day) { p.jail = 0; Mind.feel(p, 'sad', 30); }
+    for (const p of People.living()) if (p.alive && p.jail && p.jail <= G.day) { p.jail = 0; Mind.feel(p, 'sad', 30); }
   },
   // a cada quadro: um guarda do reino onde você é procurado chega perto e dá voz de prisão
   update() {

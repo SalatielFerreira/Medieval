@@ -30,7 +30,7 @@ const Contracts = {
   targets(kind) {
     const B = this.busy();
     if (kind === 'rob') return Object.values(G.fams || {}).filter(f => f && !f.player && !B.has('f' + f.id) && Families.members(f).length && (f.wealth || 0) > 60).sort((a, b) => (b.wealth || 0) - (a.wealth || 0)).slice(0, 30);
-    return G.people.filter(p => p.alive && p.age >= 16 && p.met && !p.kin && p.spouse !== 'player' && !p.capanga && !(p.jail > G.day) && !B.has('p' + p.id))
+    return People.living().filter(p => p.alive && p.age >= 16 && p.met && !p.kin && p.spouse !== 'player' && !p.capanga && !(p.jail > G.day) && !B.has('p' + p.id))
       .sort((a, b) => this.importance(b) - this.importance(a) || (a.aff || 0) - (b.aff || 0)).slice(0, 40);
   },
   // quem aceita: bandidos dos acampamentos mais perto de você e matadores de aluguel das vilas

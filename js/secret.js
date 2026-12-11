@@ -55,7 +55,7 @@ const Secret = {
     const S = this.S(), keys = Object.keys(SECRET_SOC);
     const roll = (p, ch) => { if (!p || p.socRoll) return; p.socRoll = true; if (U.hash2(p.id, 77, 3) < ch) p.ssoc = keys[Math.floor(U.hash2(p.id, 13, 5) * keys.length) % keys.length]; };
     for (const c of G.civs) if (!c.dead && c.ruler !== 'player' && c.rulerId != null) roll(G.people[c.rulerId], 0.7);
-    if (!S.seeded) { for (const p of G.people) if (p.alive && ['consort', 'heir'].includes(p.rank)) roll(p, 0.35); else if (p.alive && p.rank === 'knight') roll(p, 0.3); S.seeded = true; }
+    if (!S.seeded) { for (const p of People.living()) if (p.alive && ['consort', 'heir'].includes(p.rank)) roll(p, 0.35); else if (p.alive && p.rank === 'knight') roll(p, 0.3); S.seeded = true; }
   },
   ruler(ci) { const c = G.civs[ci]; return c && !c.dead && c.ruler !== 'player' && c.rulerId != null ? G.people[c.rulerId] : null; },
   // o rei deste reino é seu irmão?
@@ -103,7 +103,7 @@ const Secret = {
       // um irmão amigo convida
       // o irmão mais amigo de cada sociedade, numa passada só pelo povo (antes: o povo todo a cada comparação)
       const best = {};
-      if (!Object.keys(S.invites).length) for (const p of G.people) { if (!p.alive || !p.met || (p.aff || 0) < 15 || p.age < 16) continue; for (const k in SECRET_SOC) if (this.isBro(p, k) && (!best[k] || p.aff > best[k].aff)) best[k] = p; }
+      if (!Object.keys(S.invites).length) for (const p of People.living()) { if (!p.alive || !p.met || (p.aff || 0) < 15 || p.age < 16) continue; for (const k in SECRET_SOC) if (this.isBro(p, k) && (!best[k] || p.aff > best[k].aff)) best[k] = p; }
       if (!Object.keys(S.invites).length) for (const k of Object.keys(SECRET_SOC).sort((a, b) => ((best[b] || {}).aff || 0) - ((best[a] || {}).aff || 0))) { const f = best[k]; if (!f || this.blocked(k, f.aff)) continue; if (Math.random() < this.chance(f.aff)) { this.invite(k, f); break; } }
       return;
     }

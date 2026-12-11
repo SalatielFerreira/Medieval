@@ -35,13 +35,13 @@ const Faith = {
   // um padre (ou madre) em cada vila
   ensurePriests() {
     World.villages.forEach((v, vi) => {
-      if (!G.people.some(p => p.alive && p.rank === 'priest' && p.home.type === 'village' && p.home.idx === vi))
+      if (!People.living().some(p => p.alive && p.rank === 'priest' && p.home.type === 'village' && p.home.idx === vi))
         People.create({ rank: 'priest', age: U.rint(30, 60), civ: v.civ, home: { type: 'village', idx: vi }, trait: U.pick(['gentil', 'leal', 'timido']) });
     });
   },
   piety() { return Math.round(G.piety || 0); },
   addPiety(n) { G.piety = Math.max(0, (G.piety || 0) + n); },
-  priestOf(vi) { return G.people.find(p => p.alive && p.rank === 'priest' && p.home.type === 'village' && p.home.idx === vi); },
+  priestOf(vi) { return People.living().find(p => p.alive && p.rank === 'priest' && p.home.type === 'village' && p.home.idx === vi); },
   pray() {
     if (G.prayDay === G.day) { UI.msg('Você já rezou este mês. Volte no próximo.'); return; }
     G.prayDay = G.day; this.addPiety(2); Farm.addBuff('blessed');

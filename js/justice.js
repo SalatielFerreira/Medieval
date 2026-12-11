@@ -136,11 +136,11 @@ const Justice = {
     // quem tinha pena com prazo sai
     for (const [ci, L] of Object.entries(S.jail)) for (const x of L.slice()) { const p = G.people[x.pid]; if (!p || !p.alive) { L.splice(L.indexOf(x), 1); continue; } if (x.until && x.until <= G.day) this.release(p, +ci, !this.mine(+ci)); }
     // os presos que outras partes do jogo mandaram para a cadeia (dívida, espionagem, complô...) ocupam vaga
-    for (const p of G.people) if (p.alive && p.jail > G.day && this.jailedIn(p) < 0) { const ci = this.civOf(p); if (ci >= 0) { if (!this.arrest(p, ci, 'condenado pelo tribunal', p.jail - G.day, true) && !this.mine(ci)) p.jail = 0; } }
+    for (const p of People.living()) if (p.alive && p.jail > G.day && this.jailedIn(p) < 0) { const ci = this.civOf(p); if (ci >= 0) { if (!this.arrest(p, ci, 'condenado pelo tribunal', p.jail - G.day, true) && !this.mine(ci)) p.jail = 0; } }
     // os reis da IA prendem gente: ladrões, bandidos pegos, quem arruma briga
     for (const c of G.civs) {
       if (c.dead || c.ruler === 'player' || Math.random() > 0.5) continue;
-      const cand = G.people.filter(p => p.alive && p.age >= 16 && !p.capanga && !p.kin && p.spouse !== 'player' && !(p.jail > G.day) && this.whereCiv(p) === c.id && !(c.rulerId === p.id) && ((p.stole || 0) > 0 || p.band || (p.hostile && !p.hit)));
+      const cand = People.living().filter(p => p.alive && p.age >= 16 && !p.capanga && !p.kin && p.spouse !== 'player' && !(p.jail > G.day) && this.whereCiv(p) === c.id && !(c.rulerId === p.id) && ((p.stole || 0) > 0 || p.band || (p.hostile && !p.hit)));
       const p = cand.length ? U.pick(cand) : null; if (!p) continue;
       const why = p.band ? 'bando de salteadores' : p.stole ? 'roubo' : 'arruaça';
       this.arrest(p, c.id, why, p.band ? 0 : U.rint(2, 6), true);
@@ -161,7 +161,7 @@ const Justice = {
       }
     }
     // bandidos calmos conversam: o bando não é hostil o tempo todo (só quando atacado)
-    for (const p of G.people) if (p.alive && p.band && p.hostile && !p.hit) p.hostile = false;
+    for (const p of People.living()) if (p.alive && p.band && p.hostile && !p.hit) p.hostile = false;
   },
   // ---------------------------------------------------------------- os quadros do Reinado (aba Leis e justiça)
   // cs: os reinos cujas prisões e procurados aparecem (o reino aberto no Reinado)
@@ -172,7 +172,7 @@ const Justice = {
         <span><button data-act="ju" data-op="free" data-p="${p.id}" data-c="${ci}" title="Soltar">🔓<i class="jl"> Soltar</i></button>${x.until ? '' : `<button data-act="ju" data-op="keep" data-p="${p.id}" data-c="${ci}" title="Manter 6 meses">⏳<i class="jl"> 6 meses</i></button>`}<button class="danger" data-act="ju" data-op="kill" data-p="${p.id}" data-c="${ci}" title="Morte">☠️<i class="jl"> Morte</i></button></span></div>` : '<div class="ju-pr empty">vazio</div>'; }).join('')}</div>`).join('')}</div>`; };
     const Q = cs.flatMap(ci => (S.queue[ci] || []).map(x => ({ ...x, ci })));
     const W = Object.entries(S.wanted).filter(([, L]) => L.some(ci => cs.includes(ci))).map(([pid]) => G.people[+pid]).filter(Boolean);
-    const met = G.people.filter(p => p.alive && p.met && p.age >= 16 && !p.capanga && !p.kin && !this.wanted(p).some(ci => cs.includes(ci))).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 300);
+    const met = People.living().filter(p => p.alive && p.met && p.age >= 16 && !p.capanga && !p.kin && !this.wanted(p).some(ci => cs.includes(ci))).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 300);
     return cs.map(ci => `<div class="card ju-prison"><div class="sec">⛓️ Prisão de ${CIV_DEFS[ci].short} <span>${this.jail(ci).length}/${JAIL_CAP} presos${this.full(ci) ? ' · <b class="bad">lotada</b>' : ''}</span></div>${cells(ci)}</div>`).join('')
       + (Q.length ? `<div class="card ju-queue"><div class="sec">⏳ Esperando vaga <span>${Q.length}</span></div>${Q.map(x => { const p = G.people[x.pid]; return p ? `<div class="ju-row"><b>${esc(People.full(p))}</b><small>${esc(x.why)} · ${CIV_DEFS[x.ci].short}</small></div>` : ''; }).join('')}<small class="muted">Solte alguém ou condene à morte para abrir vaga.</small></div>` : '')
       + `<div class="card ju-wanted"><div class="sec">📜 Procurados pela coroa <span>${W.length}</span></div>${W.map(p => `<div class="ju-row"><b>${esc(People.full(p))}</b><small>${esc(People.title(p))} · ${esc(People.homeName(p))}</small><span>${cs.filter(ci => this.wanted(p).includes(ci)).map(ci => `<button data-act="ju" data-op="unwant" data-p="${p.id}" data-c="${ci}">Retirar (${CIV_DEFS[ci].short})</button>`).join('')}</span></div>`).join('') || '<small class="muted">Ninguém procurado.</small>'}

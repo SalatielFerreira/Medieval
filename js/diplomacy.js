@@ -61,7 +61,7 @@ const Diplo = {
     this.chronicle(`🤝 ${this.name(a)} e ${this.name(b)} firmaram uma aliança.`, this.involves(a, b));
   },
   royalWedding(a, b) {
-    const free = c => G.people.filter(p => p.alive && p.rank === 'heir' && p.civ === c && p.age >= 17 && p.spouse === null && !p.kin);
+    const free = c => People.living().filter(p => p.alive && p.rank === 'heir' && p.civ === c && p.age >= 17 && p.spouse === null && !p.kin);
     const ha = free(a), hb = free(b);
     if (!ha.length || !hb.length) return false;
     const x = ha[0], y = hb.find(p => p.sex !== x.sex);
@@ -154,7 +154,7 @@ const Diplo = {
       const i = World.idx(x, y);
       if (World.terr[i] === old && U.dist(x, y, v.x, v.y) < 17) World.terr[i] = winner;
     }
-    for (const p of G.people) if (p.alive && p.home.type === 'village' && p.home.idx === vi) p.civ = winner;
+    for (const p of People.living()) if (p.alive && p.home.type === 'village' && p.home.idx === vi) p.civ = winner;
     World.chunks = new Map();
     if (quiet) return;
     World.buildMinimap();

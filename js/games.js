@@ -60,12 +60,18 @@ const Games = {
       if (!c || c.anarchy) return;
       const key = ci + ':' + ev; let p = S.champs[key] !== undefined ? G.people[S.champs[key]] : null;
       if (!p || !p.alive) {
-        const used = Object.values(S.champs), list = (typeof Heroes !== 'undefined' ? Heroes.of(ci) : []).concat(G.people.filter(q => q.alive && q.civ === ci && q.rank === 'knight'));
+        const used = Object.values(S.champs), list = this.pool(ci);
         p = list.find(q => !used.includes(q.id)) || list[0] || null; if (p) S.champs[key] = p.id;
       }
       if (p) out.push({ ci, p, power: 40 + (p.hero ? Math.min(60, p.hero.fame / 3) : 10) + (p.str ? p.str / 10 : 0) + (GAMES_DUELS.includes(ev) && p.hero ? 6 : 0) });
     });
     return out;
+  },
+  // os atletas de cada reino (heróis e cavaleiros): montados uma vez por mês, não a cada prova
+  pool(ci) {
+    const k = G.day + ':' + G.people.length;
+    if (this._pk !== k) { this._pk = k; this._pool = {}; for (const q of People.living()) if (q.alive && q.rank === 'knight' && q.civ >= 0) (this._pool[q.civ] || (this._pool[q.civ] = [])).push(q); }
+    return (typeof Heroes !== 'undefined' ? Heroes.of(ci) : []).concat((this._pool[ci] || []).filter(q => q.alive && q.civ === ci && q.rank === 'knight'));
   },
   // o herói mais forte de todos (o adversário do Duelo dos Campeões)
   bestChamp() { return this.champs('masters').sort((a, b) => b.power - a.power)[0] || null; },

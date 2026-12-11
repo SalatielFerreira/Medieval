@@ -9,7 +9,7 @@ const Arvore = {
     // o herdeiro escolhido no Reinado; senão, o filho mais velho com 16 anos ou mais
     const R = typeof Reign !== 'undefined' ? Reign.R() : null, ch = R && R.heir !== null && R.heir !== undefined ? G.people[R.heir] : null;
     if (ch && ch.alive && ch.kin === 'child' && ch.age >= 16) return ch;
-    return G.people.filter(p => p.alive && p.kin === 'child' && p.age >= 16).sort((a, b) => b.age - a.age)[0] || null;
+    return People.living().filter(p => p.alive && p.kin === 'child' && p.age >= 16).sort((a, b) => b.age - a.age)[0] || null;
   },
   face(q) { return q.alive === false ? '✝' : q.age < 4 ? '👶' : q.age < 14 ? '🧒' : q.age >= 60 ? (q.sex === 'f' ? '👵' : '👴') : q.sex === 'f' ? '👩' : '👨'; },
   card(q, o = {}) {

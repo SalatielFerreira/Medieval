@@ -24,8 +24,8 @@ const HERO_PEACE = [
 
 const Heroes = {
   fallen() { return G.heroFallen || (G.heroFallen = []); },
-  of(ci) { return G.people.filter(p => p.alive && p.hero && p.hero.civ === ci).sort((a, b) => b.hero.fame - a.hero.fame); },
-  all() { return G.people.filter(p => p.alive && p.hero).sort((a, b) => b.hero.fame - a.hero.fame); },
+  of(ci) { return People.living().filter(p => p.alive && p.hero && p.hero.civ === ci).sort((a, b) => b.hero.fame - a.hero.fame); },
+  all() { return People.living().filter(p => p.alive && p.hero).sort((a, b) => b.hero.fame - a.hero.fame); },
   name(p) { return `${p.name} ${p.hero.epi}`; },
   rankName(p) { return p.hero.fame >= 150 ? 'Lenda' : p.hero.fame >= 80 ? 'Campeão' : 'Herói'; },
   civName(ci) { return CIV_DEFS[ci] ? CIV_DEFS[ci].short : '?'; },

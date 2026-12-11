@@ -85,11 +85,11 @@ const Abdicate = {
     // o herdeiro escolhido no Reinado vem primeiro
     const R = typeof Reign !== 'undefined' ? Reign.R() : null, ch = R && R.heir !== null && R.heir !== undefined ? G.people[R.heir] : null;
     if (ch && ch.alive && ch.kin === 'child' && ch.age >= 16 && !ch.capanga && free(ch)) return { p: ch, why: 'o herdeiro escolhido', kin: true };
-    const kids = G.people.filter(p => p.alive && p.kin === 'child' && p.age >= 16 && !p.capanga && free(p)).sort((a, b) => b.age - a.age);
+    const kids = People.living().filter(p => p.alive && p.kin === 'child' && p.age >= 16 && !p.capanga && free(p)).sort((a, b) => b.age - a.age);
     if (kids[0]) return { p: kids[0], why: 'seu filho mais velho', kin: true };
-    const sp = G.people.find(p => p.alive && p.spouse === 'player' && !p.capanga && free(p));
+    const sp = People.living().find(p => p.alive && p.spouse === 'player' && !p.capanga && free(p));
     if (sp) return { p: sp, why: 'seu cônjuge', kin: true };
-    const kn = G.people.find(p => p.alive && p.rank === 'knight' && !p.capanga && p.home.type === 'castle' && p.home.civ === ci);
+    const kn = People.living().find(p => p.alive && p.rank === 'knight' && !p.capanga && p.home.type === 'castle' && p.home.civ === ci);
     if (kn) return { p: kn, why: 'um cavaleiro da corte', kin: false };
     return { p: null, why: 'um nobre do reino', kin: false };
   },

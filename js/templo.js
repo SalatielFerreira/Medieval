@@ -94,7 +94,7 @@ const Soc2 = {
   candidates() {
     const k = this.key(); if (!k || k === 'own') return [];
     const imp = p => NOBLE_RANKS.includes(p.rank) || ['knight', 'merchant', 'trader'].includes(p.rank) || G.civs.some(c => c.rulerId === p.id) || Chiefdom.vilOf(p) >= 0;
-    return G.people.filter(p => p.alive && p.met && p.age >= 18 && !p.kin && p.spouse !== 'player' && !p.capanga && !Secret.ssoc(p) && !(typeof Commerce !== 'undefined' && Commerce.guildOf(p)) && imp(p))
+    return People.living().filter(p => p.alive && p.met && p.age >= 18 && !p.kin && p.spouse !== 'player' && !p.capanga && !Secret.ssoc(p) && !(typeof Commerce !== 'undefined' && Commerce.guildOf(p)) && imp(p))
       .sort((a, b) => (b.aff || 0) - (a.aff || 0)).slice(0, 12);
   },
   recruit(pid) {
@@ -202,7 +202,7 @@ const Soc2 = {
     if (Math.random() < ch && king) {
       let heir = cd && cd.p !== king ? cd.p : k !== 'own' ? Secret.brothers(k).filter(p => p.alive && p.age >= 20 && p !== king && !(typeof Patente !== 'undefined' && Patente.of(p, ci) < PT_THRONE) && !p.capanga && !p.kin && p.spouse !== 'player' && !G.civs.some(o => o.rulerId === p.id)).sort((a, b) => (Families.civOf ? (Families.civOf(b) === ci) - (Families.civOf(a) === ci) : 0) || NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank))[0] : null;
       People.die(king, 'derrubado por uma sociedade secreta');
-      if (heir) { for (const p of G.people) if (p.alive && p.rank === 'ruler' && p.civ === ci && p !== heir) p.rank = 'knight'; Succession.seat(c, heir, 'ruler'); People.addAff(heir, 20); }
+      if (heir) { for (const p of People.living()) if (p.alive && p.rank === 'ruler' && p.civ === ci && p !== heir) p.rank = 'knight'; Succession.seat(c, heir, 'ruler'); People.addAff(heir, 20); }
       delete this.S().cand['k' + ci];
       c.happy = Math.max(0, (c.happy || 50) - 8); if (typeof Heraldry !== 'undefined') Heraldry.apply();
       this.S().infl += 25; Court.addFame(10);

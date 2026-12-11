@@ -37,7 +37,7 @@ const LJ = {
     const esc = UI.esc.bind(UI), S = Justice.S(), per = this.small() ? 2 : 4;
     if (UI.sel.juPick) {
       const f = ['met', 'realm', 'foe'].includes(UI.sel.juF) ? UI.sel.juF : 'all';
-      let L = G.people.filter(p => p.alive && p.met && p.age >= 16 && !p.capanga && !p.kin && p.spouse !== 'player' && !Justice.wanted(p).includes(ci));
+      let L = People.living().filter(p => p.alive && p.met && p.age >= 16 && !p.capanga && !p.kin && p.spouse !== 'player' && !Justice.wanted(p).includes(ci));
       if (f === 'realm') L = L.filter(p => Families.civOf(p) === ci); if (f === 'foe') L = L.filter(p => (p.aff || 0) < 0 || p.hostile);
       L.sort((a, b) => (a.aff || 0) - (b.aff || 0));
       const p = this.pg('pick', L.length, per);

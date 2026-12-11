@@ -9,7 +9,7 @@ const NICK_MIN = 30;
 // [chave, apelido m, apelido f, valor, quanto vale 1 ponto] — vence a maior razão valor/limite (≥ 1)
 const NICKS = () => {
   const s = Progress.S(), n = k => s[k] || 0, kills = Court.kills(s), realms = G.civs.filter(c => c && c.ruler === 'player' && !c.dead).length;
-  const kids = G.people.filter(q => q.alive && (q.parents || []).includes('player')).length;
+  const kids = People.living().filter(q => q.alive && (q.parents || []).includes('player')).length;
   const lovers = typeof Lovers !== 'undefined' ? Lovers.list().length + (typeof Bastards !== 'undefined' ? Bastards.list().length : 0) : 0;
   return [
     ['conq', 'o Conquistador', 'a Conquistadora', n('villagesTaken') + realms * 2, 3],

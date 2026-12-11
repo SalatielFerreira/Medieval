@@ -26,7 +26,7 @@ const ACHIEVEMENTS = [
   { id: 'rich',       icon: '🪙', name: 'Bolsa Pesada',        desc: 'Tenha 1000 moedas de uma vez.',       t: () => P.gold >= 1000 },
   { id: 'tycoon',     icon: '🏦', name: 'Magnata',             desc: 'Tenha 10.000 moedas de uma vez.',     t: () => P.gold >= 10000 },
   { id: 'tavern',     icon: '🍺', name: 'Taverneiro',          desc: 'Lucre 500 moedas com sua taverna.',   t: s => s.tavernGold >= 500 },
-  { id: 'friend',     icon: '🤝', name: 'Querido pelo Povo',   desc: 'Tenha 10 amigos.',                    t: () => G.people.filter(p => p.alive && p.aff >= 40).length >= 10 },
+  { id: 'friend',     icon: '🤝', name: 'Querido pelo Povo',   desc: 'Tenha 10 amigos.',                    t: () => People.living().filter(p => p.alive && p.aff >= 40).length >= 10 },
   { id: 'love',       icon: '💕', name: 'Coração Conquistado', desc: 'Comece um namoro.',                   t: () => G.people.some(p => p.dating || p.spouse === 'player') },
   { id: 'married',    icon: '💍', name: 'Felizes para Sempre', desc: 'Case-se.',                            t: s => s.marriages >= 1 },
   { id: 'child',      icon: '👶', name: 'Pai/Mãe',             desc: 'Tenha um filho.',                     t: s => s.children >= 1 },
@@ -85,7 +85,7 @@ const Progress = {
   },
   // uma vez por mês: o trabalho dos filhos com profissão
   econTick() {
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || p.kin !== 'child' || !p.prof || p.grown) continue;
       if (p.prof === 'smith' && World.structs.some(s => s.owner === 'player' && s.type === 'forge')) { Inv.add('iron_bar', 1); Game.note(`⚒️ ${p.name} forjou 1 Barra de Ferro.`); }
       if (p.prof === 'farmer') {
@@ -153,7 +153,7 @@ const Ranking = {
   },
   // o herói nas mesmas escalas
   hero() {
-    const kids = G.people.filter(q => q.alive && (q.kin === 'child' || (q.parents || []).includes('player'))).length;
+    const kids = People.living().filter(q => q.alive && (q.kin === 'child' || (q.parents || []).includes('player'))).length;
     return { you: true, name: `${G.name} ${G.surname || ''}`.trim(), sub: 'Você',
       wealth: P.gold, popularity: Math.round(Court.fame() + G.civs.filter(c => c.ruler === 'player').length * 90 + Court.titledCivs().length * 25 + kids * 3),
       kills: Court.kills(G.stats || {}), children: kids, str: Math.round(U.clamp(18 + P.level * 3 + Game.pDmg() * 0.8, 1, 99)),
@@ -161,7 +161,7 @@ const Ranking = {
   },
   rows() {
     const out = [this.hero()];
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive) continue;
       this.stats(p);
       out.push({ p, name: People.full(p), sub: People.title(p), wealth: this.wealth(p), popularity: this.popularity(p), kills: p.kills, children: p.children.length,

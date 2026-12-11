@@ -5,7 +5,8 @@
 //    faz de você Príncipe(sa) do reino dela, e casar com a rainha (ou o rei) que reina faz de você Rei (Rainha) consorte;
 //    ser o soberano do reino é Rei.
 //  • O povo: o soberano é Rei, o cônjuge e os herdeiros que moram no castelo são Príncipes, o círculo do rei (os 4 cargos)
-//    são Duques, o governador de uma vila é Marquês (o cargo vem com o título) e o cavaleiro é Cavaleiro.
+//    são Duques, o governador de uma vila é Marquês (o cargo vem com o título) e o cavaleiro é Cavaleiro — e os títulos
+//    que o rei concede (nobreza.js). O cônjuge de um nobre leva a patente dele (consorte), também você.
 //  • A parte dos impostos: todo mês, de Barão para cima, você recebe no bolso uma parte do imposto que o reino cobra
 //    das vilas dele (Barão 2%, Conde 3%, Marquês 4%, Duque 6%, Príncipe 8%, Rei 12%). Sai do tesouro do reino (no seu
 //    próprio reino também: é a sua parte de Rei). Num reino em guerra com você, nada. (Antes eram a renda diária do título

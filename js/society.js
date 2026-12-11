@@ -116,13 +116,13 @@ const Society = {
   },
   // ---------------------------------------------------------------- 4. romance
   spouse() { return G.family && G.family.spouse !== null && G.family.spouse !== undefined ? People.get(G.family.spouse) : null; },
-  partner() { return this.spouse() || G.people.find(o => o.alive && (o.dating || o.engaged)); },
+  partner() { return this.spouse() || People.living().find(o => o.alive && (o.dating || o.engaged)); },
   attention(p) { p.attn = G.day; },
   romanceTick() {
     const sp = this.spouse(); if (!sp || !sp.alive) return;
     if ((sp.attn || 0) < G.day - 1) { sp.rom = Math.max(0, sp.rom - 4); if (sp.rom < 45 && Math.random() < 0.5) UI.msg(`💔 ${sp.name} sente a sua falta: o casamento está esfriando (romance ${Math.round(sp.rom)}). Converse, presenteie ou leve para jantar.`, 'bad', true); }
     if (sp.rom < 20 && !sp.affair && Math.random() < 0.25) {
-      const q = G.people.find(o => o.alive && o.sex !== sp.sex && o.age >= 18 && o.spouse === null && !o.kin && o.home.type === 'village');
+      const q = People.living().find(o => o.alive && o.sex !== sp.sex && o.age >= 18 && o.spouse === null && !o.kin && o.home.type === 'village');
       if (q) { sp.affair = q.id; const vi = q.home.idx; Rumors.atV(vi, `Dizem que ${sp.name} anda se encontrando com ${q.name}...`); }
     }
   },
@@ -141,7 +141,7 @@ const Society = {
   },
   dowry(p) { const f = Families.of(p); const w = f ? f.wealth || 0 : People.purse(p); return Math.min(600, Math.max(0, Math.round(w * 0.12))); },
   // casamento arranjado: um filho seu (16+, solteiro) com alguém de outra casa, selando aliança
-  heirsToWed() { return G.people.filter(c => c.alive && c.kin === 'child' && c.age >= 16 && c.spouse === null && !c.dating); },
+  heirsToWed() { return People.living().filter(c => c.alive && c.kin === 'child' && c.age >= 16 && c.spouse === null && !c.dating); },
   arrange(p, cid) {
     const c = G.people[cid]; if (!c || p.spouse !== null || c.sex === p.sex) return null;
     if (p.aff < 30) return { text: 'Casar com a sua família? Mal nos conhecemos.', note: 'Precisa de amizade 30+.' };
@@ -190,7 +190,7 @@ const Society = {
     p.rival = true; this.rep(this.groupOf(p), -3); Rumors.atP(`${G.name} insultou ${p.name} na frente de todo mundo.`);
     return true;
   },
-  rivals() { return G.people.filter(p => p.alive && p.rival && p.age >= 16); },
+  rivals() { return People.living().filter(p => p.alive && p.rival && p.age >= 16); },
   challenge(p) {
     if (!p || !p.alive || p.jail > G.day || G.place || G.duel || G.honor) return;
     Dialog.confirm({ icon: '⚔️', title: 'Duelo de honra', text: `${People.full(p)} desafia você para um duelo de honra${p.vendetta ? `, para vingar ${p.vendetta}` : ''}. Até o primeiro que cair (ninguém morre). Recusar mancha o seu nome.`, ok: 'Aceitar o duelo', cancel: 'Recusar' },
@@ -258,7 +258,7 @@ const Society = {
   // ---------------------------------------------------------------- 9. visitas e jantar
   visit() {
     const S = this.S(); if (S.visitDay === G.day) return; S.visitDay = G.day;
-    const friends = G.people.filter(p => p.alive && p.aff >= 45 && !p.kin && !p.capanga && p.spouse !== 'player');
+    const friends = People.living().filter(p => p.alive && p.aff >= 45 && !p.kin && !p.capanga && p.spouse !== 'player');
     const r = Math.random();
     if (typeof Loans !== 'undefined' && Loans.L().some(l => l.missed > 0) && r < 0.5) { UI.msg('🚪 Um cobrador bateu à sua porta: "Pague o que deve, ou volto com os guardas!"', 'bad', true); return; }
     if (friends.length && r < 0.55) { const p = U.pick(friends), it = U.pick(['bread', 'apple_pie', 'wine', 'cheese', 'honey_cake', 'candle', 'herbal_tea'].filter(k => ITEMS[k])); Inv.add(it, 1); People.addAff(p, 3); UI.msg(`🚪 ${p.name} veio visitar e trouxe ${ITEMS[it].name} de presente.`, 'gold', true); return; }
@@ -281,11 +281,11 @@ const Society = {
     for (const i of S.invites.filter(x => x.until < G.day)) { const p = G.people[i.pid]; if (p && p.alive) { People.addAff(p, -8); UI.msg(`💌 Você faltou a ${i.name} de ${p.name}: ${p.sex === 'f' ? 'ela' : 'ele'} ficou magoad${p.sex === 'f' ? 'a' : 'o'} (−8).`, 'bad'); } }
     S.invites = S.invites.filter(x => x.until >= G.day);
     // aniversários dos amigos
-    const bday = G.people.filter(p => p.alive && p.aff >= 40 && !p.kin && p.home.type === 'village' && U.hash2(p.id, 3, 7) * 12 < 1 && (Calendar.of(G.day).month || 0) === Math.floor(U.hash2(p.id, 4, 7) * 12));
+    const bday = People.living().filter(p => p.alive && p.aff >= 40 && !p.kin && p.home.type === 'village' && U.hash2(p.id, 3, 7) * 12 < 1 && (Calendar.of(G.day).month || 0) === Math.floor(U.hash2(p.id, 4, 7) * 12));
     for (const p of bday.slice(0, 1)) this.invite(p, 'birthday');
     this.romanceTick();
     // rivais desafiam; vinganças de família amadurecem
-    for (const p of G.people) if (p.alive && p.vendetta && p.age >= 16 && !p.rival) { p.rival = true; UI.msg(`🗡️ ${People.full(p)} cresceu e jurou vingar ${p.vendetta}.`, 'bad', true); }
+    for (const p of People.living()) if (p.alive && p.vendetta && p.age >= 16 && !p.rival) { p.rival = true; UI.msg(`🗡️ ${People.full(p)} cresceu e jurou vingar ${p.vendetta}.`, 'bad', true); }
     const rv = this.rivals(); if (rv.length && Math.random() < 0.35) this.challenge(U.pick(rv));
     // eleições
     World.villages.forEach((v, vi) => { if (G.day < this.E(vi).next) return; if (typeof Perf !== 'undefined' && Perf.slicing) Perf.queue.push(Object.assign(() => { if (G.day >= this.E(vi).next) this.election(vi); }, { label: 'Society.election' })); else this.election(vi); });
@@ -311,13 +311,13 @@ const Society = {
         <div class="soc-bar"><i style="left:50%;width:${Math.abs(v) / 2}%;${v < 0 ? `transform:translateX(-100%);background:#c84a3a` : 'background:#5fb35f'}"></i></div>
         <p class="dt-desc">${v >= 30 ? '✔ ' + d.good : v <= -30 ? '✖ ' + d.bad : `Com +30: ${d.good}. Com −30: ${d.bad}.`}</p></div>`; }).join('');
     } else if (tab === 'friends') {
-      const L = G.people.filter(p => p.alive && p.aff >= 10 && !p.kin).sort((a, b) => b.aff - a.aff).slice(0, 30);
+      const L = People.living().filter(p => p.alive && p.aff >= 10 && !p.kin).sort((a, b) => b.aff - a.aff).slice(0, 30);
       h += `<p class="dt-desc">Níveis: ${FRIEND_LV.slice().reverse().map(x => `<b>${x[1]}</b> (${x[0]}+)${x[3] ? ': ' + x[3] : ''}`).join(' · ')}.</p>`;
       h += `<div class="list">${L.map(p => { const lv = FRIEND_LV.find(x => p.aff >= x[0]); return `<div class="item"><span class="ic">${p.rival ? '⚔️' : '💚'}</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${lv ? (p.sex === 'f' ? lv[2] : lv[1]) : ''} · amizade ${Math.round(p.aff)} · ${SOC_GROUPS[this.groupOf(p)].name}</small></div><button data-act="tk" data-op="open" data-id="${p.id}">💬</button></div>`; }).join('') || '<p class="muted">Ninguém ainda.</p>'}</div>`;
       const rv = this.rivals(); if (rv.length) h += `<h3>Rivais</h3><div class="list">${rv.map(p => `<div class="item"><span class="ic">⚔️</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${p.vendetta ? 'vingança: ' + UI.esc(p.vendetta) : 'rival de honra'}</small></div></div>`).join('')}</div>`;
     } else if (tab === 'events') {
       h += `<div class="card"><div class="sec">💌 Convites</div>${S.invites.length ? `<div class="list">${S.invites.map((i, k) => { const p = G.people[i.pid]; return `<div class="item"><span class="ic">🎉</span><div class="info"><b>${UI.esc(i.name)} de ${UI.esc(p ? p.name : '?')}</b><small>em ${UI.esc(World.villages[i.vi].name)} · até ${Calendar.short(i.until)}</small></div><button class="primary" data-act="socGo" data-i="${k}">Comparecer</button></div>`; }).join('')}</div>` : '<p class="muted">Nenhum convite agora.</p>'}</div>`;
-      const cand = G.people.filter(p => p.alive && p.met && p.aff >= 10 && !p.kin && p.spouse !== 'player').sort((a, b) => b.aff - a.aff).slice(0, 16), sel = UI.sel.banq || [];
+      const cand = People.living().filter(p => p.alive && p.met && p.aff >= 10 && !p.kin && p.spouse !== 'player').sort((a, b) => b.aff - a.aff).slice(0, 16), sel = UI.sel.banq || [];
       h += `<div class="card"><div class="sec">🍷 Dar um banquete <span>${30 + sel.length * 15} 🪙</span></div><p class="dt-desc">Escolha até 8 convidados. Todos ganham amizade (com vinho na mochila, mais); nobres e padres à mesa sobem a sua reputação com eles. Cuidado: desafetos na mesma mesa brigam.</p>
         <div class="soc-guests">${cand.map(p => `<button class="${sel.includes(p.id) ? 'on' : ''}" data-act="socPick" data-p="${p.id}">${UI.esc(p.name)} <small>${SOC_GROUPS[this.groupOf(p)].icon}</small></button>`).join('')}</div>
         <div class="act-row"><button class="primary" data-act="socBanquet" ${sel.length && S.banquetDay !== G.day ? '' : 'disabled'}>🍷 Servir o banquete</button></div></div>`;
@@ -473,7 +473,7 @@ const Society = {
   // janelas: sociedade no Portfólio; testemunha na prisão
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) {
-    if (fn === 'showArrest' && G.people.some(p => p.alive && p.aff >= 90 && !p.kin) && !(G.urban.soc && G.urban.soc.witDay === G.day)) body = body.replace('</div>', '</div><div class="act-row"><button data-act="socWitness" data-c="' + args[0] + '">🧑‍⚖️ Chamar um confidente como testemunha (multa pela metade)</button></div>');
+    if (fn === 'showArrest' && People.living().some(p => p.alive && p.aff >= 90 && !p.kin) && !(G.urban.soc && G.urban.soc.witDay === G.day)) body = body.replace('</div>', '</div><div class="act-row"><button data-act="socWitness" data-c="' + args[0] + '">🧑‍⚖️ Chamar um confidente como testemunha (multa pela metade)</button></div>');
     return op0(title, body, fn, args, sub);
   };
   const a0 = UI.act.bind(UI);
@@ -486,7 +486,7 @@ const Society = {
       case 'socRun': Society.run(+d.v); Society.show('politics'); return;
       case 'socCampaign': Society.campaign(+d.v); Society.show('politics'); return;
       case 'socSupport': Society.support(+d.v, +d.p); Society.show('politics'); return;
-      case 'socInformant': { if (P.gold < 60) { UI.msg('O informante quer 60 🪙.', 'bad'); return; } const p = U.pick(G.people.filter(q => q.alive && q.age >= 18 && !q.kin && !Society.knows(q) && U.dist(P.x / TILE, P.y / TILE, (World.villages[q.home.idx] || { x: -999 }).x, (World.villages[q.home.idx] || { y: -999 }).y) < 50)); if (!p) return; P.gold -= 60; Society.learn(p, 'informante'); Society.show('secrets'); return; }
+      case 'socInformant': { if (P.gold < 60) { UI.msg('O informante quer 60 🪙.', 'bad'); return; } const p = U.pick(People.living().filter(q => q.alive && q.age >= 18 && !q.kin && !Society.knows(q) && U.dist(P.x / TILE, P.y / TILE, (World.villages[q.home.idx] || { x: -999 }).x, (World.villages[q.home.idx] || { y: -999 }).y) < 50)); if (!p) return; P.gold -= 60; Society.learn(p, 'informante'); Society.show('secrets'); return; }
       case 'socWitness': { const w = Crime.wanted(+d.c); if (w) { w.bounty = Math.round(w.bounty / 2); G.urban.soc.witDay = G.day; UI.msg('🧑‍⚖️ O seu confidente jurou a seu favor: a multa caiu pela metade.', 'gold'); } UI.showArrest(+d.c); return; }
     }
     return a0(a, d);
@@ -495,5 +495,5 @@ const Society = {
 // empréstimos de amigos: se não devolver em 6 meses, a amizade sofre
 {
   const m0 = Society.monthTick.bind(Society);
-  Society.monthTick = function () { m0(); for (const p of G.people) if (p.alive && p.lent && G.day - (p.lentDay || 0) > 6) { People.addAff(p, -25); p.lentDay = G.day; UI.msg(`💸 ${p.name} cansou de esperar os ${p.lent} 🪙 que emprestou: amizade −25.`, 'bad', true); } };
+  Society.monthTick = function () { m0(); for (const p of People.living()) if (p.alive && p.lent && G.day - (p.lentDay || 0) > 6) { People.addAff(p, -25); p.lentDay = G.day; UI.msg(`💸 ${p.name} cansou de esperar os ${p.lent} 🪙 que emprestou: amizade −25.`, 'bad', true); } };
 }

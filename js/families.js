@@ -68,7 +68,7 @@ const Families = {
     if (p.home.type === 'castle') return p.home.civ;
     return p.civ;
   },
-  civPeople(ci) { return G.people.filter(p => p.alive && this.civOf(p) === ci && !p.capanga && p.home.type !== 'player'); },
+  civPeople(ci) { return People.living().filter(p => p.alive && this.civOf(p) === ci && !p.capanga && p.home.type !== 'player'); },
 
   // ------------------------------------------------------------ criação inicial (após People.generate)
   init() {
@@ -113,7 +113,7 @@ const Families = {
   // ------------------------------------------------------------ um dia passa
   dayTick() {
     if (G.dungeon) return; // as vilas só existem fora das cavernas
-    G.aliveCount = G.people.filter(p => p.alive).length;
+    G.aliveCount = People.living().filter(p => p.alive).length;
     this.retire();
     this.refresh();
     const fams = Object.values(this.F());
@@ -430,7 +430,7 @@ const Families = {
       const old = c.rulerId !== null && c.rulerId !== undefined ? G.people[c.rulerId] : null;
       if (old && old.alive) {
         const of = this.of(old);
-        for (const p of G.people) if (p.alive && p.home.type === 'castle' && p.home.civ === r.civ && NOBLE_RANKS.includes(p.rank)) { p.rank = 'wanderer'; p.home = { type: 'wild' }; }
+        for (const p of People.living()) if (p.alive && p.home.type === 'castle' && p.home.civ === r.civ && NOBLE_RANKS.includes(p.rank)) { p.rank = 'wanderer'; p.home = { type: 'wild' }; }
         if (of) { of.noble = false; of.seat = null; }
       }
       h.rank = 'ruler'; h.home = { type: 'castle', civ: r.civ }; h.civ = r.civ;
@@ -500,7 +500,7 @@ const Families = {
   // ------------------------------------------------------------ o passar dos anos: casamentos e mudanças
   yearTick() {
     // solteiros se casam (de preferência na mesma vila)
-    const singles = G.people.filter(p => p.alive && p.age >= 17 && p.age <= 50 && p.spouse === null && (!p.kin || p.grown) && !p.capanga && !p.dating && p.home.type === 'village');
+    const singles = People.living().filter(p => p.alive && p.age >= 17 && p.age <= 50 && p.spouse === null && (!p.kin || p.grown) && !p.capanga && !p.dating && p.home.type === 'village');
     const women = singles.filter(p => p.sex === 'f');
     for (const m of singles.filter(p => p.sex === 'm')) {
       if (Math.random() > 0.55) continue;
@@ -527,7 +527,7 @@ const Families = {
   },
   // nascimentos ficam mais raros em vilas lotadas
   birthFactor(p) {
-    const alive = G.aliveCount || G.people.filter(q => q.alive).length;
+    const alive = G.aliveCount || People.living().filter(q => q.alive).length;
     const global = alive > POP_HARD ? 0.05 : alive > POP_SOFT ? 0.6 - (alive - POP_SOFT) / (POP_HARD - POP_SOFT) * 0.5 : 1;
     if (p.home.type !== 'village') return global;
     const v = World.villages[p.home.idx];

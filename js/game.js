@@ -313,7 +313,7 @@ const Game = {
   // pessoas falecidas são guardadas de forma resumida (o arquivo não cresce sem parar)
   packPeople() {
     const ref = new Set();
-    for (const p of G.people) if (p.alive) { for (const id of p.parents) ref.add(id); for (const id of p.children) ref.add(id); if (typeof p.spouse === 'number') ref.add(p.spouse); }
+    for (const p of People.living()) if (p.alive) { for (const id of p.parents) ref.add(id); for (const id of p.children) ref.add(id); if (typeof p.spouse === 'number') ref.add(p.spouse); }
     return G.people.map(p => p.alive ? p : ref.has(p.id) || p.kin || p.becamePlayer ? this.slimDead(p)
       : { id: p.id, alive: false, sex: p.sex, name: p.name, surname: p.surname, age: p.age, rank: p.rank, civ: p.civ, home: { type: 'wild' }, parents: [], children: [], spouse: null, equip: {}, aff: 0, rom: 0, gone: true });
   },
@@ -406,7 +406,7 @@ const Game = {
     Towns.syncOwners(); // construções de cada vila com as cores do reino dela
     this.fixRealms(); // jogos salvos antigos: as regras do trono coerentes (títulos, vilas, moeda, decretos)
     this.migrateFusion(s); // jogos salvos antigos: os sistemas que existiam em dobro viram um só
-    for (const p of G.people) if (p.alive && p.capanga && !p.post) this.spawnCapanga(p);
+    for (const p of People.living()) if (p.alive && p.capanga && !p.post) this.spawnCapanga(p);
     G.state = 'play'; G.paused = false; UI.showGameUI(true);
     if (!data) UI.msg(`Bem-vindo de volta, ${G.name}! ${Calendar.full(G.day)} · ${Season.cur().icon} ${Season.cur().name}.`, 'gold');
     return true;
@@ -895,7 +895,7 @@ const Game = {
   // o soldado da guarda ganha (ou recupera) uma pessoa: os soldados de cada reino são sempre os mesmos
   soldierFor(e) {
     if (e.npc || e.kind !== 'guard' || e.civ === undefined || e.civ < 0 || !G.civs[e.civ]) return null;
-    let p = G.people.find(q => q.alive && q.rank === 'soldier' && q.soldierOf === e.civ && !q.capanga && !(G.spawned.get(q.id) && !G.spawned.get(q.id).dead));
+    let p = People.living().find(q => q.alive && q.rank === 'soldier' && q.soldierOf === e.civ && !q.capanga && !(G.spawned.get(q.id) && !G.spawned.get(q.id).dead));
     if (!p) { p = People.create({ rank: 'soldier', civ: e.civ, home: { type: 'castle', civ: e.civ }, age: U.rint(19, 42), sex: Math.random() < 0.82 ? 'm' : 'f' }); p.soldierOf = e.civ; p.met = false; }
     e.npc = p; G.spawned.set(p.id, e);
     return p;
@@ -1286,7 +1286,7 @@ const Game = {
     Progress.diary(`✝ ${G.name} morreu ${this.lastCause} aos ${P.age} anos.`);
     UI.showGameOver(cause || 'em combate');
   },
-  heirs() { return G.people.filter(p => p.alive && p.kin === 'child'); },
+  heirs() { return People.living().filter(p => p.alive && p.kin === 'child'); },
   continueAs(id) {
     if (G.place) Places.exit(true);
     if (G.dungeon) Dungeon.exit(true);
@@ -1314,7 +1314,7 @@ const Game = {
     }
     if (G.family.spouse !== null) { const sp = People.get(G.family.spouse); if (sp) { sp.spouse = null; sp.kin = 'parent'; } }
     G.family = { spouse: null, tryChild: false, dueDay: 0 };
-    c.alive = false; c.becamePlayer = true;
+    c.alive = false; c.becamePlayer = true; People.deadVer++;
     for (const e of G.ents) if (e.npc === c) e.dead = true;
     G.spawned.delete(c.id);
     Progress.endHero(this.lastCause || 'em combate'); // a geração que termina entra na história com o nome dela
@@ -1446,7 +1446,7 @@ const Game = {
     }
     // cavaleiros do reino: cada um guarda um lugar — o castelo ou uma das vilas do reino (Garrison.knightSlot), e aparece
     // quando você passa por lá (antes todos ficavam amontoados na frente do portão)
-    for (const p of G.people) if (p.alive && p.rank === 'knight' && p.home.type === 'castle' && p.home.civ >= 0 && !p.capanga && !G.spawned.has(p.id) && Garrison.walks(p)) {
+    for (const p of People.living()) if (p.alive && p.rank === 'knight' && p.home.type === 'castle' && p.home.civ >= 0 && !p.capanga && !G.spawned.has(p.id) && Garrison.walks(p)) {
       const s = Garrison.knightSlot(p); if (s && U.dist(ptx, pty, s.x, s.y) < 30) spawnNpc(p, s.x * TILE, s.y * TILE, 6, p.home.civ);
     }
     if (U.dist(A.x, A.y, G.spawn.x, G.spawn.y) < 26 * TILE) for (const p of G.people) {
@@ -1924,7 +1924,7 @@ const Game = {
     const farms = World.structs.filter(s => s.owner === 'player' && s.type === 'farm' && !s.removed).length, crop = Season.cur().farm;
     if (farms && crop) { for (const s of World.structs) if (s.owner === 'player' && s.type === 'farm' && !s.removed) { s.goods = s.goods || {}; s.goods.wheat = (s.goods.wheat || 0) + crop; } this.note(`🌾 Suas fazendas produziram ${farms * crop} de trigo (recolha nelas).`); }
     else if (farms) this.note('❄️ No inverno as fazendas não produzem.');
-    const allies = this.allies(), caps = G.people.filter(p => p.alive && p.capanga);
+    const allies = this.allies(), caps = People.living().filter(p => p.alive && p.capanga);
     const upkeep = caps.length * 4; // seguidores e guardas recebem soldo
     if (upkeep) {
       const k = G.civs.find(c => c.ruler === 'player' && c.treasury >= upkeep);

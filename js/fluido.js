@@ -143,7 +143,7 @@ const Fluido = { frame: 0, fresh: 0, MAX: 3 };
   Shops.keeper = function (s) {
     if (!s) return null;
     const now = performance.now();
-    if (!idx || pp !== G.people || now - at > 500) { idx = new Map(); for (const p of G.people) if (p.alive && p.shop && !p.capanga && !idx.has(p.shop)) idx.set(p.shop, p); at = now; pp = G.people; }
+    if (!idx || pp !== G.people || now - at > 500) { idx = new Map(); for (const p of People.living()) if (p.alive && p.shop && !p.capanga && !idx.has(p.shop)) idx.set(p.shop, p); at = now; pp = G.people; }
     const c = idx.get(s.okey);
     if (c && c.alive && c.shop === s.okey && !c.capanga) return c;
     const r = k0(s); if (r) idx.set(s.okey, r); else idx.delete(s.okey); return r;

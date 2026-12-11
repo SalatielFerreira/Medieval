@@ -33,8 +33,8 @@ const Pacts = {
   power(ci) { return Math.max(1, Diplo.strength(ci)); },
   others() { return G.civs.filter(c => !c.dead && c.ruler !== 'player'); },
   // ---------------------------------------------------------------- casamento entre dinastias
-  kids() { const held = new Set(this.S().host.map(h => h.pid)); return G.people.filter(p => p.alive && p.kin === 'child' && p.age >= 16 && p.spouse === null && !p.engaged && !held.has(p.id)); },
-  heirs(ci, sex) { return G.people.filter(p => p.alive && p.rank === 'heir' && p.civ === ci && p.age >= 16 && p.spouse === null && !p.kin && (!sex || p.sex !== sex)); },
+  kids() { const held = new Set(this.S().host.map(h => h.pid)); return People.living().filter(p => p.alive && p.kin === 'child' && p.age >= 16 && p.spouse === null && !p.engaged && !held.has(p.id)); },
+  heirs(ci, sex) { return People.living().filter(p => p.alive && p.rank === 'heir' && p.civ === ci && p.age >= 16 && p.spouse === null && !p.kin && (!sex || p.sex !== sex)); },
   wedChance(ci) { const m = this.main(); return U.clamp(0.3 + this.rel(ci) / 150 + (m >= 0 ? 0.25 : 0) + Math.max(0, Court.levelIn(ci)) * 0.05, 0.05, 0.95); },
   dowry(ci) { return Math.min(Math.max(0, Math.round(G.civs[ci].treasury * 0.1)), 400) + 100; },
   wed(kid, ci) {
@@ -112,7 +112,7 @@ const Pacts = {
   // quem um reino da IA entrega: o herdeiro, um cavaleiro ou alguém da corte
   hostageOf(ci) {
     const held = new Set(this.S().host.map(h => h.pid));
-    return G.people.find(p => p.alive && p.civ === ci && p.rank === 'heir' && !held.has(p.id) && !p.kin) || G.people.find(p => p.alive && p.civ === ci && p.rank === 'knight' && !held.has(p.id) && !p.kin && !p.capanga) || null;
+    return People.living().find(p => p.alive && p.civ === ci && p.rank === 'heir' && !held.has(p.id) && !p.kin) || People.living().find(p => p.alive && p.civ === ci && p.rank === 'knight' && !held.has(p.id) && !p.kin && !p.capanga) || null;
   },
   give(pid, from, to) {
     const p = G.people[pid]; if (!p) return;

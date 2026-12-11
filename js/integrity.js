@@ -12,7 +12,7 @@ const Integrity = {
   oneKing(ci) {
     const c = G.civs[ci]; if (!c) return;
     const keep = c.ruler === 'player' ? null : c.rulerId;
-    for (const p of G.people) if (p.alive && p.rank === 'ruler' && p.civ === ci && p.id !== keep) { p.rank = 'knight'; if (p.home && p.home.type === 'castle' && p.home.civ === ci && keep === null) p.home = { type: 'castle', civ: ci }; }
+    for (const p of People.living()) if (p.alive && p.rank === 'ruler' && p.civ === ci && p.id !== keep) { p.rank = 'knight'; if (p.home && p.home.type === 'castle' && p.home.civ === ci && keep === null) p.home = { type: 'castle', civ: ci }; }
     if (c.ruler === 'npc') { const k = keep !== null && keep !== undefined ? G.people[keep] : null; if (!k || !k.alive) this.crown(c); }
   },
   // reino sem rei vivo: o herdeiro, o cônjuge, um cavaleiro ou alguém novo assume
@@ -20,7 +20,7 @@ const Integrity = {
     const ci = c.id, old = c.rulerId !== null && c.rulerId !== undefined ? G.people[c.rulerId] : null;
     let next = old ? old.children.map(id => G.people[id]).find(q => q && q.alive && q.age >= 16) : null;
     if (!next && old && old.spouse !== null && old.spouse !== 'player') { const s = G.people[old.spouse]; if (s && s.alive) next = s; }
-    if (!next) next = G.people.find(q => q.alive && q.rank === 'knight' && q.civ === ci);
+    if (!next) next = People.living().find(q => q.alive && q.rank === 'knight' && q.civ === ci);
     if (!next) next = People.create({ rank: 'ruler', civ: ci, home: { type: 'castle', civ: ci }, age: U.rint(30, 50) });
     Succession.seat(c, next, 'ruler');
   },

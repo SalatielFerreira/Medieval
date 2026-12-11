@@ -19,7 +19,7 @@ ACHIEVEMENTS.push(
   { id: 'treasure3',  icon: '🗺️', name: 'Caçador de Tesouros',         desc: 'Desenterre 3 tesouros de mapas.',      t: s => (s.treasures || 0) >= 3 },
   { id: 'explorer',   icon: '🧭', name: 'Cartógrafo',                  desc: 'Conheça metade do mapa.',              t: () => !!G.fogOn && typeof Fog !== 'undefined' && Fog.pct() >= 50 },
   { id: 'charges',    icon: '🐎', name: 'Cavaleiro de Carga',          desc: 'Dê 10 cargas a cavalo.',               t: s => (s.charges || 0) >= 10 },
-  { id: 'loyalband',  icon: '🤝', name: 'Bando Fiel',                  desc: 'Tenha 3 capangas com lealdade 80+.',   t: () => G.people.filter(p => p.alive && p.capanga && (p.loyal || 0) >= 80).length >= 3 },
+  { id: 'loyalband',  icon: '🤝', name: 'Bando Fiel',                  desc: 'Tenha 3 capangas com lealdade 80+.',   t: () => People.living().filter(p => p.alive && p.capanga && (p.loyal || 0) >= 80).length >= 3 },
   { id: 'cupid',      icon: '💕', name: 'Cupido do Bando',             desc: 'Dois capangas seus se casam.',         t: s => (s.compWed || 0) >= 1 },
   { id: 'royalwed',   icon: '💍', name: 'Aliança de Sangue',           desc: 'Case um filho com o herdeiro de um reino.', t: () => typeof Pacts !== 'undefined' && Pacts.S().wed.some(w => w.mine) },
   { id: 'traders',    icon: '📦', name: 'Rota das Especiarias',        desc: 'Tenha 3 tratados de comércio ao mesmo tempo.', t: () => typeof Pacts !== 'undefined' && Pacts.main() >= 0 && Pacts.S().trade.filter(t => t.a === Pacts.main() || t.b === Pacts.main()).length >= 3 },

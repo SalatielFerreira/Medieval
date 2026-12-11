@@ -1043,7 +1043,7 @@ const UI = {
     }
     if (nav === 'atlas') return this.atlasHtml();
     if (nav === 'families') {
-      const all = Families.ranking(), total = G.people.filter(p => p.alive).length;
+      const all = Families.ranking(), total = People.living().filter(p => p.alive).length;
       // telas pequenas: 1) pódio e a sua posição · 2) ranking do 4º ao 11º · 3) casas inquietas (pouca lealdade ou em revolta)
       const civOf = fm => fm.civ >= 0 ? CIV_DEFS[fm.civ].short : 'sem reino';
       const crest = (fm, size) => `<span class="gc-crest" style="--c:${fm.color};--s:${size}px">${this.esc((fm.surname || '?')[0])}</span>`;
@@ -1171,7 +1171,7 @@ const UI = {
     const c = G.civs[ci], d = CIV_DEFS[ci];
     const tabs = G.civs.map(o => `<button class="tab ${o.id === ci ? 'on' : ''}" data-act="atlasciv" data-c="${o.id}"><span class="cdot" style="background:${Game.civColor(o.id)}"></span>${CIV_DEFS[o.id].short}</button>`).join('');
     const ppl = Families.civPeople(ci), fams = Families.ranking(ci).filter(x => !x.f.player);
-    const court = G.people.filter(p => p.alive && p.home.type === 'castle' && p.home.civ === ci && NOBLE_RANKS.includes(p.rank)).sort((a, b) => RANKS[a.rank].order - RANKS[b.rank].order || b.age - a.age);
+    const court = People.living().filter(p => p.alive && p.home.type === 'castle' && p.home.civ === ci && NOBLE_RANKS.includes(p.rank)).sort((a, b) => RANKS[a.rank].order - RANKS[b.rank].order || b.age - a.age);
     const vills = World.villages.map((v, i) => ({ v, i })).filter(x => x.v.civ === ci && !x.v.free);
     const rv = (G.revolts || []).filter(r => !r.done && r.civ === ci);
     // telas pequenas: 1) escudos dos reinos, estandarte e números · 2) corte e famílias · 3) vilas e seus governadores
@@ -1938,7 +1938,7 @@ const UI = {
         <small class="muted">Derrube o portão (${Math.ceil(G.siege.gate || 0)} de resistência) com aríetes, catapultas ou golpes. Enquanto ele estiver de pé, arqueiros atiram das muralhas e o soberano não sai.</small>`;
     }
     h += '</div>' + this.courtCard(ci) + this.titleCard(ci) + this.chiefCard(ci);
-    const court = G.people.filter(q => q.alive && q.home.type === 'castle' && q.home.civ === ci).sort((a, b) => RANKS[a.rank].order - RANKS[b.rank].order);
+    const court = People.living().filter(q => q.alive && q.home.type === 'castle' && q.home.civ === ci).sort((a, b) => RANKS[a.rank].order - RANKS[b.rank].order);
     h += '<h3>Corte real</h3><div class="list">' + (RoyalCourt.isMember(ci) ? `<div class="item"><span class="ic">${COURT_OFFICES[RoyalCourt.C().office].icon}</span><div class="info"><b>${UI.esc(G.name + ' ' + G.surname)}</b><small>${RoyalCourt.officeName(RoyalCourt.C().office)} · você</small></div></div>` : '') + court.map(q => { const rl = People.relation(q); return `<div class="item"><canvas class="mini-portrait" data-pid="${q.id}" width="44" height="44"></canvas>
       <div class="info"><b>${UI.esc(People.full(q))}</b><small>${People.title(q)} · ${q.age} anos · <span style="color:${rl.col}">${rl.text}</span></small></div>
       <div class="acts"><button data-act="tk" data-op="open" data-id="${q.id}">💬 Falar</button></div></div>`; }).join('') + '</div>';
@@ -2200,8 +2200,8 @@ const UI = {
     const S = this.sel, s = World.structs[sid], vi = s.village, v = World.villages[vi], ci = s.type === 'cathedral' ? s.owner : v ? v.civ : -1;
     const tab = ['oracao', 'sacr', 'carid', 'pereg'].includes(S.chtab) ? S.chtab : 'oracao';
     const priest = vi !== undefined ? Faith.priestOf(vi) : null, C = Faith.C(), sins = Faith.sins();
-    const dating = G.people.find(p => p.alive && p.dating);
-    const babies = G.people.filter(p => p.alive && p.kin === 'child' && !p.baptized);
+    const dating = People.living().find(p => p.alive && p.dating);
+    const babies = People.living().filter(p => p.alive && p.kin === 'child' && !p.baptized);
     const shr = World.shrines || [], beggars = vi !== undefined ? People.residents(vi).filter(q => q.rank === 'beggar').length : 0;
     const name = s.type === 'cathedral' ? 'Catedral de ' + CIV_DEFS[ci].short : 'Capela de ' + this.esc(v.name);
     const card = (cls, ic, title, desc, btns, extra) => `<div class="card ch-card ${cls || ''}"><div class="ch-h"><span class="ch-ic">${ic}</span><div class="ch-t"><b>${title}</b><small>${desc}</small></div></div>${extra || ''}<div class="act-row ch-btns">${btns}</div></div>`;

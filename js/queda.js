@@ -17,7 +17,7 @@ const Fall = {
     const c = G.civs[ci]; if (!c) return null;
     const old = c.rulerId !== null && c.rulerId !== undefined ? G.people[c.rulerId] : null;
     // (o rei que morreu no golpe já pode ter passado a coroa ao cônjuge ou ao herdeiro: quem estava no trono também sai)
-    const fam = G.people.filter(p => p.alive && p.home && p.home.type === 'castle' && p.home.civ === ci && (p.rank === 'consort' || p.rank === 'heir' || p === old || (old && this.kin(p, old))));
+    const fam = People.living().filter(p => p.alive && p.home && p.home.type === 'castle' && p.home.civ === ci && (p.rank === 'consort' || p.rank === 'heir' || p === old || (old && this.kin(p, old))));
     const cc = typeof Politics !== 'undefined' ? Politics.S().circle[ci] : null;
     const court = cc ? Object.values(cc).map(id => G.people[id]).filter(p => p && p.alive) : [];
     return { ci, old, oldName: c.rulerName, fam, court };

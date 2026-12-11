@@ -117,7 +117,7 @@ const Grown = {
     const ch = this.chance(p), king = People.get(c.rulerId), old = c.rulerName;
     if (Math.random() < ch && king && king.alive) {
       People.die(king, `derrubado pelo golpe de ${p.name}`);
-      for (const q of G.people) if (q.alive && q.rank === 'ruler' && q.civ === ci && q !== p) q.rank = 'knight';
+      for (const q of People.living()) if (q.alive && q.rank === 'ruler' && q.civ === ci && q !== p) q.rank = 'knight';
       const cc = Politics.S().circle[ci]; if (cc) for (const s in cc) if (cc[s] === p.id) delete cc[s];
       if (Chiefdom.vilOf(p) >= 0) { const v = World.villages[Chiefdom.vilOf(p)]; delete v.elected; v.chief = undefined; }
       Succession.seat(c, p, 'ruler');
@@ -149,7 +149,7 @@ const Grown = {
     UI.msg(`🗡️ ${p.name}, ${p.sex === 'f' ? 'sua filha' : 'seu filho'}, está tramando tomar o trono de ${CIV_DEFS[p.coup.ci].short} (em ${p.coup.ripe - G.day} meses, chance hoje ${Math.round(this.chance(p) * 100)}%). Converse com ${p.sex === 'f' ? 'ela' : 'ele'} para financiar o golpe ou pedir que desista.`, 'gold', true);
   },
   monthTick() {
-    for (const p of G.people) if (p.alive && p.kin === 'child' && !p.grown && p.age >= this.AGE && !p.capanga) this.emancipate(p);
+    for (const p of People.living()) if (p.alive && p.kin === 'child' && !p.grown && p.age >= this.AGE && !p.capanga) this.emancipate(p);
     for (const p of this.list()) { try { this.courtTick(p); this.ambitionTick(p); } catch (e) { console.error(e); } }
   },
 };

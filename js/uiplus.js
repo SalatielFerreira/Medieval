@@ -34,7 +34,7 @@ const UIP = {
       const S = Society.S();
       for (const i of S.invites) { const p = G.people[i.pid]; add('💌', `${p ? p.name : '?'} convida você para ${i.name} em ${World.villages[i.vi].name}.`, () => UIP.goPage('x:society', 'events'), 1, `até ${Calendar.short(i.until)}`); }
       const sp = Society.spouse(); if (sp && sp.rom < 45) add('💔', `${sp.name} sente a sua falta (romance ${Math.round(sp.rom)}).`, () => UI.showTalk(sp.id), 2);
-      for (const p of G.people.filter(q => q.alive && q.lent)) add('💸', `Você deve ${p.lent} 🪙 a ${p.name} (amizade em risco).`, () => UI.showTalk(p.id), G.day - (p.lentDay || 0) >= 5 ? 2 : 1);
+      for (const p of People.living().filter(q => q.alive && q.lent)) add('💸', `Você deve ${p.lent} 🪙 a ${p.name} (amizade em risco).`, () => UI.showTalk(p.id), G.day - (p.lentDay || 0) >= 5 ? 2 : 1);
       for (const [vi, E] of Object.entries(S.elect)) if (E.tie) add('⚖️', `Empate na eleição de ${World.villages[vi].name}: você decide quem governa.`, () => World.villages[vi].lord === 'player' ? Reinado.go('v:' + vi) : UIP.goPage('x:society', 'politics'), 3, `até ${Calendar.short(E.tie.day + 1)}`);
       for (const [vi, E] of Object.entries(S.elect)) if (E.me && !E.tie) add('🗳️', `Você é candidato em ${World.villages[vi].name}: eleição em ${Calendar.short(E.next)}.`, () => World.villages[vi].lord === 'player' ? Reinado.go('v:' + vi) : UIP.goPage('x:society', 'politics'), 1);
       const rv = Society.rivals(); if (rv.length) add('⚔️', `${rv.length} rival(is) podem desafiar você para um duelo.`, () => UIP.goPage('x:society', 'friends'), 1);
@@ -111,7 +111,7 @@ const UIP = {
     const it = ITEMS[k]; if (!it) return '';
     const prices = G.civs.map((c, ci) => ({ ci, v: Game.price(ci, k).sell })).sort((a, b) => b.v - a.v);
     const likes = typeof CULTURES !== 'undefined' ? CULTURES.map((c, ci) => c.likes.includes(k) && CIV_DEFS[ci] ? `${c.icon} ${c.people}` : null).filter(Boolean) : [];
-    const lovers = G.people.filter(p => p.alive && p.fav === k && p.known && p.known.fav).slice(0, 4).map(p => p.name);
+    const lovers = People.living().filter(p => p.alive && p.fav === k && p.known && p.known.fav).slice(0, 4).map(p => p.name);
     const sec = (t, rows) => rows.length ? `<div class="card ii-sec"><div class="sec">${t}</div>${rows.map(([ic, l, v]) => `<div class="ii-row"><span>${ic}</span><span><b>${l}:</b> ${UI.esc(v)}</span></div>`).join('')}</div>` : '';
     const eff = this.effect(it);
     return `<div class="ii-head"><div class="ii-big">${UI.ii(it)}</div><div><b>${UI.esc(it.name)}</b><small>${it.cat} · ${it.price} 🪙 de base · peso ${itemWeight(k)} · você tem ${Inv.count(k)}</small>${eff.length ? `<div class="ii-eff">${eff.map(x => `<span>${UI.esc(x)}</span>`).join('')}</div>` : ''}</div></div>

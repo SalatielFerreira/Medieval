@@ -19,7 +19,7 @@ const COMP = {
   goldOf(p) { return 20 + (p.clvl || 1) * 10 + (p.trait === 'ganancioso' ? 20 : 0); },
   loyal(p) { if (p.loyal === undefined) p.loyal = { leal: 78, corajoso: 66, ganancioso: 45, desconfiado: 50, orgulhoso: 52 }[p.trait] || 60; return p.loyal; },
   addLoyal(p, n) { p.loyal = U.clamp(this.loyal(p) + n, 0, 100); },
-  list() { return G.people.filter(p => p.alive && p.capanga); },
+  list() { return People.living().filter(p => p.alive && p.capanga); },
   mood(p) { const l = this.loyal(p); return l >= 80 ? ['💛', 'devoto'] : l >= 55 ? ['🙂', 'leal'] : l >= 30 ? ['😐', 'inquieto'] : l >= 15 ? ['😠', 'insatisfeito'] : ['💢', 'a ponto de partir']; },
   // pedido do mês
   ask(p) {
@@ -51,7 +51,7 @@ const COMP = {
   // o mês dos companheiros
   monthTick() {
     const L = this.list();
-    for (const p of G.people) if (p.alive && p.away && G.day >= p.away) { p.away = null; if (p.capanga) UI.msg(`🏠 ${p.name} voltou da visita à família, com saudades da estrada.`, 'gold'); }
+    for (const p of People.living()) if (p.alive && p.away && G.day >= p.away) { p.away = null; if (p.capanga) UI.msg(`🏠 ${p.name} voltou da visita à família, com saudades da estrada.`, 'gold'); }
     for (const p of L) {
       const f = p.favor;
       if (f && f.k === 'gear' && (p.equip.weapon !== f.w0 || p.equip.torso !== f.t0) && f.w0 !== undefined) { p.favor = null; this.addLoyal(p, 15); UI.msg(`🛡️ ${p.name} agradece o equipamento novo.`, 'gold'); }
@@ -74,7 +74,7 @@ const COMP = {
       UI.msg(`💕 De tanto lutar lado a lado, ${a.name} e ${b.name} se apaixonaram e se casaram. Os dois estão mais leais do que nunca.`, 'gold', true);
       Progress.diary(`💕 Os capangas ${a.name} e ${b.name} se casaram.`); return;
     }
-    const fan = free.find(p => (p.aff || 0) >= 60 && this.loyal(p) >= 60 && p.sex !== P.sex && G.family.spouse === null && !G.people.some(q => q.alive && q.dating) && Math.random() < 0.08);
+    const fan = free.find(p => (p.aff || 0) >= 60 && this.loyal(p) >= 60 && p.sex !== P.sex && G.family.spouse === null && !People.living().some(q => q.alive && q.dating) && Math.random() < 0.08);
     if (fan) { fan.crush = G.day; UI.msg(`💘 ${fan.name} anda diferente com você... fale com ${fan.sex === 'f' ? 'ela' : 'ele'}.`, 'gold'); }
   },
   leave(p) {

@@ -2,7 +2,8 @@
 // Amantes: casado (ou namorando), o herói pode ter casos às escondidas com outras pessoas solteiras.
 //  · na conversa com alguém de amizade e romance 50+: "💋 Propor um caso" (no lugar de "Pedir em namoro");
 //  · com quem já é amante: "🌙 Encontro às escondidas" (um por dia: romance e amizade sobem) e "💔 Terminar o caso";
-//  · cada encontro tem chance de ser descoberto (maior com mais amantes), e todo mês um boato pode chegar ao cônjuge;
+//  · cada encontro tem chance de ser visto (maior com mais amantes), e todo mês pode correr um boato: aí surge uma
+//    testemunha e você tem até o mês que vem para subornar (na conversa com ela) ou combinar um álibi com o amante;
 //    descoberto, o cônjuge perde romance e amizade; se o casamento esfriar demais, ele pede o divórcio sozinho;
 //  · com o cônjuge que sabe: "🙏 Prometer largar os casos" (termina todos e recupera um pouco do romance);
 //  · amante esquecido (sem encontro há um mês) esfria e pode terminar; sem cônjuge nem namoro, o amante pode virar
@@ -20,7 +21,7 @@ const Lovers = {
   RISK_MONTH: 0.08,   // chance por amante de o boato chegar ao cônjuge no mês
   WED_MEET: 0.02, WED_MONTH: 0.01, WED_BABY: 0.15, // o cônjuge do amante casado descobrir (raro)
   WED_ROM: 70,        // encanto para propor um caso a quem é casado
-  list() { return G.people.filter(p => p.alive && p.lover); },
+  list() { return People.living().filter(p => p.alive && p.lover); },
   partner() { return Society.partner(); },
   isLover(p) { return !!(p && p.alive && p.lover); },
   // casado(a) com outra pessoa (viva)?
@@ -54,9 +55,10 @@ const Lovers = {
     const r = U.rint(6, 10); p.rom = Math.min(100, p.rom + r); People.addAff(p, 4);
     if (typeof Mind !== 'undefined' && Mind.feel) Mind.feel(p, 'joy', 40);
     const risk = this.RISK_MEET + Math.max(0, this.list().length - 1) * 0.05;
-    const caught = Math.random() < risk && this.caught(p, 'encontro');
-    const cuck = this.wed(p) && Math.random() < this.WED_MEET && this.cuckold(p, 'encontro');
-    return { text: U.pick(['Achei que você não vinha...', 'Aqui ninguém nos vê.', 'Fica mais um pouco.']), note: `🌙 Encontro às escondidas: ${this.wed(p) ? 'encanto' : 'romance'} +${r}, amizade +4.${caught ? ' 👀 Mas alguém viu vocês dois juntos!' : ''}${cuck ? ` ⚔️ E ${cuck.name} pegou vocês dois!` : ''}` };
+    const w1 = Math.random() < risk ? this.seen(p, 'caught') : null;
+    const w2 = this.wed(p) && Math.random() < this.WED_MEET ? this.seen(p, 'cuck') : null;
+    const w = w1 || w2;
+    return { text: U.pick(['Achei que você não vinha...', 'Aqui ninguém nos vê.', 'Fica mais um pouco.']), note: `🌙 Encontro às escondidas: ${this.wed(p) ? 'encanto' : 'romance'} +${r}, amizade +4.${w && w !== true ? ` 👀 Mas ${w.name} viu vocês dois juntos! Até o mês que vem: suborne ${w.sex === 'f' ? 'ela' : 'ele'} ou combine um álibi.` : w ? ' 👀 Alguém viu vocês dois juntos!' : ''}` };
   },
   end(p, quiet) {
     if (!p || !p.lover) return null;
@@ -124,7 +126,61 @@ const Lovers = {
     sp.knowsLover = undefined; sp.rom = Math.min(100, sp.rom + 15); People.addAff(sp, 10); Society.attention(sp);
     return { text: 'Vou acreditar em você... mais uma vez.', note: `🙏 Você terminou ${ls.length === 1 ? 'o caso' : `os ${ls.length} casos`}: ${sp.name} recupera romance +15 e amizade +10.` };
   },
+  // ---------------------------------------------------------------- a testemunha
+  // Flagrados (num encontro ou por um boato), vocês não são descobertos na hora: alguém da vila viu, e você tem até o mês
+  // que vem para agir — subornar a testemunha (na conversa com ela) ou combinar um álibi com o amante (pode dar errado).
+  // Sem nada disso, o cônjuge (o seu, ou o do amante casado) fica sabendo na virada do mês.
+  S() { const u = G.urban || (G.urban = {}); return u.lov || (u.lov = { th: [] }); },
+  threats(p) { return this.S().th.filter(t => !p || t.lv === p.id); },
+  witnessOf(w) { return this.S().th.filter(t => t.w === w.id); },
+  // quem pode ter visto: um adulto da vila do amante (nem o amante, nem os cônjuges, nem a sua família)
+  pickWitness(p) {
+    const vi = p.home && p.home.type === 'village' ? p.home.idx : -1; if (vi < 0) return null;
+    const pt = this.partner(), sp = this.wed(p);
+    const L = People.residents(vi).filter(q => q !== p && q !== pt && q !== sp && q.age >= 16 && !q.kin && !q.capanga && q.spouse !== 'player');
+    return L.length ? L[Math.floor(Math.random() * L.length)] : null;
+  },
+  // kind: 'caught' (o seu cônjuge saberia) ou 'cuck' (o cônjuge do amante saberia). Devolve a testemunha (ou true, se foi na hora)
+  seen(p, kind) {
+    if (kind === 'caught') { const pt = this.partner(); if (!pt || !pt.alive || pt === p) return null; }
+    else if (!this.wed(p) || this.wed(p).cuckold) return null;
+    if (this.threats(p).some(t => t.kind === kind)) return null;
+    const w = this.pickWitness(p);
+    if (!w) { const r = kind === 'caught' ? this.caught(p, 'boato') : this.cuckold(p, 'boato'); return r ? true : null; }
+    this.S().th.push({ lv: p.id, kind, w: w.id, until: G.day + 1 });
+    const who = kind === 'caught' ? `${this.partner().name} (${this.partner().spouse === 'player' ? 'seu cônjuge' : 'quem namora você'})` : `${this.wed(p).name}, ${p.sex === 'f' ? 'o marido' : 'a esposa'} de ${p.name}`;
+    UI.msg(`👀 ${People.full(w)} viu você com ${p.name}. Até o mês que vem, suborne a testemunha (converse com ${w.sex === 'f' ? 'ela' : 'ele'}) ou combine um álibi com ${p.name} — senão ${who} vai saber.`, 'bad', true);
+    return w;
+  },
+  // estoura a ameaça: o cônjuge fica sabendo
+  reveal(t) {
+    this.S().th = this.S().th.filter(x => x !== t);
+    const p = G.people[t.lv]; if (!p || !p.alive) return false;
+    return t.kind === 'caught' ? this.caught(p, 'boato') : !!this.cuckold(p, 'boato');
+  },
+  // na virada: as ameaças do mês passado estouram (force: todas, para os testes)
+  settle(force) { for (const t of this.S().th.slice()) if (force || G.day >= t.until) this.reveal(t); },
+  bribeCost(w) { return Math.min(600, 120 + Math.round(People.purse(w) / 4)); },
+  bribe(w) {
+    const ts = this.witnessOf(w); if (!ts.length) return null;
+    const g = this.bribeCost(w);
+    if (P.gold < g) return { text: 'Isso é tudo o que você tem? Então todo mundo vai saber.', note: `Precisa de ${g} 🪙.` };
+    P.gold -= g; w.purse = People.purse(w) + g; People.addAff(w, 5);
+    this.S().th = this.S().th.filter(t => t.w !== w.id);
+    return { text: U.pick(['Eu não vi nada. Nunca.', 'Minha boca é um túmulo.', 'Que encontro? Não sei do que você fala.']), note: `🤫 ${w.name} recebeu ${g} 🪙 e vai ficar calad${w.sex === 'f' ? 'a' : 'o'}.` };
+  },
+  alibi(p) {
+    const ts = this.threats(p).filter(t => !t.alibi); if (!ts.length) return null;
+    const ch = U.clamp(0.35 + p.rom / 250 + (p.trait === 'romantico' ? 0.1 : 0) - (p.trait === 'desconfiado' ? 0.1 : 0), 0.2, 0.85);
+    if (Math.random() < ch) {
+      this.S().th = this.S().th.filter(t => t.lv !== p.id); p.rom = Math.min(100, p.rom + 3);
+      return { text: U.pick(['Combinado: naquela noite eu estava com a minha irmã.', 'Ninguém vai duvidar. Fiquei no moinho a noite toda.']), note: `🕯️ Álibi combinado: a história de ${ts.length === 1 ? 'quem viu' : 'quem viu vocês'} não vai colar (chance era ${Math.round(ch * 100)}%).` };
+    }
+    for (const t of ts) this.reveal(t);
+    return { text: 'Ninguém acreditou... e agora sabem de tudo.', note: `💥 O álibi não colou (chance era ${Math.round(ch * 100)}%): o segredo veio à tona.` };
+  },
   monthTick() {
+    this.settle();
     for (const p of this.list()) {
       // casou com você: o caso acaba (casado com outra pessoa, continua às escondidas)
       if (p.spouse === 'player' || p.dating || p.engaged) { p.lover = false; continue; }
@@ -132,8 +188,8 @@ const Lovers = {
         p.rom = Math.max(0, p.rom - 8);
         if (p.rom < 30) { this.end(p, true); UI.msg(`💔 ${p.name} cansou de esperar e terminou o caso.`, 'bad', true); continue; }
       }
-      if (Math.random() < this.RISK_MONTH) this.caught(p, 'boato');
-      if (this.wed(p) && Math.random() < this.WED_MONTH) this.cuckold(p, 'boato');
+      if (Math.random() < this.RISK_MONTH) this.seen(p, 'caught');
+      if (this.wed(p) && Math.random() < this.WED_MONTH) this.seen(p, 'cuck');
     }
     // sem ninguém: o cônjuge que sabia esquece
     const pt = this.partner(); if (pt && pt.knowsLover !== undefined && !this.list().length && Math.random() < 0.3) pt.knowsLover = undefined;
@@ -159,12 +215,15 @@ const Lovers = {
       acts.push(['aEnd', '💔 Terminar o caso']);
     }
     if (p === Lovers.partner() && p.knowsLover !== undefined && Lovers.list().length) acts.push(['aSorry', '🙏 Prometer largar os casos']);
+    if (Lovers.witnessOf(p).length) acts.push(['aBribeW', `🤫 Subornar para ficar calad${p.sex === 'f' ? 'a' : 'o'} — ${Lovers.bribeCost(p)} 🪙`]);
+    if (Lovers.isLover(p) && Lovers.threats(p).some(t => !t.alibi)) acts.push(['aAlibi', '🕯️ Combinar um álibi']);
   };
   const tka0 = UI.talkAct.bind(UI);
   UI.talkAct = function (d) {
-    if (!d || !['aCase', 'aMeet', 'aEnd', 'aSorry', 'aLeave'].includes(d.op)) return tka0(d);
+    if (!d || !['aCase', 'aMeet', 'aEnd', 'aSorry', 'aLeave', 'aBribeW', 'aAlibi'].includes(d.op)) return tka0(d);
     const p = People.get(+d.id); if (!p) return;
-    const r = d.op === 'aCase' ? Lovers.ask(p) : d.op === 'aMeet' ? Lovers.meet(p) : d.op === 'aEnd' ? Lovers.end(p) : d.op === 'aLeave' ? Lovers.leave(p) : Lovers.forgive(p);
+    const r = d.op === 'aCase' ? Lovers.ask(p) : d.op === 'aMeet' ? Lovers.meet(p) : d.op === 'aEnd' ? Lovers.end(p) : d.op === 'aLeave' ? Lovers.leave(p)
+      : d.op === 'aBribeW' ? Lovers.bribe(p) : d.op === 'aAlibi' ? Lovers.alibi(p) : Lovers.forgive(p);
     this.showTalk(p.id, r);
   };
   // o rótulo e a ficha
@@ -174,6 +233,8 @@ const Lovers = {
   Lifesim.chips = function (p) {
     const out = lc0(p);
     if (p.knowsLover !== undefined && p === Lovers.partner()) { const q = G.people[p.knowsLover]; if (q) out.unshift(`<span class="tag" style="background:#5a1010">💔 Sabe do caso com ${UI.esc(q.name)}</span>`); }
+    for (const t of Lovers.witnessOf(p)) { const q = G.people[t.lv]; if (q) out.unshift(`<span class="tag" style="background:#5a3a10">👀 Viu você com ${UI.esc(q.name)}</span>`); }
+    for (const t of Lovers.threats(p)) { const w = G.people[t.w]; if (w) out.unshift(`<span class="tag" style="background:#5a3a10">👀 ${UI.esc(w.name)} viu vocês</span>`); }
     return out;
   };
   if (typeof Social !== 'undefined' && Social.marital) {
@@ -216,7 +277,7 @@ const Lovers = {
 const Bastards = {
   CHANCE: 0.12,
   mine(p) { return !!p && p.bastard === true && (p.parents || []).includes('player'); },
-  list() { return G.people.filter(p => p.alive && this.mine(p)); },
+  list() { return People.living().filter(p => p.alive && this.mine(p)); },
   // a mãe do bebê: a amante, ou a heroína
   fertile(m) { return m === 'player' ? P.sex === 'f' && P.age >= 16 && P.age <= 45 && !G.family.dueDay : m.sex === 'f' && m.age >= 16 && m.age <= 45 && !m.preg && m.alive; },
   tryConceive(lover) {
@@ -274,7 +335,7 @@ const Bastards = {
   const bm0 = Birth.monthTick.bind(Birth);
   Birth.monthTick = function () {
     bm0();
-    for (const m of G.people) if (m.alive && m.preg && m.preg.bastard && G.day >= m.preg.due) { try { Bastards.deliver(m); } catch (e) { console.error(e); } }
+    for (const m of People.living()) if (m.alive && m.preg && m.preg.bastard && G.day >= m.preg.due) { try { Bastards.deliver(m); } catch (e) { console.error(e); } }
   };
   // uma gravidez do casal (ou o bebê do amante que não vingou e uma gravidez nova) não leva a marca do amante
   const sp0 = Birth.startPlayer.bind(Birth);

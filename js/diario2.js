@@ -38,7 +38,7 @@ const DZ = {
     const counts = NEWS_CATS.filter(c => c[0] !== 'all').map(([k, ic, lab]) => `<button class="dz-cnt" style="--c:${DZ_CAT[k] || '214,174,96'}" data-act="ncat" data-k="${k}"><span>${ic}</span><b>${all.filter(x => x.cat === k).length}</b><small>${lab}</small></button>`).join('');
     let fam = News.famous().slice(0, 8);
     // ninguém com fama nas notícias ainda: os mais populares do mundo
-    if (fam.length < 3) { const seen = new Set(fam.map(p => p.id)); fam = fam.concat(G.people.filter(p => p.alive && !p.kin && !seen.has(p.id) && (p.popularity || 0) > 0).sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 8 - fam.length)); }
+    if (fam.length < 3) { const seen = new Set(fam.map(p => p.id)); fam = fam.concat(People.living().filter(p => p.alive && !p.kin && !seen.has(p.id) && (p.popularity || 0) > 0).sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 8 - fam.length)); }
     const manchetes = this.wrap(`${top ? `<div class="nw-top dz-head"${this.talk(top.pid)}><span class="dz-hk">📯 ${top.day === G.day ? 'Manchete do mês' : 'Última manchete'} · ${Calendar.short(top.day)}</span><b>${esc(top.text)}</b></div>` : ''}
       <div class="dz-cnts">${counts}</div>
       <div class="ax-cols" style="grid-template-columns:1fr 1.3fr">

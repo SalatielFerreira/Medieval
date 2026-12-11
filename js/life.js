@@ -633,7 +633,7 @@ const Ports = {
   // ------------------------------------------------------------ marinheiro que toma conta do porto
   // cada porto tem um marinheiro (p.port = código do porto). Ele mora na vila mais próxima e fica no cais;
   // se morrer, outro marinheiro chega no mês seguinte.
-  keeper(s) { return G.people.find(p => p.alive && p.port === s.okey) || null; },
+  keeper(s) { return People.living().find(p => p.alive && p.port === s.okey) || null; },
   portOf(p) { return p && p.port ? this.list().find(s => s.okey === p.port) || null : null; },
   homeFor(s) {
     if (s.village !== undefined && World.villages[s.village]) return s.village;

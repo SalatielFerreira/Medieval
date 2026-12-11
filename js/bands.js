@@ -75,7 +75,7 @@ const Bands = {
     let pool = near.filter(p => this.free(p));
     if (!pool.length || Math.random() < 0.5) {
       const vi = typeof Work !== 'undefined' ? Work.vi(s) : -1;
-      const poor = vi >= 0 ? G.people.filter(p => p.alive && p.home.type === 'village' && p.home.idx === vi && ['beggar', 'wanderer', 'peasant'].includes(p.rank) && p.age >= 16 && !p.kin && !p.capanga && p.spouse !== 'player' && p.aff < 30) : [];
+      const poor = vi >= 0 ? People.living().filter(p => p.alive && p.home.type === 'village' && p.home.idx === vi && ['beggar', 'wanderer', 'peasant'].includes(p.rank) && p.age >= 16 && !p.kin && !p.capanga && p.spouse !== 'player' && p.aff < 30) : [];
       if (poor.length) pool = poor;
     }
     return pool.length ? U.pick(pool) : this.stranger('wild');

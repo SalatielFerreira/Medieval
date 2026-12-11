@@ -8,7 +8,7 @@ const Favorites = {
   list() {
     if (this._L && this._t === G.realTime && this._pp === G.people) return this._L;
     this._t = G.realTime; this._pp = G.people;
-    return (this._L = G.people.filter(p => p.alive && p.starred));
+    return (this._L = People.living().filter(p => p.alive && p.starred));
   },
   // onde a pessoa está (em blocos do mapa): perto de você, onde anda; longe, a casa dela
   where(p) {

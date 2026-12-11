@@ -228,6 +228,14 @@ const People = {
     if (a > -60) return { text: 'Desafeto', col: '#ff9a6b' };
     return { text: f ? 'Inimiga' : 'Inimigo', col: '#ff5d5d' };
   },
+  // os vivos: a lista é guardada e só se refaz quando alguém nasce ou morre (num jogo longo, metade de G.people são
+  // mortos que ficam lá pela árvore da família; as buscas pelos vivos não precisam passar por eles)
+  deadVer: 0, _lv: null, _lvA: null, _lvN: -1, _lvD: -1,
+  living() {
+    const a = G.people;
+    if (this._lv && this._lvA === a && this._lvN === a.length && this._lvD === this.deadVer) return this._lv;
+    this._lvA = a; this._lvN = a.length; this._lvD = this.deadVer; return (this._lv = a.filter(p => p && p.alive));
+  },
   canRomance(p) { return this.isAdult(p) && P.age >= 16 && !p.kin && (p.spouse === null || p.spouse === 'player') && p.rank !== 'child'; },
   residents(vi) { return G.people.filter(p => p.alive && p.home.type === 'village' && p.home.idx === vi && !p.capanga && (p.job === undefined || p.job === null)); },
   shopkeeper(vi, rank, s) {
@@ -422,7 +430,7 @@ const People = {
   die(p, cause) {
     if (!p.alive) return;
     if (Graves.isFamily(p)) Graves.add(p, cause); // a família ganha uma lápide no cemitério do reino
-    p.alive = false; p.capanga = false; p.dating = false; p.engaged = false;
+    p.alive = false; p.capanga = false; p.dating = false; p.engaged = false; this.deadVer++;
     if (p.job !== undefined && p.job !== null) { const s = World.structs[p.job]; if (s && s.workers) s.workers = s.workers.filter(id => id !== p.id); p.job = null; }
     G.spawned.delete(p.id);
     if (p.spouse !== null && p.spouse !== 'player' && G.people[p.spouse]) G.people[p.spouse].spouse = null;

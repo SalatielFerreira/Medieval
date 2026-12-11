@@ -53,7 +53,7 @@ const KOrders = {
   leave(why) {
     const S = this.S(), d = this.def(); if (!S.key) return;
     if (S.key !== 'own') S.left[S.key] = G.day;
-    for (const p of G.people) if (p.alive && p.korder) { p.korder = null; if (p.capanga) { p.capanga = false; for (const e of G.ents) if (e.npc === p) e.dead = true; G.spawned.delete(p.id); } }
+    for (const p of People.living()) if (p.alive && p.korder) { p.korder = null; if (p.capanga) { p.capanga = false; for (const e of G.ents) if (e.npc === p) e.dead = true; G.spawned.delete(p.id); } }
     Object.assign(S, { key: null, pts: 0, viol: 0, mission: null, own: null });
     UI.msg(`${d.icon} ${why || 'Você deixou a ordem'}. Os cavaleiros dela voltaram para o comando.`, 'bad', true);
     Progress.diary(`${d.icon} Deixou a ${d.name}${why ? ` (${why})` : ''}.`);
@@ -108,7 +108,7 @@ const KOrders = {
   // os cavaleiros da sociedade com o kit inteiro
   dress(p) { const k = p && p.korder; if (!k) return; this.makeItems(k, k === 'own' ? this.S().own : KORDERS[k]); for (const id of this.kitKeys(k)) if (ITEMS[id]) p.equip[ITEMS[id].slot] = id; },
   // cavaleiros da ordem que seguem você
-  knights() { return G.people.filter(p => p.alive && p.korder); },
+  knights() { return People.living().filter(p => p.alive && p.korder); },
   muster() {
     const S = this.S(), d = this.def(); if (!d) return;
     const want = S.key === 'own' ? Math.min(6, S.own.knights || 0) : KO_RANKS[this.rank()][2];

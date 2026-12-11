@@ -19,7 +19,7 @@ const Shops = {
   list(vi) { return World.structs.filter(s => this.isShop(s) && s.village === vi); },
   keeper(s) {
     if (!s) return null;
-    for (const p of G.people) if (p.alive && p.shop === s.okey && !p.capanga) return p;
+    for (const p of People.living()) if (p.alive && p.shop === s.okey && !p.capanga) return p;
     return null;
   },
   // a loja onde a pessoa trabalha (se a dela sumiu, fica sem loja até ser ligada a outra)
@@ -30,12 +30,12 @@ const Shops = {
   // que não são suas, o conselho da vila escolhe alguém para as lojas que continuam vagas
   ensure() {
     const owners = new Set();
-    for (const p of G.people) if (p.alive && p.shop) { const s = this.byKey(p.shop); if (s && this.isShop(s) && SHOP_KEEPER[s.type] === p.rank && !owners.has(s.okey)) owners.add(s.okey); else p.shop = null; }
+    for (const p of People.living()) if (p.alive && p.shop) { const s = this.byKey(p.shop); if (s && this.isShop(s) && SHOP_KEEPER[s.type] === p.rank && !owners.has(s.okey)) owners.add(s.okey); else p.shop = null; }
     World.villages.forEach((v, vi) => {
       for (const s of this.list(vi)) {
         if (owners.has(s.okey)) continue;
         const rank = SHOP_KEEPER[s.type];
-        let q = G.people.find(p => p.alive && !p.shop && !p.capanga && p.rank === rank && p.home.type === 'village' && p.home.idx === vi);
+        let q = People.living().find(p => p.alive && !p.shop && !p.capanga && p.rank === rank && p.home.type === 'village' && p.home.idx === vi);
         if (!q && !People.canAppoint(vi) && G.day > 1) { q = People.shopCandidates(vi, rank)[0]; if (q) People.appoint(q, rank, 'O conselho da vila'); }
         else if (!q && G.day <= 1) { q = People.shopCandidates(vi, rank)[0]; if (q) q.rank = rank; }
         if (q) { q.shop = s.okey; owners.add(s.okey); }
@@ -310,7 +310,7 @@ const Places = {
       const ci = src.owner, cv = G.civs[ci], ruled = cv && cv.ruler === 'player';
       const here = p => p && p.alive && !p.capanga && !(p.jail > G.day) && !used.has(p.id);
       const atCastle = p => here(p) && p.home.type === 'castle' && p.home.civ === ci;
-      const ruler = ruled ? null : (G.people.find(p => p.alive && p.id === cv.rulerId) || G.people.find(p => atCastle(p) && p.rank === 'ruler')); // o soberano de agora
+      const ruler = ruled ? null : (People.living().find(p => p.alive && p.id === cv.rulerId) || G.people.find(p => atCastle(p) && p.rank === 'ruler')); // o soberano de agora
       // o soberano é bem defendido: muito mais vida e golpes pesados (um golpe de estado exige o melhor equipamento e todos os capangas)
       if (ruler) { const k0 = put(take(ruler), L.keeper, { still: true }); if (k0) { k0.maxHp = k0.hp = 900; k0.dmg = 28; k0.royal = true; } }
       const court = (ruled ? Object.keys(COUNCIL).map(s2 => Court.member(ci, s2)) : typeof Politics !== 'undefined' ? Politics.circlePeople(ci).map(x => x.p) : []).filter(q => here(q) && !away(q));
@@ -336,7 +336,7 @@ const Places = {
       return;
     }
     if (d.lay === 'chapel') {
-      const priest = G.people.find(p => p.alive && p.rank === 'priest' && !p.capanga && (vi !== undefined ? p.home.type === 'village' && p.home.idx === vi : Families.civOf(p) === src.owner));
+      const priest = People.living().find(p => p.alive && p.rank === 'priest' && !p.capanga && (vi !== undefined ? p.home.type === 'village' && p.home.idx === vi : Families.civOf(p) === src.owner));
       if (priest) put(take(priest), L.keeper, { still: true });
       let k = 0; for (const p of pick(locals(), ph === 'day' ? 2 : 1, 41)) put(take(p), L.seats[k++], { still: true, dir: -1 });
       return;
@@ -345,7 +345,7 @@ const Places = {
       // camarote: o rei, a rainha e os príncipes do reino (no seu reino, o seu cônjuge e os seus filhos)
       const ci = src.owner, cv = G.civs[ci];
       let royals = [];
-      if (cv && cv.ruler === 'player') royals = G.people.filter(p => p.alive && !p.capanga && (p.spouse === 'player' || p.kin === 'child') && p.age >= 4);
+      if (cv && cv.ruler === 'player') royals = People.living().filter(p => p.alive && !p.capanga && (p.spouse === 'player' || p.kin === 'child') && p.age >= 4);
       else {
         const atCourt = p => p.alive && !p.capanga && p.home.type === 'castle' && p.home.civ === ci;
         const ruler = G.people.find(p => atCourt(p) && p.rank === 'ruler');
@@ -357,7 +357,7 @@ const Places = {
       put(take(Shops.keeper(src)), [2, 13], { still: true }); // o mestre da arena, na mesa de inscrição
       // plateia: gente do reino nas arquibancadas, mais cheia de dia
       const ofCiv = p => p.civ === ci || (p.home.type === 'village' && World.villages[p.home.idx] && World.villages[p.home.idx].civ === ci);
-      const crowd = G.people.filter(p => p.alive && People.isAdult(p) && !p.capanga && !p.kin && p.spouse !== 'player' && !People.isCourt(p) && !p.trip && ofCiv(p) && !used.has(p.id) && !away(p));
+      const crowd = People.living().filter(p => p.alive && People.isAdult(p) && !p.capanga && !p.kin && p.spouse !== 'player' && !People.isCourt(p) && !p.trip && ofCiv(p) && !used.has(p.id) && !away(p));
       const n = Math.min(L.crowd.length, ph === 'day' ? 28 : 16);
       let j = 0; for (const p of pick(crowd, n, 37)) { const sp = L.crowd[j++]; put(take(p), sp, { still: true, dir: sp[0] < 11 ? 1 : -1 }); }
       return;
@@ -368,7 +368,7 @@ const Places = {
       return;
     }
     if (d.lay === 'home') {
-      let k = 0; for (const p of G.people.filter(p => p.alive && p.home.type === 'player' && !p.capanga).slice(0, 4)) put(take(p), L.wander[k++ % L.wander.length], { leash: 1.6 });
+      let k = 0; for (const p of People.living().filter(p => p.alive && p.home.type === 'player' && !p.capanga).slice(0, 4)) put(take(p), L.wander[k++ % L.wander.length], { leash: 1.6 });
       return;
     }
     if (d.biz) {

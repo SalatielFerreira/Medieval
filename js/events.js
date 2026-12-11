@@ -206,7 +206,7 @@ const Trips = {
   // uma vez por mês: quem está fora volta (no fim da viagem ou se estourar uma guerra) e alguns saem para passear
   monthTick() {
     if (G.dungeon) return;
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || !p.trip) continue;
       const home = p.home.type === 'village' ? this.civOfVillage(p.home.idx) : -1, dest = this.civOfVillage(p.trip.vi);
       const war = !this.peaceful(home, dest);
@@ -241,5 +241,5 @@ const Trips = {
     if (v && (p.met || p.aff >= 10)) UI.msg(war ? `⚔️ ${People.full(p)} voltou às pressas de ${v.name}: estourou uma guerra.` : `🏠 ${People.full(p)} voltou do passeio em ${v.name}.`);
   },
   // visitantes aparecem pela vila de destino (perto da taverna ou da praça)
-  visitors(vi) { return G.people.filter(p => p.alive && p.trip && p.trip.vi === vi && !(p.jail > G.day)); },
+  visitors(vi) { return People.living().filter(p => p.alive && p.trip && p.trip.vi === vi && !(p.jail > G.day)); },
 };

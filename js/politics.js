@@ -115,7 +115,7 @@ const Politics = {
     for (const seat in KING_CIRCLE) {
       const p = cc[seat] !== undefined ? G.people[cc[seat]] : null;
       if (p && p.alive && p.civ === ci) continue;
-      const knight = G.people.find(q => q.alive && q.civ === ci && q.rank === 'knight' && !Object.values(cc).includes(q.id) && !q.capanga && q.spouse !== 'player');
+      const knight = People.living().find(q => q.alive && q.civ === ci && q.rank === 'knight' && !Object.values(cc).includes(q.id) && !q.capanga && q.spouse !== 'player');
       const q = seat === 'general' && knight ? knight : People.create({ rank: 'knight', civ: ci, home: { type: 'castle', civ: ci }, age: U.rint(30, 58) });
       cc[seat] = q.id; delete q.bribed;
     }
@@ -186,7 +186,7 @@ const Politics = {
     const old = c.rulerName;
     if (ok) {
       if (king && king.alive) People.die(king, 'assassinado num golpe de estado');
-      for (const p of G.people) if (p.alive && p.rank === 'ruler' && p.civ === pl.ci && p !== head) p.rank = 'knight';
+      for (const p of People.living()) if (p.alive && p.rank === 'ruler' && p.civ === pl.ci && p !== head) p.rank = 'knight';
       Succession.seat(c, head, 'ruler'); f.loyalty = 90; c.happy = Math.max(0, c.happy - 10);
       Heraldry.apply();
       for (const id of pl.bought) { const p = G.people[id]; if (p) delete p.bribed; }

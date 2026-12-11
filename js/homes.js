@@ -46,7 +46,7 @@ const Homes = {
   // famílias de cada vila (só quem mora na vila de fato)
   households() {
     const out = new Map();
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || !p.home || p.home.type !== 'village' || p.capanga || (p.job !== undefined && p.job !== null) || p.lost) continue;
       const hh = this.household(p);
       if (!out.has(hh)) out.set(hh, { vi: p.home.idx, adult: false, fam: p.fam, n: 0 });

@@ -35,6 +35,8 @@ module.exports = async () => {
       ok(b.lover && Lovers.list().length === 2, 'não dá para ter dois amantes');
       // descoberto num encontro: o cônjuge perde romance e sabe
       a.meetDay = -1; const sr = sp.rom; fix(0); try { Lovers.meet(a); } finally { Math.random = rnd; }
+      ok(Lovers.threats(a).length === 1 && sp.knowsLover === undefined, 'visto no encontro, o cônjuge soube na hora (devia surgir uma testemunha)');
+      Lovers.settle(true); // ninguém subornou nem combinou álibi: na virada o cônjuge fica sabendo
       ok(sp.knowsLover === a.id && sp.rom === sr - 30, 'o cônjuge não descobriu: ' + sp.rom);
       acts = []; Lifesim.acts(sp, acts); ok(acts.some(x => x[0] === 'aSorry'), 'o cônjuge que sabe não tem "Prometer largar os casos"');
       // prometer largar: termina os dois
@@ -42,7 +44,7 @@ module.exports = async () => {
       ok(!a.lover && !b.lover && sp.knowsLover === undefined && sp.spouse === 'player', 'prometer largar não terminou os casos');
       // descoberto com o casamento frio: divórcio
       a.aff = 80; a.rom = 80; fix(0); try { Lovers.ask(a); } finally { Math.random = rnd; }
-      sp.rom = 25; a.meetDay = -1; fix(0); try { Lovers.meet(a); } finally { Math.random = rnd; }
+      sp.rom = 25; a.meetDay = -1; fix(0); try { Lovers.meet(a); } finally { Math.random = rnd; } Lovers.settle(true);
       ok(sp.spouse !== 'player' && !G.family.spouse, 'o cônjuge traído com o casamento frio não pediu o divórcio');
       // sem ninguém: o amante pode virar namoro
       ok(!Lovers.canAsk(b), 'sem cônjuge ainda oferece caso');

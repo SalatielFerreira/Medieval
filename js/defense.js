@@ -134,7 +134,7 @@ const Garrison = {
   fieldKnights() {
     if (this._fk && this._fk.t > G.realTime - 1) return this._fk.m;
     const by = new Map();
-    for (const p of G.people) {
+    for (const p of People.living()) {
       if (!p.alive || p.rank !== 'knight' || p.capanga) continue;
       const r = this.realmOf(p); if (r === null) continue;
       (by.get(r) || by.set(r, []).get(r)).push(p);
@@ -167,7 +167,7 @@ const Garrison = {
   // o lugar de cada cavaleiro do reino: o castelo e as vilas do reino, em rodízio (cada um num canto do lugar dele)
   knightSlot(p) {
     const c = p.home.civ, cp = World.capitals[c]; if (!cp) return null;
-    const ks = G.people.filter(q => q.alive && q.rank === 'knight' && q.home.type === 'castle' && q.home.civ === c && !q.capanga && this.walks(q)).sort((a, b) => a.id - b.id);
+    const ks = People.living().filter(q => q.alive && q.rank === 'knight' && q.home.type === 'castle' && q.home.civ === c && !q.capanga && this.walks(q)).sort((a, b) => a.id - b.id);
     const spots = [null, ...this.villagesOf(c)], k = Math.max(0, ks.indexOf(p)), t = spots[k % spots.length], m = Math.floor(k / spots.length), per = Math.ceil(ks.length / spots.length);
     return t ? spreadPoint(t.v.x + 0.5, t.v.y + 0.5, 2, VILLAGE_R * 0.8, m, per, t.vi + 21) : spreadPoint(cp.x + 0.5, cp.y + 0.5, 6, 16, m, per, c + 9);
   },

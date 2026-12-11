@@ -30,7 +30,7 @@ const Reign = {
   // relação entre reinos (Diplo) do seu reino principal com outro; c.relation é a relação pessoal do herói, não do reino
   rel(ci) { const m = this.main(); return m ? Diplo.rel(m.id, ci) : 0; },
   addRel(ci, n) { const m = this.main(); if (m && m.id !== ci) Diplo.addRel(m.id, ci, n); },
-  subjects() { return G.people.filter(p => p.alive && p.age >= 18 && !p.kin && !p.capanga && this.inRealm(p)); },
+  subjects() { return People.living().filter(p => p.alive && p.age >= 18 && !p.kin && !p.capanga && this.inRealm(p)); },
   // ---------------------------------------------------------------- conselho
   // O conselho é um só, por reino: as quatro cadeiras do Court (c.council). O Reinado lê as cadeiras do reino
   // principal (ou do reino pedido) em vez de manter um conselho próprio, que não tinha efeito nenhum na economia.
@@ -124,8 +124,8 @@ const Reign = {
     c.treasury -= cost;
     if (Math.random() > ch) { delete R.spies[ci]; Diplo.addRel(c.id, ci, -20); if (kind === 'kill' && !Diplo.atWar(ci, c.id)) Diplo.declareWar(ci, c.id, 'tentativa de assassinato'); UI.msg(`🗡️ O espião foi pego em ${CIV_DEFS[ci].short}! (−20 de relação${kind === 'kill' ? ' e guerra' : ''})`, 'bad', true); this.chron(`🗡️ Espião capturado em ${CIV_DEFS[ci].short}.`); return; }
     if (kind === 'sabotage') { t.garrison = Math.max(0, t.garrison - 3); const l = Math.round(t.treasury * 0.15); t.treasury -= l; UI.msg(`🔥 Sabotagem em ${CIV_DEFS[ci].short}: −3 soldados e −${l} 🪙 no tesouro deles.`, 'gold'); }
-    if (kind === 'steal') { const g = Math.min(400, Math.round(t.treasury * 0.1)); t.treasury -= g; c.treasury += g; const noble = G.people.find(p => p.alive && p.home && p.home.type === 'castle' && p.home.civ === ci && p.age >= 18); if (noble && typeof Society !== 'undefined') Society.learn(noble, 'espião'); UI.msg(`💰 O espião roubou ${g} 🪙 de ${CIV_DEFS[ci].short}${noble ? ' e um segredo da corte deles' : ''}.`, 'gold'); }
-    if (kind === 'kill') { const v = G.people.find(p => p.alive && p.civ === ci && p.rank === 'heir') || (typeof Heroes !== 'undefined' ? Heroes.of(ci)[0] : null); if (v) { People.die(v, 'envenenado'); UI.msg(`☠️ ${People.full(v)} de ${CIV_DEFS[ci].short} morreu "de repente".`, 'gold', true); this.chron(`☠️ ${People.full(v)} morreu em ${CIV_DEFS[ci].short}, envenenado.`); } }
+    if (kind === 'steal') { const g = Math.min(400, Math.round(t.treasury * 0.1)); t.treasury -= g; c.treasury += g; const noble = People.living().find(p => p.alive && p.home && p.home.type === 'castle' && p.home.civ === ci && p.age >= 18); if (noble && typeof Society !== 'undefined') Society.learn(noble, 'espião'); UI.msg(`💰 O espião roubou ${g} 🪙 de ${CIV_DEFS[ci].short}${noble ? ' e um segredo da corte deles' : ''}.`, 'gold'); }
+    if (kind === 'kill') { const v = People.living().find(p => p.alive && p.civ === ci && p.rank === 'heir') || (typeof Heroes !== 'undefined' ? Heroes.of(ci)[0] : null); if (v) { People.die(v, 'envenenado'); UI.msg(`☠️ ${People.full(v)} de ${CIV_DEFS[ci].short} morreu "de repente".`, 'gold', true); this.chron(`☠️ ${People.full(v)} morreu em ${CIV_DEFS[ci].short}, envenenado.`); } }
   },
   // Um só sistema de complôs (R.plots): os do conselho (seat: a cadeira de quem trama, criados pelo Court.dayTick), dos
   // governadores, dos herdeiros, da consorte e das famílias golpistas (politics.js). Cada um tem o reino (ci) e o mês em que
@@ -161,7 +161,7 @@ const Reign = {
     p.amb = Math.max(0, (p.amb || 50) - 20);
   },
   // ---------------------------------------------------------------- herdeiros
-  kids() { return G.people.filter(c => c.alive && c.kin === 'child'); },
+  kids() { return People.living().filter(c => c.alive && c.kin === 'child'); },
   setTutor(id, k) { const R = this.R(); if (k) R.tutors[id] = k; else delete R.tutors[id]; const c = G.people[id]; UI.msg(k ? `📚 ${c.name} agora estuda ${TUTORS[k][1].toLowerCase()} (25 🪙 por mês).` : `${c.name} ficou sem tutor.`); },
   // ---------------------------------------------------------------- diplomacia
   // Do Reinado ficam só a não agressão e a vassalagem. Comércio (o antigo "livre passagem" era o mesmo ouro do comércio),

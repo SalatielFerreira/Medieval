@@ -133,7 +133,7 @@ const Court = {
   council(ci) { const c = G.civs[ci]; return c.council || (c.council = { treasurer: null, general: null, spy: null, diplomat: null }); },
   member(ci, seat) { const id = this.council(ci)[seat]; const p = id !== null && id !== undefined ? G.people[id] : null; return p && p.alive ? p : null; },
   candidates(ci) {
-    return G.people.filter(p => p.alive && p.age >= 20 && !p.capanga && (p.job === undefined || p.job === null) && !p.council && p.rank !== 'ruler' &&
+    return People.living().filter(p => p.alive && p.age >= 20 && !p.capanga && (p.job === undefined || p.job === null) && !p.council && p.rank !== 'ruler' &&
       (Families.civOf(p) === ci || p.home.type === 'player')).map(p => this.traits(p))
       .sort((a, b) => b.comp - a.comp || b.aff - a.aff).slice(0, 8);
   },
@@ -395,7 +395,7 @@ const Court = {
 
   // famílias ligadas por casamento (alguém nasceu numa e vive na outra)
   linked(a, b) {
-    return G.people.some(p => p.alive && p.maidenFam !== undefined && ((p.fam === a.id && p.maidenFam === b.id) || (p.fam === b.id && p.maidenFam === a.id)));
+    return People.living().some(p => p.alive && p.maidenFam !== undefined && ((p.fam === a.id && p.maidenFam === b.id) || (p.fam === b.id && p.maidenFam === a.id)));
   },
   relationsOf(f) {
     const out = [];

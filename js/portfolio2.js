@@ -78,7 +78,7 @@ const Houses = {
   open(f) { return `data-act="${f.player ? 'knav' : 'famview'}" data-k="family" data-f="${f.id}"`; },
   html() {
     const S = UI.sel, tabs = [['podio', '🏆', 'Pódio'], ['ranking', '📜', 'Ranking'], ['reinos', '🗺️', 'Por reino'], ['inquietas', '⚠️', 'Inquietas']];
-    const all = Families.ranking(), total = G.people.filter(p => p.alive).length, esc = this.esc.bind(this);
+    const all = Families.ranking(), total = People.living().filter(p => p.alive).length, esc = this.esc.bind(this);
     const mi = all.findIndex(x => x.f.player), me = all[mi], revolts = all.filter(x => Families.activeRevoltOf(x.f));
     const maxInf = Math.max(1, ...all.map(x => x.inf));
     const list = [];
@@ -138,7 +138,7 @@ const Houses = {
   UI.kPage = function (nav) {
     if (nav === 'tree') return Lines.html(kp0('tree'));
     if (nav === 'x:board' && typeof UIP !== 'undefined') return this.pageHead('📊', 'Negócios', 'Seus negócios, encomendas, feiras e leilões') + UIP.capture(() => UIP._raw.board(UI.sel.bbTab));
-    if (nav === 'families') return this.pageHead('🏛️', 'Grandes Casas', `${Families.ranking().length} famílias e ${G.people.filter(p => p.alive).length} pessoas vivas no mundo`) + Houses.html();
+    if (nav === 'families') return this.pageHead('🏛️', 'Grandes Casas', `${Families.ranking().length} famílias e ${People.living().filter(p => p.alive).length} pessoas vivas no mundo`) + Houses.html();
     return kp0(nav);
   };
   // páginas que não cabem: divide em partes
