@@ -21,6 +21,12 @@ const SOC2_FUNDS = {
   comercio: { icon: '⚖️', name: 'Rotas de comércio', lo: -0.005, hi: 0.03, desc: 'rende 0% a 3% ao mês' },
   terras:   { icon: '🌾', name: 'Terras e fazendas', lo: 0.004, hi: 0.012, desc: 'rende 0,4% a 1,2%, quase sem risco' },
   minas:    { icon: '⛏️', name: 'Minas e pedreiras', lo: -0.03, hi: 0.06, desc: 'de −3% a +6%: arriscado' },
+  reserva:  { icon: '🪙', name: 'Ouro na cripta', lo: 0.002, hi: 0.005, desc: 'rende 0,2% a 0,5%: sem risco nenhum' },
+  obras:    { icon: '🏗️', name: 'Obras nas vilas', lo: 0.005, hi: 0.016, desc: 'rende 0,5% a 1,6%: seguro' },
+  vinhedos: { icon: '🍇', name: 'Vinhedos e adegas', lo: -0.004, hi: 0.022, desc: 'de −0,4% a +2,2%: a colheita varia' },
+  nobres:   { icon: '📜', name: 'Empréstimos aos nobres', lo: -0.025, hi: 0.04, desc: 'de −2,5% a +4%: às vezes um nobre não paga' },
+  seda:     { icon: '🐫', name: 'Caravanas da seda', lo: -0.04, hi: 0.07, desc: 'de −4% a +7%: bandidos na estrada' },
+  navios:   { icon: '⛵', name: 'Navios mercantes', lo: -0.06, hi: 0.1, desc: 'de −6% a +10%: muito arriscado' },
 };
 const SOC2_TITLES = ['Aprendiz', 'Companheiro', 'Mestre da Loja', 'Grão-Mestre'];
 Object.assign(KO_MISSIONS, {
@@ -131,7 +137,7 @@ const Soc2 = {
     const S = this.S(); S.tried = S.tried || {}; S.tried[pid] = G.day;
     const ch = this.recruitChance(p), aff = Math.round(p.aff || 0);
     if (Math.random() < ch) {
-      p.ssoc = k; delete p.socOut; p.socMiss = 0; p.socBy = 'player'; p.socDay = G.day; S.infl += G.civs.some(c => c.rulerId === p.id) ? 15 : NOBLE_RANKS.includes(p.rank) ? 6 : 3; People.addAff(p, 10); Progress.add('soc_recruit');
+      p.ssoc = k; p.socRoll = true; delete p.socOut; p.socMiss = 0; p.socBy = 'player'; p.socDay = G.day; S.infl += G.civs.some(c => c.rulerId === p.id) ? 15 : NOBLE_RANKS.includes(p.rank) ? 6 : 3; People.addAff(p, 10); Progress.add('soc_recruit');
       // na sociedade que veio da sua guilda, quem entra também conta para a guilda
       if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
       const t = `🎖️ ${People.full(p)} fez o juramento: agora é ${p.sex === 'f' ? 'irmã' : 'irmão'} da ${nm}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
@@ -333,8 +339,6 @@ const Soc2 = {
   knightWhy(p) {
     if (this.rank() < 1) return `só a partir de ${this.gradeNames()[1] || SOC2_TITLES[1]}`;
     if (KOrders.knights().length >= this.KNIGHT_MAX) return `já são ${this.KNIGHT_MAX} cavaleiros`;
-    if (!p.met) return 'vocês ainda não se conhecem';
-    if ((p.aff || 0) < 20) return `amizade ${Math.round(p.aff || 0)}/20`;
     return null;
   },
   knightHire(pid) {
@@ -491,7 +495,7 @@ const Soc2 = {
             ${kv('🏛️ Manutenção do templo', this.temple() ? '20 🪙/mês' : '—')}`; })()}
           <div class="sec" style="margin-top:10px">📒 Livro da loja</div>${S.log.length ? S.log.map(l => `<div class="bank-log"><small>${Calendar.short(l.day)}</small> ${esc(l.t)}</div>`).join('') : '<p class="muted">Nada anotado ainda.</p>'}</div>
         <div class="card bk3-wide"><div class="sec">📈 Investimentos da sociedade <span>${tot.toLocaleString('pt-BR')} 🪙 aplicados</span></div>
-          ${Object.entries(SOC2_FUNDS).map(([f, F]) => `<div class="crow"><span class="ri">${F.icon}</span><span><b>${F.name} · ${Math.round(S.inv[f] || 0).toLocaleString('pt-BR')} 🪙</b><small>${F.desc}${this.holder('tesoureiro') ? ' · +0,5% do Tesoureiro' : ''}</small></span>
+          ${Object.entries(SOC2_FUNDS).map(([f, F]) => `<div class="crow"><span class="ri">${F.icon}</span><span><b>${F.name} · ${Math.round(S.inv[f] || 0).toLocaleString('pt-BR')} 🪙</b><small>${F.desc}${this.holder('tesoureiro') ? ` · +${this.postPow('tesoureiro').toFixed(2).replace('.', ',')}% do Tesoureiro` : ''}</small></span>
             <span class="act-row">${Q.map(n => Bn('inv', f, n, `+${n}`, adm && S.vault >= n)).join('')}${Q.map(n => Bn('div', f, n, `−${n}`, adm && (S.inv[f] || 0) >= n)).join('')}</span></div>`).join('')}
           <small class="muted">O dinheiro sai do cofre da loja e volta para ele. ${adm ? '' : `Só a partir de ${SOC2_TITLES[2]} se decide.`}</small></div>`;
     } else if (tab === 'rede' && UI.sel.tpPick && SOC2_POSTS[UI.sel.tpPick]) {
@@ -537,17 +541,20 @@ const Soc2 = {
       const row = (p, btn, info) => UI.pickRow(p, { sub: `${esc(People.title(p))} · ${esc(People.homeName(p))}`, info, btn });
       body = `<div class="card"><div class="sec">🛡️ Seguem você <span>${kn.length}/${this.KNIGHT_MAX} · soldo ${this.KNIGHT_PAY} 🪙/mês cada</span></div><p class="dt-desc">Só cavaleiros que são irmãos da ${esc(d.name)} seguem você: vestem o kit da sociedade e lutam ao seu lado. O soldo sai do seu bolso (se faltar, do cofre da loja).</p>
           <div class="tp-clist kscroll">${kn.length ? kn.map(p => row(p, B('kfree', p.id, 'Dispensar', true), p.korderWait ? 'esperando vaga no grupo' : '🛡️ com você')).join('') : '<p class="muted">Nenhum cavaleiro segue você ainda.</p>'}</div></div>
-        <div class="card bk3-wide tp-rec"><div class="sec">⚔️ Cavaleiros irmãos <span class="tp-qn">${C.length} ${C.length === 1 ? 'disponível' : 'disponíveis'}</span></div><p class="dt-desc">Os cavaleiros e as damas cavaleiras que já são da sociedade. Aceitam com amizade 20 ou mais${r < 1 ? `; você recruta a partir de ${esc(N[1] || SOC2_TITLES[1])}` : ''}. Para ter mais, convide cavaleiros do reino para a sociedade (Rede e cargos).</p>
+        <div class="card bk3-wide tp-rec"><div class="sec">⚔️ Cavaleiros irmãos <span class="tp-qn">${C.length} ${C.length === 1 ? 'disponível' : 'disponíveis'}</span></div><p class="dt-desc">Os cavaleiros e as damas cavaleiras que já são da sociedade: qualquer um aceita seguir você, sem precisar de amizade${r < 1 ? `; você recruta a partir de ${esc(N[1] || SOC2_TITLES[1])}` : ''}. Para ter mais, convide cavaleiros do reino para a sociedade (Rede e cargos).</p>
           <div class="tp-clist kscroll">${C.length ? C.map(p => { const why = this.knightWhy(p); return row(p, B('khire', p.id, why ? esc(why) : '🛡️ Recrutar', !why), p.met ? `💛 ${Math.round(p.aff || 0)}` : 'não se conhecem'); }).join('') : '<p class="muted">Nenhum cavaleiro na sociedade além dos que já seguem você.</p>'}</div></div>`;
     } else if (tab === 'poder') {
       const gv = this.govTargets(), kt = this.kingTargets(), ok = pw.power >= this.KING_POWER;
+      // os irmãos no poder não aparecem para derrubar (a nota diz quem são)
+      const bg = World.villages.map(v => v && !v.ruin && v.chief != null ? [v, People.get(v.chief)] : null).filter(x => x && x[1] && Secret.myBro(x[1])), bk = G.civs.filter(c => c && !c.dead && Secret.kingBro(c.id));
+      const note = (L, f) => L.length ? `<p class="dt-desc tp-mine">🤝 Irmãos no poder (não aparecem aqui): ${L.map(f).join(' · ')}</p>` : '';
       body = `<div class="card"><div class="sec">⚖️ Bem ou mal <span>${this.karmaName()}</span></div><i class="ex-risk tp-karma"><i style="width:${Math.round((S.karma + 100) / 2)}%"></i></i>
           <p class="dt-desc">O poder da irmandade serve ao bem e ao mal. O povo e as famílias sabem que você é da sociedade: quanto mais temida, menos gente ousa enfrentar a sua família.</p>
           <div class="crow"><span class="ri">🍞</span><span><b>Obras de caridade</b><small>500 🪙 do cofre · o povo dos reinos fica mais feliz, +fama</small></span><span class="act-row">${B('charity', 0, 'Fazer', S.vault >= 500)}</span></div>
           <div class="crow"><span class="ri">😨</span><span><b>Intimidar os rivais</b><small>300 🪙 do cofre · as famílias engolem o rancor, a irmandade fica temida</small></span><span class="act-row">${B('fear', 0, 'Fazer', S.vault >= 300)}</span></div></div>
-        <div class="card"><div class="sec">🏘️ Governadores <span>${adm ? 'derrubar: 800 🪙' : 'Mestre'}</span></div>
+        <div class="card"><div class="sec">🏘️ Governadores <span>${adm ? 'derrubar: 800 🪙' : 'Mestre'}</span></div>${note(bg, ([v, p]) => `${esc(People.full(p))} (${esc(v.name)})`)}
           ${gv.length ? gv.map(x => { const key = 'g' + x.vi, cd = this.cand(key), sp = this.support(key); return `<div class="crow tp-seat"><span class="ri">🏘️</span><span><b>${esc(x.v.name)}</b><small>${esc(People.full(x.p))} · ${x.v.free ? 'vila livre' : CIV_DEFS[x.v.civ].short} · chance ${Math.round(this.govChance(x.vi) * 100)}%</small>${cd ? `<small class="tp-cd">👤 ${esc(cd.p.name)} · apoio ${Math.round(sp * 100)}%<i class="ex-risk"><i style="width:${Math.round(sp * 100)}%"></i></i></small>` : ''}</span><span class="act-row">${B('cand', key, cd ? '👤 Trocar' : '👤 Indicar', adm && k !== 'own')}${cd ? Q.map(n => Bn('cinv', key, n, `+${n}`, adm && (S.vault >= n || P.gold >= n))).join('') : ''}${B('gov', x.vi, cd ? 'Derrubar e empossar' : 'Derrubar', adm && S.vault >= 800)}</span></div>`; }).join('') : '<p class="muted">Nenhum governador que não seja irmão.</p>'}</div>
-        <div class="card"><div class="sec">👑 Reis <span>derrubar: ${this.KING_COST} 🪙 · poder ${this.KING_POWER}+</span></div>${ok ? '' : `<p class="dt-desc">A sociedade tem poder ${pw.power}: recrute gente importante, faça networking e encha o cofre para chegar a ${this.KING_POWER}.</p>`}
+        <div class="card"><div class="sec">👑 Reis <span>derrubar: ${this.KING_COST} 🪙 · poder ${this.KING_POWER}+</span></div>${note(bk, c => `${esc(c.rulerName)} (${CIV_DEFS[c.id].short})`)}${ok ? '' : `<p class="dt-desc">A sociedade tem poder ${pw.power}: recrute gente importante, faça networking e encha o cofre para chegar a ${this.KING_POWER}.</p>`}
           ${kt.map(c => { const key = 'k' + c.id, cd = this.cand(key), sp = this.support(key), ch = this.kingChance(c.id); return `<div class="crow tp-seat"><span class="ri">👑</span><span><b>${esc(c.rulerName)}</b><small>${CIV_DEFS[c.id].short} · guarnição ${c.garrison || 0} · chance ${Math.round(ch * 100)}%</small>${cd ? `<small class="tp-cd">👤 ${esc(cd.p.name)} · apoio ${Math.round(sp * 100)}%<i class="ex-risk"><i style="width:${Math.round(sp * 100)}%"></i></i></small>` : ''}</span><span class="act-row">${B('cand', key, cd ? '👤 Trocar' : '👤 Indicar', adm && k !== 'own')}${cd ? Q.map(n => Bn('cinv', key, n, `+${n}`, adm && (S.vault >= n || P.gold >= n))).join('') : ''}${B('king', c.id, cd ? 'Derrubar e coroar' : 'Derrubar', adm && ok && S.vault >= this.KING_COST)}</span></div>`; }).join('') || '<p class="muted">Todos os reis já são irmãos.</p>'}</div>`;
     } else {
       const K = KOrders.S(), m = K.mission, M = m && KO_MISSIONS[m.k], best = S.best[k] || 0;

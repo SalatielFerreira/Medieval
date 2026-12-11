@@ -68,7 +68,7 @@ const Secret = {
   // os poderosos de cada sociedade: reis, nobres e cavaleiros (sorteados uma vez; os reis novos decidem quando assumem)
   seed() {
     const S = this.S(), keys = Object.keys(SECRET_SOC);
-    const roll = (p, ch) => { if (!p || p.socRoll) return; p.socRoll = true; if (U.hash2(p.id, 77, 3) < ch) p.ssoc = keys[Math.floor(U.hash2(p.id, 13, 5) * keys.length) % keys.length]; };
+    const roll = (p, ch) => { if (!p || p.socRoll) return; p.socRoll = true; if (p.ssoc || p.socBy || p.socOut) return; /* já tem sociedade (ou saiu de uma): o sorteio não troca */ if (U.hash2(p.id, 77, 3) < ch) p.ssoc = keys[Math.floor(U.hash2(p.id, 13, 5) * keys.length) % keys.length]; };
     for (const c of G.civs) if (!c.dead && c.ruler !== 'player' && c.rulerId != null) roll(G.people[c.rulerId], 0.7);
     if (!S.seeded) { for (const p of People.living()) if (p.alive && ['consort', 'heir'].includes(p.rank)) roll(p, 0.35); else if (p.alive && p.rank === 'knight') roll(p, 0.3); S.seeded = true; }
   },

@@ -22,7 +22,7 @@ module.exports = async () => {
       for (const id of KOrders.armorKeys()) { const h = UI.ii(ITEMS[id]); ok(h.includes('<svg') && h.toLowerCase().includes('#ffffff'), `${ITEMS[id].name} sem o desenho da sociedade`); ok(P.equip[ITEMS[id].slot] === id, `${ITEMS[id].name} não foi vestido`); }
       // cavaleiros: só os irmãos cavaleiros, no templo
       const C = Soc2.knightCands(); ok(C.length >= 1 && C.every(p => p.rank === 'knight' && Secret.myBro(p)), 'a lista de cavaleiros não é só de cavaleiros irmãos');
-      const k = C[0]; k.met = true; k.aff = 10; ok(/amizade/.test(Soc2.knightWhy(k) || ''), 'cavaleiro sem amizade aceitou');
+      const k = C[0]; k.met = false; k.aff = 0; ok(!Soc2.knightWhy(k), 'cavaleiro irmão sem amizade não aceita: ' + Soc2.knightWhy(k));
       k.aff = 50; const eq0 = JSON.stringify(k.equip);
       Soc2.show('cav'); ok(UI.cur.fn === 'showTemple' && UI.panel.querySelector('[data-op="khire"]'), 'a aba Cavaleiros não abriu com o botão de recrutar');
       UI.act('tp', { op: 'khire', k: String(k.id) });

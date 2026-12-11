@@ -7973,3 +7973,4 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .tp-bros .tp-gr, .tp-bros .tp-ps, .tp-sk { font-style: normal; font-weight: 700; color: #f0d08a; } .tp-bros .tp-ps { color: #8fd08a; } .tp-sk.ok { color: #8fd08a; } .tp-sk.bad { color: #e08a7a; }
 .tp-bros .rn-pick .act-row button { font-size: 11.5px; padding: 3px 8px; }
 .tp-bros .tp-clist { max-height: calc(100vh - 304px); }
+.tp-mine { color: #8fd08a; margin: 0 0 6px; }
