@@ -1,0 +1,50 @@
+'use strict';
+// Rolagem que não pula: ao apertar um botão, a janela é redesenhada e as listas internas voltavam ao topo.
+// Antes de redesenhar, guarda a rolagem de toda área rolada da janela; depois, se ainda é a mesma janela e a mesma
+// aba, devolve cada uma ao lugar. Fica por último na lista de carregamento para envolver todos os outros embrulhos
+// de UI.act e UI.open (inclusive os que remontam a janela em colunas e páginas depois de abrir).
+const Rolagem = {
+  // a "vista": a janela, os argumentos e a aba escolhida (trocar de aba começa do topo)
+  sig() {
+    const c = UI.cur; if (!c) return '';
+    let s = c.fn + '|' + JSON.stringify(c.args || []);
+    for (const el of UI.panel.querySelectorAll('.tab.on, .bk3-tab.on, .snav-i.on')) s += '|' + (el.dataset.k || el.dataset.op || el.textContent.slice(0, 24));
+    return s;
+  },
+  // nome de cada área: etiqueta + classes + posição entre as iguais (o mesmo nome acha a área nova depois de redesenhar)
+  key(el) { return el.tagName + (el.classList.length ? '.' + [...el.classList].join('.') : ''); },
+  sel(k) { return k.replace(/\.([^.]+)/g, (m, c) => '.' + CSS.escape(c)); },
+  snap() {
+    const out = []; if (!UI.cur || UI.panel.classList.contains('hidden')) return out;
+    for (const el of UI.panel.querySelectorAll('*')) {
+      if (!el.scrollTop && !el.scrollLeft) continue;
+      const k = this.key(el);
+      out.push([k, [...UI.panel.querySelectorAll(this.sel(k))].indexOf(el), el.scrollTop, el.scrollLeft]);
+    }
+    return out;
+  },
+  put(list) {
+    for (const [k, i, t, l] of list) {
+      const el = UI.panel.querySelectorAll(this.sel(k))[i];
+      if (!el) continue;
+      if (t && el.scrollTop !== t) el.scrollTop = t;
+      if (l && el.scrollLeft !== l) el.scrollLeft = l;
+    }
+  },
+  // roda f guardando e devolvendo a rolagem (só se continuou na mesma vista)
+  keep(f) {
+    if (this.busy || !UI.cur) return f();
+    const s0 = this.sig(), list = this.snap();
+    if (!list.length) return f();
+    this.busy = true; let r;
+    try { r = f(); } finally { this.busy = false; }
+    if (UI.cur && this.sig() === s0) { this.put(list); requestAnimationFrame(() => { if (UI.cur && this.sig() === s0) this.put(list); }); }
+    return r;
+  },
+};
+{
+  const act0 = UI.act.bind(UI);
+  UI.act = function (a, d) { return Rolagem.keep(() => act0(a, d)); };
+  const open0 = UI.open.bind(UI);
+  UI.open = function (...a) { return Rolagem.keep(() => open0(...a)); };
+}
