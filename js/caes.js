@@ -93,7 +93,7 @@ const Dogs = {
   };
   // tecla H (ou a que você escolheu em Ajustes → Controles)
   window.addEventListener('keydown', e => {
-    if (G.state !== 'play' || G.paused || UI.isOpen() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return;
+    if (G.state !== 'play' || G.paused || UI.isOpen() || Keys.typing(e)) return;
     if (Keys.map(e.code) === 'KeyH' && !e.repeat) Dogs.toggleAll();
   });
   setInterval(() => { try { Dogs.sync(); } catch (e) { /* ainda sem quadro */ } }, 500);

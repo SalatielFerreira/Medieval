@@ -39,7 +39,7 @@ const Dialog = {
       if (!this.cur) return;
       if (e.code === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.answer(false); }
       else if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); this.answer(true); }
-      else if (e.target.tagName !== 'INPUT') e.stopImmediatePropagation();
+      else if (!Keys.typing(e)) e.stopImmediatePropagation();
     }, true);
     document.body.appendChild(el);
     return (this._el = el);

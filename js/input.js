@@ -231,6 +231,12 @@ const KEY_ACTIONS = [
 ];
 const Keys = {
   waiting: null,
+  // está escrevendo num campo de texto (nome, busca, juramento, costumes...)? então as teclas são letras, não atalhos
+  typing(e) {
+    const t = e && e.target; if (!t || !t.tagName) return false;
+    if (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+    return t.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button', 'submit', 'reset', 'color', 'file'].includes((t.type || 'text').toLowerCase());
+  },
   def(a) { return KEY_ACTIONS.find(x => x[0] === a)[2]; },
   get(a) { const m = G.settings.keymap || {}; return m[a] || this.def(a); },
   // código apertado → código padrão da ação (null = tecla padrão que agora não faz nada)

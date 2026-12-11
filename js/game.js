@@ -156,7 +156,8 @@ const Game = {
     window.addEventListener('resize', resize); resize();
 
     window.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT') return;
+      // escrevendo num campo: nenhum atalho (Esc só sai do campo; a janela continua aberta)
+      if (Keys.typing(e)) { if (e.code === 'Escape') e.target.blur(); return; }
       // escolhendo uma tecla nos Ajustes: a próxima tecla apertada vira a da ação (Esc cancela)
       if (Keys.waiting) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) UI.keyChosen(e.code); return; }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
