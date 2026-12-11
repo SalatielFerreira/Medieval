@@ -4,11 +4,11 @@
 // rivalidades entre as famílias. Os complôs dos conselheiros nascem aqui e vão para a lista única do Reinado (reign.js).
 
 const NOBLE_TITLES = [
-  { k: 'knight', m: 'Cavaleiro', f: 'Dama',     icon: '🛡️', rel: 25, serv: 8,  fee: 0,    lvl: 3,  caps: 2, stipend: 0,  tax: 2, perks: '+2 capangas · 5% de desconto nas lojas do reino' },
-  { k: 'baron',  m: 'Barão',     f: 'Baronesa', icon: '🏰', rel: 45, serv: 25, fee: 400,  lvl: 5,  caps: 4, stipend: 15, tax: 2, perks: '+4 capangas · direito de fundar vilas · 15 🪙 por dia do rei' },
-  { k: 'count',  m: 'Conde',     f: 'Condessa', icon: '⚜️', rel: 60, serv: 50, fee: 900,  lvl: 8,  caps: 6, stipend: 30, tax: 3, perks: '+6 capangas · vilas pagam 3 🪙 por morador · 30 🪙 por dia' },
-  { k: 'marquis', m: 'Marquês',  f: 'Marquesa', icon: '🎖️', rel: 68, serv: 70, fee: 1300, lvl: 10, caps: 7, stipend: 42, tax: 3, perks: '+7 capangas · vilas pagam 3 🪙 por morador · 42 🪙 por dia' },
-  { k: 'duke',   m: 'Duque',     f: 'Duquesa',  icon: '👑', rel: 75, serv: 90, fee: 1800, lvl: 12, caps: 8, stipend: 55, tax: 4, perks: '+8 capangas · vilas pagam 4 🪙 · 55 🪙 por dia · pode reivindicar o trono com relação 60 e 800 🪙' },
+  { k: 'knight', m: 'Cavaleiro', f: 'Dama',     icon: '🛡️', rel: 25, serv: 8,  fee: 0,    lvl: 3,  caps: 2, perks: '' },
+  { k: 'baron',  m: 'Barão',     f: 'Baronesa', icon: '🏰', rel: 45, serv: 25, fee: 400,  lvl: 5,  caps: 4, perks: '' },
+  { k: 'count',  m: 'Conde',     f: 'Condessa', icon: '⚜️', rel: 60, serv: 50, fee: 900,  lvl: 8,  caps: 6, perks: '' },
+  { k: 'marquis', m: 'Marquês',  f: 'Marquesa', icon: '🎖️', rel: 68, serv: 70, fee: 1300, lvl: 10, caps: 7, perks: '' },
+  { k: 'duke',   m: 'Duque',     f: 'Duquesa',  icon: '👑', rel: 75, serv: 90, fee: 1800, lvl: 12, caps: 8, perks: '' },
 ];
 // títulos civis: o herói ganha sozinho quando cumpre o feito (não dependem de rei)
 const CIVIL_TITLES = [
@@ -112,7 +112,6 @@ const Court = {
     this.syncPrincipal();
   },
   capBonus() { const t = this.title(); return t ? t.caps : 0; },
-  villageTax() { const t = this.title(); return t ? t.tax : 2; },
   // o reino está contra você: em guerra com um reino seu (ou com você)
   atOdds(ci) { const c = G.civs[ci]; if (!c || c.ruler === 'player') return false; return !!c.atWar || G.civs.some(r => r.ruler === 'player' && Diplo.atWar(r.id, ci)); },
   // o título vale agora? no próprio reino não (o rei não é nobre de si mesmo) e, em guerra, as vantagens ficam suspensas

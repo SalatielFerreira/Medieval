@@ -1790,10 +1790,11 @@ const Game = {
     Progress.add('castlesTaken');
     this.becomeRuler(ci, `O castelo caiu e você saqueou ${spoils} 🪙.`);
   },
-  claimNeeds(ci) { const duke = Court.levelIn(ci) >= 4; return { rel: duke ? 60 : 75, gold: duke ? 800 : 1500 }; },
+  // reivindicar o trono pela diplomacia: só Duque ou mais do reino (patentes.js), com relação 60+ e 800 🪙
+  claimNeeds(ci) { return { rel: 60, gold: 800, rank: typeof Patente !== 'undefined' ? Patente.mine(ci) >= PT_THRONE : Court.levelIn(ci) >= 4 }; },
   claimThrone(ci) {
     const c = G.civs[ci], need = this.claimNeeds(ci);
-    if (c.relation < need.rel || P.gold < need.gold) return;
+    if (!need.rank || c.relation < need.rel || P.gold < need.gold) return;
     const old = c.rulerId != null ? People.get(c.rulerId) : null;
     if (old) old.rank = 'knight';
     c.rulerId = null;

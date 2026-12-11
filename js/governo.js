@@ -28,7 +28,9 @@ const Gov = {
   mineKing(v) { return this.realmVillage(v) && G.civs[v.civ].ruler === 'player'; },
   share(ci) { const s = this.S().share[ci]; return s === undefined ? GOV_SHARE : s; },
   sal(vi) { const s = this.S().sal[vi]; return s === undefined ? 1 : s; },
-  salary(vi, lvl) { return People.residents(vi).length * Court.villageTax() * (lvl === undefined ? this.sal(vi) : lvl); },
+  // o salário do governador: por morador, pela patente no reino da vila (Duque ou mais: 4 🪙; Marquês e vila livre: 3 🪙)
+  rate(vi) { const v = World.villages[vi]; return v && !v.free && typeof Patente !== 'undefined' && Patente.mine(v.civ) >= 4 ? 4 : 3; },
+  salary(vi, lvl) { return People.residents(vi).length * this.rate(vi) * (lvl === undefined ? this.sal(vi) : lvl); },
   gov(vi) { const v = World.villages[vi]; if (!v) return null; if (v.lord === 'player') return 'player'; const p = v.chief !== undefined && v.chief !== 'player' ? G.people[v.chief] : null; return p && p.alive ? p : null; },
   // o que pesa na lealdade, linha por linha (base 50)
   target(vi) {
@@ -316,7 +318,7 @@ const Gov = {
     const lv = this.sal(vi), L = r.last;
     const line = ([l, n], cls) => `<div>${l}<b class="${cls}">${cls === 'ok' ? '+' : '−'}${n} 🪙</b></div>`;
     const last = L && (L.inc.length || L.exp.length) ? `<div class="kv gv-last">${L.inc.map(x => line(x, 'ok')).join('')}${L.exp.map(x => line(x, 'bad')).join('')}</div>` : '<p class="muted">O primeiro mês ainda não fechou.</p>';
-    const sal = GOV_SAL.map(([ic, n, hint], k) => `<button class="${lv === k ? 'primary' : ''}" data-act="gvSal" data-v="${vi}" data-k="${k}" title="${hint || 'o imposto do seu título por morador'}">${ic} ${n}${k ? ` · ${this.salary(vi, k)} 🪙` : ''}</button>`).join('');
+    const sal = GOV_SAL.map(([ic, n, hint], k) => `<button class="${lv === k ? 'primary' : ''}" data-act="gvSal" data-v="${vi}" data-k="${k}" title="${hint || `${this.rate(vi)} 🪙 por morador (4 se você for Duque ou mais do reino)`}">${ic} ${n}${k ? ` · ${this.salary(vi, k)} 🪙` : ''}</button>`).join('');
     return `<div class="card gv-fund"><div class="sec">🏦 Caixa de ${esc(v.name)} <span>${fund.toLocaleString('pt-BR')} 🪙 · a renda da vila junta até ${NpcWorks.fundMax(v).toLocaleString('pt-BR')}</span></div>
       <p class="dt-desc">Entram: renda da vila, aluguéis das obras, pedágio, ${v.free ? '' : 'verba do reino, '}doações e festas. Saem: as obras que você ergue aqui (o que faltar sai dos seus materiais), a defesa e o seu salário.</p>
       <div class="sec va-sub">👤 Seu salário de governador <span>por mês, do caixa</span></div><div class="act-row gv-sal">${sal}</div>

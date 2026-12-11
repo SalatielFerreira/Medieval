@@ -31,7 +31,7 @@ const Nobility = {
     if (p.rel) out.push(`🤝 +${p.rel} de relação com a coroa por mês`);
     if (p.fine >= 1) out.push('⚖️ Foro de nobreza: não paga multa no reino'); else if (p.fine) out.push(`⚖️ Multas ${Math.round(p.fine * 100)}% menores no reino`);
     if (p.walls) out.push('🧱 Ergue muralha e portão em qualquer vila do reino');
-    if (t.k === 'duke') out.push('⚔️ Pode reivindicar o trono');
+    if (t.k === 'duke') out.push(`⚔️ Pode reivindicar o trono pela diplomacia (relação 60+ e 800 🪙) — o rei abdica a seu favor`);
     return out;
   },
   monthTick() {

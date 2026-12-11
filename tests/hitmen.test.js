@@ -30,7 +30,8 @@ module.exports = async () => {
       ok(e3.npc === p2, 'quem escapou não voltou para terminar o serviço');
       e3.dead = true; G.spawned.delete(p2.id);
       G.assassins = 0; Hitmen.monthTick();
-      ok(!p2.hit && !p2.hostile && p2.alive, 'o serviço acabou e o assassino não voltou para a vida dele');
+      // (quem já odiava você antes, amizade −60 ou pior, continua hostil: só o serviço acaba)
+      ok(!p2.hit && (!p2.hostile || p2.aff <= -60) && p2.alive, 'o serviço acabou e o assassino não voltou para a vida dele');
       // caçador de recompensa (Fora da lei)
       Hitmen.mode = 'hunter'; const h = Game.spawn('bandit', sp.x, sp.y, { leash: 40 }); Hitmen.mode = null;
       ok(h.npc && h.npc.hit && h.npc.hit.kind === 'hunter', 'o caçador de recompensa não é uma pessoa');

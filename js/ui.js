@@ -1918,7 +1918,7 @@ const UI = {
     const c = G.civs[ci], d = CIV_DEFS[ci];
     if (c.ruler === 'player') { this.showKingdom(ci); return; }
     RoyalCourt.visit(ci);
-    const need = Game.claimNeeds(ci), canClaim = c.relation >= need.rel && P.gold >= need.gold && !c.atWar;
+    const need = Game.claimNeeds(ci), canClaim = need.rank && c.relation >= need.rel && P.gold >= need.gold && !c.atWar;
     let h = `<div class="castle-herald">${Heraldry.armsSvg(ci, 44)}${Heraldry.flagSvg(ci, 60, 40)}<p><i>${d.desc}</i></p></div>
       <div class="stats">
         <div>👑 Soberano: <b>${this.esc(c.rulerName)}</b></div><div>👥 População: <b>${c.pop}</b></div>
@@ -1928,7 +1928,7 @@ const UI = {
     if (!c.atWar) {
       h += `<button data-act="loans" data-k="crown" data-c="${ci}" data-p="">💰 Empréstimo da coroa</button>`;
       h += `<button data-act="tribute" data-c="${ci}" ${P.gold >= 100 ? '' : 'disabled'}>🎁 Oferecer tributo — 100 🪙 (+8 relação)</button>
-        <button data-act="claim" data-c="${ci}" ${canClaim ? '' : 'disabled'}>📜 Reivindicar o trono pela diplomacia — ${need.gold} 🪙 (exige relação ${need.rel}+)</button>
+        <button data-act="claim" data-c="${ci}" ${canClaim ? '' : 'disabled'}>📜 Reivindicar o trono pela diplomacia — ${need.gold} 🪙 (exige ser Duque ou mais do reino e relação ${need.rel}+)</button>
         <button class="danger" data-act="war" data-c="${ci}">📜 Mensageiro de guerra (declaração ou ultimato)</button>`;
     } else {
       h += `<button data-act="peace" data-c="${ci}">📜 Mensageiro de paz</button>`;
