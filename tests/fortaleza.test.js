@@ -33,10 +33,11 @@ module.exports = async () => {
       // canto da tela, mapa e janela
       UI.updateHUD(); ok(/SUA FORTALEZA/.test(document.getElementById('clkZone').innerHTML), 'o canto da tela não mostra a fortaleza');
       ok(MapView.places().some(p => p.sub === 'Sua fortaleza'), 'a fortaleza não aparece no mapa');
-      Gate.open(g.id); ok(UI.cur && UI.cur.fn === 'showFort', 'o portão não abre a janela da fortaleza');
+      Gate.open(g.id); ok(UI.cur && UI.cur.fn === 'showGate' && UI.panel.querySelector('.gt-place #fortName'), 'o portão não abre a janela única (portão + fortaleza)');
+      ok(Cerc.boss(g).mine && Cerc.free(g), 'na sua fortaleza você não manda ou paga a entrada');
       document.getElementById('fortName').value = 'Rocha Negra'; UI.act('fort', { op: 'name', i: String(f.id) }); ok(Fort.name(f) === 'Rocha Negra', 'não deu nome à fortaleza');
       const pb = UI.panel.querySelector('.pb'); ok(pb.scrollHeight <= pb.clientHeight + 2, 'a janela da fortaleza rola');
-      UI.act('fort', { op: 'gate', i: String(f.id), v: String(g.id) }); ok(UI.cur.fn === 'showGate', 'o "Ajustar" não abre o portão');
+      UI.act('gate', { s: String(g.id), k: 'fee', v: '5' }); ok(Gate.data(g).fee === 5 && UI.cur.fn === 'showGate', 'não mudou a entrada pela janela da fortaleza');
       UI.close();
       // guardas
       ok(Guards.places().some(p => p.kind === 'fort' && p.id === f.id), 'a fortaleza não aparece para mandar guardas');
@@ -49,12 +50,36 @@ module.exports = async () => {
       // vila cercada e castelo: não viram fortaleza
       const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !Capital.isCap(i)); World.villages[vi].lord = 'player'; NpcWorks.addFund(vi, 6000); VilaGov.enclose(vi);
       ok(!Fort.of(World.villages[vi].x, World.villages[vi].y), 'a vila cercada virou fortaleza');
+      // a volta da vila é um cercado só: as ordens valem para todos os portões; manda o governador
+      const vg = VilaGov.gates(vi).filter(s => Cerc.of(s).kind === 'vila'); ok(vg.length >= 2 && Cerc.of(vg[0]).gates.length === vg.length, 'os portões da volta da vila não formam um cercado só: ' + vg.length);
+      if (vg.length) {
+        Gate.open(vg[0].id); ok(UI.cur.fn === 'showGate' && /cercada/.test(UI.panel.textContent), 'a janela da vila cercada não abriu');
+        const pb2 = UI.panel.querySelector('.pb'); ok(pb2.scrollHeight <= pb2.clientHeight + 2, 'a janela da vila cercada rola');
+        UI.act('gate', { s: String(vg[0].id), k: 'fee', v: '10' }); ok(vg.every(s => Gate.data(s).fee === 10), 'a entrada não mudou em todos os portões da vila');
+        ok(Cerc.free(vg[0]), 'o governador paga para entrar na própria vila');
+        // outro governador: você paga ao atravessar o portão (sair é de graça); sem dinheiro, não entra
+        const v = World.villages[vi]; v.lord = null; const ch = People.residents(vi).find(p => p.age >= 20); v.chief = ch ? ch.id : null;
+        ok(!Gate.canConfig(vg[0]) && Cerc.boss(vg[0]).who === People.full(ch), 'quem manda na vila não é o governador dela');
+        const gt = vg[0], D = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => ({ x: gt.x + x, y: gt.y + y })).filter(p => !World.blocker(World.idx(p.x, p.y)) && TINFO[World.tiles[World.idx(p.x, p.y)]].walk);
+        const out = D.find(p => Fort.rmap.get(World.idx(p.x, p.y)) !== Cerc.of(gt)), inn = D.find(p => Fort.rmap.get(World.idx(p.x, p.y)) === Cerc.of(gt));
+        ok(out && inn, 'não achei os lados de fora e de dentro do portão');
+        if (out && inn) {
+          const walk = (a) => { P.x = (a.x + 0.5) * TILE; P.y = (a.y + 0.5) * TILE; Cerc.step(0.05); P.x = (gt.x + 0.5) * TILE; P.y = (gt.y + 0.5) * TILE; Cerc.step(0.05); };
+          Gate.data(gt).manual = 'open'; Gate.apply(gt); Cerc.paid = {};
+          P.gold = 100; const fund0 = NpcWorks.fundOf(vi); walk(out); ok(P.gold === 90 && NpcWorks.fundOf(vi) >= fund0 + 10, 'entrar na vila de outro governador não cobrou (ou não foi para o caixa): ' + P.gold);
+          Cerc.paid = {}; P.gold = 100; walk(inn); ok(P.gold === 100, 'cobrou para sair da vila');
+          Cerc.paid = {}; P.gold = 3; walk(out); ok(P.gold === 3 && Math.floor(P.x / TILE) === out.x && Math.floor(P.y / TILE) === out.y, 'sem dinheiro entrou mesmo assim');
+          P.gold = 100;
+        }
+        v.lord = 'player'; v.chief = null; UI.close();
+      }
       // o rei cerca o castelo
       const ci = World.villages[vi].civ; Game.becomeRuler(ci, 'teste'); G.civs[ci].treasury = 20000; const net0 = Pack.nets();
       const R = VilaGov.castleRing(ci); ok(R.walls.length > 10 && R.gates.length >= 1, 'a volta do castelo não tem muro ou portão: ' + R.walls.length + '/' + R.gates.length);
       ok(VilaGov.castleEnclose(ci), 'o rei não cercou o castelo'); const R2 = VilaGov.castleRing(ci);
       ok(!R2.walls.length && !R2.gates.length, 'o castelo não ficou cercado'); ok(Pack.nets() === net0, 'cercar o castelo desligou vilas');
       const cs = World.structs.find(s => s && !s.removed && s.type === 'castle' && s.owner === ci); ok(!Fort.of(cs.x - 1, cs.y - 1), 'a volta do castelo virou fortaleza');
+      const cg = Gate.list().filter(s => Cerc.of(s).kind === 'castelo' && Cerc.of(s).ci === ci); ok(cg.length >= 1 && Cerc.boss(cg[0]).mine && Cerc.free(cg[0]), 'na muralha do castelo não manda o rei: ' + cg.length);
       UI.sel.knav = 'x:reign'; UI.sel.rnRole = 'k:' + ci; UI.sel.rnTab = 'exercito'; UI.showKingdom(); ok(UI.panel.querySelector('.vg-castle'), 'a aba Exército não tem o "Cercar o castelo"'); UI.close();
       // salvar e carregar
       Game.save(); await Game.load(3);

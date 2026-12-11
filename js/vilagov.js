@@ -40,7 +40,23 @@ const VilaGov = {
   // a volta dos quarteirões (2 blocos para fora): muro no chão livre, portão em cada estrada que cruza
   ring(vi) { const v = World.villages[vi]; return v ? this.ringBox(v.x - PLAN_HX - 2, v.y - PLAN_HY - 2, v.x + PLAN_HX + 2, v.y + PLAN_HY + 2) : { walls: [], gates: [], done: 0, total: 0 }; },
   // a volta de um retângulo (a vila ou o castelo com os prédios dele)
+  // construção que se atravessa a pé (acampamento, roça...) na linha da volta: a volta passa por fora dela
+  widen(x0, y0, x1, y1) {
+    const nb = b => b && !Gate.wallPiece(b) && b.type !== 'vgate' && (b.blocks === false || (CIV_STRUCTS[b.type] && CIV_STRUCTS[b.type].blocks === false));
+    for (let it = 0; it < 6; it++) {
+      let hit = null;
+      const at = (x, y) => { if (hit || !World.inb(x, y)) return; const b = World.blocker(World.idx(x, y)); if (nb(b)) hit = b; };
+      for (let x = x0; x <= x1; x++) { at(x, y0); at(x, y1); }
+      for (let y = y0; y <= y1; y++) { at(x0, y); at(x1, y); }
+      if (!hit) break;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = hit.w || 1, h = hit.h || 1;
+      if (hit.x + w / 2 < cx) x0 = Math.min(x0, hit.x - 1); else x1 = Math.max(x1, hit.x + w);
+      if (hit.y + h / 2 < cy) y0 = Math.min(y0, hit.y - 1); else y1 = Math.max(y1, hit.y + h);
+    }
+    return [x0, y0, x1, y1];
+  },
   ringBox(x0, y0, x1, y1) {
+    [x0, y0, x1, y1] = this.widen(x0, y0, x1, y1);
     const out = { walls: [], gates: [], done: 0, total: 0 };
     const road = (x, y) => World.inb(x, y) && (World.tiles[World.idx(x, y)] === T.ROAD || World.tiles[World.idx(x, y)] === T.BRIDGE);
     const seen = new Set();

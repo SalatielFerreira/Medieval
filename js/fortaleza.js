@@ -6,19 +6,19 @@
 //  • os capangas montam guarda nela ("Mandar fazer guarda" → a fortaleza);
 //  • ela aparece no mapa e no canto da tela com o nome que você der (o portão abre a janela dela).
 // A volta de uma vila é do governador (vila fechada) e a do castelo é do rei: nenhuma das duas vira fortaleza.
-const FORT_MAX = 2500, FORT_MIN = 9, FORT_WALLS = ['wall_stone', 'wall_wood', 'vwall'];
+const FORT_MAX = 4000, FORT_MIN = 9, FORT_WALLS = ['wall_stone', 'wall_wood', 'vwall'];
 const Fort = {
-  dirty: true, list: [], map: new Map(), mark: false,
+  dirty: true, list: [], map: new Map(), rings: [], gring: new Map(), rmap: new Map(), mark: false,
   S() { G.urban = G.urban || {}; return G.urban.forts || (G.urban.forts = {}); },
   piece(i) { const id = World.sgrid[i], s = id >= 0 ? World.structs[id] : null; return s && !s.removed && !s.hidden && (FORT_WALLS.includes(s.type) || s.type === 'vgate') ? s : null; },
   mineP(s) { return s.owner === 'player' || !!s.pgate || !!s.byP; },
   // as áreas fechadas: a partir de cada portão, os dois lados; se a área não vaza (até FORT_MAX blocos), está fechada
   compute() {
-    this.dirty = false; this.list = []; this.map = new Map();
+    this.dirty = false; this.list = []; this.map = new Map(); this.rings = []; this.gring = new Map(); this.rmap = new Map();
     if (!World.structs || !World.tiles) return;
     const W = WORLD_W, seen = new Set(), D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    const centers = new Set(World.villages.filter(v => v && !v.ruin).map(v => World.idx(v.x, v.y)));
-    const castle = new Set(); for (const s of World.structs) if (s && !s.removed && s.type === 'castle') castle.add(World.idx(s.x + (s.w >> 1), s.y + (s.h >> 1)));
+    const centers = new Map(); World.villages.forEach((v, vi) => { if (v && !v.ruin) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (World.inb(v.x + i, v.y + j)) centers.set(World.idx(v.x + i, v.y + j), vi); });
+    const castle = new Map(); for (const s of World.structs) if (s && !s.removed && s.type === 'castle') for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (World.inb(s.x + i, s.y + j)) castle.set(World.idx(s.x + i, s.y + j), s.owner); // o castelo todo (a flood só encosta na beirada)
     for (const g of World.structs) {
       if (!g || g.removed || g.hidden || g.type !== 'vgate') continue;
       for (const [dx, dy] of D4) {
@@ -32,18 +32,21 @@ const Fort = {
             const nx = x + ex, ny = y + ey; if (!World.inb(nx, ny)) { leak = true; break; }
             const n = World.idx(nx, ny), p = this.piece(n);
             if (p) { bound.add(p); continue; }
-            if (!seen.has(n)) { seen.add(n); q.push(n); }
+            if (!TINFO[World.tiles[n]].walk || World.isWater(World.tiles[n])) continue; // água e penhasco fecham o lado
+            if (!seen.has(n)) { seen.add(n); const b = World.blocker(n); if (b && b.blocks !== false && !(CIV_STRUCTS[b.type] && CIV_STRUCTS[b.type].blocks === false)) tiles.push(n); else q.push(n); } // construção que bloqueia: conta como lá dentro, mas fecha o lado
           }
           if (leak) break;
         }
         if (leak || tiles.length < FORT_MIN) continue;
-        if (tiles.some(k => centers.has(k) || castle.has(k))) continue; // a volta de uma vila ou do castelo
         const B = [...bound], gates = B.filter(s => s.type === 'vgate'), mine = B.filter(s => this.mineP(s)).length;
+        // a volta de uma vila (manda o governador) ou do castelo (manda o rei): não é fortaleza
+        const kc = tiles.find(k => castle.has(k)), kv = kc === undefined ? tiles.find(k => centers.has(k)) : undefined;
+        if (kc !== undefined || kv !== undefined) { if (!gates.length) continue; const r = kc !== undefined ? { kind: 'castelo', ci: castle.get(kc), gates, id: 'c' + castle.get(kc) } : { kind: 'vila', vi: centers.get(kv), gates, id: 'v' + centers.get(kv) }; this.rings.push(r); for (const g2 of gates) this.gring.set(g2.id, r); for (const k of tiles) this.rmap.set(k, r); continue; }
         if (!gates.length || mine * 2 < B.length) continue;
         let id = tiles[0], x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1, sx2 = 0, sy2 = 0;
         for (const k of tiles) { if (k < id) id = k; const x = k % W, y = (k / W) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); sx2 += x; sy2 += y; }
         const f = { id, n: tiles.length, gates, walls: B.length - gates.length, box: { x0, y0, x1, y1 }, cx: sx2 / tiles.length, cy: sy2 / tiles.length };
-        this.list.push(f); for (const k of tiles) this.map.set(k, f);
+        f.kind = 'fort'; this.list.push(f); for (const k of tiles) { this.map.set(k, f); this.rmap.set(k, f); } for (const g2 of gates) this.gring.set(g2.id, f);
       }
     }
   },
@@ -62,26 +65,11 @@ const Fort = {
     return { x: f.cx + 0.5, y: f.cy + 0.5 };
   },
   // ---------------------------------------------------------------- a janela
-  show(id) {
-    const f = this.get(id); if (!f) { UI.msg('Esse lugar não está mais todo fechado por muros e portões.', 'bad'); return; }
-    const esc = UI.esc.bind(UI), ins = this.inside(f), post = { kind: 'fort', id: f.id };
-    const guards = UI.guardsHtml(post) || `<div class="card rn-guards"><div class="sec">🛡️ Guardas</div><p class="muted">Converse com um capanga e escolha “Mandar fazer guarda” → ${esc(this.name(f))}.</p></div>`;
-    UI.open('🏰 ' + this.name(f), `<div class="kgrid two fort-win">
-      <div class="card"><div class="sec">🏰 A sua fortaleza <span>${f.n} blocos lá dentro</span></div>
-        <div class="fort-name"><input id="fortName" maxlength="28" value="${esc(this.name(f))}" aria-label="Nome da fortaleza"><button class="primary" data-act="fort" data-op="name" data-i="${f.id}">✏️ Dar nome</button></div>
-        <div class="kv"><div>🧱 Muros<b>${f.walls}</b></div><div>🚪 Portões<b>${f.gates.length}</b></div><div>🏠 Suas construções lá dentro<b>${ins.builds}</b></div><div>🛡️ Guardas<b>${Guards.at(post).length}/${Guards.cap(post)}</b></div></div>
-        <ul class="glog fort-perks"><li>🏗️ Lá dentro você constrói o que quiser, mesmo dentro de um reino.</li><li>❤️ Descansando lá dentro, a vida e o fôlego voltam mais rápido.</li><li>🚪 Os portões fecham sozinhos diante de bandidos, feras e soldados inimigos.</li><li>🛡️ Os capangas montam guarda aqui.</li></ul>
-        <small class="muted">Continua sendo fortaleza enquanto a volta estiver toda fechada por muros e portões.</small></div>
-      <div class="card"><div class="sec">🚪 Portões <span>${f.gates.length}</span></div>
-        <div class="act-row"><button data-act="fort" data-op="gman" data-i="${f.id}" data-v="open">🔓 Abertos</button><button data-act="fort" data-op="gman" data-i="${f.id}" data-v="auto">⚙️ Automático</button><button data-act="fort" data-op="gman" data-i="${f.id}" data-v="closed">🔒 Fechados</button></div>
-        ${f.gates.map(s => { const d = Gate.peek(s) || {}; return `<div class="crow"><span class="ri">🚪</span><span><b>Portão</b><small>${d.manual === 'closed' ? '🔒 fechado' : d.manual === 'open' ? '🔓 aberto' : s.gateClosed ? '🔒 fechado agora' : '⚙️ automático'}</small></span><span class="act-row"><button data-act="fort" data-op="gate" data-i="${f.id}" data-v="${s.id}">⚙️ Ajustar</button></span></div>`; }).join('')}
-        ${guards}</div></div>`, 'showFort', [id], 'Muros e portões fechados por você');
-  },
+  // a janela da fortaleza é a mesma do portão (um cercado só, os portões juntos)
+  show(id) { const f = this.get(id); if (!f) { UI.msg('Esse lugar não está mais todo fechado por muros e portões.', 'bad'); return; } Gate.open(f.gates[0].id); },
   act(d) {
     const f = this.get(+d.i); if (!f) return;
     if (d.op === 'name') { const el = document.getElementById('fortName'), n = String(el ? el.value : '').replace(/[<>]/g, '').trim().slice(0, 28); if (n) { this.S()[f.id] = { name: n }; UI.msg(`🏰 Agora é ${n}.`, 'gold'); } }
-    else if (d.op === 'gman') for (const s of f.gates) { const g = Gate.data(s); g.manual = d.v === 'auto' ? null : d.v; Gate.apply(s); }
-    else if (d.op === 'gate') { Fort.raw = true; try { Gate.open(+d.v); } finally { Fort.raw = false; } return; }
     UI.refresh();
   },
 };
@@ -108,9 +96,6 @@ const Fort = {
   // lá dentro você constrói o que quiser
   const fr0 = Urban.foreignRealm.bind(Urban);
   Urban.foreignRealm = function (tx, ty, w, h) { if (Fort.of(tx + w / 2, ty + h / 2) && Fort.of(tx, ty) && Fort.of(tx + w - 1, ty + h - 1)) return -1; return fr0(tx, ty, w, h); };
-  // o portão de uma fortaleza abre a janela dela (o "⚙️ Ajustar" abre o do portão)
-  const go0 = Gate.open.bind(Gate);
-  Gate.open = function (sid) { const s = World.structs[sid]; const f = !Fort.raw && s && Fort.ofGate(s); if (f) return Fort.show(f.id); return go0(sid); };
   // no canto da tela: o nome da fortaleza
   const hud0 = UI.updateHUD.bind(UI);
   UI.updateHUD = function (...a) {
