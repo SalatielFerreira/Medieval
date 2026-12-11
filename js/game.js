@@ -1936,7 +1936,7 @@ const Game = {
     Diplo.tickDay();
     Families.dayTick(); Biz.dayTick();
     Faith.ensurePriests();
-    Market.dayTick(); Court.dayTick(); Court.rivalTick(); Court.stipendTick(); RoyalCourt.tick();
+    Market.dayTick(); Court.dayTick(); Court.rivalTick(); RoyalCourt.tick();
     if (!G.dungeon) Sieges.dayTick();
     Farm.dayTick(!!G.rainedToday); G.rainedToday = false;
     Farm.produce(); Farm.tavernTick(); Content.monthTick(); Lifesim.monthTick();

@@ -137,10 +137,11 @@ const Soc2 = {
   GOV_GOAL: 4000, KING_GOAL: 30000,
   cand(key) { const c = this.S().cand[key], p = c && People.get(c.pid); if (!c || !p || !p.alive || !Secret.myBro(p) || this.candWhy(key, p)) { if (c) delete this.S().cand[key]; return null; } return { ...c, p }; },
   support(key) { const c = this.cand(key); return c ? U.clamp(c.inv / (key[0] === 'g' ? this.GOV_GOAL : this.KING_GOAL), 0, 1) : 0; },
-  // por que um irmão não pode ser o candidato (null: pode). Governador: um irmão que mora na vila; rei: qualquer irmão adulto.
+  // por que um irmão não pode ser o candidato (null: pode). Governador: um irmão que mora na vila; rei: um irmão Duque ou mais do reino (patentes.js).
   candWhy(key, p) {
     if (!p || !p.alive) return 'morreu'; if (p.age < 20) return 'jovem demais (20+)'; if (p.capanga || p.kin || p.spouse === 'player') return 'é da sua casa';
     if (G.civs.some(c => c.rulerId === p.id)) return 'já é rei';
+    if (key[0] === 'k' && typeof Patente !== 'undefined' && Patente.of(p, +key.slice(1)) < PT_THRONE) return `precisa ser no mínimo ${Patente.name(PT_THRONE, p.sex)} do reino (o círculo do rei ou a família real)`;
     if (key[0] === 'g') { const vi = +key.slice(1), v = World.villages[vi]; if (!v) return 'vila sumiu'; if (v.chief === p.id) return 'já governa a vila'; if (!(p.home && p.home.type === 'village' && p.home.idx === vi)) return 'não mora na vila'; if (Chiefdom.vilOf(p) >= 0) return 'já governa outra vila'; }
     return null;
   },
@@ -199,7 +200,7 @@ const Soc2 = {
     const ch = this.kingChance(ci), king = People.get(c.rulerId), old = c.rulerName, cd = this.cand('k' + ci);
     if (!this.spend(this.KING_COST)) return;
     if (Math.random() < ch && king) {
-      let heir = cd && cd.p !== king ? cd.p : k !== 'own' ? Secret.brothers(k).filter(p => p.alive && p.age >= 20 && p !== king && !p.capanga && !p.kin && p.spouse !== 'player' && !G.civs.some(o => o.rulerId === p.id)).sort((a, b) => (Families.civOf ? (Families.civOf(b) === ci) - (Families.civOf(a) === ci) : 0) || NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank))[0] : null;
+      let heir = cd && cd.p !== king ? cd.p : k !== 'own' ? Secret.brothers(k).filter(p => p.alive && p.age >= 20 && p !== king && !(typeof Patente !== 'undefined' && Patente.of(p, ci) < PT_THRONE) && !p.capanga && !p.kin && p.spouse !== 'player' && !G.civs.some(o => o.rulerId === p.id)).sort((a, b) => (Families.civOf ? (Families.civOf(b) === ci) - (Families.civOf(a) === ci) : 0) || NOBLE_RANKS.includes(b.rank) - NOBLE_RANKS.includes(a.rank))[0] : null;
       People.die(king, 'derrubado por uma sociedade secreta');
       if (heir) { for (const p of G.people) if (p.alive && p.rank === 'ruler' && p.civ === ci && p !== heir) p.rank = 'knight'; Succession.seat(c, heir, 'ruler'); People.addAff(heir, 20); }
       delete this.S().cand['k' + ci];

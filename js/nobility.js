@@ -1,21 +1,20 @@
 'use strict';
 // Poder da nobreza e deixar o poder.
 //  • Cada título vale mais dentro do reino que o concedeu (as vantagens se somam, do Cavaleiro ao Duque):
-//      voz nas eleições das vilas do reino, feudos (vilas que pagam renda ao nobre, saída do tesouro do reino),
+//      voz nas eleições das vilas do reino, a parte dos impostos do reino (patentes.js: de Barão para cima),
 //      relação com a coroa que cresce sozinha, multas menores (o Duque não paga multa no reino) e, para o Duque,
 //      o direito de erguer muralha e portão em qualquer vila do reino.
 //  • Deixar o poder (Portfólio → Reinado): renunciar ao trono fica na aba Reino do reino, deixar o governo de uma vila
 //    na página da vila (o morador mais respeitado assume até a próxima eleição) e renunciar a um título de nobreza
 //    junto das vantagens dele, em Títulos e corte.
 const NOBLE_POWERS = [
-  // por título: [voz nas eleições, vilas do feudo, relação por mês, desconto nas multas, ergue muralha nas vilas do reino]
+  // por título: [voz nas eleições, relação por mês, desconto nas multas, ergue muralha nas vilas do reino]
   { voice: 8,  fiefs: 0, rel: 0, fine: 0,    walls: false },
-  { voice: 16, fiefs: 1, rel: 0, fine: 0,    walls: false },
-  { voice: 24, fiefs: 2, rel: 1, fine: 0.25, walls: false },
-  { voice: 32, fiefs: 3, rel: 1, fine: 0.5,  walls: false },
-  { voice: 40, fiefs: 4, rel: 2, fine: 1,    walls: true },
+  { voice: 16, rel: 0, fine: 0,    walls: false },
+  { voice: 24, rel: 1, fine: 0.25, walls: false },
+  { voice: 32, rel: 1, fine: 0.5,  walls: false },
+  { voice: 40, rel: 2, fine: 1,    walls: true },
 ];
-const FIEF_RENT = 3; // Salin por morador da vila do feudo, todo mês
 
 const Nobility = {
   // nada no próprio reino (o rei não é nobre de si mesmo) nem num reino em guerra com você (suspenso até a paz)
@@ -26,27 +25,19 @@ const Nobility = {
     out.push(`🛒 ${Math.round((0.05 + lvl * 0.02) * 100)}% de desconto nas lojas do reino`);
     out.push(`🗳️ Voz nas eleições das vilas do reino (+${p.voice} de prestígio)`);
     if (t.caps) out.push(`⚔️ +${t.caps} capangas`);
-    if (t.stipend) out.push(`💰 ${t.stipend} 🪙 por dia do rei`);
-    if (p.fiefs) out.push(`🏘️ Feudo: ${p.fiefs} vila(s) do reino pagam ${FIEF_RENT} 🪙 por morador todo mês`);
+    if (typeof PATENTES !== 'undefined' && PATENTES[lvl] && PATENTES[lvl].share) out.push(`💰 ${Math.round(PATENTES[lvl].share * 100)}% dos impostos que o reino cobra das vilas, todo mês`);
+    if (typeof PT_GOV !== 'undefined' && lvl >= PT_GOV) out.push('🏘️ Pode governar vilas do reino');
+    if (typeof PT_THRONE !== 'undefined' && lvl >= PT_THRONE) out.push('👑 Pode ser indicado ao trono se o rei morrer sem filhos');
     if (p.rel) out.push(`🤝 +${p.rel} de relação com a coroa por mês`);
     if (p.fine >= 1) out.push('⚖️ Foro de nobreza: não paga multa no reino'); else if (p.fine) out.push(`⚖️ Multas ${Math.round(p.fine * 100)}% menores no reino`);
     if (p.walls) out.push('🧱 Ergue muralha e portão em qualquer vila do reino');
-    if (t.k === 'duke') out.push('👑 Pode reivindicar o trono');
+    if (t.k === 'duke') out.push('⚔️ Pode reivindicar o trono');
     return out;
-  },
-  // as vilas do feudo: as mais cheias do reino (que não são suas)
-  fiefsOf(ci) {
-    const p = this.power(ci); if (!p || !p.fiefs || !G.civs[ci] || G.civs[ci].ruler === 'player') return [];
-    return World.villages.map((v, i) => ({ v, i, n: People.residents(i).length })).filter(x => x.v && !x.v.free && !x.v.ruin && x.v.civ === ci && x.v.lord !== 'player')
-      .sort((a, b) => b.n - a.n || a.i - b.i).slice(0, p.fiefs);
   },
   monthTick() {
     for (const ci of Court.titledCivs()) {
       const c = G.civs[ci], p = this.power(ci); if (!c || !p || c.ruler === 'player') continue;
       if (p.rel && !c.atWar) c.relation = Math.min(100, (c.relation || 0) + p.rel);
-      const f = this.fiefsOf(ci); if (!f.length) continue;
-      const due = f.reduce((a, x) => a + x.n * FIEF_RENT, 0), g = Math.min(due, Math.max(0, Math.round(c.treasury - 100)));
-      if (g > 0) { c.treasury -= g; P.gold += g; Game.note(`🏘️ Renda dos feudos em ${CIV_DEFS[ci].short} (${f.map(x => x.v.name).join(', ')}): +${g} 🪙.`); }
     }
   },
   // ---------------------------------------------------------------- deixar o poder
@@ -72,7 +63,7 @@ const Nobility = {
   askTitle(ci) {
     const l = Court.levelIn(ci); if (l < 0) return;
     Dialog.confirm({ icon: NOBLE_TITLES[l].icon, title: `Renunciar ao título de ${Court.titleName(l, ci)}`, danger: true, ok: 'Renunciar',
-      text: `Você devolve o título a ${G.civs[ci].ruler === 'player' ? 'você mesmo' : G.civs[ci].rulerName} e perde todos os poderes dele em ${CIV_DEFS[ci].name} (renda, feudos, voz e desconto). Para tê-lo de novo, será preciso pedir outra vez, do começo.` },
+      text: `Você devolve o título a ${G.civs[ci].ruler === 'player' ? 'você mesmo' : G.civs[ci].rulerName} e perde todos os poderes dele em ${CIV_DEFS[ci].name} (a parte dos impostos, voz e desconto). Para tê-lo de novo, será preciso pedir outra vez, do começo.` },
       () => { Court.loseTitle('você renunciou', ci); Game.addRelation(ci, -3); UI.refresh(); });
   },
 };

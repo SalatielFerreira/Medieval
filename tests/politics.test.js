@@ -11,6 +11,7 @@ module.exports = async () => {
       // eleição: muitos feitos e amizade ganham
       const vi = World.villages.findIndex((v, i) => People.residents(i).length >= 6), v = World.villages[vi], E = Society.E(vi);
       for (const p of People.residents(vi)) p.aff = 90;
+      if (!v.free && G.civs[v.civ]) { Court.holdings()[v.civ] = 3; Court.syncPrincipal(); } // candidatar-se pede Marquês (patentes.js)
       Politics.addDeed(vi, 'player', 200); Society.run(vi); E.next = G.day; Society.election(vi);
       ok(v.lord === 'player', 'não ganhou a eleição com feitos e amizade'); ok(E.next === G.day + POL_TERM, 'o mandato não é de 5 meses');
       // reeleição perdida: o povo não gosta e sem feitos

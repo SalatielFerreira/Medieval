@@ -56,6 +56,8 @@ const check = async (W, H, fails, tag) => {
       const kc = Soc2.kingTargets()[0], kb = Secret.brothers(k).find(p => p.alive && p.age >= 25 && !p.capanga && !p.kin && !G.civs.some(c => c.rulerId === p.id) && p !== gb);
       if (kc && kb) {
         const key = 'k' + kc.id; S.infl = 500; S.vault = 50000;
+        ok(Soc2.candWhy(key, kb), 'um irmão sem patente pode ser candidato ao trono');
+        (Politics.S().circle[kc.id] = Politics.S().circle[kc.id] || {}).advisor = kb.id; // no círculo do rei: Duque (patentes.js)
         Soc2.nominate(key, kb.id); Soc2.backCand(key, 10000); ok(Soc2.support(key) > 0.3, 'o apoio ao candidato ao trono não subiu');
         const r0 = Math.random; Math.random = () => 0.01; try { Soc2.topKing(kc.id); } finally { Math.random = r0; }
         ok(kc.rulerId === kb.id, 'o candidato não subiu ao trono');

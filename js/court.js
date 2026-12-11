@@ -119,16 +119,6 @@ const Court = {
   // (o inimigo não paga salário nem feudo, não dá desconto nem voz) até a paz
   titleLive(ci) { const c = G.civs[ci]; return this.levelIn(ci) >= 0 && !!c && c.ruler !== 'player' && !this.atOdds(ci); },
   discount(ci) { const l = this.levelIn(ci); return l >= 0 && this.titleLive(ci) ? 0.05 + l * 0.02 : 0; },
-  // cada reino onde você tem título paga a renda do título (menos os reinos que já são seus e os que estão em guerra)
-  stipendTick() {
-    for (const ci of this.titledCivs()) {
-      const t = NOBLE_TITLES[this.levelIn(ci)], c = G.civs[ci];
-      if (!t || !t.stipend || !c || !this.titleLive(ci)) continue;
-      const g = Math.min(t.stipend, Math.max(0, c.treasury - 50));
-      if (g > 0) { c.treasury -= g; P.gold += g; Game.note(`${t.icon} Renda do título de ${this.titleName(this.levelIn(ci), ci)}: +${g} 🪙.`); }
-    }
-  },
-
   // ------------------------------------------------------------ conselho real
   // atributos de quem pode servir na corte (criados na primeira vez)
   traits(p) {

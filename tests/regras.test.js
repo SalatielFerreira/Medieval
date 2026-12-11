@@ -58,8 +58,8 @@ module.exports = async () => {
       Court.holdings()[B] = 2; Court.syncPrincipal(); G.civs[B].treasury = 99999;
       Diplo.declareWar(B, A, 'teste');
       ok(Court.levelIn(B) === 2, 'o título sumiu quando o outro reino declarou a guerra (devia só ficar suspenso)');
-      let g0 = P.gold; Court.stipendTick(); Nobility.monthTick();
-      ok(P.gold === g0, 'o reino inimigo continuou pagando salário ou feudo do título');
+      let g0 = G.civs[B].treasury; Nobility.monthTick(); Patente.monthTick();
+      ok(G.civs[B].treasury === g0 && Patente.share(B) === 0, 'o reino inimigo continuou pagando a parte dos impostos do título');
       ok(Court.discount(B) === 0 && !Nobility.power(B), 'em guerra, o título ainda dá desconto ou poderes');
       Diplo.makePeace(B, A, 'teste');
       ok(Court.titleLive(B) && Court.discount(B) > 0, 'com a paz, as vantagens do título não voltaram');

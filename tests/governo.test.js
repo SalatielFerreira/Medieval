@@ -35,6 +35,8 @@ module.exports = async () => {
       const B = G.civs.filter(c => c && !c.dead && c.id !== A && !c.anarchy).sort((a, b) => U.dist(World.capitals[a.id].x, World.capitals[a.id].y, v.x, v.y) - U.dist(World.capitals[b.id].x, World.capitals[b.id].y, v.x, v.y))[0].id;
       Gov.rec(vg).loyal = 70; ok(Gov.swearErr(vg, B), 'deixou trocar de reino com o povo leal');
       Gov.rec(vg).loyal = 30; G.civs[B].relation = 50; delete Gov.rec(vg).moved;
+      ok(Gov.swearErr(vg, B) && /Marqu/.test(Gov.swearErr(vg, B)), 'jurou a outro reino sem ser Marquês de lá');
+      Court.holdings()[B] = 3; Court.syncPrincipal(); // governar no outro reino pede Marquês (patentes.js)
       Gov.swear(vg, B); ok(v.civ === B && !v.free && v.lord === 'player', 'a vila não jurou lealdade ao outro reino (ou você perdeu o governo)');
       ok(Gov.freeErr(vg), 'deixou mudar de novo logo em seguida');
       delete Gov.rec(vg).moved; Gov.rec(vg).loyal = 30; Gov.free(vg); ok(v.free && v.lord === 'player', 'a vila não virou livre');

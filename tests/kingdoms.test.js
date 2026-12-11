@@ -35,9 +35,9 @@ module.exports = async () => {
       const lk = playerLook(); ok(lk.regalia === 'crystal_crown' && !lk.helmet, 'a coroa de cristal não aparece como coroa');
       ok(UI.ii('crystal_crown').includes('ii-legend'), 'a peça de leilão não tem moldura na mochila');
       P.equip.head = null;
-      // 5. nobreza: o Duque tem feudos, foro e muralha; deixar o governo e o título
+      // 5. nobreza: o Duque recebe a parte dos impostos, foro e muralha; deixar o governo e o título
       const ci = 1; Court.holdings()[ci] = 4; Court.syncPrincipal(); G.civs[ci].treasury = 99999;
-      const g0 = P.gold; Nobility.monthTick(); ok(P.gold > g0, 'o feudo do Duque não rendeu');
+      const g0 = P.gold; Patente.monthTick(); ok(P.gold > g0, 'a parte dos impostos do Duque não rendeu');
       ok(Crime.commit(ci, 'teste', 100, null, null, true) === false, 'o Duque pagou multa no próprio reino');
       const vi = World.villages.findIndex(v => v && !v.free && v.civ === ci);
       Chiefdom.grant(vi, 'teste'); UI.sel.knav = 'crown'; UI.showKingdom(); // renunciar ao título: junto das vantagens, em Títulos e corte
