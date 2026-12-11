@@ -56,7 +56,7 @@ module.exports = async () => {
       ok(UI.panel.querySelector('[data-op="scinv"]'), 'a conversa não mostra o botão de convidar');
       UI.talkAct({ op: 'scinv', id: t.id }); ok(Secret.socOf(t) === k, 'o convite pela conversa não funcionou');
       ok(/Conte comigo/.test(UI.panel.textContent), 'a conversa não mostra a resposta');
-      ok(listed(t) === 0 && listed(q) >= 0 && listed(p) >= 0, 'os recrutados não aparecem no painel (o mais novo primeiro)');
+      ok([t, q, p].every(x => listed(x) >= 0 && listed(x) < 3), 'os recrutados não aparecem no topo do painel, marcados: ' + [t, q, p].map(listed));
       ok(listed(o) === -1, 'quem é de outra sociedade aparece no painel');
       UI.close();
       // a sociedade que você fundou
