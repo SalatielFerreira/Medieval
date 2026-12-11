@@ -199,7 +199,19 @@ const KOrders = {
   // as armaduras das ordens já conhecidas (jogo salvo)
   for (const [k, d] of Object.entries(KORDERS)) KOrders.makeItems(k, d);
   const ld0 = Game.load.bind(Game);
-  Game.load = async function (...a) { const r = await ld0(...a); if (G.state === 'play' && KOrders.S().key === 'own') KOrders.makeItems('own', KOrders.S().own); return r; };
+  Game.load = async function (...a) {
+    const r = await ld0(...a);
+    if (G.state === 'play') {
+      const K = KOrders.S(); if (K.own) KOrders.makeItems('own', K.own);
+      // sem a sociedade fundada, o kit dela não existe mais: sai da mochila e do corpo
+      const gone = k => /^ko_[a-z]+_own$/.test(Inv.baseOf(k)) && !ITEMS[Inv.baseOf(k)];
+      for (const k of Object.keys(P.inv || {})) if (gone(k)) delete P.inv[k];
+      if (P.stacks) for (const k of Object.keys(P.stacks)) if (gone(k)) delete P.stacks[k];
+      if (P.equip) for (const sl in P.equip) if (P.equip[sl] && gone(P.equip[sl])) P.equip[sl] = null;
+      if (P.bag) P.bag = P.bag.map(k => k && gone(k) ? null : k);
+    }
+    return r;
+  };
   Month.on('KOrders.monthTick', () => KOrders.monthTick());
   // Portfólio → Gestão
   const ni0 = Board.navItems.bind(Board);

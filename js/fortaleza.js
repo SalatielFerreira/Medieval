@@ -113,7 +113,7 @@ const Fort = {
   Game.update = function (dt, ...a) {
     const r = up0(dt, ...a);
     acc += dt || 0;
-    if (acc >= 1) { acc = 0; if (G.state === 'play' && !G.dungeon && !G.paused && Fort.here()) { if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + Math.max(1, P.maxHp * 0.02)); if (P.st !== undefined && P.st < (P.maxSt || 100)) P.st = Math.min(P.maxSt || 100, P.st + 3); } }
+    if (acc >= 1) { acc = 0; if (G.state === 'play' && !G.dungeon && !G.paused && Fort.here()) { if (P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + Math.max(1, P.maxHp * 0.02)); if (P.stamina !== undefined && P.stamina < (P.maxSt || 100)) P.stamina = Math.min(P.maxSt || 100, P.stamina + 3); } }
     return r;
   };
   // guarda de capangas na fortaleza

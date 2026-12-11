@@ -289,13 +289,26 @@ const Game = {
 
   // ================================================================ salvar / carregar (3 espaços)
   saveInfo() { return Saves.list().filter(Boolean).sort((a, b) => b.savedAt - a.savedAt)[0] || null; },
+  // o resto do que você configurou numa construção sua (seguro, sócio, conservação, greve, inquilino...): tudo o que
+  // não é posição nem coisa só da tela vai junto no jogo salvo
+  STRUCT_SKIP: new Set(['id', 'okey', 'type', 'x', 'y', 'w', 'h', 'owner', 'blocks', 'built', 'removed', 'hidden', 'animals', 'goods', 'stock', 'till', 'workers', 'autosell', 'earn', 'shelf', 'oldId', 'gateClosed', 'passUntil']),
+  structExt(s) {
+    let o = null;
+    for (const k of Object.keys(s)) {
+      if (this.STRUCT_SKIP.has(k) || k[0] === '_' || /Cache$/.test(k)) continue;
+      const v = s[k]; if (v === undefined || typeof v === 'function') continue;
+      try { const j = JSON.stringify(v); if (j === undefined || j.length > 20000) continue; } catch (e) { continue; }
+      (o = o || {})[k] = v;
+    }
+    return o || undefined;
+  },
   snapshot() {
     return {
       v: 5, slot: G.slot, savedAt: Date.now(), seed: World.seed, terrain: G.terrain || TERRAIN_V, ping: G.ping, name: G.name, surname: G.surname, time: G.time, day: G.day, spawn: G.spawn,
       player: { x: G.place ? G.place.back.x : P.x, y: G.place ? G.place.back.y : P.y, hp: P.hp, maxHp: P.maxHp, maxSt: P.maxSt || 100, maxHu: P.maxHu || 100, statPts: P.statPts || 0, stamina: P.stamina, hunger: P.hunger, gold: P.gold, level: P.level, xp: P.xp, inv: P.inv, equip: P.equip,
         quick: P.quick, sex: P.sex, age: P.age, hairBase: P.hairBase, skin: P.skin, horse: P.horse || null, cart: !!P.cart, bagLvl: P.bagLvl || 1, invOrder: P.invOrder || [], bag: P.bag || [], stacks: P.stacks || {}, stackSeq: P.stackSeq || 0, style: P.style || null, seed: P.seed || null, water: P.water || 0, digMode: P.digMode || 'dig' },
-      plots: G.plots, order: G.order, battles: G.battles, stats: G.stats, ach: G.ach, diary: G.diary, dynasty: G.dynasty, diff: G.diff,
-      vlife: World.villages.map(v => ({ prosper: v.prosper, level: v.level, ruin: v.ruin, lord: v.lord || null, free: !!v.free, anarch: v.anarch, elected: v.elected, lordFam: v.lordFam, chief: v.chief, raid: v.raid || null, partyDay: v.partyDay, def: v.def || null, gv: v.gv || null })),
+      plots: G.plots, order: G.order, battles: G.battles, stats: G.stats, ach: G.ach, diary: G.diary, dynasty: G.dynasty, diff: G.diff, legends: G.legends || {}, usurper: G.usurper || {},
+      vlife: World.villages.map(v => ({ prosper: v.prosper, level: v.level, ruin: v.ruin, lord: v.lord || null, free: !!v.free, anarch: v.anarch, elected: v.elected, lordFam: v.lordFam, chief: v.chief, raid: v.raid || null, partyDay: v.partyDay, def: v.def || null, gv: v.gv || null, grow: v.grow || null, sacked: v.sacked, lvl0: v.lvl0 })),
       urban: G.urban || {}, askDay: G.askDay || {}, econT: G.econT || 0, ledger: G.ledger || [], heraldry: G.heraldry || {}, ports: G.ports || {}, realms: G.realms || [], church: G.church || null, npcRoads: G.npcRoads || [], npcRoadFrom: G.npcRoadFrom || {}, roadCut: G.roadCut || {}, vacancies: G.vacancies || [], claims: G.claims || [], graves: G.graves || [], calStart: G.calStart === undefined ? CAL_START : G.calStart, mainRealm: G.mainRealm === undefined ? null : G.mainRealm, courtier: G.courtier || null, courtInvite: G.courtInvite || null, courtRefused: G.courtRefused || {}, homes: G.homes || {}, npcHouses: G.npcHouses || [], npcHouseSeq: G.npcHouseSeq || 0,
       people: this.packPeople(), family: G.family,
       fams: G.fams, famSeq: G.famSeq, playerFam: G.playerFam, revolts: G.revolts, founded: G.founded, births: G.births, lastBirths: G.lastBirths,
@@ -305,7 +318,7 @@ const Game = {
       studyDay: G.studyDay, prayOrDay: G.prayOrDay, regency: G.regency || [],
       shrines: G.shrines, pilgrim: G.pilgrim, prayDay: G.prayDay, pcaravans: (G.caravans || []).filter(c => c.owner === 'player' && !c.done), civs: G.civs, storage: G.storage, dungeons: G.dungeons, diplo: G.diplo,
       vciv: World.villages.map(v => v.civ),
-      built: World.structs.filter(s => s.built && !s.removed).map(s => ({ type: s.type, x: s.x, y: s.y, animals: s.animals, goods: s.goods, stock: s.stock, till: s.till, workers: s.workers, autosell: s.autosell, earn: s.earn, oldId: s.id })),
+      built: World.structs.filter(s => s.built && !s.removed).map(s => ({ type: s.type, x: s.x, y: s.y, animals: s.animals, goods: s.goods, stock: s.stock, till: s.till, workers: s.workers, autosell: s.autosell, earn: s.earn, oldId: s.id, ext: this.structExt(s) })),
       camps: World.camps.map(c => ({ cleared: c.cleared, left: c.left, respawnDay: c.respawnDay, x: c.x, y: c.y })),
       obj: U.u8ToB64(World.obj),
       regrow: World.regrow,
@@ -362,7 +375,7 @@ const Game = {
     const idMap = {};
     for (const b of s.built) {
       const def = BUILDINGS[b.type];
-      if (def) { const st = World.addStruct(b.type, b.x, b.y, def.w, def.h, 'player', { built: true, animals: b.animals, goods: b.goods, stock: b.stock, till: b.till, workers: b.workers, autosell: b.autosell, earn: b.earn, shelf: b.shelf }); if (b.oldId !== undefined) idMap[b.oldId] = st.id; }
+      if (def) { const st = World.addStruct(b.type, b.x, b.y, def.w, def.h, 'player', { built: true, animals: b.animals, goods: b.goods, stock: b.stock, till: b.till, workers: b.workers, autosell: b.autosell, earn: b.earn, shelf: b.shelf }); if (b.ext) Object.assign(st, b.ext); if (b.oldId !== undefined) idMap[b.oldId] = st.id; }
     }
     G.fams = s.fams || {}; G.famSeq = s.famSeq || 0; G.founded = s.founded || []; G.revolts = s.revolts || [];
     G.births = s.births || {}; G.lastBirths = s.lastBirths || {}; G.playerFam = s.playerFam;
@@ -398,7 +411,7 @@ const Game = {
     World.season = -1; Season.apply(false);
     G.plots = s.plots || {}; G.order = s.order || 'follow'; G.battles = (s.battles || []).filter(b => !b.done); G.caravans = s.pcaravans || [];
     for (const b of G.battles) b.started = false;
-    G.stats = s.stats || {}; G.ach = s.ach || {}; G.diary = s.diary || []; G.dynasty = s.dynasty || []; G.diff = s.diff || 'normal';
+    G.stats = s.stats || {}; G.legends = s.legends || {}; G.usurper = s.usurper || {}; G.ach = s.ach || {}; G.diary = s.diary || []; G.dynasty = s.dynasty || []; G.diff = s.diff || 'normal';
     (s.vlife || []).forEach((l, i) => { if (World.villages[i]) Object.assign(World.villages[i], l); });
     Towns.init(); Towns.applyAll();
     G.homes = s.homes || {}; G.npcHouses = s.npcHouses || []; G.npcHouseSeq = s.npcHouseSeq || 0;
