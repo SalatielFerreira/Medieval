@@ -112,15 +112,16 @@ const OnePage = {
           if (x === 'ally' && tags.some(g => g[2] === 'ok')) continue;
           if (/Entregar /.test(txt) && hostage++) continue;
           const ic = txt.split(/\s+/)[0], num = (txt.match(/(\d+%|\d[\d.]*)(?!.*\d)/) || [])[1] || '';
-          let lab = ic + (num && !/Entregar|refém/.test(txt) ? ' ' + num : '');
-          if (x === 'war') lab = '⚔️';
-          if (/Romper/.test(txt)) { lab = ic + '<small>✕</small>'; b.classList.add('undo'); }
+          // o ícone e o nome curto da ação (o custo em letra menor); o que ela faz fica no texto ao passar o mouse
+          const name = txt.slice(ic.length).replace(/\s*(\d+%|\d[\d.]*)\s*$/, '').trim();
+          let lab = `${x === 'war' ? '⚔️' : ic} ${esc(name)}${num && !/Entregar|refém/.test(txt) && !name.includes(num) ? ` <small>${num}</small>` : ''}`;
+          if (/Romper/.test(txt)) b.classList.add('undo');
           b.title = (b.title && b.title !== txt ? `${txt} — ${b.title}` : txt);
           b.innerHTML = lab; b.classList.add('dp-ic'); btns.push(b.outerHTML);
         }
         return `<div class="dpx ${war ? 'war' : ''}">${nm ? nm.outerHTML : ''}${gauge ? gauge.outerHTML : ''}<span class="dpx-st">${tags.map(([ic, v, cls, tt]) => `<i class="${cls}" title="${esc(tt)}">${ic}${v ? `<b>${v}</b>` : ''}</i>`).join('') || '<small class="muted">sem tratados</small>'}</span><span class="dpx-ac">${btns.join('')}</span></div>`;
       });
-      const sec = card.querySelector(':scope > .sec'); if (sec) { const sp = sec.querySelector('span'); if (sp) sp.textContent = 'os custos saem do tesouro · passe o mouse nos ícones para ver o que fazem'; }
+      const sec = card.querySelector(':scope > .sec'); if (sec) { const sp = sec.querySelector('span'); if (sp) sp.textContent = 'os custos saem do tesouro · passe o mouse numa ação para ver o que ela faz'; }
       card.classList.add('dpx-card');
       card.innerHTML = (sec ? sec.outerHTML : '') + `<div class="dpx-head"><span>Reino</span><span>Relação</span><span>Situação</span><span>Ações</span></div><div class="dpx-list kscroll">${rows.join('')}</div>`;
       return [...t.content.childNodes].map(n => n.outerHTML || n.textContent || '').join('');

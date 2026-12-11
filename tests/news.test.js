@@ -38,6 +38,9 @@ module.exports = async () => {
     await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });
     const n = await page.evaluate(() => News.L().length);
     if (n !== a.total) fails.push(`notícias depois de carregar: ${n} (eram ${a.total})`);
+    // Gente em destaque: nunca vazio (sem fama nas notícias, entram os de mais prestígio do mundo, o cálculo do Ranking)
+    const dest = await page.evaluate(() => { for (const p of People.living()) p.fame = 0; UI.close(); UI.sel.dtab = 'news'; (UI.sel.svSub || (UI.sel.svSub = {})).dynews = 'manchetes'; UI.showDiary(); return UI.panel.querySelectorAll('.dz-row').length; });
+    if (dest < 3) fails.push(`Gente em destaque com ${dest} pessoa(s) (esperava 3 ou mais)`);
   } finally { await close(); }
   return fails.concat(errors.map(e => 'erro no jogo: ' + e));
 };

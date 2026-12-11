@@ -9,7 +9,7 @@ const RX = {
   // tpl: as larguras das colunas · fill: o quadro que estica em cada coluna (senão, o último)
   SPEC: {
     reino: { cols: [['.rn-stats', '.rn-tax', '.rn-abd'], ['.rn-alerts', 'REST']], tpl: '1.1fr 1fr' },
-    tesouro: { cols: [['.rn-fin'], ['REST'], ['.rn-store', '.rn-budget']], tpl: '1fr 1fr 1fr' },
+    tesouro: { cols: [['.rn-fin'], ['REST', '.rn-store'], ['.rn-budget']], tpl: '0.95fr 1.15fr 0.95fr' },
     vassalos: { cols: [['.rn-auds', '.rn-knights'], ['.rn-vils'], ['.rn-nob', 'REST']], tpl: '1fr 1.2fr 1fr', fill: ['.rn-knights', '.rn-vils', '.rn-nob'] },
     diplo: { cols: [['.rn-dips', 'REST']], tpl: '1fr', fill: ['.rn-dips'] },
     exercito: { cols: [['.rn-gar', '.rn-troop', '.rn-guards'], ['.rx-power', 'REST']], tpl: '1fr 1.15fr', fill: ['.rn-guards'] },

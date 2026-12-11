@@ -5503,7 +5503,7 @@ body.small .kpg[data-nav="x:reign"] .herald-prev .hp-row svg:first-child { width
 body:not(.small) .kpage.kd2.kmas { grid-auto-rows: 2px; row-gap: 0; column-gap: 10px; grid-auto-flow: row dense; align-items: start; }
 body:not(.small) .kpage.kd2.kmas > * { align-self: start; }
 /* Reinado: textos de explicação em até duas linhas (o texto inteiro fica na dica), candidatos lado a lado */
-.kpg[data-nav="x:reign"] :is(.rn-money .dt-desc, .rn-seat > small.muted, .rn-plots > p.muted, .pol-throne .dt-desc, .va-grow > small.muted) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kpg[data-nav="x:reign"] :is(.rn-seat > small.muted, .rn-plots > p.muted, .pol-throne .dt-desc, .va-grow > small.muted) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .kpg[data-nav="x:reign"] .rn-fin .fin-chart { height: 30px; }
 .kpg[data-nav="x:reign"] .pol-cands { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 5px; margin: 4px 0; }
 .kpg[data-nav="x:reign"] .pol-c { padding: 4px 7px; gap: 2px; }
@@ -7780,3 +7780,18 @@ body:not(.small) .law-box .law > small { line-height: 1.12; } body:not(.small) .
 body:not(.small) .law-box .law > button { padding: 1px 7px; }
 body:not(.small) .law-box .law-grid + .law-h { margin-top: 4px; }
 body:not(.small) .law-box .law-g { gap: 2px 4px; } body:not(.small) .law-box .law-g i { line-height: 1.25; }
+/* Tesouro → Moeda e Alfândega: o texto inteiro (o que você ganha e o que perde), sem cortar com "…"; o nome do orçamento numa linha */
+body:not(.small) .rx-tesouro .rn-money .dt-desc { display: block; }
+body:not(.small) .rx-tesouro .rn-bud b { white-space: nowrap; }
+/* Tesouro: os Armazéns (abaixo do banco) com linhas mais baixas, para os 4 caberem sem rolar */
+body:not(.small) .rx-tesouro .rn-store .rn-r { padding-top: 1px !important; padding-bottom: 1px !important; min-height: 0 !important; }
+body:not(.small) .rx-tesouro .rn-store .rn-r button { min-height: 0 !important; height: 22px; padding: 0 6px !important; }
+body:not(.small) .rx-tesouro .rn-store .rn-res { gap: 2px; }
+/* Diplomacia: a tabela na largura toda da página e as ações com o nome ao lado do ícone (quebram em duas linhas se precisar) */
+.kpg[data-nav="x:reign"] > .rx { width: 100%; box-sizing: border-box; }
+body:not(.small) .dpx-head, body:not(.small) .dpx { grid-template-columns: 150px 120px 96px minmax(0, 1fr); gap: 6px; }
+body:not(.small) .dpx-ac { flex-wrap: wrap; }
+body:not(.small) .dpx-ac button { font-size: 11.5px; padding: 3px 6px; }
+body:not(.small) .dpx .rn-bar, body:not(.small) .dpx > span:nth-child(2) { min-width: 0; }
+body:not(.small) .dpx-ac button small { font-size: 11px; opacity: .8; margin-left: 2px; }
+body:not(.small) .dpx .rn-dn small { white-space: normal; }
