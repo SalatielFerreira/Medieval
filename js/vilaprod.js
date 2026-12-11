@@ -111,7 +111,7 @@ const VilaProd = {
     const s = this.S(vi), k = d.k, lv = s.lv[k] || 1, st = s.st[k] || 0, cap = this.cap(vi, k), up = this.upCost(vi, k), fund = NpcWorks.fundOf(vi), esc = UI.esc.bind(UI);
     const next = lv < VPROD_MAX ? Math.round(d.rate * (lv + 1) * 10) / 10 : 0;
     return `<div class="vp-row">
-      <div class="vp-n"><span class="vp-ic">${UI.ii(k)}</span><span><b>${esc(ITEMS[k].name)} <i class="ok">${this.rateTxt(this.per(vi, k))}</i></b><small>${d.ic} ${esc(d.name)}</small></span></div>
+      <div class="vp-n"><span class="vp-ic">${UI.ii(k)}</span><span><b><span>${esc(ITEMS[k].name)}</span><i class="ok">${this.rateTxt(this.per(vi, k))}</i></b><small>${d.ic} ${esc(d.name)}</small></span></div>
       <div class="vp-lv" title="Nível ${lv} de ${VPROD_MAX}"><span class="vp-pips">${Array.from({ length: VPROD_MAX }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span></div>
       <div class="vp-st" title="No armazém: ${st} de ${cap} (a maior obra pede ${d.need})"><span class="vp-bar ${st >= d.need ? 'full' : ''}"><i style="width:${Math.min(100, st / cap * 100)}%"></i></span><b>${st}<small>/${cap}</small></b></div>
       <div class="vp-up">${lv < VPROD_MAX ? `<button class="primary" data-act="vpUp" data-v="${vi}" data-k="${k}" ${fund >= up ? '' : 'disabled'} title="Nível ${lv + 1}: ${this.rateTxt(next)} e armazém para ${Math.max(20, d.need) * (lv + 2)}">⬆️ ${up} 🪙</button>` : '<span class="ok">✔ máx.</span>'}</div>
