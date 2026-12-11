@@ -90,8 +90,7 @@ const Board = {
 };
 
 {
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Board.record(); };
+  Month.on('Board.record', () => Board.record());
   const kp0 = UI.kPage.bind(UI);
   UI.kPage = function (nav) {
     if (nav === 'x:painel') return UI.pageHead('📈', 'Painel do reino', 'População, tesouro, felicidade, exército, banco e ameaças, mês a mês') + Board.page(UI.sel.rbCiv);

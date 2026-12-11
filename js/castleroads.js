@@ -73,6 +73,5 @@ const CastleRoads = {
   Game.newGame = async function (...a) { const r = await ng0(...a); if (G.state === 'play') { try { CastleRoads.ensure(); } catch (e) { console.error(e); } } return r; };
   const ld0 = Game.load.bind(Game);
   Game.load = async function (...a) { const r = await ld0(...a); if (G.state === 'play') { try { CastleRoads.ensure(); } catch (e) { console.error(e); } } return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { CastleRoads.ensure(); } catch (e) { console.error(e); } };
+  Month.on('CastleRoads.ensure', () => CastleRoads.ensure());
 }

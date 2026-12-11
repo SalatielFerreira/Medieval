@@ -157,6 +157,5 @@ const COMP = {
   // capanga longe com a família não aparece
   const sc0 = Game.spawnCapanga ? Game.spawnCapanga.bind(Game) : null;
   if (sc0) Game.spawnCapanga = function (p, ...a) { if (p && p.away && G.day < p.away) return null; return sc0(p, ...a); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); COMP.monthTick(); };
+  Month.on('COMP.monthTick', () => COMP.monthTick());
 }

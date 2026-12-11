@@ -65,7 +65,7 @@ const Oil = {
   Assault.start = function (wc) { const r = as0(wc), A = Assault.A(); if (A && A.village === undefined && Crown.built(G.civs[A.def], 'arsenal')) { A.gateMax = A.gateHp = Math.round(A.gateMax * 1.3); } Oil.warned = false; Oil.t = 2; return r; };
   // o óleo nos cercos e os caldeirões desenhados sobre o portão
   const up0 = War.update.bind(War); War.update = function (dt) { const r = up0(dt); try { Oil.update(dt); } catch (e) { console.error(e); } return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim); Lifesim.monthTick = function () { mt0(); try { Oil.npcTick(); } catch (e) { console.error(e); } };
+  Month.on('Oil.npcTick', () => Oil.npcTick());
   // a janela de Obras: o óleo ao lado do castelo; as obras reais em quatro colunas
   const ob0 = Reinado.T.obras.bind(Reinado.T);
   Reinado.T.obras = function (ci, c, ...a) {

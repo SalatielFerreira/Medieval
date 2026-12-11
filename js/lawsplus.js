@@ -131,8 +131,7 @@ const LawsPlus = {
 {
   const cu0 = Content2.update.bind(Content2);
   Content2.update = function (dt) { cu0(dt); LawsPlus.update(dt); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); LawsPlus.monthTick(); };
+  Month.on('LawsPlus.monthTick', () => LawsPlus.monthTick());
   // porto e taverna
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) {

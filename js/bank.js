@@ -464,8 +464,7 @@ Object.assign(FURN, { vaultdoor: { block: true, light: 1, lr: 90, lcol: '#ffd36b
     const fc = this.civForecast(c), base = c.treasury + fc.income - fc.upkeep, expect = c.treasury + Treasury.month(c).netMust;
     tc0(c); Bank.monthCiv(c, expect, Math.max(0, -base));
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Bank.monthTick(); };
+  Month.on('Bank.monthTick', () => Bank.monthTick());
   // tomar o castelo do chefe anarquista acaba com a anarquia
   const br0 = Game.becomeRuler.bind(Game);
   Game.becomeRuler = function (ci, how) { const c = G.civs[ci]; if (c && c.anarchy) Bank.restore(c, true); return br0(ci, how); };

@@ -96,8 +96,7 @@ const Patente = {
 
 {
   // o mês: a sua parte dos impostos
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Patente.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Patente.monthTick', () => Patente.monthTick());
   // os textos dos títulos (Cavaleiro a Duque) com a parte dos impostos e o que a patente permite
   NOBLE_TITLES.forEach((t, l) => { t.perks = Nobility.lines(l).join(' · '); });
   // a previsão do tesouro do seu reino mostra a sua parte de Rei

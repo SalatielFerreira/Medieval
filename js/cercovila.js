@@ -200,8 +200,7 @@ const VillageAssault = {
   // a defesa na página da vila (governador)
   const vg0 = Reinado.village.bind(Reinado);
   Reinado.village = function (vi) { return vg0(vi) + (UI.sel.rnVTab === 'mil' ? VillageDef.card(vi) : ''); }; // na aba ⚔️ Militar da vila
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { VillageDef.npcTick(); } catch (e) { console.error(e); } };
+  Month.on('VillageDef.npcTick', () => VillageDef.npcTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'vassault') { const wc = G.warCall; if (!wc) return; wc.assault = 'village'; wc.vi = +d.v; War.start(); return; }

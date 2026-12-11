@@ -340,8 +340,7 @@ const Reign = {
 
 // ------------------------------------------------------------------ ganchos
 {
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Reign.monthTick(); };
+  Month.on('Reign.monthTick', () => Reign.monthTick());
   // títulos maiores no painel do herói
   const pt0 = Game.playerTitle.bind(Game);
   Game.playerTitle = function () { const r = pt0(); const n = Reign.realms().length; if (r && r.king && n >= 2) r.text = `${Reign.titleName()} de ${CIV_DEFS[Reign.main().id].short}${n > 1 ? ` e +${n - 1}` : ''}`; return r; };

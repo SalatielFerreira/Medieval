@@ -108,8 +108,7 @@ const RP_DX = [1, -1, 0, 0, 1, 1, -1, -1], RP_DY = [0, 0, 1, -1, 1, -1, 1, -1];
   Game.econTick = function () { const r = et0(); Integrity.treasury(); return r; };
   const sn0 = Game.snapshot.bind(Game);
   Game.snapshot = function (...a) { if (typeof Bank !== 'undefined') Bank.syncCamps(); return sn0(...a); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Integrity.monthTick(); };
+  Month.on('Integrity.monthTick', () => Integrity.monthTick());
   Perf.defer(Integrity, 'monthTick', 'Integrity.monthTick');
   // quem sai em viagem: um pedaço próprio do mês (escolher destino e motivo de cada morador é pesado)
   Perf.defer(Travel, 'depart', 'Travel.depart');

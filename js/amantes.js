@@ -202,8 +202,7 @@ const Lovers = {
   const bu0 = People.breakUp.bind(People);
   People.breakUp = function (p, ...a) { const r = bu0(p, ...a); if (p) p.knowsLover = undefined; return r; };
   // o mês
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Lovers.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Lovers.monthTick', () => Lovers.monthTick());
 }
 
 // ====================================================================== bastardos: filhos com os amantes

@@ -214,8 +214,7 @@ const MercOrders = {
   };
   const dm0 = Mercs.dismiss.bind(Mercs);
   Mercs.dismiss = function (id) { try { MercOrders.undo(id); } catch (e) { console.error(e); } return dm0(id); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Contracts.monthTick(); MercOrders.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Contracts.monthTick', () => { Contracts.monthTick(); MercOrders.monthTick(); });
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'mercOrd') { MercOrders.set(d.k, d.o); this.refresh(); return; }

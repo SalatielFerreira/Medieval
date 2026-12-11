@@ -57,8 +57,7 @@ const InvPlus = {
   // anel de ouro: charme (o carinho que você ganha cresce) e fama todo mês
   const aa0 = People.addAff.bind(People);
   People.addAff = function (p, n) { return aa0(p, n > 0 && InvPlus.ring() === 'gold_ring' ? n * 1.25 : n); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); if (InvPlus.ring() === 'gold_ring') Court.addFame(1); };
+  Month.on('InvPlus.ringFame', () => { if (InvPlus.ring() === 'gold_ring') Court.addFame(1); });
   // a ficha do anel diz o que ele faz
   const id0 = UI.itemDesc.bind(UI);
   UI.itemDesc = function (it) { const d = id0(it); return it && it.ringFx ? (d ? d + ' · ' : '') + it.ringFx : d; };

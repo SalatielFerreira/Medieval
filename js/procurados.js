@@ -153,6 +153,5 @@ if (typeof SVX_GUIDE !== 'undefined') SVX_GUIDE.procurado = { name: 'Procurados'
     if (e && !e.dead && e.npc && Bounty.of(e.npc) && (src === P || (src && fac(src) === 'player'))) Bounty.killed(e.npc);
     return kl0(e, src);
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function (...a) { const r = mt0(...a); try { Bounty.monthTick(); } catch (e) { console.error(e); } return r; };
+  Month.on('Bounty.monthTick', () => Bounty.monthTick());
 }

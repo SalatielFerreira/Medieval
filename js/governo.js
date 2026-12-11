@@ -382,8 +382,7 @@ const Gov = {
 
 {
   // o mês
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Gov.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Gov.monthTick', () => Gov.monthTick());
   // jogos salvos com feudos: viram vilas com governador nomeado
   const ld0 = Game.load.bind(Game);
   Game.load = async function (...a) { const r = await ld0(...a); try { Gov.migrate(); } catch (e) { console.error(e); } return r; };

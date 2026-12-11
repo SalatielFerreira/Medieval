@@ -214,8 +214,7 @@ const Horses = {
   // no Estábulo: o haras
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) { if (fn === 'showStable') body += `<div class="card hs-stmkt"><div class="sec">🐎 Cavalos de raça <span>para montar e para o seu Haras</span></div>${Horses.market()}</div>`; return op0(title, body, fn, args, sub); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Horses.monthTick(); };
+  Month.on('Horses.monthTick', () => Horses.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a !== 'hs') return a0(a, d);

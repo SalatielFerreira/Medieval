@@ -58,8 +58,7 @@ const Taxes = {
   },
 };
 {
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Taxes.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Taxes.monthTick', () => Taxes.monthTick());
   // ao construir uma casa num reino que não é seu: avisa o imposto
   const pb0 = Game.placeBuilding.bind(Game);
   Game.placeBuilding = function (...a) {

@@ -111,8 +111,8 @@ const Capital = {
   Urban.addCivic = function (type, tx, ty, vi, quiet, ...a) { const r = ac0(type, tx, ty, vi, quiet, ...a); if (!quiet) needShops = true; return r; };
   const dt0 = Towns.dayTick.bind(Towns);
   Towns.dayTick = function (...a) { const r = dt0(...a); if (needShops) { needShops = false; try { Shops.ensure(); } catch (e) { console.error(e); } } return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Capital.monthTick(); } catch (e) { console.error(e); } try { Shops.ensure(); Ports.ensureKeepers(); } catch (e) { console.error(e); } }; // (imóveis novos já ganham o responsável no mês)
+  Month.on('Capital.monthTick', () => Capital.monthTick());
+  Month.on('Shops.ensure', () => { Shops.ensure(); Ports.ensureKeepers(); }); // (imóveis novos já ganham o responsável no mês)
   // no Reinado: uma etiqueta "👑 Capital" na faixa do reino; clicar abre a escolha da capital
   const kg0 = Reinado.king.bind(Reinado);
   Reinado.king = function (ci, ...a) {

@@ -193,6 +193,5 @@ const NpcWorks = {
 };
 
 {
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { NpcWorks.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('NpcWorks.monthTick', () => NpcWorks.monthTick());
 }

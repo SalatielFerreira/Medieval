@@ -169,8 +169,7 @@ const Beasts = {
   // abatida
   const k0 = Game.kill.bind(Game);
   Game.kill = function (e, src) { const r = k0(e, src); if (e && e.beast) Beasts.slain(e, src === P || (src && fac(src) === 'player')); return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Beasts.monthTick(); };
+  Month.on('Beasts.monthTick', () => Beasts.monthTick());
   const cu0 = Content2.update.bind(Content2);
   Content2.update = function (dt) { cu0(dt); Beasts.update(dt); };
   // no mapa e no minimapa: onde a fera foi vista (se você já conhece o lugar)

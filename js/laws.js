@@ -148,8 +148,7 @@ const Laws = {
       return sd0(p);
     };
   }
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Laws.monthTick(); };
+  Month.on('Laws.monthTick', () => Laws.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'lawEnact') { Laws.enact(d.k); Reinado.refresh(); return; }

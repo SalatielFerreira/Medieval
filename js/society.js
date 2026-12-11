@@ -422,8 +422,7 @@ const Society = {
     }
   };
   // o mês
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Society.monthTick(); };
+  Month.on('Society.monthTick', () => Society.monthTick());
   // dormir em casa: às vezes alguém bate à porta
   const sl0 = Game.sleep.bind(Game);
   Game.sleep = function (s) { const r = sl0(s); if (Math.random() < 0.45) setTimeout(() => Society.visit(), 300); return r; };

@@ -134,21 +134,14 @@ const Perf = {
     if (Perf.queue.length) Perf.month = { day: G.day, gold: P.gold };
     Perf.dirty(); return r;
   };
-  // e o mês de cada módulo carregado depois deste arquivo vira uma fatia própria (antes rodavam todos juntos)
-  const LATE = ['Integrity.monthTick', 'Nobility.monthTick', 'Pacts.monthTick', 'Board.record', 'COMP.monthTick', 'Beasts.monthTick', 'KOrders.monthTick',
-    'LawsPlus.monthTick', 'OutLaw.monthTick', 'Horses.monthTick', 'NpcWorks.monthTick', 'ObrasPlus.monthTick', 'Secret.monthTick', 'Justice.monthTick',
-    'Soc2.monthTick', 'Capital.monthTick', 'CastleRoads.ensure', 'Grown.monthTick', 'Contracts.monthTick', 'MercOrders.monthTick', 'VillageDef.npcTick',
-    'Era.tick', 'Oil.npcTick', 'Hitmen.monthTick', 'Bounty.monthTick', 'Taxes.monthTick', 'Lovers.monthTick', 'Nick.check', 'Gov.monthTick', 'Patente.monthTick'];
-  window.addEventListener('gameloaded', () => {
-    for (const k of LATE) { const [on, fn] = k.split('.'); let o = null; try { o = Function('return typeof ' + on + " !== 'undefined' ? " + on + ' : null')(); } catch (e) { o = null; } if (o && typeof o[fn] === 'function') Perf.defer(o, fn, k); }
-    Perf.redefer();
-  });
-  for (const [o, n] of [[Towns, 'dayTick'], [Families, 'dayTick'], [Lifesim, 'monthTick'], [Diplo, 'tickDay'], [Caravans, 'dayTick'], [Battles, 'dayTick'], [Biz, 'dayTick'], [Market, 'dayTick'], [Content, 'monthTick'], [Society, 'monthTick'], [Politics, 'monthTick'], [Bank, 'monthTick'], [Commerce, 'monthTick'], [Reign, 'monthTick'], [Religion, 'monthTick'], [VillageWorks, 'monthTick'], [News, 'monthTick']]) if (o) Perf.defer(o, n, (Object.entries({ Towns, Families, Lifesim, Diplo, Caravans, Battles, Biz, Market, Content, Society, Politics, Bank, Commerce, Reign, Religion, VillageWorks, News }).find(([, v]) => v === o) || ['?'])[0] + '.' + n);
+  // (o mês de cada módulo é uma fatia própria pela lista do mês, mes.js)
+  window.addEventListener('gameloaded', () => Perf.redefer());
+  for (const [o, n] of [[Towns, 'dayTick'], [Families, 'dayTick'], [Lifesim, 'monthTick'], [Diplo, 'tickDay'], [Caravans, 'dayTick'], [Battles, 'dayTick'], [Biz, 'dayTick'], [Market, 'dayTick'], [Content, 'monthTick'], [Commerce, 'monthTick'], [VillageWorks, 'monthTick'], [News, 'monthTick']]) if (o) Perf.defer(o, n, (Object.entries({ Towns, Families, Lifesim, Diplo, Caravans, Battles, Biz, Market, Content, Commerce, VillageWorks, News }).find(([, v]) => v === o) || ['?'])[0] + '.' + n);
   // dentro das vilas e das famílias, cada subsistema vira uma fatia própria
   for (const [o, n, l] of [[Towns, 'settle', 'Towns.settle'], [NpcRoads, 'tick', 'NpcRoads.tick'], [NpcRoads, 'upgradeTick', 'NpcRoads.upgradeTick'], [NpcRoads, 'travelTick', 'NpcRoads.travelTick'],
     [NPCWork, 'monthTick', 'NPCWork.monthTick'], [NPCWork, 'clearTick', 'NPCWork.clearTick'], [Faith, 'monthTick', 'Faith.monthTick'], [People, 'purseTick', 'People.purseTick'], [Ports, 'monthTick', 'Ports.monthTick'],
-    [Shops, 'ensure', 'Shops.ensure'], [Trips, 'monthTick', 'Trips.monthTick'], [Families, 'crownTick', 'Families.crownTick'], [Laws, 'monthTick', 'Laws.monthTick'], [Mercs, 'monthTick', 'Mercs.monthTick'], [Games, 'monthTick', 'Games.monthTick'],
-    [Mind, 'monthTick', 'Mind.monthTick'], [Birth, 'monthTick', 'Birth.monthTick'], [Careers, 'monthTick', 'Careers.monthTick'], [Loans, 'monthTick', 'Loans.monthTick'], [Crime, 'monthTick', 'Crime.monthTick'], [Heroes, 'monthTick', 'Heroes.monthTick']]) Perf.defer(o, n, l);
+    [Shops, 'ensure', 'Shops.ensure'], [Trips, 'monthTick', 'Trips.monthTick'], [Families, 'crownTick', 'Families.crownTick'],
+    [Mind, 'monthTick', 'Mind.monthTick'], [Birth, 'monthTick', 'Birth.monthTick'], [Careers, 'monthTick', 'Careers.monthTick'], [Loans, 'monthTick', 'Loans.monthTick'], [Crime, 'monthTick', 'Crime.monthTick']]) Perf.defer(o, n, l);
   // a virada do mês "ao vivo" é a que acontece no laço do jogo
   // a virada inteira (envelhecer, guardas, arena, casas) também entra em fatias
   const nd0 = Game.onNewDay.bind(Game);

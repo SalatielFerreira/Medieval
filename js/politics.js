@@ -459,8 +459,7 @@ const Politics = {
     }
     return pd0(cause);
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Politics.monthTick(); };
+  Month.on('Politics.monthTick', () => Politics.monthTick());
   const cu0 = Content2.update.bind(Content2);
   Content2.update = function (dt) { cu0(dt); Politics.coupUpdate(dt); };
   const a0 = UI.act.bind(UI);

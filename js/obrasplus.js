@@ -120,6 +120,5 @@ const ObrasPlus = {
     return r;
   };
   // todo mês: a renda das suas obras
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { ObrasPlus.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('ObrasPlus.monthTick', () => ObrasPlus.monthTick());
 }

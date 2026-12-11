@@ -91,8 +91,7 @@ const Nobility = {
     const p = v && !v.free ? Nobility.power(v.civ) : null;
     return p && p.walls ? null : e;
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Nobility.monthTick(); };
+  Month.on('Nobility.monthTick', () => Nobility.monthTick());
   // o cartão do título no castelo mostra o que o próximo título dá
   const tc0 = UI.titleCard.bind(UI);
   UI.titleCard = function (ci) {

@@ -41,8 +41,7 @@ const Era = {
     const de0 = VillageEcon.delta.bind(VillageEcon);
     VillageEcon.delta = function (v, ...a) { const d = de0(v, ...a); const room = Era.prosperCap(v) - (v.prosper || 0); return d > 0 ? Math.min(d, Math.max(0, room)) : d; };
   }
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Era.clamp(); Era.tick(); } catch (e) { console.error(e); } };
+  Month.on('Era.tick', () => { Era.clamp(); Era.tick(); });
   // a página da vila (governador) mostra a era
   if (typeof Reinado !== 'undefined') { const vg0 = Reinado.village.bind(Reinado); Reinado.village = function (vi) { return vg0(vi) + Era.card(); }; }
   // começa a contar no jogo novo e ao carregar um jogo salvo antigo (sem rebaixar nada)

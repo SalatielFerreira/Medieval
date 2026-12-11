@@ -257,8 +257,7 @@ const Secret = {
   War.armyOf = function (ci, cfg) { const a = ao0(ci, cfg); const r = Secret.rank(); if (a && r >= 0 && G.civs[ci] && G.civs[ci].ruler === 'player' && SECRET_ARMY[r]) { a.soldiers += SECRET_ARMY[r]; a.soc = SECRET_ARMY[r]; } return a; };
   // eleições: os irmãos votam em você
   if (typeof Politics !== 'undefined' && Politics.likes) { const lk0 = Politics.likes.bind(Politics); Politics.likes = function (r, who) { return lk0(r, who) + (who === 'player' && Secret.myBro(r) ? 15 : 0); }; }
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Secret.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Secret.monthTick', () => Secret.monthTick());
   // Portfólio → Gestão: a página das Sociedades secretas no lugar das Ordens de cavalaria
   const ni0 = Board.navItems.bind(Board);
   Board.navItems = function () { return ni0().map(it => it[0] === 'x:ordens' ? ['x:ordens', '🕯️', 'Sociedades secretas', Object.keys(Secret.S().invites).length ? '!' : it[3], !!Object.keys(Secret.S().invites).length] : it); };

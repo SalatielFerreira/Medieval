@@ -179,8 +179,7 @@ const TownPlan = {
     const f0 = Game[k].bind(Game);
     Game[k] = async function (...a) { const r = await f0(...a); if (G.state === 'play') { try { TownPlan.ensure(); } catch (e) { console.error(e); } } return r; };
   }
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); TownPlan.monthTick(); };
+  Month.on('TownPlan.monthTick', () => TownPlan.monthTick());
 }
 
 // a muralha de uma vila não invade a área de outra: ao fundar uma vila (e ao recriá-la quando o jogo carrega), os trechos

@@ -265,8 +265,7 @@ const Pacts = {
     if (m >= 0 && ci >= 0 && ci !== m && Pacts.trade(m, ci)) r.buy = Math.max(1, Math.round(r.buy * 0.95));
     return r;
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Pacts.monthTick(); };
+  Month.on('Pacts.monthTick', () => Pacts.monthTick());
   Perf.defer(Pacts, 'monthTick', 'Pacts.monthTick');
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {

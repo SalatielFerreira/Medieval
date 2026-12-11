@@ -138,8 +138,7 @@ UI.showMercs = function () { this.open('⚔️ Mercenários', `<div class="mercw
     if (fn === 'showTavern') { const free = MERC_CO.filter(d => Mercs.co(d.id).emp === null); if (free.length || Mercs.mine().length) body += `<div class="card"><div class="sec">⚔️ Companhias livres <span>${free.length} procurando patrão</span></div><p class="dt-desc">${free.map(d => `${d.icon} ${UI.esc(d.name)}`).join(' · ') || 'Nenhuma livre agora.'}</p><button data-act="mercs">Ver as companhias</button></div>`; }
     return op0(title, body, fn, args, sub);
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Mercs.monthTick(); };
+  Month.on('Mercs.monthTick', () => Mercs.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'mercs') { UI.showMercs(); return; }

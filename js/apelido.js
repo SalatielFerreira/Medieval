@@ -59,8 +59,7 @@ const Nick = {
 
 {
   // todo mês (e logo que a fama sobe muito numa batalha) o povo pensa no apelido
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Nick.check(); } catch (e) { console.error(e); } };
+  Month.on('Nick.check', () => Nick.check());
   // ao carregar o jogo (quem já é famoso não espera o mês virar)
   const ld0 = Game.load.bind(Game);
   Game.load = function (...a) { const r = ld0(...a); setTimeout(() => { try { if (G.state === 'play') Nick.check(); } catch (e) { console.error(e); } }, 1500); return r; };

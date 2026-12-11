@@ -155,8 +155,7 @@ const Grown = {
 };
 
 {
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Grown.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Grown.monthTick', () => Grown.monthTick());
   // o título: o ofício de verdade (a profissão de quando morava em casa fica para trás)
   const ti0 = People.title.bind(People);
   People.title = function (p) { if (p && p.grown && p.prof) { const pr = p.prof; p.prof = null; try { return ti0(p); } finally { p.prof = pr; } } return ti0(p); };

@@ -396,8 +396,7 @@ UI.showPodium = function (rec) {
     // (as provas agora ficam na página 🏅 Jogos da Arena: olympics.js)
     return op0(title, body, fn, args, sub);
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Games.monthTick(); };
+  Month.on('Games.monthTick', () => Games.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'games') { UI.showGames(); return; }

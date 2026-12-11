@@ -506,8 +506,7 @@ if (!WIDE_PANELS.includes('showTemple')) WIDE_PANELS.push('showTemple');
   // no menu Construir: Baús e estábulo (a categoria que todo mundo vê; o templo é ao ar livre, sem lado de dentro)
   UI.expCats = UI.expCats || {}; UI.expCats.guarda = [...new Set([...(UI.expCats.guarda || []), 'soc_temple'])];
   // o mês da loja
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Soc2.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Soc2.monthTick', () => Soc2.monthTick());
   // a página das sociedades ganha a porta do templo
   const pg0 = Secret.page.bind(Secret);
   // a página de quem é da sociedade: uma faixa com o grau e três quadros (missão, benefícios, irmãos) que cabem na janela

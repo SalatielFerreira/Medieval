@@ -258,6 +258,5 @@ const Justice = {
     }
     UI.refresh();
   };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { Justice.monthTick(); } catch (e) { console.error(e); } };
+  Month.on('Justice.monthTick', () => Justice.monthTick());
 }

@@ -166,8 +166,7 @@ const OutLaw = {
   // o acampamento-esconderijo não é "limpo" pelos outros
   const cc0 = Game.campCleared.bind(Game);
   Game.campCleared = function (camp) { if (camp && camp.hideout && G.outlaw) { camp.left = 5; return; } return cc0(camp); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); OutLaw.monthTick(); };
+  Month.on('OutLaw.monthTick', () => OutLaw.monthTick());
   // o jogo salvo guarda o bando (e o acampamento volta a ser o esconderijo)
   const sn0 = Game.snapshot.bind(Game);
   Game.snapshot = function (...a) { const s = sn0(...a); if (s && typeof s === 'object') s.outlaw = G.outlaw || null; return s; };

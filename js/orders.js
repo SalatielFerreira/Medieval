@@ -206,8 +206,7 @@ const KOrders = {
   for (const [k, d] of Object.entries(KORDERS)) KOrders.makeItems(k, d);
   const ld0 = Game.load.bind(Game);
   Game.load = async function (...a) { const r = await ld0(...a); if (G.state === 'play' && KOrders.S().key === 'own') KOrders.makeItems('own', KOrders.S().own); return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); KOrders.monthTick(); };
+  Month.on('KOrders.monthTick', () => KOrders.monthTick());
   // Portfólio → Gestão
   const ni0 = Board.navItems.bind(Board);
   Board.navItems = function () { const d = KOrders.def(); return ni0().concat([['x:ordens', '⚜️', 'Ordens de cavalaria', d && KOrders.S().mission ? '!' : '']]); };

@@ -133,8 +133,7 @@ const Hitmen = {
   // a paz com uma casa cancela na hora os assassinos que ela pagou
   const ef0 = Court.endFeud.bind(Court);
   Court.endFeud = function (f) { const r = ef0(f); if (r && f) { try { Hitmen.callOff(f.id); } catch (e) { console.error(e); } } return r; };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function (...a) { const r = mt0(...a); try { Hitmen.monthTick(); } catch (e) { console.error(e); } return r; };
+  Month.on('Hitmen.monthTick', () => Hitmen.monthTick());
   const die0 = People.die.bind(People);
   People.die = function (p, cause, ...a) { try { Hitmen.died(p, cause); } catch (e) { console.error(e); } return die0(p, cause, ...a); };
 }

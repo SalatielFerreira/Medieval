@@ -198,8 +198,7 @@ const Heroes = {
   Game.kill = function (e, src) { if (!e.dead) Heroes.onKill(e, src); return kill0(e, src); };
   const die0 = People.die.bind(People);
   People.die = function (p, cause) { if (p && p.alive && p.hero && !p.hero.fell) Heroes.fall(p, cause); return die0(p, cause); };
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Heroes.monthTick(); };
+  Month.on('Heroes.monthTick', () => Heroes.monthTick());
   // título e fichinhas na conversa
   const tt0 = People.title.bind(People);
   People.title = function (p) { if (p && p.alive && p.hero) return `${Heroes.rankName(p)} de ${Heroes.civName(p.hero.civ)}`; return tt0(p); };

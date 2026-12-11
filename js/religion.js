@@ -141,8 +141,7 @@ const Religion = {
     Religion.show(ci); return 'shown';
   };
   // mês
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); Religion.monthTick(); };
+  Month.on('Religion.monthTick', () => Religion.monthTick());
   // janelas: templos, castelos e o seu reino mostram a fé e o povo
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) {

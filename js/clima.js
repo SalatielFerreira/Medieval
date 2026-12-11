@@ -129,8 +129,7 @@ const Clima = {
     return t === T.ROAD || t === T.BRIDGE ? v * Clima.roadMul(tx, ty) : v;
   };
   // a virada do mês: o tempo novo antes de tudo (os preços do mês já saem com ele)
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { Clima.monthTick(); mt0(); };
+  Month.on('Clima.monthTick', () => Clima.monthTick());
   // a estação nova conta o que muda no jogo
   const ap0 = Season.apply.bind(Season);
   Season.apply = function (announce) { const was = World.season, r = ap0(announce); if (announce && World.season !== was) UI.msg(`${SEASONS[World.season].icon} ${Clima.seasonLines(World.season).join(' ')}`, 'gold'); return r; };

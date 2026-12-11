@@ -240,8 +240,7 @@ const Lodges = {
     if (d.op === 'map') { const s = Lodges.struct(d.k, +d.c); if (s && typeof MapView !== 'undefined' && MapView.ping) { MapView.ping(s.x + 1, s.y + 1); } else if (s) { G.ping = { x: s.x + 1, y: s.y + 1 }; UI.msg(`📍 ${Lodges.name(d.k, +d.c)} marcado no mapa.`); } return; }
   };
   // o Grão-Mestre de cada templo: se morrer, outro irmão assume no mês seguinte
-  const mt0 = Lifesim.monthTick.bind(Lifesim);
-  Lifesim.monthTick = function () { mt0(); try { for (const x of Lodges.L().list) Lodges.head(x.k, x.ci); } catch (e) { console.error(e); } };
+  Month.on('Lodges.heads', () => { for (const x of Lodges.L().list) Lodges.head(x.k, x.ci); });
 }
 
 // Os templos das sociedades nos reinos: o rei do reino pode mudá-los de lugar (Construir → Reformas → Mudar de lugar),
