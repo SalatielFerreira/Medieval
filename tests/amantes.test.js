@@ -10,7 +10,7 @@ module.exports = async () => {
       const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true;
       const rnd = Math.random, fix = v => { Math.random = () => v; };
-      const free = G.people.filter(p => p.alive && p.age >= 20 && p.age <= 40 && p.spouse === null && !p.kin && !p.dating && !p.capanga && p.rank !== 'ruler' && p.home.type === 'village');
+      const free = G.people.filter(p => p.alive && p.sex !== P.sex && p.age >= 20 && p.age <= 40 && p.spouse === null && !p.kin && !p.dating && !p.capanga && p.rank !== 'ruler' && p.home.type === 'village');
       const [sp, a, b] = free;
       // casar com sp
       sp.aff = 90; sp.rom = 95; sp.dating = true; Inv.add('silver_ring', 1); People.propose(sp);
@@ -58,7 +58,7 @@ module.exports = async () => {
     });
     fails.push(...r.bad);
     // salvar e carregar mantém o caso
-    const s = await page.evaluate(id => { const a = G.people[id], b = G.people.find(p => p.alive && p.age >= 20 && p.spouse === null && !p.kin && !p.dating && !p.lover && p !== a && p.home.type === 'village');
+    const s = await page.evaluate(id => { const a = G.people[id], b = G.people.find(p => p.alive && p.sex !== P.sex && p.age >= 20 && p.spouse === null && !p.kin && !p.dating && !p.lover && p !== a && p.home.type === 'village');
       b.aff = 80; b.rom = 90; b.trait = 'romantico'; const rnd = Math.random; Math.random = () => 0; try { Lovers.ask(b); } finally { Math.random = rnd; }
       Game.save(); return b.id; }, r.a);
     await page.evaluate(() => Game.load(3));
