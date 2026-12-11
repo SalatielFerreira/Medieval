@@ -266,7 +266,7 @@ const Politics = {
       <div class="act-row">${E.tie.ids.map(k => `<button class="primary" data-act="pol" data-op="tie" data-v="${vi}" data-p="${k}">${k === 'player' ? 'Eu mesmo' : UI.esc(People.full(G.people[+k]))} (${E.tie.res[k]} votos)</button>`).join('')}</div></div>` : '';
     return `<div class="card pol-v">${tie}<div class="sec">🏘️ ${UI.esc(v.name)} <span>${v.free ? 'vila livre' : CIV_DEFS[v.civ].short} · eleição em ${Calendar.short(E.next)}</span></div>
       <p class="dt-desc">Governador: <b>${UI.esc(chief)}</b>${v.lord === 'player' ? ' (você concorre à reeleição)' : ''} · mandato de ${POL_TERM} meses · anciãos: ${Society.elders(vi).map(p => UI.esc(p.name)).join(', ') || '—'}</p>
-      <div class="pol-cands">${rows || `<p class="muted">Ninguém se inscreveu ainda (as inscrições abrem em ${Calendar.short(Math.max(G.day, E.next - 3))}).</p>`}</div>
+      <div class="pol-cands">${rows || `<p class="muted">Ninguém se inscreveu ainda — os moradores se inscrevem a partir de ${Calendar.short(Math.max(G.day, E.next - 3))}.</p>`}</div>
       <div class="act-row">${!running ? `<button class="primary" data-act="pol" data-op="run" data-v="${vi}" ${P.gold >= 50 ? '' : 'disabled'}>🗳️ Candidatar-se (50 🪙)</button>` : `<button data-act="pol" data-op="rally" data-v="${vi}" ${P.gold >= 40 ? '' : 'disabled'}>📣 Comício (40 🪙)</button>`}
         <button data-act="pol" data-op="donate" data-v="${vi}" ${P.gold >= 100 ? '' : 'disabled'}>🏗️ Doar 100 🪙 às obras</button><button data-act="pol" data-op="party" data-v="${vi}" ${P.gold >= 150 && v.partyDay !== G.day ? '' : 'disabled'}>🎉 Festa (150 🪙)</button></div></div>`;
   },
@@ -279,21 +279,183 @@ const Politics = {
       <div class="rn-fams">${fams.map(f => `<span>🏛️ ${UI.esc(Families.name(f))} · lealdade <b class="${f.loyalty < 25 ? 'bad' : f.loyalty > 60 ? 'ok' : ''}">${Math.round(f.loyalty)}</b> · ${Math.round(f.wealth)} 🪙</span>`).join('') || '<span>ninguém</span>'}</div>
       ${bought.length ? `<p class="bad">🤫 Conselheiros comprados pelos golpistas: ${bought.map(mb => UI.esc(mb.name)).join(', ')}.</p>` : ''}</div>`;
   },
+  // ---------------------------------------------------------------- financiar, desistir e retirar o apoio
+  // financiar a campanha de um morador: cada 100 🪙 dá +5 de força a ele em todos os votos (até 3 vezes por eleição)
+  FUND: 100, FUND_MAX: 3,
+  funds(vi) { const E = Society.E(vi); return E.fund || (E.fund = {}); },
+  fundN(vi, pid) { return Math.round((this.funds(vi)[pid] || 0) / this.FUND); },
+  fund(vi, pid) {
+    const v = World.villages[vi], p = G.people[pid], F = this.funds(vi);
+    if (!v || !p || !Society.E(vi).reg.includes(pid)) return;
+    if (this.fundN(vi, pid) >= this.FUND_MAX) { UI.msg(`💰 Você já financiou ${p.name} ${this.FUND_MAX} vezes nesta eleição.`, 'bad'); return; }
+    if (P.gold < this.FUND) { UI.msg(`💰 Financiar a campanha custa ${this.FUND} 🪙.`, 'bad'); return; }
+    P.gold -= this.FUND; F[pid] = (F[pid] || 0) + this.FUND; p.purse = People.purse(p) + this.FUND / 2; People.addAff(p, 4); Sound.play('coin');
+    UI.msg(`💰 Você financiou a campanha de ${p.name} em ${v.name}: cartazes, comida e vinho para os eleitores.`, 'gold');
+  },
+  quit(vi) {
+    const E = Society.E(vi), v = World.villages[vi]; if (!v || !E.me || v.lord === 'player') return;
+    E.me = false; E.push = 0; UI.msg(`🗳️ Você retirou a candidatura em ${v.name} (a inscrição não é devolvida).`);
+  },
+  unsupport(vi) { const E = Society.E(vi); if (E.support === null) return; const p = G.people[E.support]; E.support = null; UI.msg(`🤝 Você retirou o apoio a ${p ? p.name : '?'} em ${World.villages[vi].name}.`); },
+  // por que você não pode se candidatar (null: pode)
+  runErr(vi) {
+    const v = World.villages[vi], E = Society.E(vi);
+    if (!v || v.lord === 'player' || E.me) return null;
+    if (!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player') return 'É do seu reino: o rei não disputa a eleição das próprias vilas.';
+    const e = typeof Patente !== 'undefined' ? Patente.govErr(vi) : null; if (e) return e;
+    if (P.gold < 50) return `A inscrição custa 50 🪙 (faltam ${50 - Math.floor(P.gold)}).`;
+    return null;
+  },
+
+  // ---------------------------------------------------------------- a página de política (Sociedade → Política)
+  // quatro páginas: Resumo (as suas campanhas e o calendário), Vilas (por reino: a lista e a vila escolhida),
+  // Tronos (cada rei e o círculo dele) e Notícias
+  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições'], ['tronos', '👑', 'Tronos'], ['log', '📒', 'Notícias']],
+  vils() { return World.villages.map((v, vi) => ({ v, vi })).filter(x => x.v && !x.v.ruin); },
+  realmOf(v) { return v.free || !G.civs[v.civ] ? 'free' : v.civ; },
+  when(vi) { const n = Society.E(vi).next - G.day; return n <= 0 ? 'este mês' : n === 1 ? 'no mês que vem' : `em ${n} meses`; },
+  // as marcas da vila: empate, você governa, você concorre, você apoia, você financia
+  marks(vi) {
+    const v = World.villages[vi], E = Society.E(vi), out = [];
+    if (E.tie) out.push('<em class="pol-m tie" title="Empate: você decide">⚖️</em>');
+    if (v.lord === 'player') out.push('<em class="pol-m gov" title="Você governa">👑</em>');
+    else if (E.me) out.push('<em class="pol-m me" title="Você é candidato">🗳️</em>');
+    if (E.support !== null && E.support !== undefined) out.push('<em class="pol-m sup" title="Você apoia um candidato">🤝</em>');
+    if (E.fund && Object.keys(E.fund).length) out.push('<em class="pol-m fund" title="Você financia uma campanha">💰</em>');
+    return out.join('');
+  },
+  mine(vi) { const v = World.villages[vi], E = Society.E(vi); return !!(E.tie || v.lord === 'player' || E.me || (E.support !== null && E.support !== undefined) || (E.fund && Object.keys(E.fund).length)); },
+  nav(t, extra) { return `data-act="polNav" data-t="${t}"${extra || ''}`; },
   page() {
-    // as vilas que você governa ficam de fora: a eleição delas está na página da vila, no Reinado
-    const S = this.S(), here = World.villages.map((v, vi) => ({ v, vi, d: U.dist(P.x / TILE, P.y / TILE, v.x, v.y) })).filter(x => x.v && !x.v.ruin && x.v.lord !== 'player');
-    const show = here.filter(x => Society.E(x.vi).tie).concat(here.filter(x => !Society.E(x.vi).tie && Society.E(x.vi).me)).concat(here.filter(x => !Society.E(x.vi).me && !Society.E(x.vi).tie).sort((a, b) => a.d - b.d).slice(0, 4));
-    let h = `<div class="card"><div class="sec">🗳️ Como funcionam as eleições</div><p class="dt-desc">O governador de cada vila é eleito pelo povo para um mandato de ${POL_TERM} meses (${POL_TERM} anos de vida). Pesa o que cada um fez pela vila (🏗️ obras, doações, festas, investimentos e bandidos derrotados por perto), o relacionamento com os moradores (💞) e a fama (⭐). Os anciãos votam com peso 3. Só concorre quem se inscreve (nos 3 meses antes da eleição) e candidato não vota. Quem governa também precisa se reeleger.</p></div>`;
-    h += show.map(x => this.villageCard(x.vi)).join('');
-    // tronos
-    const kings = G.civs.filter(c => c.ruler === 'npc' && !c.anarchy).map(c => {
-      const L = this.circlePeople(c.id), b = this.bought(c.id), plot = S.plots.find(x => x.ci === c.id && x.known);
-      return `<div class="crow"><span class="ri">${Heraldry.armsSvg(c.id, 18)}</span><span><b>${UI.esc(c.rulerName)}</b><small>${CIV_DEFS[c.id].name} · círculo do rei: ${L.map(x => `${KING_CIRCLE[x.seat][2]} ${UI.esc(x.p.name)}${x.p.bribed === 'player' ? ' ✓' : ''}`).join(' · ')}</small>
-        <small>${b ? `🤫 Você comprou ${b} de ${L.length}${b === L.length ? ' — <b class="ok">ninguém protege o rei na sala do trono</b>' : ''}` : 'Para tomar o trono: compre todo o círculo (fale com eles no castelo) ou mate o rei na guerra ou na sala do trono.'}${plot ? ` · 🗡️ <b class="bad">A ${UI.esc(Families.name(Families.get(plot.fam)) || '')} trama um golpe</b>` : ''}</small></span></div>`;
+    const S = UI.sel, tab = this.TABS.find(t => t[0] === S.polTab) ? S.polTab : 'resumo';
+    const ties = this.ties().length, nav = `<div class="pol-nav">${this.TABS.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" ${this.nav(k)}>${ic} ${l}${k === 'resumo' && ties ? ' <span class="badge">!</span>' : ''}</button>`).join('')}
+      <span class="pol-me">${typeof Patente !== 'undefined' && Patente.held().length ? `🎖️ ${Patente.held().slice(0, 2).map(x => UI.esc(Patente.label(x.ci))).join(' · ')}` : '🎖️ sem patente'} · <b>${Math.floor(P.gold).toLocaleString('pt-BR')} 🪙</b></span></div>`;
+    const body = tab === 'vilas' ? this.pageVils() : tab === 'tronos' ? this.pageThrones() : tab === 'log' ? this.pageLog() : this.pageSummary();
+    return `<div class="card pol-app" data-t="${tab}">${nav}<div class="pol-body">${body}</div></div>`;
+  },
+  // a sua posição na eleição de uma vila: "2º de 3 · 34%"
+  standing(vi, who) {
+    const res = Society.votes(vi), ids = Object.keys(res).sort((a, b) => res[b] - res[a]), tot = ids.reduce((a, k) => a + res[k], 0) || 1, i = ids.indexOf(String(who));
+    return i < 0 ? '' : `${i + 1}º de ${ids.length} · ${Math.round(res[ids[i]] / tot * 100)}%`;
+  },
+  pageSummary() {
+    const L = this.vils(), esc = UI.esc;
+    const mine = L.filter(x => this.mine(x.vi)).sort((a, b) => (Society.E(b.vi).tie ? 1 : 0) - (Society.E(a.vi).tie ? 1 : 0) || Society.E(a.vi).next - Society.E(b.vi).next);
+    const camp = mine.map(({ v, vi }) => {
+      const E = Society.E(vi), sup = E.support !== null && E.support !== undefined ? G.people[E.support] : null, parts = [];
+      if (E.tie) parts.push(`<b class="gold">⚖️ Empate: você decide quem governa</b>`);
+      if (v.lord === 'player') parts.push(`👑 reeleição · você: ${this.standing(vi, 'player')}`);
+      else if (E.me) parts.push(`🗳️ candidato · você: ${this.standing(vi, 'player')}`);
+      if (sup) parts.push(`🤝 apoia ${esc(sup.name)} (${this.standing(vi, sup.id)})`);
+      const fd = Object.entries(E.fund || {}).filter(([id]) => G.people[id]).map(([id, n]) => `💰 ${esc(G.people[id].name)} ${n} 🪙`); if (fd.length) parts.push(fd.join(' · '));
+      return `<div class="pol-row ${E.tie ? 'tie' : ''}"><span class="pol-ri">${this.realmOf(v) === 'free' ? '🏳️' : Heraldry.armsSvg(v.civ, 20)}</span><span class="pol-rt"><b>${esc(v.name)}</b><small>${parts.join(' · ')}</small><small>Eleição em ${Calendar.short(E.next)} (${this.when(vi)})</small></span>
+        <button ${this.nav('vilas', ` data-v="${vi}"`)}>${E.tie ? 'Decidir' : 'Abrir'} ▸</button></div>`;
     }).join('');
-    h += `<div class="card"><div class="sec">👑 Os tronos <span>a coroa passa de pai para filho, a não ser que alguém a tome</span></div>${kings}</div>`;
-    if (S.log.length) h += `<div class="card"><div class="sec">📒 Notícias da política</div>${S.log.slice(0, 8).map(l => `<div class="bank-log"><small>${Calendar.short(l.day)}</small> ${UI.esc(l.t)}</div>`).join('')}</div>`;
-    return h;
+    const can = L.filter(x => { const v = x.v, E = Society.E(x.vi); return v.lord !== 'player' && !E.me && !(!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player') && !(typeof Patente !== 'undefined' && Patente.govErr(x.vi)); }).length;
+    const next = L.slice().sort((a, b) => Society.E(a.vi).next - Society.E(b.vi).next).map(({ v, vi }) => {
+      const E = Society.E(vi), n = (E.reg || []).length, open = E.next - G.day <= 3;
+      return `<button class="pol-nx" ${this.nav('vilas', ` data-v="${vi}"`)}><span class="pol-d">${Calendar.short(E.next).replace(/ · ano \d+$/, '')}</span><b>${esc(v.name)}</b><small>${v.free ? 'livre' : esc(CIV_DEFS[v.civ].short)}</small><small class="pol-n">${open ? `${n} inscrito${n === 1 ? '' : 's'}` : 'inscrições fechadas'}</small>${this.marks(vi)}</button>`;
+    }).join('');
+    const how = [
+      ['🗳️', 'Candidatar-se', `50 🪙, a qualquer hora antes da eleição. Nas vilas de um reino é preciso ser no mínimo ${typeof Patente !== 'undefined' ? Patente.name(PT_GOV, P.sex) : 'Marquês'} dele; nas vilas livres, qualquer um. O rei não disputa as vilas do próprio reino.`],
+      ['📊', 'Os votos', 'Contam 🏗️ os feitos pela vila (obras, doações, festas, investimentos, bandidos), ⭐ a fama e 💞 o que cada morador acha de cada candidato. Os anciãos votam com peso 3 e candidato não vota.'],
+      ['📣', 'Campanha', 'Comício (40 🪙): +4 de força e +2 de amizade com toda a vila. Doar às obras e dar festas aumentam os seus feitos.'],
+      ['🤝', 'Apoiar e financiar', `Quem gosta de você segue o seu apoio; se o apoiado vencer, vira seu aliado (+25 de amizade). Financiar (${this.FUND} 🪙, até ${this.FUND_MAX} vezes) dá mais força à campanha dele.`],
+      ['⚖️', 'Mandato e empate', `O mandato dura ${POL_TERM} meses e quem governa também precisa se reeleger. No empate, o rei decide (numa vila livre, o governador anterior ou o ancião).`],
+    ].map(([ic, t, d]) => `<div class="pol-how"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('');
+    return `<div class="pol-sum">
+      <section class="pol-box"><div class="pol-h">🗳️ As suas campanhas <span>${mine.length}</span></div><div class="pol-sc kscroll" data-scroll="polcamp">${camp || `<p class="muted">Você não está em nenhuma eleição. Em <b>🏘️ Vilas e eleições</b>, escolha um reino e uma vila para se candidatar, apoiar ou financiar alguém.</p>`}</div>
+        <div class="pol-foot">Você pode concorrer em <b>${can}</b> vila${can === 1 ? '' : 's'}${can ? '' : ' (suba de patente num reino ou tente uma vila livre)'}.</div></section>
+      <section class="pol-box"><div class="pol-h">📅 Próximas eleições <span>${L.length} vilas</span></div><div class="pol-sc kscroll" data-scroll="polnext">${next}</div></section>
+      <section class="pol-box"><div class="pol-h">📜 Como funciona</div><div class="pol-sc kscroll">${how}</div></section></div>`;
+  },
+  // ---------------------------------------------------------------- vilas: os reinos no alto, a lista à esquerda e a vila escolhida à direita
+  pageVils() {
+    const S = UI.sel, L = this.vils(), esc = UI.esc;
+    const realms = [...new Set(L.map(x => this.realmOf(x.v)))].sort((a, b) => a === 'free' ? 1 : b === 'free' ? -1 : (G.civs[b].ruler === 'player') - (G.civs[a].ruler === 'player') || a - b);
+    if (!realms.includes(S.polCiv)) {
+      const tx = Math.floor(P.x / TILE), ty = Math.floor(P.y / TILE), here = World.inb(tx, ty) ? World.terr[World.idx(tx, ty)] : -1;
+      S.polCiv = realms.includes(here) ? here : realms[0];
+    }
+    const chips = realms.map(r => {
+      const n = L.filter(x => this.realmOf(x.v) === r), m = n.some(x => this.mine(x.vi));
+      return `<button class="pol-chip ${r === S.polCiv ? 'on' : ''}" ${this.nav('vilas', ` data-c="${r}"`)}>${r === 'free' ? '🏳️ Vilas livres' : `${Heraldry.armsSvg(r, 16)} ${esc(CIV_DEFS[r].short)}${G.civs[r].ruler === 'player' ? ' <small>seu reino</small>' : ''}`} <small>${n.length}</small>${m ? '<em class="pol-dot"></em>' : ''}</button>`;
+    }).join('');
+    const here = L.filter(x => this.realmOf(x.v) === S.polCiv).sort((a, b) => (this.mine(b.vi) ? 1 : 0) - (this.mine(a.vi) ? 1 : 0) || Society.E(a.vi).next - Society.E(b.vi).next);
+    if (!here.some(x => x.vi === S.polV)) S.polV = here.length ? here[0].vi : undefined;
+    const list = here.map(({ v, vi }) => {
+      const E = Society.E(vi), gov = v.lord === 'player' ? 'você' : v.chief !== undefined && G.people[v.chief] ? G.people[v.chief].name : 'ninguém';
+      return `<button class="pol-vr ${vi === S.polV ? 'on' : ''}" ${this.nav('vilas', ` data-v="${vi}"`)}><span><b>${esc(v.name)}</b>${this.marks(vi)}</span><small>👤 ${esc(gov)} · 📅 ${Calendar.short(E.next).replace(/ · ano \d+$/, '')} (${this.when(vi)})</small></button>`;
+    }).join('');
+    let side = '';
+    if (S.polCiv !== 'free') {
+      const c = G.civs[S.polCiv], pt = typeof Patente !== 'undefined' ? Patente.mine(S.polCiv) : -1;
+      side = c.ruler === 'player' ? '<small class="pol-rn">👑 Seu reino: você não concorre aqui, mas desempata as eleições e pode apoiar quem quiser.</small>'
+        : `<small class="pol-rn">${pt >= PT_GOV ? `🎖️ Você é ${esc(Patente.myName(S.polCiv))}: pode concorrer em todas.` : `🎖️ Para concorrer aqui: ${typeof Patente !== 'undefined' ? Patente.name(PT_GOV, P.sex) : 'Marquês'} de ${esc(CIV_DEFS[S.polCiv].short)}${pt >= 0 ? ` (hoje: ${esc(Patente.myName(S.polCiv))})` : ''}.`}</small>`;
+    } else side = '<small class="pol-rn">🏳️ Vilas sem rei: qualquer um pode concorrer.</small>';
+    return `<div class="pol-chips">${chips}</div>
+      <div class="pol-vils"><aside class="pol-vl">${side}<div class="kscroll pol-vls" data-scroll="polvl">${list || '<p class="muted">Nenhuma vila.</p>'}</div></aside>
+      ${S.polV !== undefined ? this.detail(S.polV) : '<div class="pol-vd"><p class="muted">Escolha uma vila.</p></div>'}</div>`;
+  },
+  // a vila escolhida: governo, calendário, os candidatos (com o que você pode fazer por cada um) e as suas ações
+  detail(vi) {
+    const v = World.villages[vi], E = Society.E(vi), esc = UI.esc, C = Society.candidates(vi), res = Society.votes(vi), tot = Object.values(res).reduce((a, n) => a + n, 0) || 1;
+    const gov = v.lord === 'player' ? 'Você' : v.chief !== undefined && G.people[v.chief] ? People.full(G.people[v.chief]) : 'ninguém';
+    const open = E.next - G.day <= 3, mineGov = v.lord === 'player', own = !v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player';
+    const elders = Society.elders(vi).map(p => esc(p.name)).join(', ') || '—';
+    const ids = [...(E.me || mineGov ? ['player'] : []), ...C.map(p => String(p.id))].sort((a, b) => (res[b] || 0) - (res[a] || 0));
+    const lead = ids.length && res[ids[0]] > 0 ? ids[0] : null;
+    const cards = ids.map(who => {
+      const me = who === 'player', p = me ? null : G.people[+who], sc = this.score(vi, me ? 'player' : p.id), pct = Math.round((res[who] || 0) / tot * 100);
+      const sup = !me && E.support === p.id, fn = me ? 0 : this.fundN(vi, p.id);
+      const sub = me ? (mineGov ? 'governador · tenta a reeleição' : 'candidato') : `${People.title(p)} · ${p.age} anos${v.chief === p.id ? ' · governador' : ''}${p.aff ? ` · amizade ${Math.round(p.aff)}` : ''}`;
+      let acts = '';
+      if (me && !mineGov) acts = `<button data-act="pol" data-op="rally" data-v="${vi}" ${P.gold >= 40 ? '' : 'disabled'}>📣 Comício <small>40 🪙</small></button><button class="ghost" data-act="pol" data-op="quit" data-v="${vi}">Desistir</button>`;
+      else if (me) acts = '<small class="muted">O comício fica na página da vila.</small>';
+      else if (!mineGov) acts = `${sup ? `<button class="on" data-act="pol" data-op="unsupport" data-v="${vi}">✖ Retirar apoio</button>` : `<button data-act="pol" data-op="support" data-v="${vi}" data-p="${p.id}" ${E.me ? 'disabled title="Você também é candidato"' : ''}>🤝 Apoiar</button>`}
+        <button data-act="pol" data-op="fund" data-v="${vi}" data-p="${p.id}" ${!E.me && P.gold >= this.FUND && fn < this.FUND_MAX ? '' : 'disabled'}>💰 Financiar <small>${this.FUND} 🪙</small></button>`;
+      return `<div class="pol-cd ${me ? 'me' : ''} ${sup ? 'sup' : ''}">
+        <div class="pol-ct"><b>${me ? 'Você' : esc(People.full(p))}</b>${me ? '' : `<button class="pol-talk" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar">💬</button>`}${who === lead ? '<em class="pol-lead">👑 na frente</em>' : ''}${sup ? '<em class="pol-tag">🤝 seu apoio</em>' : ''}${fn ? `<em class="pol-tag">💰 ×${fn}</em>` : ''}</div>
+        <small>${esc(sub)}</small>
+        <div class="pol-chs"><span title="Feitos pela vila">🏗️ <b>${sc.d}</b></span><span title="Fama">⭐ <b>${sc.f}</b></span><span title="O que os moradores acham">💞 <b>${sc.r}</b></span></div>
+        <div class="pol-vote"><span class="pol-bar"><i style="width:${pct}%"></i></span><b>${pct}%</b><small>${res[who] || 0} votos</small></div>
+        <div class="pol-ca">${acts}</div></div>`;
+    }).join('');
+    const tie = E.tie ? `<div class="pol-tie"><b>⚖️ Empate: ${E.tie.by === 'rei' ? 'como rei' : 'como governador anterior'}, você decide quem governa</b><small>Se não decidir até ${Calendar.short(E.tie.day + 1)}, o conselho da vila escolhe.</small>
+      <div class="act-row">${E.tie.ids.map(k => `<button class="primary" data-act="pol" data-op="tie" data-v="${vi}" data-p="${k}">${k === 'player' ? 'Eu mesmo' : esc(People.full(G.people[+k]))} (${E.tie.res[k]} votos)</button>`).join('')}</div></div>` : '';
+    const err = this.runErr(vi);
+    let bar;
+    if (mineGov) bar = `<span class="pol-why">👑 Você governa ${esc(v.name)} e concorre à reeleição sem precisar se inscrever.</span><button class="primary" data-act="polGo" data-v="${vi}">🏘️ Abrir a página da vila</button>`;
+    else bar = `${E.me ? `<span class="pol-why ok">🗳️ Você é candidato · ${this.standing(vi, 'player')}</span>` : `<button class="primary" data-act="pol" data-op="run" data-v="${vi}" ${err ? 'disabled' : ''}>🗳️ Candidatar-se <small>50 🪙</small></button>${err ? `<span class="pol-why bad">${esc(err)}</span>` : ''}`}
+      <button data-act="pol" data-op="donate" data-v="${vi}" ${P.gold >= 100 ? '' : 'disabled'} title="+4 feitos e +1 de amizade com todos">🏗️ Doar às obras <small>100 🪙</small></button><button data-act="pol" data-op="party" data-v="${vi}" ${P.gold >= 150 && v.partyDay !== G.day ? '' : 'disabled'} title="${v.partyDay === G.day ? 'Já houve festa este mês' : '+5 feitos e +3 de amizade com todos'}">🎉 Festa <small>150 🪙</small></button>`;
+    const regTxt = open ? `abertas até ${Calendar.short(E.next)}` : `os moradores se inscrevem a partir de ${Calendar.short(E.next - 3)}`;
+    return `<div class="pol-vd">${tie}
+      <div class="pol-vh"><span class="pol-ri">${v.free ? '🏳️' : Heraldry.armsSvg(v.civ, 30)}</span><span class="pol-vn"><b>${esc(v.name)}</b><small>${v.free ? 'Vila livre' : esc(CIV_DEFS[v.civ].name)}${own ? ' · seu reino' : ''} · ${People.residents(vi).length} moradores</small></span>
+        <span class="pol-kv"><small>Governador</small><b>${esc(gov)}</b></span><span class="pol-kv"><small>Eleição</small><b>${Calendar.short(E.next)}</b><small>${this.when(vi)} · mandato de ${POL_TERM} meses</small></span><span class="pol-kv"><small>Anciãos (voto ×3)</small><b>${elders}</b></span></div>
+      <div class="pol-h">🗳️ Candidatos <span>inscrições: ${regTxt}</span></div>
+      <div class="pol-cds kscroll" data-scroll="polcd">${cards || `<p class="muted">Ninguém se inscreveu ainda. ${open ? '' : `Os moradores se inscrevem nos 3 meses antes da eleição (a partir de ${Calendar.short(E.next - 3)}); `}você pode se inscrever já.</p>`}</div>
+      <div class="pol-act">${bar}</div></div>`;
+  },
+  // ---------------------------------------------------------------- tronos
+  pageThrones() {
+    const esc = UI.esc, S = this.S();
+    const cards = G.civs.filter(c => c && !c.dead).map(c => {
+      const pt = typeof Patente !== 'undefined' && Patente.mine(c.id) >= 0 ? Patente.label(c.id) : 'sem patente';
+      const head = `<div class="pol-th"><span class="pol-ri">${Heraldry.armsSvg(c.id, 26)}</span><span><b>${esc(CIV_DEFS[c.id].name)}</b><small>${c.anarchy ? 'trono vago' : `${esc(c.rulerName || '—')}`}${c.ruler === 'player' ? ' · <b class="ok">você</b>' : ''}</small></span><em>🎖️ ${esc(pt)}</em></div>`;
+      if (c.ruler === 'player') return `<div class="pol-tc mine">${head}<p class="dt-desc">Você reina aqui. As famílias com pouca lealdade e muito ouro podem comprar o seu conselho: os complôs ficam em Reinado → Conselho.</p></div>`;
+      if (c.anarchy) return `<div class="pol-tc">${head}<p class="dt-desc">O reino está em anarquia: a nobreza ainda não pôs ninguém no trono.</p></div>`;
+      const L = this.circlePeople(c.id), b = this.bought(c.id), plot = S.plots.find(x => x.ci === c.id && x.known);
+      const seats = L.map(x => `<div class="pol-seat ${x.p.bribed === 'player' ? 'ok' : ''}"><i>${KING_CIRCLE[x.seat][2]}</i><span><b>${esc(x.p.name)}</b><small>${KING_CIRCLE[x.seat][x.p.sex === 'f' ? 1 : 0]}</small></span><small>${x.p.bribed === 'player' ? '✓ comprado' : `${this.bribeCost(x.p)} 🪙 · ${Math.round(this.bribeChance(x.p) * 100)}%`}</small></div>`).join('');
+      return `<div class="pol-tc">${head}<div class="pol-seats">${seats}</div>
+        <div class="pol-vote"><span class="pol-bar gold"><i style="width:${L.length ? Math.round(b / L.length * 100) : 0}%"></i></span><b>${b}/${L.length}</b><small>${b === L.length && b ? '<b class="ok">ninguém protege o rei</b>' : 'comprados'}</small></div>
+        ${plot ? `<small class="bad">🗡️ A ${esc(Families.name(Families.get(plot.fam)) || '')} trama um golpe aqui.</small>` : ''}</div>`;
+    }).join('');
+    return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém a tome: <b>mate o rei</b> na guerra ou na sala do trono, ou <b>compre o círculo dele</b> (os quatro cargos da corte; fale com eles no castelo) e ninguém vai protegê-lo. Sem herdeiro, a nobreza escolhe o novo rei entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s com boa relação com o reino.</p>
+      <div class="pol-tcs kscroll" data-scroll="polthr">${cards}</div></div>`;
+  },
+  pageLog() {
+    const L = this.S().log;
+    return `<div class="pol-log kscroll" data-scroll="pollog">${L.map(l => `<div class="pol-li"><small>${Calendar.short(l.day)}</small><span>${UI.esc(l.t)}</span></div>`).join('') || '<p class="muted">Nada aconteceu na política ainda.</p>'}</div>`;
   },
 };
 
@@ -309,7 +471,8 @@ const Politics = {
   Society.votes = function (vi) {
     const v = World.villages[vi], E = this.E(vi), C = this.candidates(vi), elders = this.elders(vi), res = {}, me = E.me || v.lord === 'player';
     for (const c of C) res[c.id] = 0; if (me) res.player = 0;
-    const base = {}; for (const c of C) base[c.id] = Politics.deeds(vi, c.id) * 0.6 + Politics.fame(c.id) * 0.4; if (me) base.player = Politics.deeds(vi, 'player') * 0.6 + Politics.fame('player') * 0.4 + E.push;
+    // financiar a campanha de um morador: +5 de força por 100 🪙
+    const base = {}, F = E.fund || {}; for (const c of C) base[c.id] = Politics.deeds(vi, c.id) * 0.6 + Politics.fame(c.id) * 0.4 + (F[c.id] || 0) / 20; if (me) base.player = Politics.deeds(vi, 'player') * 0.6 + Politics.fame('player') * 0.4 + E.push;
     const cands = new Set(C.map(c => c.id));
     for (const r of People.residents(vi).filter(p => p.age >= 16 && !cands.has(p.id))) { // candidato não vota (nem em si mesmo)
       const w = elders.includes(r) ? 3 : 1; let best = null, bs = -1e9;
@@ -359,7 +522,8 @@ const Politics = {
       Rumors.atV(vi, `${p.name} foi eleito governador de ${v.name} por ${POL_TERM} anos.`); Politics.log(`🗳️ ${People.full(p)} eleito em ${v.name}.`);
       Families.refresh();
     }
-    E.me = false; E.push = 0; E.support = null; E.reg = [];
+    if (win !== 'player' && E.fund && E.fund[+win] && G.people[+win]) { People.addAff(G.people[+win], 10); if (E.support !== +win) UI.msg(`💰 ${G.people[+win].name}, cuja campanha você financiou, venceu em ${v.name} e ficou grato (+10 de amizade).`, 'gold'); }
+    E.me = false; E.push = 0; E.support = null; E.reg = []; E.fund = {};
   };
   // o eleito continua governando (as famílias não tiram o cargo dele); se morrer ou se mudar, há eleição no mês seguinte
   const fr0 = Families.refresh.bind(Families);
@@ -472,9 +636,15 @@ const Politics = {
       if (d.op === 'party') Politics.party(vi);
       if (d.op === 'support') Society.support(vi, +d.p);
       if (d.op === 'tie') Politics.decide(vi, d.p);
+      if (d.op === 'fund') Politics.fund(vi, +d.p);
+      if (d.op === 'quit') Politics.quit(vi);
+      if (d.op === 'unsupport') Politics.unsupport(vi);
       // a página continua onde estava: a vila que você governa (Reinado) ou a Política da Sociedade
       if (UI.cur && UI.cur.fn === 'showKingdom') UI.refresh(); else Society.show('politics'); return;
     }
+    // as páginas da Política: a aba, o reino e a vila escolhidos
+    if (a === 'polNav') { const S = UI.sel; S.polTab = d.t; if (d.c !== undefined) { S.polCiv = d.c === 'free' ? 'free' : +d.c; S.polV = undefined; } if (d.v !== undefined && World.villages[+d.v]) { S.polV = +d.v; S.polCiv = Politics.realmOf(World.villages[+d.v]); } if (UI.cur && UI.cur.fn === 'showKingdom') UI.refresh(); else Society.show('politics'); return; }
+    if (a === 'polGo') { Reinado.go('v:' + (+d.v)); return; }
     return a0(a, d);
   };
 }

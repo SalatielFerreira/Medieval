@@ -1,0 +1,61 @@
+// A página de Política (Sociedade → Política): Resumo, Vilas e eleições (por reino: a lista e a vila escolhida), Tronos
+// e Notícias, tudo numa página só sem cortar nada; candidatar-se (com o motivo quando não pode), desistir, apoiar,
+// retirar o apoio e financiar a campanha de um morador (que dá votos a ele).
+'use strict';
+const { open } = require('./harness');
+
+module.exports = async () => {
+  const { page, errors, close } = await open({ width: 1366, height: 720 }), fails = [];
+  try {
+    const r = await page.evaluate(async () => {
+      const bad = [], ok = (c, m) => { if (!c) bad.push(m); }, q = s => UI.panel.querySelector(s), wait = () => new Promise(r => setTimeout(r, 40));
+      UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true; P.gold = 5000;
+      const go = async (t, extra) => { UI.act('polNav', Object.assign({ t }, extra || {})); await wait(); };
+      Society.show('politics'); await wait();
+      ok(q('.pol-app') && q('.pol-nav'), 'a Política não abriu com as suas páginas');
+      const fit = () => { const b = q('.cr-soc'); return b && b.scrollHeight <= b.clientHeight + 1; };
+      ok(fit(), 'o Resumo não cabe na página');
+      // uma vila de um reino da IA, com moradores inscritos
+      const vi = World.villages.findIndex((v, i) => v && !v.ruin && !v.free && G.civs[v.civ].ruler === 'npc' && People.residents(i).filter(p => p.age >= 25).length >= 3);
+      const v = World.villages[vi], E = Society.E(vi); E.next = G.day + 2; Politics.registerTick(vi, true);
+      ok(E.reg.length >= 1, 'ninguém se inscreveu na vila');
+      await go('vilas', { v: vi });
+      ok(UI.sel.polCiv === v.civ && UI.sel.polV === vi, 'abrir a vila não escolheu o reino dela');
+      ok(q(`.pol-chip.on`) && q('.pol-vr.on') && q('.pol-vd'), 'faltam os reinos, a lista ou a vila escolhida');
+      ok(q('.pol-cd') && q('[data-op="support"]') && q('[data-op="fund"]'), 'os candidatos não mostram Apoiar e Financiar');
+      ok(fit(), 'Vilas e eleições não cabe na página');
+      // sem patente: Candidatar-se fica desligado e diz por quê
+      const run = q('[data-op="run"]');
+      ok(run && run.disabled && /Marqu/.test(q('.pol-why').textContent), 'sem patente, Candidatar-se não explica o que falta');
+      // apoiar, retirar o apoio
+      const pid = E.reg[0]; UI.act('pol', { op: 'support', v: vi, p: pid }); await wait();
+      ok(E.support === pid && q('.pol-cd.sup'), 'apoiar não marcou o candidato');
+      UI.act('pol', { op: 'unsupport', v: vi }); ok(E.support === null, 'retirar o apoio não funcionou');
+      // financiar dá votos
+      const C = E.reg.slice(), base = Society.votes(vi)[pid] || 0, g0 = P.gold;
+      for (let k = 0; k < 4; k++) UI.act('pol', { op: 'fund', v: vi, p: pid });
+      ok(Politics.fundN(vi, pid) === Politics.FUND_MAX && P.gold === g0 - Politics.FUND * Politics.FUND_MAX, 'financiar não parou no limite ou cobrou errado');
+      Politics.funds(vi)[pid] = 20000; ok((Society.votes(vi)[pid] || 0) >= base, 'o financiamento não deu votos'); Politics.funds(vi)[pid] = 300;
+      // com a patente: candidatar-se e desistir
+      Court.holdings()[v.civ] = 3; Court.syncPrincipal(); await go('vilas', { v: vi });
+      ok(!q('[data-op="run"]').disabled, 'com Marquês, Candidatar-se continua desligado');
+      UI.act('pol', { op: 'run', v: vi }); await wait();
+      ok(E.me && q('.pol-cd.me') && q('[data-op="rally"]') && q('[data-op="quit"]'), 'candidato, faltam o seu quadro, o Comício e Desistir');
+      ok(q('[data-op="fund"]').disabled, 'candidato, ainda dá para financiar outro');
+      await go('resumo'); ok(q('.pol-row') && /candidato/.test(q('.pol-row').textContent), 'o Resumo não mostra a sua campanha');
+      await go('vilas', { v: vi }); UI.act('pol', { op: 'quit', v: vi }); ok(!E.me, 'desistir não tirou a candidatura');
+      // a eleição: o financiado venceu e ficou grato; o financiamento zera
+      const p = G.people[pid], a0 = p.aff || 0; Society.finishElection(vi, String(pid), { [pid]: 5 }, '');
+      ok((p.aff || 0) >= a0 + 10 && !Object.keys(E.fund || {}).length, 'o financiado que venceu não ficou grato ou o financiamento não zerou');
+      // tronos e notícias
+      Politics.log('teste da política'); await go('tronos'); ok(q('.pol-tc') && q('.pol-seat') && fit(), 'Tronos sem os reis, o círculo ou não cabe');
+      await go('log'); ok(q('.pol-li') && /teste da política/.test(q('.pol-log').textContent), 'Notícias vazias');
+      // a vila que você governa: abre a página da vila (a reeleição fica lá)
+      v.lord = 'player'; await go('vilas', { v: vi }); ok(q('[data-act="polGo"]') && !q('[data-op="run"]'), 'na vila que você governa falta o atalho para a página dela');
+      UI.act('polGo', { v: vi }); ok(UI.sel.rnRole === 'v:' + vi, 'o atalho não abriu a página da vila');
+      UI.close(); return bad.filter(Boolean);
+    });
+    fails.push(...r);
+  } finally { await close(); }
+  return fails.concat(errors.map(e => 'erro no jogo: ' + e));
+};

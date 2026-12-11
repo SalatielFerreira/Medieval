@@ -19,7 +19,7 @@ module.exports = async () => {
       ok(v.lord !== 'player' && v.elected !== undefined, 'o governador não perdeu a reeleição');
       const el = v.elected; Families.refresh(); ok(v.chief === el, 'o eleito perdeu o cargo para outra família');
       Politics.donate(vi, 100); Politics.party(vi); ok(Politics.deeds(vi, 'player') > 0, 'doar e dar festa não contam como feitos');
-      Society.show('politics'); ok(html().includes('Os tronos') && html().includes('pol-v'), 'página de política');
+      Society.show('politics'); ok(html().includes('pol-app') && html().includes('Próximas eleições'), 'página de política');
       Politics.monthTick();
       // empates: o rei decide; na vila livre, quem já governa fica, e entre novos o governador anterior decide
       const votes0 = Society.votes, tieOf = (vi2, ids) => { Society.votes = () => Object.fromEntries(ids.map(k => [String(k), 5])); const E2 = Society.E(vi2); E2.next = G.day; try { Society.election(vi2); } finally { Society.votes = votes0; } return E2; };
