@@ -21,7 +21,7 @@ const MONTH_ORDER = {
     // justiça
     'Justice.monthTick', 'OutLaw.monthTick', 'Bounty.monthTick', 'Hitmen.monthTick',
     // registros e conferência (por último)
-    'InvPlus.ringFame', 'Nick.check', 'Board.record', 'Integrity.monthTick',
+    'InvPlus.ringFame', 'Nick.check', 'Board.record', 'Caixa.snap', 'Integrity.monthTick',
   ],
 };
 const Month = {
