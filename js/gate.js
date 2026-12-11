@@ -31,6 +31,16 @@ const Gate = {
   village(s) { return World.villages[s.village] || null; },
   mine(s) { const v = this.village(s); return !!v && (v.lord === 'player' || (!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player')); },
   // a vila sua mais próxima (que você governa, ou do reino que você governa): o portão fica ligado a ela, esteja onde estiver
+  // a vila sua (ou do seu reino, se você é o rei) que manda no lugar: vale o reino inteiro em que o lugar está
+  realmVillage(tx, ty) {
+    tx = Math.floor(tx); ty = Math.floor(ty);
+    if (!World.terr || !World.inb(tx, ty)) return -1;
+    const c = World.terr[World.idx(tx, ty)], C = c >= 0 && G.civs[c];
+    if (!C || C.dead) return -1;
+    let best = -1, bd = 1e9;
+    World.villages.forEach((v, vi) => { if (!v || v.ruin || v.free || v.civ !== c || !(v.lord === 'player' || C.ruler === 'player')) return; const d = U.dist(tx, ty, v.x, v.y); if (d < bd) { bd = d; best = vi; } });
+    return best;
+  },
   ownVillage(tx, ty) {
     let best = -1, bd = 1e9;
     World.villages.forEach((v, vi) => { if (!v || v.ruin || !(v.lord === 'player' || (!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player'))) return; const d = U.dist(tx, ty, v.x, v.y); if (d < bd) { bd = d; best = vi; } });
@@ -396,8 +406,9 @@ Object.assign(Gate, {
     if (World.obj[i]) return 'Remova árvores/rochas primeiro';
     if (World.blocker(i)) return 'Já há uma construção aqui';
     if (P.x + P.r > tx * TILE && P.x - P.r < (tx + 1) * TILE && P.y > ty * TILE && P.y - P.r < (ty + 1) * TILE) return 'Você está no caminho';
+    if (this.realmVillage(tx, ty) >= 0) return null; // governador: em qualquer lugar do reino da vila (mesmo perto de outra)
     const v = World.villages[Urban.villageNear(tx, ty, GATE_REACH)];
-    if (!v) return 'A muralha fica numa vila sua (ou logo em volta dela)';
+    if (!v) return 'A muralha fica no reino da vila que você governa (ou em volta de uma vila sua)';
     if (v.lord !== 'player') return `Só o governador de ${v.name} pode erguer a muralha`;
     return null;
   },
@@ -406,14 +417,15 @@ Object.assign(Gate, {
     if (err) { if (!quiet) Urban.warn(err); return false; }
     if (!Inv.has(CIVIC.vwall.cost)) { Urban.warn('Faltam materiais: 1 Pedra por trecho'); return false; }
     Inv.pay(CIVIC.vwall.cost);
-    Urban.addCivic('vwall', tx, ty, Urban.villageNear(tx, ty, GATE_REACH)); // anota no jogo salvo e libera lugares reservados
+    const rv = this.realmVillage(tx, ty);
+    Urban.addCivic('vwall', tx, ty, rv >= 0 ? rv : Urban.villageNear(tx, ty, GATE_REACH)); // anota no jogo salvo e libera lugares reservados
     World.touchArea(tx - 1, ty - 1, 3, 3);
     Game.burst((tx + 0.5) * TILE, (ty + 0.6) * TILE, '#9a958c', 4);
     return true;
   },
 });
 {
-  CIVIC.vwall.desc = 'Trecho de muralha de pedra (1 pedra). Só o governador ergue a muralha da vila: em qualquer lugar dela e logo em volta, quantos trechos quiser — clique e arraste. Ela se emenda nos outros muros.';
+  CIVIC.vwall.desc = 'Trecho de muralha de pedra (1 pedra). O governador ergue muralha em qualquer lugar do reino da vila dele, mesmo perto de outra vila, quantos trechos quiser — clique e arraste. Ela se emenda nos outros muros.';
   // a regra da muralha (e do portão) vale até GATE_REACH, e só para o governador
   const pe1 = Urban.placeErr.bind(Urban);
   Urban.placeErr = function (def, tx, ty, s, civic) { if (def && def.chief && !def.gate && !s) return Gate.wallErr(tx, ty); return pe1(def, tx, ty, s, civic); };
@@ -426,7 +438,7 @@ Object.assign(Gate, {
       if (err) { this.warn(err); return; }
       if (!Inv.has(d.cost)) { this.warn('Faltam materiais para o Portão.'); return; }
       Inv.pay(d.cost);
-      const vi = Gate.ownVillage(t.x, t.y);
+      const rv = Gate.realmVillage(t.x, t.y), vi = rv >= 0 ? rv : Gate.ownVillage(t.x, t.y);
       Gate.clearFor(t.x, t.y);
       this.addCivic('vgate', t.x, t.y, vi);
       Game.burst((t.x + 0.5) * TILE, (t.y + 0.5) * TILE, '#c9a978', 14); Sound.play('build');
@@ -604,6 +616,7 @@ const WallDrag = {
 // Perto de uma vila (dentro dela ou até GATE_REACH do centro), só o governador dela ou quem governa o reino a que ela
 // pertence ergue muro ou põe portão. Longe das vilas, os seus muros (para a sua base) continuam livres.
 Gate.wallAuthErr = function (tx, ty, what) {
+  if (Gate.realmVillage(tx, ty) >= 0) return null; // o governador ergue em qualquer lugar do reino da vila dele
   const v = World.villages[Urban.villageNear(tx, ty, GATE_REACH)];
   if (!v || v.ruin) return null;
   if (v.lord === 'player' || (!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player')) return null;

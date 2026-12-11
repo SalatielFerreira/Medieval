@@ -15,7 +15,7 @@ Object.assign(Gate, {
   // o reino em que o portão está (−1: terras livres)
   realm(s) { if (!World.terr) return -1; const c = World.terr[World.idx(s.x, s.y)]; return c >= 0 && G.civs[c] && !G.civs[c].dead && !G.civs[c].anarchy ? c : -1; },
   // a vila cuja área tem o portão (se houver)
-  homeVillage(s) { const v = World.villages[s.village]; if (v && !v.ruin && U.dist(s.x, s.y, v.x, v.y) <= GATE_REACH) return s.village; const vi = Urban.villageNear(s.x, s.y, GATE_REACH); return vi >= 0 ? vi : -1; },
+  homeVillage(s) { const v = World.villages[s.village]; if (v && !v.ruin && (U.dist(s.x, s.y, v.x, v.y) <= GATE_REACH || (!v.free && v.civ === this.realm(s)))) return s.village; const vi = Urban.villageNear(s.x, s.y, GATE_REACH); return vi >= 0 ? vi : -1; },
   // quem configura: dentro de um reino, o governador da vila e o rei; fora dos reinos, você
   canConfig(s) {
     const ci = this.realm(s);
