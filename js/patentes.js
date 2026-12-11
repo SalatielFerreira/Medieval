@@ -44,6 +44,9 @@ const Patente = {
     return Court.levelIn(ci);
   },
   myName(ci) { const l = this.mine(ci); if (l < 0) return ''; const c = G.civs[ci], sp = this.spouse(); return this.name(l, P.sex) + (l === 6 && c.ruler !== 'player' && sp && c.rulerId === sp.id ? ' consorte' : ''); },
+  label(ci) { return `${this.myName(ci)} de ${CIV_DEFS[ci].short}`; },
+  // as suas patentes, da mais alta para a mais baixa: [{ ci, l }]
+  held() { return G.civs.filter(c => c && !c.dead && this.mine(c.id) >= 0).map(c => ({ ci: c.id, l: this.mine(c.id) })).sort((a, b) => b.l - a.l || a.ci - b.ci); },
   // a patente de alguém do povo no reino ci
   of(p, ci) {
     if (!p || !p.alive) return -1;
@@ -96,6 +99,9 @@ const Patente = {
 };
 
 {
+  // o título no HUD: Príncipe(sa) ou Rei (Rainha) consorte aparecem acima dos títulos pedidos
+  const pt0 = Game.playerTitle.bind(Game);
+  Game.playerTitle = function () { const r = pt0(); if (r && r.king) return r; const h = Patente.held()[0]; return h && h.l >= 5 ? { king: false, text: `${PATENTES[h.l].icon} ${Patente.label(h.ci)}` } : r; };
   // o mês: a sua parte dos impostos
   Month.on('Patente.monthTick', () => Patente.monthTick());
   // os textos dos títulos (Cavaleiro a Duque) com a parte dos impostos e o que a patente permite

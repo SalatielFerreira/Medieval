@@ -959,7 +959,7 @@ const UI = {
         + `<div class="card ov-card"><div class="sec">Seus domínios <span>clique para abrir</span></div><div class="tiles big">
           ${link(ruled.length ? 'k:' + ruled[0].id : 'crown', 'Reinos governados', ruled.length, '👑', 45)}${link(mine.length ? 'v:' + mine[0].i : 'villages', 'Vilas que você governa', mine.length, '🏘️', 120)}
           ${link('biz', 'Empreendimentos', Biz.list().length, '💼', 28)}${link(ruled.length ? 'k:' + ruled[0].id + '/exercito' : mine.length ? 'v:' + mine[0].i : 'villages', 'Guardas', Guards.all().length, '🛡️', 210)}
-          ${link('family', 'Família', (Families.members(f).length + 1) + (Families.members(f).length ? ' pessoas' : ' pessoa'), '👪', 330)}${link('crown', 'Título', Court.title() ? this.esc(Court.titleName()) : '—', Court.title() ? Court.title().icon : '⚜️', 275)}</div></div>
+          ${link('family', 'Família', (Families.members(f).length + 1) + (Families.members(f).length ? ' pessoas' : ' pessoa'), '👪', 330)}${(() => { const h = Patente.held(); return link('crown', 'Título', h.length ? this.esc(Patente.label(h[0].ci)) + (h.length > 1 ? ` <small>+${h.length - 1}</small>` : '') : '—', h.length ? PATENTES[h[0].l].icon : '⚜️', 275); })()}</div></div>
         <div class="card ov-card"><div class="sec">Recursos pessoais</div><div class="tiles big">
           ${res('Ouro', `${P.gold} <i class="ov-u">🪙</i>`, '💰', 45)}${res('Influência', `⭐ ${Families.influence(f)}`, '🏛️', 200)}
           ${res('Capangas', `${Game.allies().length} / ${Game.followerCap()}`, '⚔️', 0, `<i class="ov-bar"><i style="width:${Math.round(Game.allies().length / Math.max(1, Game.followerCap()) * 100)}%"></i></i>`)}${res('Fama', `🌟 ${Court.fame()}`, '📣', 35)}
@@ -1075,12 +1075,12 @@ const UI = {
   // ------------------------------------------------------------ títulos, corte e relação (Reinado → Títulos e corte)
   // título de nobreza e título civil, lado a lado
   titlesPairHtml() {
-    const t = Court.T();
-    const titleTxt = Court.title() ? `${Court.title().icon} Você é <b>${this.esc(Court.titleName())}</b>.<span class="tperks"> Vantagens: ${Court.title().perks}.</span>` : 'Você ainda não tem título de nobreza.';
+    // a escada inteira das patentes (Cavaleiro a Rei): a mais alta que você tem em algum reino
+    const mine = Patente.held(), top = mine.length ? mine[0].l : -1, fem = P.sex === 'f';
+    const titleTxt = mine.length ? `${PATENTES[top].icon} Você é <b>${mine.map(x => this.esc(Patente.label(x.ci))).join(', ')}</b>.` : 'Você ainda não tem título de nobreza.';
     return `<div class="tpair"><div class="card"><div class="sec">⚜️ Título de nobreza</div><p>${titleTxt}</p>
-      <div class="titles">${NOBLE_TITLES.map((nt, i) => `<span class="tchip ${t.lvl >= i ? 'on' : ''}">${nt.icon} ${P.sex === 'f' ? nt.f : nt.m}</span>`).join('')}</div>
-      <div class="tladder" style="--prog:${Math.max(0, t.lvl) / (NOBLE_TITLES.length - 1) * 100}%">${NOBLE_TITLES.map((nt, i) => `<div class="tstep ${t.lvl > i ? 'done' : t.lvl === i ? 'cur' : t.lvl + 1 === i ? 'next' : ''}"><span class="tmedal">${nt.icon}</span><small>${P.sex === 'f' ? nt.f : nt.m}</small></div>`).join('')}</div>
-      ${Court.titledCivs().length > 1 ? `<div class="tlist">${Court.titledCivs().map(c => `<span class="tchip on">${NOBLE_TITLES[Court.levelIn(c)].icon} ${this.esc(Court.titleName(Court.levelIn(c), c))}</span>`).join('')}</div>` : ''}
+      <div class="titles">${PATENTES.map((nt, i) => `<span class="tchip ${top >= i ? 'on' : ''}">${nt.icon} ${fem ? nt.f : nt.m}</span>`).join('')}</div>
+      <div class="tladder" style="--prog:${Math.max(0, top) / (PATENTES.length - 1) * 100}%">${PATENTES.map((nt, i) => `<div class="tstep ${top > i ? 'done' : top === i ? 'cur' : top + 1 === i ? 'next' : ''}"><span class="tmedal">${nt.icon}</span><small>${fem ? nt.f : nt.m}</small></div>`).join('')}</div>
       <small class="muted">Peça no castelo de cada reino. Você pode ter um título em cada reino, mesmo sendo rei.</small></div>
     ${(() => { const got = CIVIL_TITLES.filter(ct => Court.hasCivil(ct.id));
       return `<div class="card civil-card"><div class="sec">🎖️ Título civil</div><p>${got.length ? `Você é <b>${got.map(ct => ct.icon + ' ' + Court.civilName(ct)).join(', ')}</b>.` : 'Você ainda não tem título civil.'}</p>

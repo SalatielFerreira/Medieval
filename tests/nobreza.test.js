@@ -56,6 +56,14 @@ module.exports = async () => {
       const dd = People.create({ name: 'Ambicioso', sex: 'm', age: 40, rank: 'peasant', civ: A.id, home: { type: 'wild' } }); Nobles.grant(dd, A.id, 4); Court.traits(dd); dd.amb = 90; dd.aff = -20;
       fix(0); try { Nobles.coupTick(); } finally { Math.random = rnd; }
       ok(Reign.R().plots.some(p => p.pid === dd.id && p.kind === 'coup'), 'o Duque ambicioso do seu reino não armou complô');
+      // 8. a casa real acompanha a coroa: a sua no reino que você tomou, a do novo rei depois do golpe
+      ok(Families.get(G.playerFam).noble, 'a sua casa não virou casa real ao subir ao trono');
+      ok(!Object.values(G.fams).some(f => f && f.noble && !f.player && G.civs.every(c => !c || c.dead || c.anarchy || c.ruler === 'player' || (G.people[c.rulerId] || {}).fam !== f.id)), 'ficou marcada como real uma casa que não reina');
+      if (C.rulerId !== undefined && G.people[C.rulerId]) ok(Families.get(G.people[C.rulerId].fam) && Families.get(G.people[C.rulerId].fam).noble, 'a casa do Duque que tomou o trono não virou casa real');
+      // 9. Títulos e corte: sendo rei, a escada vai até Rei e diz que você é Rei
+      UI.sel.rnRole = 't'; UI.sel.crTab = 'titulos'; UI.showKingdom();
+      const tt = UI.panel.querySelector('.cr-tit'); ok(tt && /Você é .*Rei de/.test(tt.textContent), 'a aba Títulos não diz que você é Rei');
+      ok(tt && tt.querySelectorAll('.tladder .tstep').length === 7 && tt.querySelector('.tladder .tstep.cur') === tt.querySelectorAll('.tladder .tstep')[6], 'a escada dos títulos não vai até Rei (ou não marca Rei)');
       UI.close(); return bad;
     });
     fails.push(...r);

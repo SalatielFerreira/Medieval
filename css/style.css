@@ -4951,6 +4951,7 @@ body.small .ju-cells { grid-template-columns: repeat(2, 1fr); }
 .hs2-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; } .hs2-ch b { flex: 1; font-size: 14px; color: #f6e2a8; } .hs2-ch small { font-size: 11px; color: #cdbb93; }
 .hs2-cr { display: grid; grid-template-columns: 16px 22px 1fr auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 8px; background: rgba(0, 0, 0, .25); border: 0; text-align: left; font-size: 12px; }
 .hs2-cr em { font-style: normal; color: #e8c06a; font-weight: 800; } .hs2-cr small { color: #ffd54a; font-size: 11px; }
+.hs2-cr b i { font-style: normal; font-weight: 400; font-size: 11px; color: #a8946c; } /* a vila que desempata casas de mesmo sobrenome */
 .hs2-un { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-content: start; }
 .hs2-u { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(214, 174, 96, .15); text-align: left; }
 .hs2-u.rev { border-color: rgba(224, 72, 72, .6); background: rgba(120, 20, 10, .2); } .hs2-u > span { flex: 1; display: flex; flex-direction: column; gap: 3px; } .hs2-u b { font-size: 13px; } .hs2-u small { font-size: 11px; color: #a8987a; } .hs2-u em { font-style: normal; font-size: 12px; }
@@ -5383,6 +5384,7 @@ body:not(.small) .kpage.kd2[data-nav="x:reign"] > .card { padding: 8px 11px; }
 body:not(.small) .kpage.kd2[data-nav="x:reign"] > .card > .sec { margin-bottom: 5px; }
 body:not(.small) .kpage.kd2[data-nav="x:reign"] .dt-desc { margin: 2px 0 4px; font-size: 12px; }
 .kpg[data-nav="x:reign"] .rg-top { padding: 5px 10px; margin: 0; gap: 8px; }
+.kpg[data-nav="x:reign"] > .rg-top { width: 100%; box-sizing: border-box; flex: none; } /* a faixa do reino com a mesma largura em todas as abas */
 .kpg[data-nav="x:reign"] .rg-chip { padding: 2px 9px; }
 .kpg[data-nav="x:reign"] .rg-who b { font-size: 16px; }
 .kpg[data-nav="x:reign"] .rn-roles { margin: 0; padding: 0 0 5px; }
@@ -6876,7 +6878,7 @@ body:not(.small) .sv-co .sv-cs { grid-area: cs; } body:not(.small) .sv-co .sv-wa
 .vj .rn-vacts .act-row { gap: 4px; } .vj .vd-row { padding: 3px 6px; margin-bottom: 3px; } .vj .vd-row b { font-size: 11.5px; }
 .vj .va-shops .va-shop, .vj .va-shops > div > * { padding: 2px 5px !important; } .vj .va-shops small { font-size: 10px; }
 .vj .kv { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3px !important; }
-.vj .kv > div { padding: 2px 5px !important; font-size: 9.5px !important; line-height: 1.15; display: flex; flex-direction: column; } .vj .kv > div b { font-size: 11.5px !important; }
+.vj .kv > div { padding: 2px 5px !important; font-size: 11px !important; line-height: 1.15; display: flex; flex-direction: column; } .vj .kv > div b { font-size: 11.5px !important; }
 .vj .va-grow > small.muted, .vj .va-grow > p { display: none; }
 .vj .va-tips li:nth-child(n+4) { display: none; }
 .vj .va-shopgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3px !important; } .vj .va-shopgrid .crow { padding: 2px 5px !important; } .vj .va-shopgrid b { font-size: 11px; } .vj .va-shopgrid small { font-size: 9.5px; }
@@ -6967,7 +6969,7 @@ body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card:n
   background: linear-gradient(180deg, rgba(62, 45, 26, .62), rgba(26, 19, 11, .72)) !important; box-shadow: inset 0 1px 0 rgba(255, 230, 170, .07), 0 6px 16px rgba(0, 0, 0, .32) !important; padding: 0 12px 10px !important; }
 body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card:not(.lj, .lj *, .vj *) > .sec { display: flex; align-items: center; gap: 8px; margin: 0 -12px 8px !important; padding: 8px 12px 7px !important; border-bottom: 1px solid rgba(214, 174, 96, .2);
   background: linear-gradient(90deg, rgba(214, 174, 96, .2), rgba(214, 174, 96, .04) 60%, transparent); border-radius: 12px 12px 0 0; font-family: 'Cinzel', serif; font-size: 12px !important; letter-spacing: .1em; color: #f0d48a !important; }
-body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card > .sec > span { margin-left: auto; font-family: var(--ui-font); font-size: 10.5px !important; letter-spacing: 0; text-transform: none; font-variant: normal; color: #b9a57e !important; text-align: right; }
+body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card > .sec > span { margin-left: auto; font-family: var(--ui-font); font-size: 11px !important; letter-spacing: 0; text-transform: none; font-variant: normal; color: #b9a57e !important; text-align: right; }
 body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) .card > .sec.kcont { display: none; }
 body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) :is(.rn-row, .crow, .fin-r, .rn-r, .rn-it, .rn-bud, .rn-fief, .rn-aud, .ju-row, .law) { border-radius: 8px; background: rgba(255, 235, 200, .04); border: 1px solid rgba(214, 174, 96, .09); }
 body:not(.small) :is(.kpage[data-nav="x:reign"], .kpg[data-nav="crown"]) :is(.rn-row, .crow, .rn-it):hover { background: rgba(255, 235, 200, .075); border-color: rgba(214, 174, 96, .22); }
@@ -7003,7 +7005,7 @@ body:not(.small) .iconnav .snav-body .card:has(> .sec):not(.lj, .lj *, .vj *, .o
   background: linear-gradient(180deg, rgba(62, 45, 26, .62), rgba(26, 19, 11, .72)) !important; box-shadow: inset 0 1px 0 rgba(255, 230, 170, .07), 0 6px 16px rgba(0, 0, 0, .32) !important; padding: 0 12px 10px !important; }
 body:not(.small) .iconnav .snav-body .card:has(> .sec):not(.lj, .lj *, .vj *, .op *) > .sec { display: flex; align-items: center; flex-wrap: wrap; row-gap: 2px; gap: 8px; white-space: nowrap; margin: 0 -12px 8px !important; padding: 8px 12px 7px !important;
   border-bottom: 1px solid rgba(214, 174, 96, .2); background: linear-gradient(90deg, rgba(214, 174, 96, .2), rgba(214, 174, 96, .04) 60%, transparent); border-radius: 12px 12px 0 0; font-family: 'Cinzel', serif; font-size: 12px !important; letter-spacing: .1em; color: #f0d48a !important; }
-body:not(.small) .iconnav .snav-body .card:has(> .sec):not(.lj, .lj *, .vj *, .op *) > .sec > span { margin-left: auto; white-space: normal; font-family: var(--ui-font); font-size: 10.5px !important; letter-spacing: 0; text-transform: none; font-variant: normal; color: #b9a57e !important; text-align: right; line-height: 1.2; }
+body:not(.small) .iconnav .snav-body .card:has(> .sec):not(.lj, .lj *, .vj *, .op *) > .sec > span { margin-left: auto; white-space: normal; font-family: var(--ui-font); font-size: 11px !important; letter-spacing: 0; text-transform: none; font-variant: normal; color: #b9a57e !important; text-align: right; line-height: 1.2; }
 body:not(.small) .iconnav .snav-body :is(.crow, .sv-vil, .sv-camp, .ct-row, .ct-run, .fin-r) { border-radius: 8px; }
 body:not(.small) .iconnav .snav-body :is(.crow, .sv-vil):hover { background: rgba(255, 235, 200, .075); }
 /* a página com um quadro só ocupa a altura toda */
@@ -7548,7 +7550,7 @@ body:not(.small) .ldi.inv3 .ldi-doll { flex: 1; display: grid !important; grid-t
 body:not(.small) .ldi.inv3 .pd-col { gap: 8px !important; }
 body:not(.small) .ldi.inv3 .pd-slot { width: 62px !important; height: 62px !important; border-radius: 16px !important; background: radial-gradient(circle at 50% 35%, rgba(255, 235, 200, .06), rgba(0, 0, 0, .4)) !important; border: 1px solid rgba(214, 174, 96, .2) !important; }
 body:not(.small) .ldi.inv3 .pd-slot.full { border-color: rgba(70, 214, 232, .55) !important; box-shadow: 0 0 12px rgba(70, 214, 232, .2); background: radial-gradient(circle at 50% 35%, rgba(70, 214, 232, .18), rgba(0, 0, 0, .4)) !important; }
-body:not(.small) .ldi.inv3 .pd-slot small { font-size: 9.5px !important; }
+body:not(.small) .ldi.inv3 .pd-slot small { font-size: 11px !important; }
 body:not(.small) .ldi.inv3 .pd-mid { display: grid; place-items: center; }
 body:not(.small) .ldi.inv3 .pd-mid canvas { width: 150px !important; height: auto !important; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
 body:not(.small) .ldi.inv3 .ldi-stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px !important; }
@@ -7566,7 +7568,7 @@ body:not(.small) .bld .scroll > .rrow b { font: 700 14px/1.15 'Cinzel', Georgia,
 body:not(.small) .bld .scroll > .rrow small { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; font-size: 11px; }
 body:not(.small) .bld .scroll > .rrow .bcost { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 body:not(.small) .bld .scroll > .rrow .bcost i { padding: 2px 6px; border-radius: 8px; background: rgba(0, 0, 0, .35); }
-body:not(.small) .bld .scroll > .rrow .rs { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; padding: 5px 0 !important; border-radius: 0 !important; text-align: center; font-size: 10.5px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+body:not(.small) .bld .scroll > .rrow .rs { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 !important; padding: 5px 0 !important; border-radius: 0 !important; text-align: center; font-size: 11px !important; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 body:not(.small) .bld .scroll > .rrow .rs.ok { background: linear-gradient(90deg, rgba(96, 222, 96, .1), rgba(96, 222, 96, .3), rgba(96, 222, 96, .1)) !important; color: #c8f7b8 !important; }
 body:not(.small) .bld .scroll > .rrow .rs.mat { background: rgba(255, 92, 72, .14) !important; color: #ffb2a6 !important; }
 body:not(.small) .bld .scroll > .rrow:hover { transform: translateY(-2px); border-color: rgba(255, 92, 72, .5) !important; }
@@ -7755,3 +7757,26 @@ body:not(.small) .kpage.kd2 > .vj { flex: 1 1 0; height: auto; min-height: 0; }
 #fpsMeter { position: fixed; left: 8px; bottom: 8px; z-index: 9000; pointer-events: none; padding: 3px 8px; border-radius: 6px;
   background: rgba(10, 8, 6, .78); border: 1px solid rgba(214, 174, 96, .5); color: #9fe39f; font: 600 12px/1.3 monospace; }
 #fpsMeter.bad { color: #ff8a6a; border-color: rgba(255, 92, 72, .6); }
+
+/* Bancada (e as outras estações): as receitas em grade, 2 ou 3 por linha, em vez de uma por linha */
+body:not(.small) .scroll[data-scroll="craft"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; align-content: start; }
+body:not(.small) .scroll[data-scroll="craft"] > :not(.rrow) { grid-column: 1 / -1; }
+body:not(.small) .scroll[data-scroll="craft"] > .rrow { margin: 0; min-width: 0; }
+body:not(.small) .scroll[data-scroll="craft"] > .rrow small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Letra mínima de 11 px nas janelas (no computador): os textos que ficavam entre 8,75 e 10,8 px. Ficam de fora os
+   números das bolinhas de aviso, os rótulos de grupo em caixa-alta do menu e o texto dos gráficos */
+body:not(.small) #panel :is(.sec > span, .rg-chip > small, .law small, .law > button, .law-g > i, .law-h > small, .lj-cell > div, .lj-last, .lj-last > small,
+  .kv > div, .pd-slot > small, .bty-card small, .bty-h, .bty-f > span, .bty-v > span, .stile > small, .rrow > .rs, .nw-item > em, .dz-hk, .hpick > small,
+  .tstep > small, .rn-dn > small, .ax-h > small, .ax-card > small, .ax-xp > small, .pf3-f > small, .pf3-id > small, .bzb-row > small, .op-who > em, .op-who > small,
+  .dpx-head > span, .rx-tile > small, .sco-tx > small, .sco-intro > small, td > small, td > i, .bz-seats > small, .rn-fams > span, .rv-thr > em, .inv3-t > small,
+  .inv3-load > small, .cs3-name > small, .cs3-ruler > small, .cs3-rel > small, .crow2 > .tag, .bk3-amtsel > small, .av-lab, .av-lab > i, .av-tx > small,
+  .ln-leg, .og-next > small, .va-grow > small, .cr-next-h > small, .ax-fact small, .av-stats small, .av-heir small, .av-heir i, .rn-tiles small,
+  .rx-pw small, .cr-civ small, .gv-row small) { font-size: 11px; }
+/* Nobreza do reino: os botões ⬆️ ⬇️ lado a lado, mesmo com o texto em duas linhas */
+.rn-nob .rn-row > .act-row { flex: none; flex-wrap: nowrap; }
+/* Leis e justiça: com a letra de 11 px, os 20 cartões (decretos e leis) ficam um pouco mais justos para caber na página */
+body:not(.small) .law-box .law > small { line-height: 1.12; } body:not(.small) .law-box .law > b { line-height: 1.12; }
+body:not(.small) .law-box .law > button { padding: 1px 7px; }
+body:not(.small) .law-box .law-grid + .law-h { margin-top: 4px; }
+body:not(.small) .law-box .law-g { gap: 2px 4px; } body:not(.small) .law-box .law-g i { line-height: 1.25; }

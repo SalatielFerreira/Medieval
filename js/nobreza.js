@@ -11,6 +11,7 @@
 //  • Golpe do Duque: com o rei impopular (povo abaixo de 40% de felicidade), um Duque ambicioso pode tentar tomar o
 //    trono (3% por mês; um golpe a cada 5 anos por reino). Dando certo, o rei cai e o Duque é coroado; dando errado, o
 //    Duque é executado. No seu reino, o Duque ambicioso que não gosta de você arma um complô (Reinado → complôs).
+//  • A casa real (👑) é a família de quem reina e muda com a coroa (herança, golpe, trono tomado, nova dinastia).
 //  • No seu reino (Reinado → Vilas e audiências → Nobreza do reino) você promove e rebaixa os nobres: promover agrada
 //    (+15 de amizade) mas aumenta a ambição; rebaixar ofende (−30) e a nobreza não gosta.
 const NOB_SEED = [4, 2, 2, 1, 1, 1];
@@ -123,8 +124,16 @@ const Nobles = {
     Diplo.chronicle(`⚖️ ${People.full(d)} tentou tomar o trono de ${CIV_DEFS[ci].name} e foi executad${d.sex === 'f' ? 'a' : 'o'}.`, true);
     return false;
   },
+  // a casa real de cada reino é a família de quem reina (a sua, se for você): muda com a coroa (herança, golpe, trono
+  // tomado, nova dinastia) — antes só a casa do primeiro rei ficava marcada
+  royalHouses() {
+    const roy = new Set();
+    for (const c of G.civs) { if (!c || c.dead || c.anarchy) continue;
+      const f = c.ruler === 'player' ? G.playerFam : (G.people[c.rulerId] || {}).fam; if (f !== undefined && f !== null) roy.add(f); }
+    for (const f of Object.values(G.fams || {})) if (f) f.noble = roy.has(f.id);
+  },
   monthTick() {
-    this.seed();
+    this.seed(); this.royalHouses();
     const S = this.S(), cd = Calendar.of(G.day);
     if (cd.month === 0 && S.yr !== cd.year) { S.yr = cd.year; for (const c of G.civs) if (c && !c.dead) { this.promote(c.id); this.wed(c.id); } }
     this.coupTick();
@@ -150,10 +159,15 @@ const Nobles = {
     const esc = UI.esc.bind(UI), seen = new Set();
     const L = this.of(ci).concat(this.servants(ci)).filter(p => p && !seen.has(p.id) && seen.add(p.id))
       .map(p => ({ p, l: Patente.of(p, ci), t: this.title(p, ci), n: this.next(p, ci) })).sort((a, b) => b.l - a.l || b.t - a.t).slice(0, 14);
-    const rows = L.map(({ p, l, t, n }) => `<div class="rn-row"><span><b>${esc(People.full(p))}</b><small>${l >= 0 ? Patente.name(l, p.sex) : 'sem título'}${t >= 1 && t !== l ? ` · título: ${Patente.name(t, p.sex)}` : ''} · amizade ${Math.round(p.aff || 0)}${(p.amb || 0) >= NOB_AMB ? ' · ambicios' + (p.sex === 'f' ? 'a' : 'o') : ''}</small></span>
+    // o título próprio (o que se promove e rebaixa) e, se for maior, a patente que vem do cargo ou do casamento
+    const via = (p, l, t) => { if (l <= Math.max(0, t)) return '';
+      const v = World.villages.find(v => v && !v.free && v.civ === ci && v.chief === p.id), s = typeof p.spouse === 'number' ? G.people[p.spouse] : null;
+      const src = this.inCircle(p, ci) ? 'pelo conselho do rei' : v ? `por governar ${esc(v.name)}` : s && this.title(s, ci) === l ? `consorte de ${esc(s.name)}` : '';
+      return ` · ${Patente.name(l, p.sex)} ${src}`; };
+    const rows = L.map(({ p, l, t, n }) => `<div class="rn-row"><span><b>${esc(People.full(p))}</b><small>${t >= 1 ? Patente.name(t, p.sex) : l === 0 && t < 1 ? Patente.name(0, p.sex) : 'sem título próprio'}${via(p, l, t)} · amizade ${Math.round(p.aff || 0)}${(p.amb || 0) >= NOB_AMB ? ' · ambicios' + (p.sex === 'f' ? 'a' : 'o') : ''}</small></span>
       <span class="act-row"><button data-act="nobUp" data-c="${ci}" data-id="${p.id}" ${n > 0 ? '' : 'disabled'} title="${n > 0 ? 'Promover a ' + Patente.name(n, p.sex) : 'sem vaga'}">⬆️</button><button data-act="nobDown" data-c="${ci}" data-id="${p.id}" ${t >= 1 ? '' : 'disabled'} title="Rebaixar">⬇️</button></span></div>`).join('');
     return `<div class="card rn-nob"><div class="sec">🎖️ Nobreza do reino <span>Duques: ${this.count(ci, 4)}/${NOB_CAP[4]} · Marqueses ${this.count(ci, 3)}/${NOB_CAP[3]}</span></div>
-      <p class="dt-desc">Promover agrada (+15) e aumenta a ambição; rebaixar ofende (−30). Um Duque ambicioso que não gosta de você arma um golpe.</p>${rows || '<p class="muted">Ninguém na corte ainda.</p>'}</div>`;
+      <p class="dt-desc">⬆️ ⬇️ mudam o título próprio de cada um. Promover agrada (+15) e aumenta a ambição; rebaixar ofende (−30). Um Duque ambicioso que não gosta de você arma um golpe.</p>${rows || '<p class="muted">Ninguém na corte ainda.</p>'}</div>`;
   },
 };
 
@@ -183,6 +197,13 @@ const Nobles = {
   // a herança do título
   const die0 = People.die.bind(People);
   People.die = function (p, ...a) { const had = p && p.alive && p.nt >= 0; const r = die0(p, ...a); if (had) { try { Nobles.died(p); } catch (e) { console.error(e); } } return r; };
+  // a casa real acompanha a coroa
+  const sync = () => { try { Nobles.royalHouses(); } catch (e) { console.error(e); } };
+  const st0 = Succession.seat.bind(Succession);
+  Succession.seat = function (...a) { const r = st0(...a); sync(); return r; };
+  const br0 = Game.becomeRuler.bind(Game);
+  Game.becomeRuler = function (...a) { const r = br0(...a); sync(); return r; };
+  window.addEventListener('gameloaded', sync);
   // o mês e o quadro no Reinado
   Month.on('Nobles.monthTick', () => Nobles.monthTick());
   // (entra junto do quadro das vilas, antes de a aba ser arrumada em colunas)

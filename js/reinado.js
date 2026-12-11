@@ -306,13 +306,19 @@ const Reinado = {
       const t = document.createElement('template'); t.innerHTML = UI.titlesPairHtml();
       const cards = t.content.querySelectorAll('.tpair > .card'), T0 = Court.T(), nx = NOBLE_TITLES[Math.max(-1, T0.lvl) + 1], fem = P.sex === 'f', held = Court.titledCivs();
       // as vantagens aparecem conforme os títulos são conquistados (um por reino, cada um com as suas e a renúncia dele)
-      if (held.length && cards[0]) { const tl = cards[0].querySelector('.tlist'); if (tl) tl.remove(); }
-      if (cards[0] && held.length) cards[0].insertAdjacentHTML('beforeend', `<div class="cr-adv"><div class="cr-next-h">Suas vantagens</div>${held.map(ci => { const l = Court.levelIn(ci);
+      // as patentes da realeza (Príncipe, Rei e consorte): vêm do trono ou do casamento, não se pedem nem se renunciam aqui
+      const roy = Patente.held().filter(x => x.l >= 5), top = Patente.held().length ? Patente.held()[0].l : -1, pct = l => Math.round(PATENTES[l].share * 100);
+      const royLines = x => { const c = G.civs[x.ci], k = CIV_DEFS[x.ci].short;
+        return [`👑 ${pct(x.l)}% do imposto que ${k} cobra das vilas, todo mês`, c.ruler === 'player' ? `🏰 Você reina: governe em Reinado → ${k}` : x.l === 6 ? '⚔️ Se o seu cônjuge morrer sem filhos, a coroa é sua' : '⚔️ Na disputa pelo trono se o rei morrer sem filhos',
+          ...(c.ruler === 'player' ? [] : ['🛡️ Os poderes do Duque no reino (voz, foro, muralha e desconto)'])]; };
+      if (cards[0] && (held.length || roy.length)) cards[0].insertAdjacentHTML('beforeend', `<div class="cr-adv"><div class="cr-next-h">Suas vantagens</div>${roy.map(x => `<div class="cr-adv-t"><div class="cr-adv-h"><b>${PATENTES[x.l].icon} ${UI.esc(Patente.label(x.ci))}</b></div><div class="cr-reqs">${royLines(x).map(s => `<span>${s}</span>`).join('')}</div></div>`).join('')}${held.map(ci => { const l = Court.levelIn(ci);
         return `<div class="cr-adv-t"><div class="cr-adv-h"><b>${NOBLE_TITLES[l].icon} ${UI.esc(Court.titleName(l, ci))}</b><button class="danger" data-act="nbLeaveT" data-c="${ci}">Renunciar</button></div><div class="cr-reqs">${Nobility.lines(l).map(x => `<span>${x}</span>`).join('')}</div></div>`; }).join('')}</div>`);
-      if (cards[0]) cards[0].insertAdjacentHTML('beforeend', nx ? `<div class="cr-next"><div class="cr-next-h">Próximo: <b>${nx.icon} ${fem ? nx.f : nx.m}</b> <small>peça no castelo de um reino</small></div>
+      const above = top >= 6 ? '<div class="cr-next"><div class="cr-next-h">Você chegou ao título mais alto.</div></div>'
+        : `<div class="cr-next"><div class="cr-next-h">Acima do Duque</div><div class="cr-reqs"><span>🤴 ${fem ? 'Princesa' : 'Príncipe'}: case com quem é herdeiro do trono</span><span>👑 ${fem ? 'Rainha' : 'Rei'}: case com quem reina, seja indicad${fem ? 'a' : 'o'} ao trono vago ou reivindique-o pela Diplomacia (Duque, relação 60+ e 800 🪙)</span></div></div>`;
+      if (cards[0]) cards[0].insertAdjacentHTML('beforeend', nx ? `<div class="cr-next"><div class="cr-next-h">Próximo: <b>${nx.icon} ${fem ? nx.f : nx.m}</b> <small>peça no castelo de ${Reign.realms().length ? 'outro' : 'um'} reino</small></div>
         <div class="cr-reqs"><span>🤝 relação com o reino <b>${nx.rel}+</b></span><span>📜 serviços à coroa <b>${nx.serv}+</b></span>
         <span class="${P.level >= nx.lvl ? 'ok' : ''}">⭐ nível <b>${nx.lvl}+</b> ${P.level >= nx.lvl ? '✓' : `(você: ${P.level})`}</span>${nx.fee ? `<span class="${P.gold >= nx.fee ? 'ok' : ''}">🪙 taxa <b>${nx.fee}</b></span>` : ''}</div>
-        <small class="muted">${nx.perks}</small></div>` : '<div class="cr-next"><div class="cr-next-h">Você chegou ao título mais alto.</div></div>');
+        <small class="muted">${nx.perks}</small></div>` : above);
       if (cards[1]) cards[1].insertAdjacentHTML('beforeend', `<div class="cr-civ">${CIVIL_TITLES.map(ct => `<div class="${Court.hasCivil(ct.id) ? 'got' : ''}"><span>${ct.icon}</span><b>${Court.civilName(ct)}</b><small>${ct.req}</small><em>${Court.hasCivil(ct.id) ? '✓' : ''}</em></div>`).join('')}</div>`);
       body = `<div class="cr-page cr-tit">${t.innerHTML}</div>`;
     } else if (tab === 'corte') body = `<div class="cr-page cr-2"><div class="cr-col">${UI.courtInvHtml()}</div><div class="cr-col">${UI.relCardHtml()}</div></div>`;
