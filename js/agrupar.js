@@ -243,3 +243,67 @@ const Pack = {
     Game[k] = async function (...a) { const r = await f0(...a); if (G.state === 'play') { try { if (k === 'load') Pack.restore(); Pack.ensure(); } catch (e) { console.error(e); } } return r; };
   }
 }
+
+// ------------------------------------------------------------------ a estrada de quem saiu
+// Construção demolida, queimada ou em ruína: a estrada em volta dela sai junto (e os caminhos que só levavam a ela).
+// Ficam: os blocos que encostam em outra construção, as ruas do traçado da vila, as estradas que você fez e qualquer
+// bloco cuja saída desligaria outra construção ou as vilas (a ligação de quem está em volta continua a mesma).
+const PACK_NOROAD = ['vwall', 'wall_stone', 'wall_wood', 'vgate'];
+Object.assign(Pack, {
+  RB: 12, // até onde se olha em volta (fora desse quadro nada muda, então a ligação de longe continua igual)
+  clearAround(o) {
+    if (!o || PACK_NOROAD.includes(o.type) || TownPlan.busy || this.restoring || G.state !== 'play') return 0;
+    const E = Urban.E(), W = WORLD_W, R = this.RB, D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const x0 = Math.max(0, o.x - R), y0 = Math.max(0, o.y - R), x1 = Math.min(WORLD_W - 1, o.x + o.w - 1 + R), y1 = Math.min(WORLD_H - 1, o.y + o.h - 1 + R);
+    const road = k => World.tiles[k] === T.ROAD || World.tiles[k] === T.BRIDGE;
+    const live = id => { const s = World.structs[id]; return s && s !== o && !s.removed && !s.hidden && !s.ruined; };
+    const byStruct = (x, y) => { for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) if (World.inb(i, j) && live(World.sgrid[World.idx(i, j)])) return true; return false; };
+    const edge = (x, y) => x <= x0 || y <= y0 || x >= x1 || y >= y1;
+    const can = (x, y) => { const k = World.idx(x, y); return World.tiles[k] === T.ROAD && !(E.mine && E.mine[k] !== undefined) && !edge(x, y) && !byStruct(x, y) && !this.street(x, y); };
+    // as "pontas" que precisam continuar ligadas entre si: a estrada colada nas construções e a que sai do quadro
+    const anchors = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = World.idx(x, y); if (road(k) && (edge(x, y) || byStruct(x, y))) anchors.push(k); }
+    const label = () => {
+      const c = new Map(); let id = 0;
+      for (const a of anchors) { if (c.has(a)) continue; const q = [a]; c.set(a, id);
+        for (let h = 0; h < q.length; h++) { const x = q[h] % W, y = (q[h] / W) | 0; for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy; if (nx < x0 || ny < y0 || nx > x1 || ny > y1) continue; const k = World.idx(nx, ny); if (road(k) && !c.has(k)) { c.set(k, id); q.push(k); } } }
+        id++; }
+      return anchors.map(a => c.get(a));
+    };
+    const before = label(), same = () => { const now = label(), m = new Map(); for (let i = 0; i < anchors.length; i++) { const b = before[i], n = now[i]; if (m.has(b) && m.get(b) !== n) return false; m.set(b, n); } return true; };
+    const revert = k => { const g = Urban.groundOf(k), keep = [World.tiles[k], E.roads[k], World.roadLv ? World.roadLv[k] : 0, E.rlv ? E.rlv[k] : undefined]; World.tiles[k] = g; E.roads[k] = g; if (World.roadLv) World.roadLv[k] = 0; if (E.rlv) delete E.rlv[k]; return keep; };
+    const undo = (k, [t, r, lv, rl]) => { World.tiles[k] = t; if (r === undefined) delete E.roads[k]; else E.roads[k] = r; if (World.roadLv) World.roadLv[k] = lv; if (E.rlv && rl !== undefined) E.rlv[k] = rl; };
+    let n = 0; const seed = [];
+    // 1) a volta da construção, bloco a bloco (só sai se ninguém perder a ligação)
+    for (let j = o.y - 1; j <= o.y + o.h; j++) for (let i = o.x - 1; i <= o.x + o.w; i++) {
+      if (!World.inb(i, j) || (i >= o.x && i < o.x + o.w && j >= o.y && j < o.y + o.h) || !can(i, j)) continue;
+      const k = World.idx(i, j), keep = revert(k);
+      if (same()) { n++; seed.push(k); } else undo(k, keep);
+    }
+    // 2) os caminhos que levavam só a ela e ficaram sem saída, até a primeira esquina
+    let todo = seed;
+    for (let pass = 0; pass < 200 && todo.length; pass++) {
+      const next = [];
+      for (const k0 of todo) { const x = k0 % W, y = (k0 / W) | 0;
+        for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy; if (!World.inb(nx, ny) || !can(nx, ny)) continue; const k = World.idx(nx, ny);
+          let deg = 0; for (const [ex, ey] of D4) if (World.inb(nx + ex, ny + ey) && road(World.idx(nx + ex, ny + ey))) deg++;
+          if (deg <= 1) { revert(k); n++; next.push(k); } } }
+      todo = next;
+    }
+    if (n) { World.touchArea(x0, y0, x1 - x0 + 1, y1 - y0 + 1); World.chunks.clear(); }
+    return n;
+  },
+});
+{
+  // demolida, queimada, sumida do mapa (menos quando ela só muda de lugar, ao carregar o jogo e quando era invisível)
+  const rm0 = World.removeStruct.bind(World);
+  World.removeStruct = function (s) { const was = s && !s.hidden && !s.removed; const r = rm0(s); if (was) try { Pack.clearAround(s); } catch (e) { console.error(e); } return r; };
+  const rs0 = Urban.restore.bind(Urban);
+  Urban.restore = function (...a) { Pack.restoring = true; try { return rs0(...a); } finally { Pack.restoring = false; } };
+  // casas que viraram ruína (cerco, vila em decadência)
+  const sh0 = Towns.show.bind(Towns);
+  Towns.show = function (v) {
+    const r = sh0(v);
+    if (v && v.ruin > 0 && G.state === 'play' && !Pack.restoring) for (const s of World.structs) if (s && s.ruined && !s.roadGone && !s.removed && s.type === 'vhouse' && U.dist(s.x, s.y, v.x, v.y) < 12) { s.roadGone = true; try { Pack.clearAround(s); } catch (e) { console.error(e); } }
+    return r;
+  };
+}
