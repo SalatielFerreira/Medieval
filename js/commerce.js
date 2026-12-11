@@ -1,8 +1,6 @@
 'use strict';
 // Comércio: a economia ligada de ponta a ponta.
-//  1. Cadeia de produção: os empreendimentos que transformam (moinho, padaria, ferraria, vidraria...) gastam insumos.
-//     O responsável usa primeiro o que está no depósito do negócio, depois o que os seus outros negócios produziram e,
-//     por fim, compra no mercado do reino (com o caixa, ou com o seu ouro). Sem insumo, produz menos.
+//  1. A loja de cada empreendimento vende como as lojas da vila (sem acabar); só os preços são seus (finance.js).
 //  2. Oferta e procura: vender muito do mesmo item num reino derruba o preço lá; comprar muito, sobe. Reinos ricos
 //     pagam mais pelo luxo e cada cultura tem os seus gostos (ver religion.js).
 //  3. Encomendas: o rei, as vilas, as tavernas e as guildas fazem pedidos com prazo e recompensa.
@@ -12,21 +10,8 @@
 //  6. Guildas de ofício: entre numa, ou funde a sua e recrute gente das outras guildas pela intimidade (amizade).
 //  7. Feiras de estação e leilões nos castelos.
 //  8. Sócios: um morador rico entra com parte do valor e leva parte do lucro.
-//  9. Painel dos negócios: lucro, retorno, estado, insumos, funcionários, seguro, sócio, encomendas e guildas.
+//  9. Painel dos negócios: lucro, retorno, estado, funcionários, seguro, sócio, encomendas e guildas.
 
-// ------------------------------------------------------------------ 1. insumos por mês, numa produção cheia
-const BIZ_INPUTS = {
-  biz_mill: { wheat: 6 }, biz_bakery: { flour: 4, egg: 1 }, biz_smithy: { iron_ore: 2, copper_ore: 1, tin_ore: 1, coal: 2 },
-  biz_brewery: { barley: 4, honey: 1 }, biz_tannery: { bark: 2, salt: 1 }, biz_weaver: { fiber: 6, wool: 1 }, biz_jeweler: { silver_bar: 1, gold_bar: 1 },
-  biz_apothecary: { herb: 4, vial: 1 }, biz_carpentry: { wood: 8 }, biz_chandler: { honey: 1, fish_oil: 1 }, biz_pottery: { clay: 6, coal: 1 },
-  biz_glass: { sand: 4, coal: 1 }, biz_dyer: { rose_petals: 2, lavender: 2, sunflower: 2, cloth: 1 }, biz_press: { olive: 5, grape: 3 },
-  biz_smelter: { copper_ore: 2, zinc_ore: 1, tin_ore: 2, lead_ore: 1, coal: 2 }, biz_armorer: { iron_bar: 2, cloth: 3 }, biz_bowyer: { wood: 4, feather: 3 },
-  biz_scribe: { bark: 3, coal: 1 }, biz_magic: { herb: 2, glass: 1 }, biz_butcher: { salt: 1 }, biz_tailor: { cloth: 3, wool: 2 }, biz_cobbler: { leather: 3 },
-  biz_bathhouse: { wood: 4, soap: 1 }, biz_shipyard: { wood: 6, pinecone: 2 }, biz_charcoal: { wood: 10 }, biz_cooper: { wood: 6, iron_bar: 1 },
-  biz_perfumer: { lavender: 3, rose_petals: 2, olive_oil: 1 }, biz_mason: { stone: 8, limestone: 2 }, biz_ropery: { fiber: 8 }, biz_inn: { bread: 2, beer: 2 },
-  biz_theatre: { candle: 2 },
-};
-for (const k in BIZ_INPUTS) for (const i in BIZ_INPUTS[k]) if (!ITEMS[i]) delete BIZ_INPUTS[k][i];
 const LUXURY_CATS = ['Diversos'];
 const FIRE_PRONE = ['biz_smithy', 'biz_glass', 'biz_smelter', 'biz_charcoal', 'biz_pottery', 'biz_bakery', 'biz_chandler'];
 const WORK_LV = ['Aprendiz', 'Ajudante', 'Oficial', 'Experiente', 'Mestre'], WORK_XP = [0, 3, 8, 15, 24];
@@ -36,40 +21,7 @@ const Commerce = {
   st() { const u = this.U(); return u.com || (u.com = { sat: {}, contracts: [], cseq: 1, guilds: null, myGuild: null, member: null, fair: null, auction: null }); },
   // valor de reposição de um prédio (para seguro, conserto e sócios)
   value(s) { return Math.round(Order.costValue(BUILDINGS[s.type].cost)); },
-  // ---------------------------------------------------------------- 1. insumos
-  inputs(s, k) { const base = BIZ_INPUTS[s.type]; if (!base) return null; const out = {}; for (const i in base) out[i] = Math.ceil(base[i] * k); return out; },
-  inbox(s) { return s.inbox || (s.inbox = {}); },
-  // quanto dá para conseguir (sem gastar) — para a janela
-  supply(s, k) {
-    const need = this.inputs(s, k); if (!need) return null;
-    const box = this.inbox(s), own = this.ownStock(s), ci = Biz.civOf(s);
-    const res = {}; for (const i in need) { const have = (box[i] || 0) + (own[i] || 0); res[i] = { need: need[i], have, price: this.wholesale(ci, i) }; }
-    return res;
-  },
-  ownStock(s) { const o = {}; for (const b of Biz.list()) if (b !== s) for (const src of [b.shelf, b.goods]) for (const k in src || {}) o[k] = (o[k] || 0) + src[k]; return o; },
   wholesale(ci, k) { return Math.max(1, Math.round(Game.price(ci, k).buy * 0.8)); },
-  // compra e separa os insumos do mês; devolve a fração da produção que dá para fazer (0 a 1) e o custo
-  acquire(s, k) {
-    const need = this.inputs(s, k); if (!need || k <= 0) return { f: 1, cost: 0, miss: [] };
-    const box = this.inbox(s), ci = Biz.civOf(s), c = G.civs[ci];
-    let f = 1, cost = 0; const miss = [], got = {};
-    for (const i in need) {
-      let left = need[i];
-      const fromBox = Math.min(left, box[i] || 0); box[i] = (box[i] || 0) - fromBox; if (box[i] <= 0) delete box[i]; left -= fromBox;
-      for (const b of Biz.list()) { if (left <= 0) break; if (b === s) continue; for (const src of [b.shelf, b.goods]) { if (!src || !src[i] || left <= 0) continue; const n = Math.min(left, src[i]); src[i] -= n; if (src[i] <= 0) delete src[i]; left -= n; } }
-      if (left > 0) {
-        const pr = this.wholesale(ci, i), stock = c && c.stock[i] !== undefined ? c.stock[i] : Infinity;
-        let n = Math.min(left, stock);
-        const pay = (m) => { const fromTill = Math.min(s.till || 0, m); s.till = (s.till || 0) - fromTill; const rest = m - fromTill; if (rest > P.gold) return false; P.gold -= rest; return true; };
-        while (n > 0 && !pay(n * pr)) n--;
-        if (n > 0) { cost += n * pr; left -= n; if (c && c.stock[i] !== undefined) c.stock[i] -= n; if (c) c.treasury += Math.round(n * pr * 0.2); this.sat(ci, i, -n); }
-      }
-      got[i] = need[i] - left;
-      if (left > 0) miss.push(ITEMS[i].name);
-      f = Math.min(f, got[i] / need[i]);
-    }
-    return { f, cost, miss };
-  },
   // ---------------------------------------------------------------- 2. oferta e procura
   sat(ci, k, n) { if (ci < 0 || !ITEMS[k]) return; const S = this.st().sat; S[ci] = S[ci] || {}; S[ci][k] = (S[ci][k] || 0) + n; },
   satMul(ci, k) { const v = ((this.st().sat[ci] || {})[k]) || 0; return U.clamp(1 - v / 70, 0.55, 1.4); },
@@ -103,13 +55,13 @@ const Commerce = {
     const g = this.st().myGuild; if (g && g.members.length >= 3 && Math.random() < 0.6) { const c = pick(civs); this.newContract(`Membros da sua guilda (${g.name})`, c.id, pick(['rope', 'cloth', 'iron_bar', 'leather', 'plank', 'flour']), U.rint(15, 35), 4); }
   },
   take(id) { const k = this.st().contracts.find(x => x.id === id); if (!k || k.taken) return; if (this.mine().length >= 4) { UI.msg('Você já tem 4 encomendas em andamento.', 'bad'); return; } k.taken = true; k.due = Math.max(k.due, G.day + 2); UI.msg(`📜 Encomenda aceita: ${k.n} ${ITEMS[k.item].name} para ${k.from} até ${Calendar.short(k.due)}.`, 'gold'); },
-  // entrega: da mochila e, se faltar, do que os seus negócios produziram
+  // entrega: da mochila e, se faltar, do que os seus negócios guardam
   deliver(id) {
     const k = this.st().contracts.find(x => x.id === id && x.taken); if (!k) return;
-    let have = Inv.count(k.item) + Object.values(Biz.list()).reduce((a, b) => a + ((b.shelf || {})[k.item] || 0) + ((b.goods || {})[k.item] || 0), 0);
+    let have = Inv.count(k.item) + Object.values(Biz.list()).reduce((a, b) => a + ((b.goods || {})[k.item] || 0), 0);
     if (have < k.n) { UI.msg(`Faltam ${k.n - have} ${ITEMS[k.item].name} (mochila + estoque dos seus negócios).`, 'bad'); return; }
     let left = k.n; const fromInv = Math.min(left, Inv.count(k.item)); Inv.add(k.item, -fromInv); left -= fromInv;
-    for (const b of Biz.list()) for (const src of [b.shelf, b.goods]) { if (left <= 0 || !src || !src[k.item]) continue; const n = Math.min(left, src[k.item]); src[k.item] -= n; if (src[k.item] <= 0) delete src[k.item]; left -= n; }
+    for (const b of Biz.list()) for (const src of [b.goods]) { if (left <= 0 || !src || !src[k.item]) continue; const n = Math.min(left, src[k.item]); src[k.item] -= n; if (src[k.item] <= 0) delete src[k.item]; left -= n; }
     let pay = k.reward; if (this.guildOf('player') && this.st().member) pay = Math.round(pay * 1.1);
     P.gold += pay; Court.addFame(k.fame); Game.addRelation(k.ci, 3);
     this.st().contracts = this.st().contracts.filter(x => x !== k);
@@ -129,7 +81,6 @@ const Commerce = {
     const fire = Math.random() < (FIRE_PRONE.includes(s.type) ? 0.03 : 0.012);
     if (fire) {
       let loss = Math.round((s.till || 0) * 0.3); s.till = (s.till || 0) - loss;
-      for (const k in s.shelf || {}) { const n = Math.ceil(s.shelf[k] / 2); loss += n * ITEMS[k].price; s.shelf[k] -= n; if (s.shelf[k] <= 0) delete s.shelf[k]; }
       s.cond = Math.max(0, s.cond - 45);
       if (s.insured) { const pay = Math.round(loss * 0.9 + this.repairCost(s)); P.gold += pay; UI.msg(`🔥 Incêndio no seu ${name}! O seguro pagou ${pay} 🪙.`, 'bad', true); }
       else UI.msg(`🔥 Incêndio no seu ${name}: perdas de ${loss} 🪙 e o prédio ficou danificado. (Um seguro teria coberto.)`, 'bad', true);
@@ -254,16 +205,6 @@ const Commerce = {
     const p = G.people[s.partner.pid]; P.gold -= cost; if (p) p.purse = People.purse(p) + cost; s.partner = null; UI.msg(`O negócio voltou a ser só seu (${cost} 🪙 ao antigo sócio).`, 'gold');
   },
   // ---------------------------------------------------------------- o mês dos negócios
-  before() {
-    for (const s of Biz.list()) {
-      s.inF = 1; s.inMiss = [];
-      if (s.strike > G.day) continue;
-      const ws = Biz.workers(s); if (!ws.length) continue;
-      s.noIn = true; const fc = Biz.forecast(s); s.noIn = false;
-      const r = this.acquire(s, fc.k || 0); s.inF = r.f; s.inMiss = r.miss; s.inCost = r.cost;
-      if (r.cost) Biz.addRev(s, -r.cost);
-    }
-  },
   after() {
     const S = this.st();
     for (const s of Biz.list()) {
@@ -295,15 +236,13 @@ const Commerce = {
 
 // ------------------------------------------------------------------ ganchos
 {
-  // produção: insumos, estado do prédio, greve, nível dos funcionários e guilda
+  // produção: estado do prédio, greve, nível dos funcionários e guilda
   const fc0 = Biz.forecast.bind(Biz);
   Biz.forecast = function (s) {
     const r = fc0(s);
     const ws = Biz.workers(s), lvMul = ws.length ? 1 + ws.reduce((a, p) => a + Commerce.lv(p), 0) / ws.length * 0.07 : 1;
     let m = lvMul * Commerce.condMul(s) * Commerce.guildMul(s);
     if (s.strike > G.day) m = 0;
-    if (!s.noIn && s.inF !== undefined) m *= s.inF;
-    if (s.noIn) m = lvMul * Commerce.condMul(s);
     for (const k in r.out) r.out[k] = Math.round(r.out[k] * m);
     if (r.gold) r.gold = Math.round(r.gold * m * (Commerce.fair(Biz.civOf(s)) ? 1.15 : 1));
     return r;
@@ -311,13 +250,13 @@ const Commerce = {
   const w0 = Biz.wage.bind(Biz);
   Biz.wage = function (p, s) { return w0(p, s) + (p.raise || 0); };
   const dt0 = Biz.dayTick.bind(Biz);
-  Biz.dayTick = function (...a) { Commerce.before(); const r = dt0(...a); Commerce.after(); for (const s of this.list()) delete s.inF; return r; };
+  Biz.dayTick = function (...a) { const r = dt0(...a); Commerce.after(); return r; };
   // os fregueses do mês contam como oferta naquele reino; a feira vende mais
   if (Biz.sellMonth) {
     const sm0 = Biz.sellMonth.bind(Biz);
     Biz.sellMonth = function (s) {
-      const before = Object.assign({}, s.shelf || {}); let rev = sm0(s);
-      const ci = Biz.civOf(s); for (const k in before) { const n = before[k] - ((s.shelf || {})[k] || 0); if (n > 0) Commerce.sat(ci, k, n * 0.5); }
+      let rev = sm0(s);
+      const ci = Biz.civOf(s); for (const k in s.lastSold || {}) Commerce.sat(ci, k, s.lastSold[k] * 0.5);
       const g = Commerce.guildOfBiz(s.type), S = Commerce.st();
       if (S.member && S.member === g) rev = Math.round(rev * 1.1);
       if (Commerce.fair(ci)) rev = Math.round(rev * 1.15);
@@ -371,14 +310,12 @@ const Commerce = {
       h += `<p>Lucro do último mês: <b class="${t.lastProfit >= 0 ? 'ok' : 'bad'}">${t.lastProfit} 🪙</b> · desde o início: <b>${t.profit} 🪙</b> · ${L.length} negócios.</p>`;
       h += L.length ? L.map(s => {
         const e = Biz.earn(s), val = Commerce.value(s), roi = val ? Math.round((e.paid || 0) / val * 100) : 0, ws = Biz.workers(s), cond = Commerce.cond(s);
-        const sup = Commerce.supply(s, Math.max(1, ws.length)), lack = sup ? Object.entries(sup).filter(([, x]) => x.have < x.need).map(([k, x]) => `${ITEMS[k].name} (${x.price} 🪙/un.)`) : [];
         const last = e.last ? e.last.rev - e.last.wages : 0, p = s.partner && G.people[s.partner.pid];
         return `<div class="card bb-card"><div class="sec">${UI.esc(BUILDINGS[s.type].name)} <span class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${last} 🪙 no mês${last < 0 ? ' · ⚠️ prejuízo' : ''}</span></div>
           <div class="bb-row"><span>💰 Devolveu ${roi}% do que custou</span><span>🏚️ Estado ${cond}%${cond < 60 ? ' <b class="bad">produz menos</b>' : ''}</span><span>👷 ${ws.length ? ws.map(w => `${UI.esc(w.name)} (${WORK_LV[Commerce.lv(w)]})`).join(', ') : 'sem funcionários'}</span></div>
-          <div class="bb-row"><span>${BIZ_INPUTS[s.type] ? `📦 Insumos: ${Object.entries(BIZ_INPUTS[s.type]).map(([k, n]) => `${n} ${ITEMS[k].name}`).join(', ')} por mês${lack.length ? ` · <b class="bad">vai comprar no mercado: ${lack.join(', ')}</b>` : ' · <b class="ok">abastecido</b>'}` : '📦 Não usa insumos'}</span></div>
           <div class="bb-row"><span>🛡️ ${s.insured ? `Segurado (${Commerce.premium(s)} 🪙/mês)` : 'Sem seguro'}</span><span>🤝 ${p ? `Sócio: ${UI.esc(People.full(p))} (30%, já levou ${s.partner.got} 🪙)` : 'Sem sócio'}</span>${s.strike > G.day ? '<span class="bad">✊ EM GREVE</span>' : ''}</div>
           <div class="act-row">${cond < 100 ? `<button data-act="bbrepair" data-s="${s.id}">🔧 Consertar (${Commerce.repairCost(s)} 🪙)</button>` : ''}<button data-act="bbins" data-s="${s.id}">${s.insured ? 'Cancelar seguro' : `🛡️ Segurar (${Commerce.premium(s)} 🪙/mês)`}</button>
-            ${BIZ_INPUTS[s.type] ? `<button data-act="bbfeed" data-s="${s.id}">📦 Entregar insumos da mochila</button>` : ''}${s.strike > G.day ? `<button class="primary" data-act="bbsettle" data-s="${s.id}">🤝 Negociar com os grevistas</button>` : ''}
+            ${s.strike > G.day ? `<button class="primary" data-act="bbsettle" data-s="${s.id}">🤝 Negociar com os grevistas</button>` : ''}
             ${p ? `<button data-act="bbbuyout" data-s="${s.id}">Comprar a parte do sócio (${Math.round(val * 0.5)} 🪙)</button>` : Commerce.partnerCands(s).map(c => `<button data-act="bbpartner" data-s="${s.id}" data-p="${c.id}">🤝 Sócio: ${UI.esc(c.name)} (+${Math.round(val * 0.4)} 🪙)</button>`).slice(0, 2).join('')}</div></div>`;
       }).join('') : '<p class="muted">Você ainda não tem empreendimentos. Construa um em Construção → Empreendimentos.</p>';
     } else if (tab === 'contracts') {
@@ -410,7 +347,6 @@ const Commerce = {
       case 'bboard': this.showBizBoard(d.t); return;
       case 'bbrepair': Commerce.repair(s); break;
       case 'bbins': s.insured = !s.insured; UI.msg(s.insured ? `🛡️ ${BUILDINGS[s.type].name} segurado contra incêndio e roubo.` : 'Seguro cancelado.'); break;
-      case 'bbfeed': { const box = Commerce.inbox(s); let n = 0; for (const k in BIZ_INPUTS[s.type]) { const c = Inv.count(k); if (c > 0) { Inv.add(k, -c); box[k] = (box[k] || 0) + c; n += c; } } UI.msg(n ? `📦 ${n} insumos entregues ao depósito do negócio.` : 'Você não tem os insumos deste negócio na mochila.'); break; }
       case 'bbsettle': Commerce.settle(s); break;
       case 'bbpartner': Commerce.takePartner(s, +d.p); break;
       case 'bbbuyout': Commerce.buyOut(s); break;

@@ -4,9 +4,9 @@
 //  • Emprestar: todo mês alguns moradores pedem dinheiro; você escolhe a quem emprestar e eles devolvem com juros no
 //    prazo (quem não puder paga parte, ganha mais prazo e, por fim, fica devendo).
 //  • Investir: ponha dinheiro nos negócios de outras famílias e receba uma parte do lucro todo mês.
-//  • Empreendimentos: o responsável (o primeiro funcionário) cuida da loja — a produção vai para a prateleira, ele repõe
-//    a mercadoria do ramo no atacado, vende aos fregueses pelos preços que você define e todo mês te entrega o lucro.
-//    No balcão você compra (como qualquer freguês) e vende para a loja.
+//  • Empreendimentos: a loja vende como as lojas da vila (sem acabar), pelos preços que você define. O balcão e o
+//    "Negociar" com o seu funcionário abrem a mesma loja. O que os funcionários fazem sai de graça; o resto o
+//    responsável compra no atacado. Todo mês ele te entrega o lucro.
 
 const FIN_SAVE_RATE = 0.01, FIN_INVEST_CAP = 3000, BIZ_RESERVE = 40, FIN_LICENSE = 200, FIN_FOREIGN_TAX = 0.1, FIN_VILLAGE_RATE = 0.015;
 const Fin = {
@@ -186,44 +186,38 @@ const Fin = {
 // ------------------------------------------------------------------ empreendimentos: o responsável cuida da loja
 {
   Biz.prices = s => { const e = Biz.earn(s); return e.prices || (e.prices = {}); };
-  // preço de venda aos fregueses (você define; começa no preço normal ajustado pelo preço geral)
-  Biz.itemPrice = (s, k) => Math.max(1, Math.round(ITEMS[k].price * (Biz.prices(s)[k] || Biz.price(s))));
+  // preço de venda aos fregueses (você define; a 100% é o preço das lojas da vila)
+  Biz.itemPrice = (s, k) => Math.max(1, Math.round(Game.price(Biz.civOf(s), k).buy * Biz.itemMul(s, k)));
   Biz.itemMul = (s, k) => Biz.prices(s)[k] || Biz.price(s);
   Biz.manager = s => Biz.workers(s)[0] || null;
-  // o que a loja oferece: o que está na prateleira e a mercadoria do ramo
-  Biz.catalog = s => { const set = new Set(Object.keys(s.shelf || {}).filter(k => s.shelf[k] > 0)); for (const k of (Biz.trade(s).sells || [])) set.add(k); return [...set].filter(k => ITEMS[k]); };
-  // fregueses do mês: compram mais quando há gente perto e quando o preço está bom
-  Biz.sellMonth = function (s) {
-    const mul = this.popMul(s), staff = this.workerCount(s);
-    let budget = Math.round((6 + 8 * mul) * (1 + staff * 0.25)), rev = 0;
-    const keys = Object.keys(s.shelf || {}).filter(k => s.shelf[k] > 0).sort(() => Math.random() - 0.5);
-    for (const k of keys) {
-      if (budget <= 0) break;
-      const f = U.clamp(1.6 - 0.6 * this.itemMul(s, k), 0.15, 1.4), want = Math.min(s.shelf[k], budget, Math.max(0, Math.round((2 + 3 * mul) * f * U.rnd(0.7, 1.3))));
+  // a loja do empreendimento é a de quem trabalha nele: a mesma lista do "Negociar" com o seu funcionário
+  Biz.shopKey = s => {
+    const j = typeof BIZ_JOBS !== 'undefined' && BIZ_JOBS[s.type], k = j && RANKS[j] && RANKS[j].shop;
+    return k && k !== 'tavern' && SHOPS[k] ? k : SHOPS[BIZ_TRADE[s.type]] ? BIZ_TRADE[s.type] : 'store';
+  };
+  Biz.trade = s => SHOPS[Biz.shopKey(s)];
+  // o que a loja vende (sem acabar, como as lojas da vila): o que ela faz e a mercadoria do ofício
+  Biz.catalog = s => [...new Set([...Object.keys((BIZ_TYPES[s.type] || {}).out || {}), ...(Biz.trade(s).sells || [])])].filter(k => ITEMS[k]);
+  // fregueses do mês: gastam mais quando há gente perto e quando o preço está bom
+  // o que os funcionários fizeram no mês sai de graça; o resto o responsável compra no atacado
+  Biz.spend = s => Math.round((40 + 60 * Biz.popMul(s)) * (1 + Biz.workerCount(s) * 0.25));
+  Biz.sellMonth = function (s, made) {
+    const mul = this.popMul(s), cat = this.catalog(s), mix = a => a.sort(() => Math.random() - 0.5);
+    made = Object.assign({}, made || {});
+    let money = this.spend(s), rev = 0, cost = 0; const sold = {};
+    for (const k of mix(cat.filter(k => made[k] > 0)).concat(mix(cat.filter(k => !(made[k] > 0))))) {
+      const pr = this.itemPrice(s, k); if (money < pr) continue;
+      const f = U.clamp(1.6 - 0.6 * this.itemMul(s, k), 0.15, 1.4), want = Math.min(Math.floor(money / pr), Math.max(0, Math.round((2 + 3 * mul) * f * U.rnd(0.7, 1.3))));
       if (want <= 0) continue;
-      s.shelf[k] -= want; budget -= want; rev += want * this.itemPrice(s, k);
-      if (s.shelf[k] <= 0) delete s.shelf[k];
+      const own = Math.min(want, made[k] || 0); made[k] = (made[k] || 0) - own;
+      money -= want * pr; rev += want * pr; cost += (want - own) * this.wholesale(s, k); sold[k] = want;
     }
+    s.lastSold = sold; s.lastCost = cost; s.leftover = made;
     return rev;
   };
-  // o responsável repõe a mercadoria do ramo no atacado (com o dinheiro do caixa)
-  // gasta no máximo um terço do que vendeu, só no que está acabando, e não enche demais a prateleira
-  Biz.restock = function (s, rev) {
-    let cost = 0; s.shelf = s.shelf || {};
-    const cap = Math.round((6 + 8 * this.popMul(s)) * (1 + this.workerCount(s) * 0.25)) * 1.5;
-    let total = Object.values(s.shelf).reduce((a, n) => a + n, 0), budget = Math.min(Math.max(0, (s.till || 0) - BIZ_RESERVE / 2), Math.round((rev || 0) / 3));
-    const list = (this.trade(s).sells || []).filter(k => ITEMS[k] && (s.shelf[k] || 0) < 2).sort(() => Math.random() - 0.5);
-    for (const k of list) {
-      if (total >= cap) break;
-      const pr = this.wholesale(s, k), n = Math.min(3 - (s.shelf[k] || 0), Math.floor(budget / pr)); if (n <= 0) continue;
-      s.till -= n * pr; budget -= n * pr; cost += n * pr; s.shelf[k] = (s.shelf[k] || 0) + n; total += n;
-    }
-    return cost;
-  };
-  const dt0 = Biz.dayTick.bind(Biz);
   Biz.dayTick = function () {
     this.trim();
-    let wagesAll = 0, profitAll = 0, made = {}; const quit = [], lines = [];
+    let wagesAll = 0, profitAll = 0; const quit = [], lines = [];
     for (const s of this.list()) { const e = this.earn(s); e.last = e.cur; e.cur = { rev: 0, wages: 0 }; e.months++; }
     for (const s of this.list()) {
       s.workers = (s.workers || []).filter(id => G.people[id] && G.people[id].alive && G.people[id].job === s.id);
@@ -234,17 +228,19 @@ const Fin = {
       if (rest > 0 && P.gold < rest) { for (const p of ws) { People.addAff(p, -15); if (p.aff < -10) quit.push(p); } continue; }
       s.till = (s.till || 0) - fromTill; P.gold -= rest; wagesAll += fc.wages; this.addWages(s, fc.wages); for (const p of ws) People.addAff(p, 1);
       if (s.type === 'ptavern') continue; // a sua taverna vende do jeito dela
-      // produção vai para a prateleira; ouro do serviço (estalagem, empório, câmbio) vai para o caixa
-      s.shelf = s.shelf || {};
-      for (const it in fc.out) if (fc.out[it] > 0) { s.shelf[it] = (s.shelf[it] || 0) + fc.out[it]; made[it] = (made[it] || 0) + fc.out[it]; }
-      for (const it in s.goods || {}) if (s.goods[it] > 0) s.shelf[it] = (s.shelf[it] || 0) + s.goods[it];
+      // o que fizeram no mês (e o que estava guardado no prédio) vai para a venda; ouro do serviço vai para o caixa
+      const made = {};
+      for (const it in fc.out) if (fc.out[it] > 0) made[it] = fc.out[it];
+      for (const it in s.goods || {}) if (s.goods[it] > 0 && ITEMS[it]) made[it] = (made[it] || 0) + s.goods[it];
       s.goods = {};
       if (fc.gold) s.till = (s.till || 0) + fc.gold;
-      // vende primeiro; depois repõe a prateleira com o que entrou (para o mês que vem)
-      const rev = this.sellMonth(s); s.till = (s.till || 0) + rev;
-      const cost = this.restock(s, rev);
-      this.addRev(s, rev + (fc.gold || 0) - cost);
-      // o responsável entrega o lucro (fica um pouco no caixa para repor a mercadoria)
+      const rev = this.sellMonth(s, made), cost = s.lastCost || 0;
+      // o que sobrou do que fizeram vai para os mercadores (60% do preço)
+      let extra = 0; for (const k in s.leftover || {}) if (s.leftover[k] > 0 && ITEMS[k]) extra += s.leftover[k] * Math.max(1, Math.round(ITEMS[k].price * 0.6));
+      delete s.leftover; delete s.lastCost;
+      s.till = (s.till || 0) + rev - cost + extra;
+      this.addRev(s, rev - cost + extra + (fc.gold || 0));
+      // o responsável entrega o lucro (fica um pouco no caixa)
       let pay = Math.max(0, Math.round((s.till || 0) - BIZ_RESERVE));
       const fc2 = Fin.foreignCiv(s); if (pay > 0 && fc2 >= 0) { const tax = Math.round(pay * FIN_FOREIGN_TAX); s.till -= tax; pay -= tax; G.civs[fc2].treasury += tax; this.earn(s).tax = (this.earn(s).tax || 0) + tax; }
       if (pay > 0) { s.till -= pay; P.gold += pay; profitAll += pay; this.earn(s).paid = (this.earn(s).paid || 0) + pay; }
@@ -255,43 +251,62 @@ const Fin = {
     if (profitAll || wagesAll) { Sound.play('coin'); Game.note(`💼 Os responsáveis entregaram ${profitAll} 🪙 de lucro${lines.length ? ` (${lines.slice(0, 4).join(' · ')}${lines.length > 4 ? '…' : ''})` : ''} · salários ${wagesAll} 🪙.`, profitAll ? 'gold' : ''); }
     return { profitAll, wagesAll };
   };
-  // balcão do dono: comprar como freguês (o dinheiro volta como lucro), vender para a loja, definir os preços
+  // comprar no seu balcão: você paga o seu preço e o caixa repõe pelo atacado (a diferença volta como lucro)
   Biz.ownerBuy = function (s, k, n) {
-    const pr = this.itemPrice(s, k), have = (s.shelf || {})[k] || 0, can = Math.min(n, have, Math.floor(P.gold / pr));
-    if (can <= 0) { UI.msg(have ? 'Ouro insuficiente.' : 'Não há na prateleira: o responsável repõe no mês que vem.', 'bad'); return; }
-    P.gold -= can * pr; s.till = (s.till || 0) + can * pr; s.shelf[k] -= can; if (s.shelf[k] <= 0) delete s.shelf[k]; Inv.add(k, can); this.addRev(s, can * pr); Sound.play('coin');
-    UI.msg(`🛒 Comprou ${can} ${ITEMS[k].name} por ${can * pr} 🪙 (o dinheiro entra no caixa e volta como lucro).`, 'gold');
+    if (!this.catalog(s).includes(k)) return;
+    const pr = this.itemPrice(s, k), wh = this.wholesale(s, k);
+    let can = 0; while (can < n && P.gold >= pr + Math.max(0, wh - pr - (s.till || 0))) { P.gold -= pr; s.till = (s.till || 0) + pr - wh; if (s.till < 0) { P.gold += s.till; s.till = 0; } can++; }
+    if (can <= 0) { UI.msg('Ouro insuficiente.', 'bad'); return; }
+    Inv.add(k, can); this.addRev(s, can * (pr - wh)); Sound.play('coin');
+    UI.msg(`🛒 Comprou ${can} ${ITEMS[k].name} por ${can * pr} 🪙 (o caixa repôs por ${can * wh} 🪙 no atacado).`, 'gold');
   };
+  // vender para a loja: ela paga como as lojas da vila (o preço de venda do reino)
+  Biz.buyPrice = (s, k) => Game.price(Biz.civOf(s) < 0 ? 0 : Biz.civOf(s), k).sell;
   Biz.ownerSell = function (s, k, n) {
-    const pay = this.wholesale(s, k), can = Math.min(n, Inv.sellable(k), Math.floor((s.till || 0) / pay));
-    if (can <= 0) { UI.msg(Inv.sellable(k) <= 0 ? 'Você não tem esse item.' : `O caixa não tem ${pay} 🪙 para pagar.`, 'bad'); return; }
-    Inv.add(k, -can); s.till -= pay * can; P.gold += pay * can; s.shelf = s.shelf || {}; s.shelf[k] = (s.shelf[k] || 0) + can; Sound.play('coin');
-    UI.msg(`🏷️ Vendeu ${can} ${ITEMS[k].name} para a loja por ${pay * can} 🪙: agora estão na prateleira.`, 'gold');
+    const pay = this.buyPrice(s, k), can = Math.min(n, Inv.sellable(k));
+    if (!this.trade(s).buys(ITEMS[k]) || can <= 0) { UI.msg('Você não tem esse item.', 'bad'); return; }
+    Inv.add(k, -can); P.gold += pay * can; Sound.play('coin');
+    UI.msg(`🏷️ Vendeu ${can} ${ITEMS[k].name} por ${pay * can} 🪙.`, 'gold');
   };
   Biz.setPrice = function (s, k, d) { const P0 = this.prices(s), cur = this.itemMul(s, k); P0[k] = Math.round(U.clamp(cur + d, 0.5, 2.5) * 10) / 10; };
+  // a loja: a mesma janela do balcão e do "Negociar" com o seu funcionário
   UI.showBizShop = function (sid) {
     const s = World.structs[sid]; if (!s || !BIZ_TYPES[s.type]) return;
-    s.shelf = s.shelf || {};
-    const mgr = Biz.manager(s), mul = Biz.popMul(s), e = Biz.earn(s);
-    const cat = Biz.catalog(s), mine = Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k] && Biz.trade(s).buys(ITEMS[k]) && Inv.sellable(k) > 0);
-    const stat = (b, l) => `<div><b>${b}</b><small>${l}</small></div>`;
-    const head = `<div class="bzs-head">${stat(`🪙 ${s.till || 0}`, 'no caixa')}${stat(`×${mul.toFixed(2)}`, 'freguesia')}${stat(mgr ? UI.esc(mgr.name) : '—', mgr ? 'responsável' : 'sem responsável')}${stat(`${e.lastPaid || 0} 🪙`, 'lucro entregue no mês passado')}${stat(`${P.gold} 🪙`, 'seu ouro')}</div>
-      <p class="muted trd-tip">${mgr ? `${UI.esc(mgr.name)} cuida da loja: põe a produção na prateleira, repõe a mercadoria do ramo, vende pelos <b>preços que você define</b> (− e +) e todo mês entrega o lucro (fica ${BIZ_RESERVE} 🪙 no caixa para a reposição). Preço alto rende mais por venda; baixo vende mais.` : 'Contrate um funcionário: o primeiro cuida da loja.'}</p>`;
-    const shelf = cat.map(k => {
-      const pr = Biz.itemPrice(s, k), m = Biz.itemMul(s, k), n = s.shelf[k] || 0, can = n > 0 && P.gold >= pr;
-      return Trade.row({ ic: UI.ii(k), name: ITEMS[k].name, sub: `na prateleira: ${n}`,
+    const mgr = Biz.manager(s), e = Biz.earn(s), sh = Biz.trade(s);
+    const cat = Biz.catalog(s), mine = Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k] && sh.buys(ITEMS[k]) && Inv.sellable(k) > 0).sort((a, b) => Order.itemValue(a) - Order.itemValue(b));
+    const chip = (ic, v) => `<span class="trd-chip">${ic} ${v}</span>`;
+    const head = `<div class="trd-head">${mgr ? `<canvas class="mini-portrait" data-pid="${mgr.id}" width="44" height="44"></canvas>` : ''}
+      <div class="trd-who"><b>${mgr ? UI.esc(People.full(mgr)) : 'Sem funcionários'}</b><small>${mgr ? `${People.title(mgr)} · atende na sua loja` : 'Contrate moradores para a loja abrir'}</small></div>
+      <div class="trd-chips">${chip('🪙', `<b>${P.gold}</b> seu ouro`)}${chip('💰', `<b>${s.till || 0}</b> no caixa`)}${chip('📈', `<b>${e.lastPaid || 0}</b> de lucro no mês passado`)}</div></div>
+      <p class="muted trd-tip">Vende como as lojas da vila, sem acabar. Você define o preço de cada item (− e +): caro rende mais por venda, barato vende mais. Todo mês ${mgr ? UI.esc(mgr.name) : 'o responsável'} entrega o lucro.</p>`;
+    const buy = cat.map(k => {
+      const pr = Biz.itemPrice(s, k), m = Biz.itemMul(s, k), can = P.gold >= pr;
+      return Trade.row({ ic: UI.ii(k), name: ITEMS[k].name, sub: `você tem ${Inv.count(k)} · estoque ∞`, off: !can,
         price: `<span class="trd-adj"><button class="trd-pm" data-act="bzp" data-s="${sid}" data-k="${k}" data-d="-0.1">−</button><span><b>${pr} 🪙</b><small class="${m > 1.05 ? 'ok' : m < 0.95 ? 'bad' : 'muted'}">${Math.round(m * 100)}%</small></span><button class="trd-pm" data-act="bzp" data-s="${sid}" data-k="${k}" data-d="0.1">+</button></span>`,
         btns: Trade.btn(`data-act="bzbuy" data-s="${sid}" data-k="${k}" data-n="1"`, '1', can, 'main') + Trade.btn(`data-act="bzbuy" data-s="${sid}" data-k="${k}" data-n="10"`, '10', can) });
     });
     const sell = mine.map(k => {
-      const pay = Biz.wholesale(s, k), ok = (s.till || 0) >= pay, n = Inv.sellable(k);
-      return Trade.row({ ic: UI.ii(k), name: ITEMS[k].name, sub: `você tem ${n}`, price: `${pay} 🪙`, off: !ok,
-        btns: Trade.btn(`data-act="bzsell" data-s="${sid}" data-k="${k}" data-n="1"`, '1', ok, 'main') + Trade.btn(`data-act="bzsell" data-s="${sid}" data-k="${k}" data-n="${Math.max(1, n)}"`, 'Tudo', ok) });
+      const pay = Biz.buyPrice(s, k), n = Inv.sellable(k);
+      return Trade.row({ ic: UI.ii(k), name: ITEMS[k].name, sub: `você tem ${n}`, price: `${pay} 🪙`,
+        btns: Trade.btn(`data-act="bzsell" data-s="${sid}" data-k="${k}" data-n="1"`, '1', true, 'main') + Trade.btn(`data-act="bzsell" data-s="${sid}" data-k="${k}" data-n="${Math.max(1, n)}"`, 'Tudo', true) });
     });
-    const h = Trade.wrap(head, Trade.col('bshelf', '🧾', 'Prateleira e preços', 'você define o preço; comprar tira da prateleira', shelf, '<span>🧾</span><b>Prateleira vazia</b>', 'bz'),
-      Trade.col('bsell', '🏷️', 'Vender para a loja', 'o caixa paga o atacado', sell, `<span>🎒</span><b>Nada do ramo na mochila</b><small>Você não tem nada do ramo desta loja.</small>`));
-    this.open('🏪 Balcão · ' + BUILDINGS[s.type].name, h, 'showBizShop', [sid], 'Prateleira, preços e vendas');
+    const h = Trade.wrap(head, Trade.col('bshelf', '🧾', 'Comprar · seus preços', 'o mesmo que os fregueses compram', buy, '<span>🧾</span><b>Nada à venda</b>', 'bz'),
+      Trade.col('bsell', '🏷️', 'Vender', 'a loja paga como as da vila', sell, `<span>🎒</span><b>Nada para vender</b><small>A loja não compra nada do que você tem.</small>`));
+    this.open(`${sh.icon || '🏪'} ${BUILDINGS[s.type].name}`, h, 'showBizShop', [sid], 'Loja, preços e vendas');
+    this.drawMiniPortraits();
   };
+  // jogo salvo antigo: o que estava na prateleira volta para a venda do mês (sem prateleira e sem insumos)
+  {
+    const f0 = Game.load.bind(Game);
+    Game.load = async function (...a) {
+      const r = await f0(...a); if (G.state !== 'play') return r;
+      for (const s of Biz.list()) {
+        if (s.shelf) { s.goods = s.goods || {}; for (const it in s.shelf) if (ITEMS[it] && s.shelf[it] > 0) s.goods[it] = (s.goods[it] || 0) + s.shelf[it]; delete s.shelf; }
+        delete s.inbox; delete s.inF; delete s.inMiss; delete s.inCost; delete s.noIn;
+      }
+      return r;
+    };
+  }
   // o preço geral (no quadro do empreendimento) vale para tudo: limpa os preços de cada item
   const act0 = UI.act.bind(UI);
   UI.act = function (a, d) {
@@ -316,16 +331,12 @@ const Fin = {
   // todo mês, junto com os empreendimentos
   const bd1 = Biz.dayTick.bind(Biz);
   Biz.dayTick = function (...a) { const r = bd1(...a); Fin.monthTick(); return r; };
-  // a velha venda automática não existe mais: tudo vai para a prateleira e o responsável vende
+  // a velha venda automática não existe mais: o responsável vende na loja
   const sb1 = UI.showBiz.bind(UI);
   UI.showBiz = function (sid) {
     sb1(sid);
     const chk = this.panel && this.panel.querySelector('[data-act="bizauto"]'); if (chk) { const l = chk.closest('label'); if (l) l.remove(); }
-    const pb = this.panel && this.panel.querySelector('.pb'), s = World.structs[sid];
-    if (pb && s && !pb.querySelector('[data-act="bizshopopen"]')) pb.insertAdjacentHTML('beforeend', `<div class="act-row" style="margin-top:8px"><button class="primary" data-act="bizshopopen" data-s="${sid}">🏪 Balcão: prateleira, preços e vendas</button></div>`);
   };
-  const act2 = UI.act.bind(UI);
-  UI.act = function (a, d) { if (a === 'bizshopopen') { this.showBizShop(+d.s); return; } return act2(a, d); };
 }
 
 // as dívidas com você não entram na cobrança dos bancos e agiotas (a sua é cobrada pelo Fin)

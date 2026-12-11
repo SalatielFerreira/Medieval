@@ -106,18 +106,6 @@ const BIZ_PRICES = [0.6, 0.8, 1, 1.2, 1.5, 2];
   Biz.demand = s => U.clamp(1.6 - 0.6 * Biz.price(s), 0.25, 1.3); // preço alto: vende menos
   const sk0 = Biz.sellK.bind(Biz);
   Biz.sellK = s => Math.round(sk0(s) * Biz.price(s) * 100) / 100;
-  // balcão: os fregueses compram menos quando está caro (e mais quando está barato)
-  Biz.shelfSales = function (s) {
-    if (!s.shelf) return 0;
-    const mul = this.popMul(s), pm = this.price(s);
-    let left = Math.round((3 + 4 * mul * (1 + this.workerCount(s) * 0.25)) * this.demand(s)), rev = 0;
-    for (const k of Object.keys(s.shelf).sort((a, b) => ITEMS[b].price - ITEMS[a].price)) {
-      while (left > 0 && s.shelf[k] > 0) { s.shelf[k]--; left--; rev += Math.round(ITEMS[k].price * Math.min(1.25, 0.9 + 0.1 * mul) * pm); }
-      if (s.shelf[k] <= 0) delete s.shelf[k];
-    }
-    if (rev) { s.till = (s.till || 0) + rev; this.addRev(s, rev); }
-    return rev;
-  };
   // venda automática: caro demais, parte da produção fica guardada esperando comprador
   Biz.cashOut = function (s) {
     let g = s.till || 0; const dm = Math.min(1, this.demand(s)), k = this.sellK(s);

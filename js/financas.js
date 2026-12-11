@@ -44,6 +44,7 @@ const CX_FN = {
   'families:endRevolt': ['combate', 'Recompensa pela revolta'], 'families:hire': ['negocios', 'Adiantamento de contratado'], 'families:ownerBuy': ['negocios', 'Compra para o empreendimento'],
   'families:ownerSell': ['negocios', 'Venda do empreendimento'], 'families:dayTick': ['negocios', 'Salários dos empreendimentos'], 'families:cashOut': ['negocios', 'Fechou o empreendimento'],
   'families:collect': ['negocios', 'Recolheu o caixa do empreendimento'],
+  'finance:dayTick': ['negocios', 'Lucro e salários dos empreendimentos'], 'finance:ownerBuy': ['negocios', 'Compra na sua loja'], 'finance:ownerSell': ['negocios', 'Venda na sua loja'],
   'people:giveGold': ['gente', 'Presente em dinheiro'], 'people:recruit': ['capangas', 'Recrutou um capanga'], 'people:bribe': ['gente', 'Suborno'],
   'bank:give': ['reino', 'Dinheiro posto no tesouro do reino'], 'bank:take': ['reino', 'Dinheiro tirado do tesouro do reino'], 'bank:rob': ['crime', 'Roubo ao banco'], 'bank:deposit': ['banco', 'Depósito no banco'], 'bank:withdraw': ['banco', 'Saque do banco'], 'bank:apply': ['banco', 'Aplicação a prazo'], 'bank:redeemEarly': ['banco', 'Resgate antecipado (10% de multa)'],
   'lifesim:take': ['emprest', 'Empréstimo recebido'], 'lifesim:pay': ['emprest', 'Parcela de empréstimo'], 'lifesim:monthTick': ['emprest', 'Parcela de empréstimo'],

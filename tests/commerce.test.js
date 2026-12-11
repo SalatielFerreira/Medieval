@@ -17,11 +17,10 @@ module.exports = async () => {
       const hire = s => { for (const c of Biz.candidates(s).slice(0, 2)) { c.p.aff = 40; Biz.hire(c.p, s); } };
       hire(mill); hire(bakery); hire(farm);
       ok(Biz.workers(bakery).length > 0, 'não contratou ninguém para a padaria');
-      // 1. insumos: a padaria gasta farinha (do moinho, do depósito ou do mercado)
-      Commerce.inbox(bakery).flour = 40;
-      Biz.dayTick();
-      ok((Commerce.inbox(bakery).flour || 0) < 40, 'a padaria não gastou farinha do depósito');
-      const sup = Commerce.supply(bakery, 1); ok(sup && sup.flour, 'a padaria não mostra os insumos');
+      // 1. sem insumos: a padaria trabalha e vende sem precisar de farinha (e não existe mais o depósito)
+      const t0 = Biz.earn(bakery).months; Biz.dayTick();
+      ok(Biz.earn(bakery).months === t0 + 1 && Biz.earn(bakery).cur.rev > 0, 'a padaria não vendeu no mês');
+      ok(typeof BIZ_INPUTS === 'undefined' && !Commerce.inbox && !Commerce.supply && !bakery.shelf && !bakery.inbox, 'os insumos ou a prateleira ainda existem');
       // 2. oferta e procura: vender muito do mesmo item derruba o preço naquele reino
       const k = 'perfume', p0 = Game.price(0, k).sell; Commerce.sat(0, k, 60); ok(Game.price(0, k).sell < p0, 'vender muito não derrubou o preço');
       ok(Religion.taste(4, 'wine') > 1 && Game.price(4, 'wine').sell >= Game.price(2, 'wine').sell * 0.8, 'o gosto do povo não mexe no preço');

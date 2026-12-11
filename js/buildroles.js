@@ -386,9 +386,8 @@ Object.assign(BuildRoles, {
     if (cat === 'fazenda') { const f = expFn(t) && expFn(t).farm; return ['🧺 Coleta', it(f ? Object.keys(f) : BR_HARVEST[t] || shopList(BuildRoles.shopOf[t]).slice(0, 4)), 'Nada para colher aqui.']; }
     if (cat === 'negocios') {
       const d = BIZ_TYPES[t] || {};
-      if (d.out && Object.keys(d.out).length) return ['🛒 Produtos do estabelecimento', it(Object.keys(d.out)), ''];
       if (t === 'ptavern') return ['🛒 Produtos do estabelecimento', [['🍲', 'A comida e a bebida que você puser à venda']], ''];
-      if (t === 'biz_shop') return ['🛒 Produtos do estabelecimento', [['🧺', 'As mercadorias que você puser na prateleira']], ''];
+      const cat = BIZ_TYPES[t] ? Biz.catalog({ type: t }) : []; if (cat.length) return ['🛒 Produtos do estabelecimento', it(cat), ''];
       return ['🛒 Produtos do estabelecimento', [], `Vende serviço, não produto${d.gold ? ' (rende ouro todo mês)' : ''}.`];
     }
     if (cat === 'guarda') {

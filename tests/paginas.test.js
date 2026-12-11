@@ -99,7 +99,7 @@ async function run(width, height) {
       };
       await visit([], 0);
     }
-    if (seenTabs < 40) fails.push(`${tag}: só ${seenTabs} abas percorridas (esperava 40 ou mais)`);
+    if (seenTabs < 39) fails.push(`${tag}: só ${seenTabs} abas percorridas (esperava 39 ou mais)`); // (saíram Concorrência, Contas, Ocorrências, Notícias e Estatísticas)
     console.log(`    ${tag}: ${seenTabs} abas percorridas`);
   } finally { await close(); }
   return fails.concat(errors.map(e => `erro no jogo (${tag}): ${e}`));

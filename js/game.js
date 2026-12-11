@@ -305,7 +305,7 @@ const Game = {
       studyDay: G.studyDay, prayOrDay: G.prayOrDay, regency: G.regency || [],
       shrines: G.shrines, pilgrim: G.pilgrim, prayDay: G.prayDay, pcaravans: (G.caravans || []).filter(c => c.owner === 'player' && !c.done), civs: G.civs, storage: G.storage, dungeons: G.dungeons, diplo: G.diplo,
       vciv: World.villages.map(v => v.civ),
-      built: World.structs.filter(s => s.built && !s.removed).map(s => ({ type: s.type, x: s.x, y: s.y, animals: s.animals, goods: s.goods, stock: s.stock, till: s.till, workers: s.workers, autosell: s.autosell, earn: s.earn, shelf: s.shelf, oldId: s.id })),
+      built: World.structs.filter(s => s.built && !s.removed).map(s => ({ type: s.type, x: s.x, y: s.y, animals: s.animals, goods: s.goods, stock: s.stock, till: s.till, workers: s.workers, autosell: s.autosell, earn: s.earn, oldId: s.id })),
       camps: World.camps.map(c => ({ cleared: c.cleared, left: c.left, respawnDay: c.respawnDay, x: c.x, y: c.y })),
       obj: U.u8ToB64(World.obj),
       regrow: World.regrow,

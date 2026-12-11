@@ -88,7 +88,6 @@ const UIP = {
     const rec = RECIPES.filter(r => r.cost[k] || (k === 'trout' || k === 'carp' || k === 'sardine' || k === 'cod') && r.cost.fish).map(r => r.out);
     if (rec.length) out.push(['🔨', 'Ingrediente de', [...new Set(rec)].slice(0, 14).map(o => ITEMS[o].name).join(', ') + (rec.length > 14 ? ` e mais ${rec.length - 14}` : '')]);
     const bl = Object.entries(BUILDINGS).filter(([, b]) => b.cost && b.cost[k]).map(([, b]) => b.name); if (bl.length) out.push(['🏗️', 'Construções', bl.slice(0, 10).join(', ') + (bl.length > 10 ? ` e mais ${bl.length - 10}` : '')]);
-    if (typeof BIZ_INPUTS !== 'undefined') { const bi = Object.entries(BIZ_INPUTS).filter(([, d]) => d[k]).map(([b]) => BUILDINGS[b] ? BUILDINGS[b].name : b); if (bi.length) out.push(['💼', 'Insumo de', bi.join(', ')]); }
     return out;
   },
   effect(it) {
@@ -122,22 +121,21 @@ const UIP = {
   },
   showItem(k) { UI.open(`📖 ${ITEMS[k] ? ITEMS[k].name : ''}`, `<div class="iinfo">${this.itemPage(k)}</div>`, 'showItemInfo', [k], 'Ficha do item'); },
   // ---------------------------------------------------------------- 5. o que uma construção rende
-  // lucro estimado de um empreendimento por mês (2 funcionários): produção vendida − salários − insumos
+  // lucro estimado de um empreendimento por mês (2 funcionários): produção vendida − salários
   bizProfit(k) {
     const d = BIZ_TYPES[k], B = BUILDINGS[k]; if (!d) return null;
     const out = d.out || {}, gross = Object.entries(out).reduce((a, [i, n]) => a + (ITEMS[i] ? ITEMS[i].price * n * 0.6 : 0), 0) * 2 + (d.gold || 0) * 2 * 1.3;
-    const wages = d.slots * d.wage, inputs = typeof BIZ_INPUTS !== 'undefined' && BIZ_INPUTS[k] ? Object.entries(BIZ_INPUTS[k]).reduce((a, [i, n]) => a + ITEMS[i].price * n * 2 * 0.8, 0) : 0;
-    const net = Math.round(gross - wages - inputs), val = B ? Order.costValue(B.cost) : 0;
-    return { wages, inputs, net, months: net > 0 ? Math.max(1, Math.ceil(val / net)) : null };
+    const wages = d.slots * d.wage;
+    const net = Math.round(gross - wages), val = B ? Order.costValue(B.cost) : 0;
+    return { wages, net, months: net > 0 ? Math.max(1, Math.ceil(val / net)) : null };
   },
   buildYield(k) {
     const B = BUILDINGS[k]; if (!B) return '';
     const val = Order.costValue(B.cost), rows = [];
     const ex = typeof EXPB !== 'undefined' && EXPB[k] ? EXPB[k].fn : null;
     if (BIZ_TYPES[k]) {
-      const d = BIZ_TYPES[k], out = d.out || {}, { wages, inputs, net } = this.bizProfit(k);
+      const d = BIZ_TYPES[k], out = d.out || {}, { wages, net } = this.bizProfit(k);
       rows.push(['📦', 'Produz', Object.entries(out).map(([i, n]) => `${n * 2} ${ITEMS[i] ? ITEMS[i].name : i}`).join(', ') + (d.gold ? `${Object.keys(out).length ? ' · ' : ''}~${Math.round(d.gold * 2.6)} 🪙 de serviço` : '') + ' por mês (2 funcionários)']);
-      if (inputs) rows.push(['🧺', 'Consome', Object.entries(BIZ_INPUTS[k]).map(([i, n]) => `${n * 2} ${ITEMS[i].name}`).join(', ') + ` (~${Math.round(inputs)} 🪙)`]);
       rows.push(['👷', 'Salários', `${wages} 🪙 por mês`]);
       rows.push([net > 0 ? '📈' : '📉', 'Lucro estimado', `${net} 🪙 por mês${net > 0 ? ` · se paga em ~${Math.max(1, Math.ceil(val / net))} meses` : ''}`]);
     } else if (ex && ex.farm) { const v = Object.entries(ex.farm).reduce((a, [i, n]) => a + (ITEMS[i] ? ITEMS[i].price * n : 0), 0); rows.push(['🐄', 'Produz', Object.entries(ex.farm).map(([i, n]) => `${n} ${ITEMS[i] ? ITEMS[i].name : i}`).join(', ') + ` por mês (~${Math.round(v)} 🪙)${ex.season ? ' · parado no inverno' : ''}`]); if (v > 0) rows.push(['📈', 'Se paga em', `~${Math.max(1, Math.ceil(val / v))} meses`]); }

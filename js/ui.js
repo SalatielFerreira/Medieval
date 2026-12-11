@@ -1364,7 +1364,7 @@ const UI = {
         <div class="sec" style="margin-top:10px">Guardado</div>
         <div class="chips">${goods.map(k => `<span class="chip">${UI.ii(k)} ${s.goods[k]} ${ITEMS[k].name}</span>`).join('')}${s.till ? `<span class="chip">🪙 ${s.till}</span>` : ''}${!goods.length && !s.till ? '<span class="muted">Nada ainda.</span>' : ''}</div>
         <label class="chk"><input type="checkbox" data-act="bizauto" data-s="${sid}" ${s.autosell ? 'checked' : ''}> Vender a produção automaticamente (60% do preço, o dinheiro vai direto para você)</label>
-        <div class="act-row"><button class="primary" data-act="bizcollect" data-s="${sid}" ${near && (goods.length || s.till) ? '' : 'disabled'}>🧺 Recolher tudo</button>${s.type !== 'biz_farm' ? `<button data-act="bizshopopen" data-s="${sid}">🏪 Balcão: comprar e vender</button>` : ''}${near ? '' : '<small class="muted">Vá até o empreendimento para recolher.</small>'}</div></div></div>`;
+        <div class="act-row"><button class="primary" data-act="bizcollect" data-s="${sid}" ${near && (goods.length || s.till) ? '' : 'disabled'}>🧺 Recolher tudo</button><button data-act="bizshopopen" data-s="${sid}">🏪 Loja: preços, comprar e vender</button>${near ? '' : '<small class="muted">Vá até o empreendimento para recolher.</small>'}</div></div></div>`;
     this.open('💼 ' + BUILDINGS[s.type].name, body, 'showBiz', [sid], 'Seu empreendimento');
   },
 
@@ -1676,7 +1676,7 @@ const UI = {
     if (p.dating) acts.push(['propose', '💍 Pedir em casamento']);
     if (p.spouse === 'player') acts.push(['child', G.family.dueDay ? '👶 O bebê está a caminho!' : G.family.tryChild ? '👶 Planejando um filho...' : '👶 Ter um filho']);
     if (p.dating || p.spouse === 'player') acts.push(['breakup', '💔 Terminar']);
-    if (shop && shop !== 'tavern' && p.age >= 14 && (shop === 'hunter' || p.home.type === 'village')) acts.push(['shopnpc', '⚖️ Negociar']);
+    if (Biz.jobOf(p) || (shop && shop !== 'tavern' && p.age >= 14 && (shop === 'hunter' || p.home.type === 'village'))) acts.push(['shopnpc', '⚖️ Negociar']);
     if (p.job !== undefined && p.job !== null) acts.push(['bizfire', '📤 Demitir do empreendimento']);
     else if (Biz.can(p) === true && Biz.list().length) acts.push(['hiremenu', '💼 Contratar para trabalhar']);
     if (p.capanga) { const sk = STANCES[p.stance] || STANCES.normal; acts.push(['equipc', '🛡️ Equipar e treinar'], ['stance', `${sk.icon} Postura: ${sk.name}`], ['dismiss', '🏠 Dispensar']); }
@@ -1806,7 +1806,7 @@ const UI = {
         else r = { text: 'Falta pouco para o bebê chegar!', note: '' };
         break;
       case 'portnpc': { const s = Ports.portOf(p); if (s) this.showPort(s.id); return; }
-      case 'shopnpc': this.showShop(RANKS[p.rank].shop, p.home.type === 'village' ? p.home.idx : -1, p.id); return;
+      case 'shopnpc': if (Biz.jobOf(p)) { this.showBizShop(Biz.jobOf(p).id); return; } this.showShop(RANKS[p.rank].shop, p.home.type === 'village' ? p.home.idx : -1, p.id); return;
       case 'recruit': r = People.recruit(p); break;
       case 'bribe': r = People.bribe(p); break;
       case 'dismiss': r = People.dismiss(p); break;
@@ -2588,7 +2588,6 @@ const UI = {
       case 'bzget': Biz.take(World.structs[+d.s], d.k, +d.n); break;
       case 'bzbuy': Biz.ownerBuy(World.structs[+d.s], d.k, +d.n); break;
       case 'bzsell': Biz.ownerSell(World.structs[+d.s], d.k, +d.n); break;
-      case 'bzret': Biz.unshelf(World.structs[+d.s], d.k); break;
       case 'bizauto': { const s = World.structs[+d.s]; s.autosell = !s.autosell;
         // ao ligar, o que já estava guardado é vendido e o faturamento cai na hora no seu ouro
         if (s.autosell) { const g = Biz.cashOut(s); if (g) { this.msg(`🪙 Produção vendida: você recebeu ${g} 🪙.`, 'gold'); Sound.play('coin'); } }

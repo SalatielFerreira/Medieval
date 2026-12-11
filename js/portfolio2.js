@@ -1,7 +1,7 @@
 'use strict';
 // Negócios (dentro de Empreendimentos, entre Seus empreendimentos e Contas) e Grandes Casas (Portfólio) redesenhados: cabem na janela sem rolar (páginas no alto e o que não couber vira
 // partes ◀ 1/2 ▶, com Services.subs/paginate), mais organizados e bonitos. Os botões e as ações são os mesmos de antes.
-//  📊 Negócios: 🏭 os negócios em cartões (lucro do mês, quanto já devolveu, estado, funcionários, insumos, seguro e
+//  📊 Negócios: 🏭 os negócios em cartões (lucro do mês, quanto já devolveu, estado, funcionários, seguro e
 //     sócio) · 📜 Encomendas (em andamento × pedidos abertos) · 🎪 Feiras e leilões.
 //  🏛️ Grandes Casas: 🏆 Pódio (a sua casa e as três maiores) · 📜 Ranking (todas, com influência, riqueza, gente e
 //     lealdade) · 🗺️ Por reino (as maiores casas de cada reino) · ⚠️ Inquietas (lealdade baixa e revoltas).
@@ -15,16 +15,14 @@ const NegBoard = {
   card(s) {
     const esc = this.esc.bind(this), m = this.money.bind(this);
     const e = Biz.earn(s), val = Commerce.value(s), roi = val ? Math.round((e.paid || 0) / val * 100) : 0, ws = Biz.workers(s), cond = Commerce.cond(s), d = BIZ_TYPES[s.type];
-    const sup = Commerce.supply(s, Math.max(1, ws.length)), lack = sup ? Object.entries(sup).filter(([, x]) => x.have < x.need) : [];
     const last = e.last ? e.last.rev - e.last.wages : 0, p = s.partner && G.people[s.partner.pid], strike = s.strike > G.day;
-    const ins = BIZ_INPUTS[s.type] ? (lack.length ? `<span class="bad">📦 compra no mercado: ${lack.map(([k, x]) => `${ITEMS[k].name} (${x.price} 🪙)`).join(', ')}</span>` : '<span class="ok">📦 insumos abastecidos</span>') : '<span>📦 não usa insumos</span>';
     return `<div class="nb-card ${strike ? 'strike' : ''} ${last < 0 ? 'loss' : ''}"><div class="nb-ch"><span class="nb-ic">${Game.buildIcon(s.type)}</span><b>${esc(BUILDINGS[s.type].name)}</b><em class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${m(last)} 🪙/mês</em></div>
       ${strike ? '<div class="nb-warn">✊ Em greve: negocie com os grevistas</div>' : ''}
       <div class="nb-st"><span>💰 Devolveu <b>${roi}%</b>${this.bar(roi, 'roi')}</span><span>🏚️ Estado <b class="${cond < 60 ? 'bad' : ''}">${cond}%</b>${this.bar(cond, cond < 60 ? 'low' : 'cond')}</span>
         <span>👷 Funcionários <b>${ws.length}/${d ? d.slots : ws.length}</b><small>${ws.length ? ws.map(w => esc(w.name)).join(', ') : 'ninguém'}</small></span></div>
-      <div class="nb-tags">${ins}<span>${s.insured ? `🛡️ segurado (${Commerce.premium(s)} 🪙/mês)` : '🛡️ sem seguro'}</span><span>${p ? `🤝 sócio: ${esc(p.name)} (30%)` : '🤝 sem sócio'}</span></div>
+      <div class="nb-tags"><span>${s.insured ? `🛡️ segurado (${Commerce.premium(s)} 🪙/mês)` : '🛡️ sem seguro'}</span><span>${p ? `🤝 sócio: ${esc(p.name)} (30%)` : '🤝 sem sócio'}</span></div>
       <div class="nb-acts">${cond < 100 ? `<button data-act="bbrepair" data-s="${s.id}">🔧 Consertar ${Commerce.repairCost(s)} 🪙</button>` : ''}<button data-act="bbins" data-s="${s.id}">${s.insured ? 'Cancelar seguro' : '🛡️ Segurar'}</button>
-        ${BIZ_INPUTS[s.type] ? `<button data-act="bbfeed" data-s="${s.id}">📦 Entregar insumos</button>` : ''}${strike ? `<button class="primary" data-act="bbsettle" data-s="${s.id}">🤝 Negociar</button>` : ''}
+        <button data-act="bizshopopen" data-s="${s.id}">🏪 Loja e preços</button>${strike ? `<button class="primary" data-act="bbsettle" data-s="${s.id}">🤝 Negociar</button>` : ''}
         ${p ? `<button data-act="bbbuyout" data-s="${s.id}">Comprar a parte do sócio ${m(val * 0.5)} 🪙</button>` : Commerce.partnerCands(s).slice(0, 1).map(c => `<button data-act="bbpartner" data-s="${s.id}" data-p="${c.id}">🤝 Sócio: ${esc(c.name)} +${m(val * 0.4)} 🪙</button>`).join('')}</div></div>`;
   },
   parts(tab) {
