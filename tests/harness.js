@@ -25,7 +25,7 @@ async function open(opts = {}) {
   const exe = CHROMES.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
   if (!exe) throw new Error('Chrome não encontrado: defina a variável CHROME com o caminho do navegador.');
   const srv = await serve(), port = srv.address().port;
-  const browser = await puppeteer.launch({ executablePath: exe, headless: 'new' });
+  const browser = await puppeteer.launch({ executablePath: exe, headless: 'new', ignoreDefaultArgs: opts.bars ? ['--hide-scrollbars'] : [] });
   const page = await browser.newPage(); await page.setViewport({ width: opts.width || 1366, height: opts.height || 720 });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 400)));

@@ -1,5 +1,5 @@
 // Rolagem que não pula: apertar um botão numa janela rolada redesenha a janela, mas a lista continua onde estava.
-// Trocar de aba começa do topo.
+// Trocar de aba começa do topo. Todas as barras de rolagem usam o mesmo estilo dourado.
 'use strict';
 const { open } = require('./harness');
 module.exports = async () => {
@@ -26,6 +26,8 @@ module.exports = async () => {
       UI.refresh(); await frame(); ok(L().scrollTop === 0, 'a atualização mexeu na rolagem');
       L().scrollTop = 300; const t2 = L().scrollTop; UI.refresh(); await frame();
       ok(Math.abs(L().scrollTop - t2) < 2, 'atualizar a janela voltou a lista ao topo: ' + L().scrollTop);
+      // barras iguais em todas as janelas: nenhuma área troca a barra dourada pela do sistema (lateral branca)
+      for (const [fn] of MAIN_WINDOWS) { UI[fn](); for (const el of UI.panel.querySelectorAll('*')) { const cs = getComputedStyle(el); if ((cs.scrollbarWidth !== 'auto' && cs.scrollbarWidth !== 'none') || cs.scrollbarColor !== 'auto') { out.push(fn + ': barra fora do padrão em ' + el.className); break; } } }
       UI.close();
       return out;
     });
