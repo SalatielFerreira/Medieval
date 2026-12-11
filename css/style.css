@@ -7908,3 +7908,10 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .vj.vp-page { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .vj.vp-page .sec span { font-size: 11px; }
 .vj.vp-page .vj-col > .card.vp-card { overflow: hidden; padding: 8px 10px !important; }
 .vp-foot > span { display: block; }
+/* convite da corte: as cinco exigências do reino mais perto e o que falta nos outros */
+.ci-near .ci-row { grid-template-columns: 170px 1fr 64px; } .ci-near .ci-row.ci-yn > b { grid-column: 2 / -1; }
+.court-inv .ci-near { gap: 3px; padding: 6px 10px; } .court-inv .ci-letter { padding-top: 8px; padding-bottom: 8px; } .ci-others { gap: 2px; margin-top: 6px; padding: 6px 10px; }
+.ci-row.ok > span { color: #a8e08a; } .ci-near-h em { font-style: normal; float: right; font-size: 11.5px; color: #c9b48a; }
+.ci-others { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .18); }
+.ci-k { display: grid; grid-template-columns: 10px 90px 34px 1fr; gap: 8px; align-items: center; font-size: 12px; color: #e8d8b4; }
+.ci-k em { font-style: normal; font-size: 11.5px; color: #c9b48a; text-align: right; } .ci-k em.ok { color: #a8e08a; } .ci-k small { font-size: 11px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

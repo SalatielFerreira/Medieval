@@ -126,6 +126,15 @@ const Abdicate = {
   const pa0 = Diplo.playerAction.bind(Diplo);
   Diplo.playerAction = function (mine, other, act) { if (act === 'peace') { Envoy.open(mine, other); return; } return pa0(mine, other, act); };
   Game.makePeace = function (ci) { Envoy.open(undefined, ci); };
+  // em guerra com você, um reino não gosta de você: a relação fica no máximo em −20 (o mesmo piso da paz) — nada a
+  // sobe durante a guerra, e jogos salvos com guerra e relação alta se acertam no mês
+  const WAR_REL = -20, warRel = () => { for (const c of G.civs) if (c && c.ruler !== 'player' && c.atWar && c.relation > WAR_REL) c.relation = WAR_REL; };
+  Envoy.warRel = warRel;
+  const ar0 = Game.addRelation.bind(Game);
+  Game.addRelation = function (ci, n) { const r = ar0(ci, n), c = G.civs[ci]; if (c && c.ruler !== 'player' && c.atWar && c.relation > WAR_REL) c.relation = WAR_REL; return r; };
+  Month.on('Envoy.warRel', warRel);
+  const ld0 = Game.load.bind(Game);
+  Game.load = async function (...a) { const r = await ld0(...a); try { warRel(); } catch (e) { console.error(e); } return r; };
   const act0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'envoy') { const mine = d.c === '' || d.c === undefined ? null : +d.c; if (d.op === 'send') Envoy.send(mine, +d.o, +d.g); else Envoy.open(mine, +d.o, +d.g); return; }
