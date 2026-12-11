@@ -221,3 +221,81 @@ const Prison = {
     R(w / 2 - 14, h - 40, 22, 8, '#5a3a1e'); ctx.font = '7px sans-serif'; ctx.fillStyle = '#efe6d2'; ctx.fillText('⛓', X + w / 2 - 6, Y + h - 33);
   };
 }
+
+// ---------------------------------------------------------------- subornar o carcereiro
+// Na conversa com o carcereiro da prisão de um reino que não é seu: "🔓 Subornar para soltar um preso" abre a lista dos
+// presos, cada um com o preço; e, se quem está na cela é você, "🗝️ Subornar para sair da cela" (o dobro).
+//  • O preço cresce com a pena que falta (sem data: conta como 12 meses); a amizade com o carcereiro barateia (até −40%).
+//  • A chance de ele aceitar: 55% + amizade/200 + a sua relação com o reino/400 (entre 15% e 95%).
+//  • Recusou: −10 de amizade e, uma vez em três, ele chama os guardas: você vira procurado no reino (tentativa de suborno).
+//  • Aceitou: o ouro vai para o bolso dele, a cela abre e o preso sai grato (+30 de amizade com você). Uma vez em
+//    sete a fuga chega ao rei: −15 de relação com o reino.
+//  • No seu reino não há suborno: quem decide quem sai é você (Reinado → Leis e justiça).
+const JB_LIST = 8, JB_REPORT = 0.35, JB_FOUND = 0.15;
+Object.assign(Prison, {
+  // o reino da prisão onde a pessoa é carcereira (−1: não é)
+  jailOf(p) { const s = p && p.alive && p.rank === 'jailer' ? Shops.workOf(p) : null; return s && s.type === 'prison' && typeof s.owner === 'number' ? s.owner : -1; },
+  bribable(p) { const ci = this.jailOf(p), c = G.civs[ci]; return c && !c.dead && c.ruler !== 'player' ? ci : -1; },
+  left(x) { return x.until ? Math.max(1, x.until - G.day) : 12; },
+  bribeCost(jl, months, self) { return Math.round((60 + 30 * Math.min(12, months)) * (self ? 2 : 1) * (1 - U.clamp(jl.aff || 0, 0, 100) / 250) / 10) * 10; },
+  bribeChance(jl, ci) { return U.clamp(0.55 + (jl.aff || 0) / 200 + (G.civs[ci].relation || 0) / 400, 0.15, 0.95); },
+  prisoners(ci) { return Justice.jail(ci).map(x => ({ x, p: G.people[x.pid] })).filter(o => o.p && o.p.alive); },
+  // a tentativa: paga e abre a cela, ou recusa (e às vezes denuncia)
+  bribeTry(jl, ci, cost, open) {
+    if (P.gold < cost) return { text: `Por menos de ${cost} 🪙 eu não arrisco o meu pescoço.`, note: `Você tem ${P.gold} 🪙.` };
+    const k = CIV_DEFS[ci].short;
+    if (Math.random() >= this.bribeChance(jl, ci)) {
+      People.addAff(jl, -10);
+      if (Math.random() < JB_REPORT) { Crime.commit(ci, 'tentar subornar o carcereiro', 150, null, null, true); return { text: 'Guardas! Este aqui quer comprar a chave das celas!', note: `Recusou e denunciou você: agora você é procurado em ${k}.` }; }
+      return { text: 'Não, não... eu gosto do meu emprego. Vou fingir que não ouvi isso.', note: 'Recusou (−10 de amizade). Mais amizade com ele ajuda a aceitar e barateia.' };
+    }
+    P.gold -= cost; jl.purse = People.purse(jl) + cost; People.addAff(jl, 5);
+    const r = open();
+    if (Math.random() < JB_FOUND) { const c = G.civs[ci]; c.relation = Math.max(-100, (c.relation || 0) - 15); r.note += ` A fuga chegou aos ouvidos do rei de ${k}: −15 de relação com o reino.`; }
+    return r;
+  },
+  bribeFree(jl, pid) {
+    const ci = this.bribable(jl); if (ci < 0) return null;
+    const o = this.prisoners(ci).find(o => o.p.id === pid); if (!o) return { text: 'Esse aí não está mais aqui.' };
+    const q = o.p;
+    return this.bribeTry(jl, ci, this.bribeCost(jl, this.left(o.x)), () => {
+      Justice.release(q, ci, true); People.addAff(q, 30); q.met = true;
+      const e = G.spawned.get(q.id); if (e && e.placeNpc) { e.dead = true; G.spawned.delete(q.id); if (e.outside && !e.outside.dead) { e.outside.inRoom = false; G.spawned.set(q.id, e.outside); } }
+      Rumors.add(`${People.full(q)} sumiu da prisão de ${CIV_DEFS[ci].short} durante a noite.`, P.x / TILE, P.y / TILE, { tone: 0 });
+      return { text: 'Shh... Hoje à noite a porta da cela fica sem tranca. Eu não vi nada.', note: `🔓 ${People.full(q)} saiu da prisão de ${CIV_DEFS[ci].short} e ficou grat${q.sex === 'f' ? 'a' : 'o'} a você (+30 de amizade).` };
+    });
+  },
+  bribeSelf(jl) {
+    const J = this.cur(), ci = this.bribable(jl); if (!J || ci !== J.ci) return null;
+    return this.bribeTry(jl, ci, this.bribeCost(jl, Math.max(1, J.until - G.day), true), () => {
+      this.S().prison = null;
+      if (G.place && G.place.type === 'prison') Places.exit(true, true);
+      UI.banner('🗝️ Fora da cela');
+      return { text: 'A porta dos fundos dá para o beco. Suma daqui antes da troca da guarda.', note: `🗝️ Você saiu da Prisão de ${CIV_DEFS[ci].short} antes de cumprir a pena.`, out: true };
+    });
+  },
+});
+{
+  // a conversa com o carcereiro
+  const ac0 = Lifesim.acts.bind(Lifesim);
+  Lifesim.acts = function (p, acts) {
+    ac0(p, acts);
+    const ci = Prison.bribable(p); if (ci < 0) return;
+    const J = Prison.cur();
+    if (J && J.ci === ci) acts.push(['jbSelf', `🗝️ Subornar para sair da cela — ${Prison.bribeCost(p, Math.max(1, J.until - G.day), true)} 🪙`]);
+    const L = Prison.prisoners(ci); if (!L.length) return;
+    if (UI.sel.jbOpen !== p.id) { acts.push(['jbList', `🔓 Subornar para soltar um preso (${L.length} na prisão)`]); return; }
+    acts.push(['jbList', '🔓 Fechar a lista dos presos']);
+    for (const { x, p: q } of L.slice(0, JB_LIST)) acts.push([`jbFree:${q.id}`, `🔓 Soltar ${UI.esc(People.full(q))} — ${Prison.bribeCost(p, Prison.left(x))} 🪙<small class="jb-why">${UI.esc(x.why || 'ordem do rei')}${x.until ? ` · faltam ${Prison.left(x)} ${Prison.left(x) === 1 ? 'mês' : 'meses'}` : ' · sem data para sair'}</small>`]);
+  };
+  const tk0 = UI.talkAct.bind(UI);
+  UI.talkAct = function (d) {
+    const op = (d && d.op) || '';
+    if (op !== 'jbList' && op !== 'jbSelf' && !op.startsWith('jbFree:')) return tk0(d);
+    const p = People.get(+d.id); if (!p) return;
+    if (op === 'jbList') { this.sel.jbOpen = this.sel.jbOpen === p.id ? null : p.id; return this.showTalk(p.id, this.sel.jbOpen ? { text: 'Fale baixo. Quem você quer ver do lado de fora?', note: `A chance de ${p.name} aceitar: ~${Math.round(Prison.bribeChance(p, Prison.bribable(p)) * 100)}%.` } : null); }
+    this.sel.jbOpen = null;
+    const r = op === 'jbSelf' ? Prison.bribeSelf(p) : Prison.bribeFree(p, +op.slice(7));
+    this.showTalk(p.id, r);
+  };
+}

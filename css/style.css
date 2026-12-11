@@ -7800,3 +7800,6 @@ body:not(.small) .dpx .rn-dn small { white-space: normal; }
 body:not(.small) #panel .snav-i { gap: 6px; }
 body:not(.small) #panel .snav-i em { padding: 1px 4px; }
 body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
+/* conversa com o carcereiro: o preso e o preço numa linha, o crime e a pena embaixo */
+.tk2-a .tk2-at .jb-why { display: block; font-size: 11px; color: #b5a07a; font-weight: 400; white-space: normal; }
+.tk2-a[data-op^="jbFree"] .tk2-at { white-space: normal; overflow: visible; }
