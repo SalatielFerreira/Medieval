@@ -14,15 +14,24 @@ module.exports = async () => {
       Chiefdom.grant(vi, 'teste'); UI.close();
       ok(Gov.govFund(vi), 'a vila não ficou com você');
       const s = VilaProd.S(vi);
-      ok(s.lv.wood === 1 && s.lv.stone === 1 && s.lv.clay === 0, 'os níveis iniciais estão errados');
+      ok(VilaProd.lines().every(d => s.lv[d.k] === 1), 'nem toda produção começa no nível 1');
+      // todo material de toda obra da vila tem produção (os raros mais devagar)
+      const mats = new Set(); for (const d of Object.values(CIVIC)) for (const k in d.cost || {}) if (ITEMS[k]) mats.add(k);
+      ok([...mats].every(k => VilaProd.def(k) && VilaProd.per(vi, k) > 0), 'falta produção para algum material das obras: ' + [...mats].filter(k => !VilaProd.def(k)).join(', '));
+      ok(VilaProd.per(vi, 'gold_bar') < VilaProd.per(vi, 'iron_bar') && VilaProd.per(vi, 'iron_bar') < VilaProd.per(vi, 'wood'), 'os raros não saem mais devagar');
+      for (const d of VilaProd.lines()) if (VilaProd.cap(vi, d.k) < d.need) { bad.push('o armazém de ' + d.k + ' não cabe a maior obra'); break; }
       // o mês produz
       const w0 = VilaProd.stock(vi, 'wood'); Month.hooks.get('VilaProd.monthTick').fn();
       ok(VilaProd.stock(vi, 'wood') === w0 + 10 && VilaProd.stock(vi, 'stone') >= 8, 'o mês não produziu madeira e pedra');
-      ok(VilaProd.stock(vi, 'clay') === 0, 'uma produção parada produziu');
+      ok(VilaProd.stock(vi, 'clay') === 4, 'o barreiro não produziu');
+      // ouro: um a cada 5 meses
+      const g0 = VilaProd.stock(vi, 'gold_bar'); for (let m = 0; m < 4; m++) VilaProd.monthTick(); ok(VilaProd.stock(vi, 'gold_bar') === g0 + 1, 'o lingote de ouro não saiu em 5 meses');
       // subir o nível: o caixa paga
       NpcWorks.addFund(vi, 5000 - NpcWorks.fundOf(vi)); const f0 = NpcWorks.fundOf(vi);
-      UI.act('vpUp', { v: vi, k: 'clay' }); ok(s.lv.clay === 1 && NpcWorks.fundOf(vi) === f0 - VPROD_COST[1], 'abrir o barreiro não cobrou do caixa');
-      ok(VilaProd.per(vi, 'clay') === 4 && VilaProd.cap(vi, 'clay') === 200, 'o nível não aumentou a produção e o armazém');
+      const c0 = VilaProd.upCost(vi, 'clay'), cap0 = VilaProd.cap(vi, 'clay');
+      UI.act('vpUp', { v: vi, k: 'clay' }); ok(s.lv.clay === 2 && c0 > 0 && NpcWorks.fundOf(vi) === f0 - c0, 'ampliar o barreiro não cobrou do caixa');
+      ok(VilaProd.per(vi, 'clay') === 8 && VilaProd.cap(vi, 'clay') > cap0, 'o nível não aumentou a produção e o armazém');
+      ok(VilaProd.upCost(vi, 'gold_bar') > VilaProd.upCost(vi, 'wood'), 'ampliar um raro não custa mais');
       s.lv.iron_bar = VPROD_MAX; NpcWorks.addFund(vi, 5000); const f1 = NpcWorks.fundOf(vi); VilaProd.upgrade(vi, 'iron_bar');
       ok(s.lv.iron_bar === VPROD_MAX && NpcWorks.fundOf(vi) === f1, 'passou do nível máximo');
       // a sobra vai para o caixa
@@ -51,9 +60,10 @@ module.exports = async () => {
       // a aba
       UI.sel.rnVTab = 'prod'; Reinado.go('v:' + vi); await wait();
       const pg = UI.panel.querySelector('.kpg'), rows = UI.panel.querySelectorAll('.vp-row');
-      ok(rows.length === 4 && UI.panel.querySelector('[data-act="vpUp"]') && UI.panel.querySelector('.vp-how'), 'a aba Produção não mostrou as produções');
+      ok(rows.length === VilaProd.lines().length && rows.length >= 13 && UI.panel.querySelector('[data-act="vpUp"]') && UI.panel.querySelector('.vp-rar'), 'a aba Produção não mostrou as produções');
       ok(pg.scrollHeight <= pg.clientHeight + 1, 'a aba Produção não cabe na página');
-      for (const r2 of rows) { const b = r2.getBoundingClientRect(), c = r2.closest('.card').getBoundingClientRect(); if (b.right > c.right + 1 || b.bottom > c.bottom + 1) { bad.push('uma produção sai do quadro'); break; } }
+      for (const r2 of rows) { const b = r2.getBoundingClientRect(), c = r2.closest('.vp-list').getBoundingClientRect(); if (b.right > c.right + 1) { bad.push('uma produção sai do quadro'); break; } }
+      for (const l of UI.panel.querySelectorAll('.vp-list')) ok(l.scrollHeight <= l.clientHeight + 1, 'a lista de produções não cabe no quadro');
       UI.sel.rnVTab = 'infra'; UI.close(); return bad;
     });
     fails.push(...r);
