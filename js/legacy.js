@@ -17,7 +17,7 @@ ACHIEVEMENTS.push(
   { id: 'legend',     icon: '✨', name: 'Portador de Lendas',          desc: 'Conquiste um item lendário.',          t: () => Object.keys(G.legends || {}).length >= 1 },
   { id: 'legend4',    icon: '🌟', name: 'Colecionador de Lendas',      desc: 'Conquiste os quatro itens lendários.', t: () => Object.keys(G.legends || {}).length >= 4 },
   { id: 'treasure3',  icon: '🗺️', name: 'Caçador de Tesouros',         desc: 'Desenterre 3 tesouros de mapas.',      t: s => (s.treasures || 0) >= 3 },
-  { id: 'explorer',   icon: '🧭', name: 'Cartógrafo',                  desc: 'Conheça metade do mapa.',              t: () => !!G.fogOn && typeof Fog !== 'undefined' && Fog.pct() >= 50 },
+  { id: 'explorer',   icon: '🧭', name: 'Cartógrafo',                  desc: 'Passe por todos os reinos.',           t: () => G.civs.filter(c => c && !c.dead).every(c => (G.visitedCivs || []).includes(c.id)) },
   { id: 'charges',    icon: '🐎', name: 'Cavaleiro de Carga',          desc: 'Dê 10 cargas a cavalo.',               t: s => (s.charges || 0) >= 10 },
   { id: 'loyalband',  icon: '🤝', name: 'Bando Fiel',                  desc: 'Tenha 3 capangas com lealdade 80+.',   t: () => People.living().filter(p => p.alive && p.capanga && (p.loyal || 0) >= 80).length >= 3 },
   { id: 'cupid',      icon: '💕', name: 'Cupido do Bando',             desc: 'Dois capangas seus se casam.',         t: s => (s.compWed || 0) >= 1 },

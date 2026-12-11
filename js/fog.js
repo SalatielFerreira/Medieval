@@ -1,10 +1,9 @@
 'use strict';
-// Mapa com neblina: o mapa do mundo e o minimapa só mostram o que você já viu (um raio em volta de onde andou). O que
-// ninguém viu fica escuro — vilas, castelos, cavernas e acampamentos de lá também não aparecem.
+// O mapa vem inteiro descoberto: a neblina está desligada em todo jogo (novo e salvo). O que continua daqui:
 //  • 🗺️ Mapa do Tesouro: ao usar, o mapa marca um X num lugar longe dali e clareia a região em volta. Vá até lá e cave
 //    com a pá em cima do X: ouro, gemas e, às vezes, um item raro.
-//  • 📜 Carta do Reino (correio, observatório e prefeitura): clareia todo o território do reino onde foi comprada.
-// Jogos salvos de antes da neblina continuam com o mapa todo à vista.
+//  • 🧭 os reinos por onde você passou (a conquista Cartógrafo: passe por todos os reinos).
+// (A Carta do Reino, que clareava a neblina, saiu das lojas.)
 const FOG_CELL = 4;      // blocos por casa da neblina
 const FOG_R = 52;        // raio (em blocos) do que se vê em volta do herói (no barco e a cavalo, mais)
 
@@ -43,6 +42,8 @@ const Fog = {
     return a;
   },
   update(dt) {
+    // os reinos por onde você passou (uma olhada a cada 2 segundos)
+    if ((this.tv = (this.tv || 0) - dt) <= 0 && !G.place && !G.dungeon) { this.tv = 2; const ci = Clima.civAt(Math.floor(P.x / TILE), Math.floor(P.y / TILE)); if (ci >= 0) { const V = G.visitedCivs || (G.visitedCivs = []); if (!V.includes(ci)) V.push(ci); } }
     if (!this.on() || G.place || !G.fog) return;
     this.t -= dt; if (this.t > 0) return; this.t = 0.25;
     const r = FOG_R + (P.sailing ? 24 : P.mounted ? 12 : 0) + (Season.idx() === 3 ? -8 : 0);
@@ -106,29 +107,28 @@ const Fog = {
 if (!ITEMS.region_chart) {
   ITEMS.region_chart = { name: 'Carta do Reino', icon: '📜', cat: 'Diversos', price: 60, use: 'chart' };
   ART_ITEMS.region_chart = ART_ITEMS.treasure_map || ART_ITEMS.parchment || ['scroll', 'linen'];
-  for (const k of ['wp_vpost', 'wp_observatory', 'wp_vhall']) if (SHOPS[k] && !SHOPS[k].sells.includes('region_chart')) { SHOPS[k].sells.push('region_chart'); SHOPS[k].sells.sort((a, b) => Order.itemValue(a) - Order.itemValue(b)); }
 }
 
 {
-  // jogo novo: com neblina (e o começo já visto); jogo salvo antigo: sem neblina (o mapa todo continua à vista)
+  // jogo novo e jogo salvo: sem neblina, o mapa inteiro à vista
   const ng0 = Game.newGame.bind(Game);
   Game.newGame = async function (...a) {
-    G.fog = null; G.treasures = []; G.fogOn = true;
+    G.fog = null; G.treasures = []; G.fogOn = false; G.visitedCivs = [];
     const r = await ng0(...a);
-    if (G.state === 'play') { G.fogOn = true; Fog.init(); Fog.reveal(P.x / TILE, P.y / TILE, 22); }
+    if (G.state === 'play') { G.fogOn = false; Fog.init(); }
     return r;
   };
   // ao carregar: a neblina do jogo salvo (jogo de antes da neblina: sem neblina)
   const ld0 = Game.load.bind(Game);
   Game.load = async function (slot, onProgress, data) {
     const s = data || Saves.read(slot);
-    if (s && typeof s === 'object') { G.fogOn = !!s.fogOn; G.treasures = s.treasures || []; G.fogPacked = s.fogOn ? s.fog : null; G.fog = null; }
+    if (s && typeof s === 'object') { G.fogOn = false; G.treasures = s.treasures || []; G.visitedCivs = s.visitedCivs || []; G.fogPacked = null; G.fog = null; }
     const r = await ld0(slot, onProgress, s);
     if (G.state === 'play') { if (G.fogPacked) G.fog = Fog.unpack(G.fogPacked, Math.ceil(WORLD_W / FOG_CELL) * Math.ceil(WORLD_H / FOG_CELL)); G.fogPacked = null; Fog.init(); }
     return r;
   };
   const sn0 = Game.snapshot.bind(Game);
-  Game.snapshot = function (...a) { const s = sn0(...a); if (s && typeof s === 'object') { s.fogOn = !!G.fogOn; s.fog = G.fogOn ? Fog.pack() : null; s.treasures = G.treasures || []; } return s; };
+  Game.snapshot = function (...a) { const s = sn0(...a); if (s && typeof s === 'object') { s.fogOn = false; s.fog = null; s.treasures = G.treasures || []; s.visitedCivs = G.visitedCivs || []; } return s; };
   // a cada quadro: o que está em volta fica visto
   const cu0 = Content2.update.bind(Content2);
   Content2.update = function (dt) { cu0(dt); Fog.update(dt); };
@@ -159,8 +159,7 @@ if (!ITEMS.region_chart) {
     if (k === 'region_chart') {
       const ci = Clima.civAt(Math.floor(P.x / TILE), Math.floor(P.y / TILE));
       if (ci < 0) { UI.msg('Use a carta dentro de um reino para ver o território dele.', 'bad'); return; }
-      Inv.add(k, -1); const n = Fog.chart(ci);
-      UI.msg(`📜 A carta revela todo o território de ${CIV_DEFS[ci].name}${n ? '' : ' (você já conhecia tudo)'}.`, 'gold');
+      Inv.add(k, -1); P.gold += ITEMS[k].price; UI.msg(`📜 O mapa já está todo à vista: a carta foi trocada por ${ITEMS[k].price} 🪙.`, 'gold');
       return;
     }
     return us0(k);
