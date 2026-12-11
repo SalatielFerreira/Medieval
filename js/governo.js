@@ -169,6 +169,7 @@ const Gov = {
       if (own) { st.fund += own; inc.push(['🏘️ Renda da vila', own]); }
       if (r.mIn && r.mIn.rent) inc.push(['🏛️ Aluguéis das obras', r.mIn.rent]);
       if (r.mIn && r.mIn.toll) inc.push(['🚪 Pedágio dos portões', r.mIn.toll]);
+      if (r.mIn && r.mIn.tax) inc.push(['🧾 Imposto da vila', r.mIn.tax]);
       if (r.mIn && r.mIn.prod) inc.push(['📦 Sobras do armazém vendidas', r.mIn.prod]);
       const R = NpcWorks.realm(v), gr = R.npc ? Math.min(NpcWorks.grant(v, R), Math.max(0, Math.floor(R.c.treasury))) : 0;
       if (gr) { R.c.treasury -= gr; st.fund += gr; inc.push([`👑 Verba de ${CIV_DEFS[v.civ].short}`, gr]); }

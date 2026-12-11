@@ -7974,3 +7974,19 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .tp-bros .rn-pick .act-row button { font-size: 11.5px; padding: 3px 8px; }
 .tp-bros .tp-clist { max-height: calc(100vh - 304px); }
 .tp-mine { color: #8fd08a; margin: 0 0 6px; }
+/* Governo da vila (vilagov.js): economia, guarda, muralha e portões */
+.vg-row { display: flex; flex-direction: column; gap: 4px; padding: 7px 8px; margin-top: 6px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(214, 174, 96, .14); }
+.vg-row > b { color: #fff3d6; font-size: 13px; } .vg-row > small { color: #b8a888; font-size: 11.5px; line-height: 1.35; }
+.vg-opts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .vg-opts > small { color: #b8a888; font-size: 11.5px; }
+.vg-opts button { padding: 3px 9px !important; min-height: 0 !important; font-size: 12px; border-radius: 999px; }
+.vg-opts button.on { background: linear-gradient(180deg, #f0d08a, #c9a24e); color: #2a1d08; border-color: #f0d08a; font-weight: 700; }
+.vg-opts button.primary { border-radius: 9px; padding: 5px 12px !important; }
+.vg-num i { font-style: normal; font-weight: 700; color: #fff3d6; min-width: 22px; text-align: center; font-size: 14px; }
+.vg-why { color: #d8c08a !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vg-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: #b8a888; } .vg-sum b { color: #fff3d6; }
+.vg-bar { height: 7px; border-radius: 6px; background: rgba(0, 0, 0, .35); overflow: hidden; margin: 2px 0 2px; } .vg-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8a7a5a, #f0d08a); }
+.vg-gl { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; min-height: 0; overflow-y: auto; }
+.vg-g { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 9px; background: rgba(0, 0, 0, .2); border: 1px solid rgba(214, 174, 96, .12); }
+.vg-g b { display: block; font-size: 12.5px; color: #fff3d6; } .vg-g small { font-size: 11px; color: #b8a888; }
+.vg-g button { padding: 3px 9px !important; min-height: 0 !important; font-size: 12px; }
+.vg-walls { display: flex; flex-direction: column; } .vg-walls .vg-gl { flex: 1; }

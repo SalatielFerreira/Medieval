@@ -77,8 +77,13 @@ const OnePage = {
       // sem guardas, o quadro deles vira uma linha dentro da defesa
       const noGuard = guards && !guards.querySelector('.crow, .rn-row, button');
       if (noGuard && def) { def.insertAdjacentHTML('beforeend', `<div class="vj-era vj-wrap">🛡️ ${UI.esc(guards.querySelector('.sec') ? guards.querySelector('.sec').textContent.trim() : 'Guardas')} · converse com um capanga e escolha "Mandar fazer guarda"</div>`); }
-      if (realm || side) return `${rest}<div class="vj vj-mil">${col([realm])}${col([side])}${col([def, noGuard ? null : guards])}</div>`;
-      return `${rest}<div class="vj">${col([fund, grow])}${col([econ, pol])}${col([acts, tips, shops])}</div>`;
+      // os quadros do governador (vilagov.js): a economia na Infraestrutura; a guarda, a muralha e os portões no Militar
+      // as dicas de crescer entram no quadro da prosperidade (que rola por dentro)
+      if (tips && grow) { const sec = tips.querySelector('.sec'); if (sec) sec.classList.add('va-sub'); grow.insertAdjacentHTML('beforeend', tips.innerHTML); }
+      const mk = h => { const x = document.createElement('template'); x.innerHTML = h; return x.content.firstElementChild; };
+      const VG = typeof VilaGov !== 'undefined' && VilaGov.mine(vi);
+      if (realm || side) return `${rest}<div class="vj vj-mil">${col([VG ? mk(VilaGov.guardCard(vi)) : null, def, noGuard ? null : guards])}${col([VG ? mk(VilaGov.wallCard(vi)) : null])}${col([realm, side])}</div>`;
+      return `${rest}<div class="vj">${col([fund, grow])}${col([VG ? mk(VilaGov.econCard(vi)) : null, econ])}${col([acts, pol, shops])}</div>`;
     } catch (e) { console.error(e); return html; }
   };
 }
