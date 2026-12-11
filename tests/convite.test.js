@@ -77,8 +77,12 @@ module.exports = async () => {
       ok(Soc2.grade(w.id, 1) && Soc2.gradeOf(w) === 1, 'não graduou o irmão');
       Soc2.grade(w.id, 1); ok(!Soc2.grade(w.id, 1) && Soc2.gradeOf(w) === 2, 'graduou acima do grau logo abaixo do líder: ' + Soc2.gradeOf(w));
       ok(Soc2.grade(w.id, -1) && Soc2.gradeOf(w) === 1, 'não rebaixou o irmão');
-      { const t2 = document.createElement('div'); t2.innerHTML = Secret.page(); ok(t2.querySelector(`[data-op="grade"][data-k="${w.id}"]`), 'o painel não tem os botões de graduar'); }
-      UI.sel.knav = 'x:ordens'; UI.showKingdom(); UI.act('tp', { op: 'grade', k: String(w.id), d: '1' }); ok(Soc2.gradeOf(w) === 2 && UI.cur.fn === 'showKingdom', 'graduar pelo painel não funcionou ou trocou de janela'); UI.close();
+      { const t2 = document.createElement('div'); t2.innerHTML = Secret.page(); ok(t2.querySelector('.scx-all'), 'o painel não leva à janela dos irmãos'); ok(!t2.querySelector('[data-op="grade"]'), 'o painel ainda tem os botões de graduar apertados'); }
+      // janela Irmãos no Templo: todos os membros, cargo e graduar
+      Soc2.show('irmaos'); { const rows = UI.panel.querySelectorAll('.tp-bros .tp-cand'); ok(rows.length === Secret.brothers('own').length, 'a janela Irmãos não lista todos: ' + rows.length + '/' + Secret.brothers('own').length); ok(UI.panel.querySelector(`[data-op="grade"][data-k="${w.id}"]`), 'a janela Irmãos não tem os botões de graduar'); ok(/Tesoureiro/.test(UI.panel.querySelector('.tp-bros').textContent), 'a janela Irmãos não mostra o cargo'); }
+      UI.act('tp', { op: 'grade', k: String(w.id), d: '1' }); ok(Soc2.gradeOf(w) === 2 && UI.cur.fn === 'showTemple', 'graduar pela janela Irmãos não funcionou ou trocou de janela'); UI.close();
+      // cargo para qualquer irmão, pela competência (sem precisar conhecer)
+      { const z = Secret.brothers('own').find(p => p !== w && p.age >= 16); if (z) { z.met = false; z.aff = 0; ok(!Soc2.postWhy(z) && Soc2.appoint('orador', z.id) && Soc2.holder('orador') === z, 'não deu cargo a um irmão desconhecido'); const sk = Soc2.skill(z, 'orador'); ok(sk >= 0 && sk <= 100 && Math.abs(Soc2.postPow('orador') - sk / 100) < 1e-9, 'a competência não define a força do cargo'); } }
       Soc2.show('loja'); ok(/membros/.test(UI.panel.querySelector('.bk3-chips').textContent), 'o Templo não mostra quantos membros'); UI.close();
       return out;
     });

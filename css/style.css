@@ -7956,3 +7956,19 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .sf-grid .lg-form label { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
 .sf-grid .lg-form label.sf-name { display: flex !important; }
 .go-life { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.35; color: #d9c79c; white-space: normal; }
+
+/* Sociedade secreta: o quadro "Os irmãos" do painel é um resumo; a lista inteira fica no templo → Irmãos */
+.scx-grs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
+.scx-grs > div { text-align: center; padding: 4px 2px; border-radius: 8px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(214, 174, 96, .15); }
+.scx-grs > div.me { border-color: rgba(240, 200, 110, .6); }
+.scx-grs b { display: block; font-size: 15px; color: #fff3d6; } .scx-grs small { font-size: 10.5px; color: #a8987a; }
+.scx-posts { display: grid; gap: 3px; margin-bottom: 4px; }
+.scx-post { display: grid; grid-template-columns: 20px auto 1fr; gap: 6px; align-items: center; font-size: 12px; padding: 3px 6px; border-radius: 7px; background: rgba(0, 0, 0, .18); }
+.scx-post small { text-align: right; color: #c9b88f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scx-c { display: flex; flex-direction: column; min-height: 0; }
+.scx-c .scx-list { flex: 1; min-height: 0; }
+.scx-all { margin-top: 6px; }
+.tp-grs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: #c9b88f; margin: 2px 0 6px; }
+.tp-grs b { color: #fff3d6; } .tp-grs .tp-me { margin-left: auto; }
+.tp-bros .tp-gr, .tp-bros .tp-ps, .tp-sk { font-style: normal; font-weight: 700; color: #f0d08a; } .tp-bros .tp-ps { color: #8fd08a; } .tp-sk.ok { color: #8fd08a; } .tp-sk.bad { color: #e08a7a; }
+.tp-bros .rn-pick .act-row button { font-size: 11.5px; padding: 3px 8px; }

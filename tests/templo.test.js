@@ -8,7 +8,7 @@ module.exports = async () => {
     const out = await page.evaluate(() => {
       const out = [], ok = (c, t) => { if (!c) out.push(t); };
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true; P.god = true; P.gold = 50000; Secret.seed();
-      ok(Game.canBuild('soc_temple', 0, 0), 'quem não é de sociedade pode erguer o templo');
+      ok(typeof Game.canBuild('soc_temple', 0, 0) === 'string', 'ainda dá para construir o templo da sociedade');
       const k = 'crafts', S0 = Secret.S(); S0.invites[k] = { by: (Secret.brothers(k)[0] || {}).id || 0, until: G.day + 3 }; Secret.accept(k);
       ok(Secret.key() === k, 'não entrou na sociedade');
       // grau não regride
@@ -17,7 +17,7 @@ module.exports = async () => {
       ok(Object.keys(KO_MISSIONS).length >= 16, 'poucas missões: ' + Object.keys(KO_MISSIONS).length);
       // templo
       const tx = Math.round(P.x / TILE) + 5, ty = Math.round(P.y / TILE); World.freeArea(tx, ty, 3, 3);
-      const t = World.addStruct('soc_temple', tx, ty, 3, 3, 'player'); ok(Soc2.temple() === t, 'o templo não foi reconhecido');
+      ok(Soc2.temple(), 'a sociedade não tem templo'); const t = World.addStruct('soc_temple', tx, ty, 3, 3, 'player'); // templo antigo (jogos salvos) continua abrindo
       ok(/Templo da sociedade/.test(Game.interactLabel(t)), 'o templo não tem aviso de interação');
       Content2.interact(t); ok(UI.cur && UI.cur.fn === 'showTemple', 'o templo não abriu');
       for (const [tab] of Soc2.TABS) { Soc2.show(tab); const el = UI.panel.querySelector('.bk3-body'); ok(el && el.scrollHeight <= el.clientHeight + 2, `aba ${tab} do templo precisa rolar`); }
