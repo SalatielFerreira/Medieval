@@ -15,7 +15,7 @@ const HORSE_BREEDS = {
   andaluz:   { name: 'Andaluz',     speed: 7, stamina: 7, strength: 6, price: 380, colors: ['#d8d2c8', '#7a4a26', '#3a2a1e'] },
   ponei:     { name: 'Pônei',       speed: 3, stamina: 8, strength: 5, price: 140, colors: ['#c9a06a', '#8a6a4a', '#f2efe6'] },
 };
-const STALLS_PER = 4, HORSE_FOAL = 2, HORSE_GROW = 4;
+const HORSE_STALLS = 15, HORSE_MAX = HORSE_STALLS + 1, HORSE_FOAL = 2, HORSE_GROW = 4;
 
 const Horses = {
   S() { const u = G.urban || (G.urban = {}); return u.haras || (u.haras = { herd: [], seq: 0, race: null, hist: [] }); },
@@ -26,7 +26,8 @@ const Horses = {
     return Object.assign({ id: ++this.S().seq, name: U.pick(HORSE_NAMES.concat(['Fumaça', 'Pérola', 'Corisco', 'Duquesa', 'Valente', 'Brisa', 'Sultão', 'Aurora'])), breed, sex: Math.random() < 0.5 ? 'm' : 'f',
       color: U.pick(B.colors), speed: U.clamp(B.speed + j(), 1, 10), stamina: U.clamp(B.stamina + j(), 1, 10), strength: U.clamp(B.strength + j(), 1, 10), born: G.day - 12 }, o || {});
   },
-  stalls() { return World.structs.filter(s => s.type === 'stable' && s.owner === 'player' && !s.removed).length * STALLS_PER; },
+  // um Estábulo seu dá as 15 baias do haras (com o cavalo que você monta, 16 cavalos)
+  stalls() { return World.structs.some(s => s.type === 'stable' && s.owner === 'player' && !s.removed) ? HORSE_STALLS : 0; },
   herd() { return this.S().herd; },
   adult(h) { return G.day - (h.born || 0) >= HORSE_GROW; },
   score(h) { return h.speed * 2 + h.stamina + h.strength * 0.5; },
@@ -34,7 +35,7 @@ const Horses = {
   buy(breed) {
     const B = HORSE_BREEDS[breed]; if (!B) return;
     if (P.gold < B.price) { UI.msg(`O ${B.name} custa ${B.price} 🪙.`, 'bad'); return; }
-    if (P.horse && this.herd().length >= this.stalls()) { UI.msg(this.stalls() ? 'O seu haras está cheio: construa outro Estábulo.' : 'Você já tem um cavalo: construa um Estábulo para criar mais.', 'bad'); return; }
+    if (P.horse && this.herd().length >= this.stalls()) { UI.msg(this.stalls() ? `O seu haras está cheio: ${HORSE_MAX} cavalos é o máximo (venda um para comprar outro).` : 'Você já tem um cavalo: construa um Estábulo para criar mais.', 'bad'); return; }
     P.gold -= B.price; const h = this.make(breed);
     if (!P.horse) { P.horse = h; P.hx = P.x - 30; P.hy = P.y; } else this.herd().push(h);
     Sound.play('neigh'); UI.msg(`🐎 ${h.name}, ${B.name} (${h.sex === 'm' ? 'garanhão' : 'égua'}), é seu! ${P.horse === h ? '' : 'Está no seu haras.'}`, 'gold');
@@ -150,7 +151,7 @@ const Horses = {
           <b>${B.name}</b><small>${this.BREED_TXT[k] || ''}</small>
           ${this.stats({ speed: B.speed, stamina: B.stamina, strength: B.strength })}
           <button class="${P.gold >= B.price && !full ? 'primary' : ''}" data-act="hs" data-op="buy" data-k="${k}" ${P.gold >= B.price && !full ? '' : 'disabled'}>Comprar — ${B.price} 🪙</button></div>`).join('')}
-        <small class="muted hs-mnote">${!P.horse ? 'O primeiro cavalo vem montado com você.' : full ? (this.stalls() ? 'As suas baias estão cheias: construa outro Estábulo.' : 'Você já tem um cavalo: construa um Estábulo para comprar mais.') : 'O cavalo comprado vai para uma baia livre do seu haras.'} As qualidades variam um pouco de cavalo para cavalo.</small></div>`;
+        <small class="muted hs-mnote">${!P.horse ? 'O primeiro cavalo vem montado com você.' : full ? (this.stalls() ? `As baias estão cheias: ${HORSE_MAX} cavalos é o máximo.` : 'Você já tem um cavalo: construa um Estábulo para comprar mais.') : 'O cavalo comprado vai para uma baia livre do seu haras.'} As qualidades variam um pouco de cavalo para cavalo.</small></div>`;
   },
   // o seu Haras (a construção)
   haras() { return World.structs.find(s => s && !s.removed && s.type === 'haras' && s.owner === 'player') || null; },
@@ -167,8 +168,8 @@ const Horses = {
       const slots = [];
       for (const h of herd) slots.push(`<div class="hs-stall">${this.card(h, `<button data-act="hs" data-op="ride" data-i="${h.id}" ${this.adult(h) ? '' : 'disabled'}>🐎 Montar</button><button data-act="hs" data-op="sell" data-i="${h.id}">💰 Vender</button>`)}</div>`);
       for (let i = herd.length; i < stalls; i++) slots.push('<div class="hs-stall free"><span>🌾</span><small>Baia livre</small></div>');
-      const stable = `<div class="card hs-stable"><div class="sec">🏡 As suas baias <span>${herd.length}/${stalls} ocupadas · ${STALLS_PER} por Estábulo</span></div>
-        ${stalls ? `<div class="hs-stalls">${slots.join('')}</div>` : '<div class="hs-none">🏚️<b>Sem baias</b><small>Construa um Estábulo (Construção → Baús e estábulo) para guardar até 4 cavalos e criar potros.</small></div>'}</div>`;
+      const stable = `<div class="card hs-stable"><div class="sec">🏡 As suas baias <span>${herd.length}/${stalls} ocupadas · até ${HORSE_MAX} cavalos com o que você monta</span></div>
+        ${stalls ? `<div class="hs-stalls">${slots.join('')}</div>` : '<div class="hs-none">🏚️<b>Sem baias</b><small>Construa um Estábulo (Construção → Baús e estábulo) para guardar até 15 cavalos (16 com o que você monta) e criar potros.</small></div>'}</div>`;
       const avg = (a, b) => Math.round((a + b) / 2);
       const m0 = pr.mares[0], s0 = pr.studs[0];
       const breed = `<div class="card hs-cross"><div class="sec">💕 Cruzamento <span>o potro nasce em ${HORSE_FOAL} meses e cresce em ${HORSE_GROW}</span></div>
@@ -240,7 +241,7 @@ BUILD_ICONS.haras = () => `<path d="M2 15 L16 5 L30 15 Z" fill="#7a2a24" stroke=
   + `<path d="M12 28 L12 21 Q12 16 17 16 L21 15 L23 18 L20 19 L19 28 Z" fill="#3a2416"/><path d="M17 16 Q15 19 15 23" stroke="#1a0e08" stroke-width="1.4" fill="none"/>`;
 if (UI.expCats && UI.expCats.guarda && !UI.expCats.guarda.includes('haras')) UI.expCats.guarda.push('haras');
 if (typeof BR_CLASSES !== 'undefined') { const c = BR_CLASSES.guarda.find(x => x[0] === 'bichos'); if (c && !c[3].includes('haras')) c[3].splice(1, 0, 'haras'); }
-// o cavalariço cuida do Haras; lá dentro: 4 baias, a baia de cruzamento, a mesa do Grande Prêmio e o livro do haras
+// o cavalariço cuida do Haras; lá dentro: 15 baias, a baia de cruzamento, a mesa do Grande Prêmio e o livro do haras
 WORKPLACES.haras = ['groom', 'haras', 'wood', 'player'];
 SHOP_KEEPER.haras = 'groom';
 LAYOUTS.haras = function () {

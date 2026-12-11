@@ -70,7 +70,7 @@ Object.assign(Horses, {
   },
   cavalosPage() {
     const h = this.sel(), stalls = this.stalls(), herd = this.herd();
-    if (!h) return `<div class="hs-pg2"><div class="hs-none2">${this.cv('#6a5a44', 180)}<h3>Você ainda não tem cavalo</h3><small>Compre um no seu Estábulo: o primeiro vem montado com você. Para guardar mais, construa Estábulos (4 baias cada).</small></div></div>`;
+    if (!h) return `<div class="hs-pg2"><div class="hs-none2">${this.cv('#6a5a44', 180)}<h3>Você ainda não tem cavalo</h3><small>Compre um no seu Estábulo: o primeiro vem montado com você. Para guardar mais, construa um Estábulo: 15 baias, até 16 cavalos com o que você monta.</small></div></div>`;
     const r = this.record(h), mounted = h === P.horse, B = HORSE_BREEDS[h.breed];
     const big = `<div class="card hs-big"><div class="hs-bigpic">${this.cv(this.key(h), 220, 'big')}</div>
       <div class="hs-bigtx"><small>${mounted ? 'O cavalo que você monta' : 'No seu haras'}</small><h3>${UI.esc(h.name)} ${this.stars(h)}</h3>
@@ -81,7 +81,7 @@ Object.assign(Horses, {
           ${mounted ? '' : `<button data-act="hs" data-op="ride" data-i="${h.id}" ${this.adult(h) ? '' : 'disabled'}>🐎 Montar</button><button class="danger" data-act="hs" data-op="sell" data-i="${h.id}">💰 Vender</button>`}</div></div></div>`;
     const tiles = this.all().map(x => this.tile(x, x === h));
     for (let i = herd.length; i < stalls; i++) tiles.push('<div class="hs-tile free"><span>🌾</span><small>Baia livre</small></div>');
-    const list = `<div class="card hs-list"><div class="sec">🏡 Os seus cavalos <span>${herd.length}/${stalls} baias · ${STALLS_PER} por Estábulo</span></div>
+    const list = `<div class="card hs-list"><div class="sec">🏡 Os seus cavalos <span>${herd.length + (P.horse ? 1 : 0)}/${HORSE_MAX} cavalos · ${herd.length}/${stalls} baias</span></div>
       <div class="hs-tiles">${tiles.join('')}</div>${stalls ? '' : '<small class="muted">Construa um Estábulo (Construção → Baús e estábulo) para guardar mais cavalos e criar potros.</small>'}</div>`;
     return `<div class="hs-pg2 hs-two">${big}${list}</div>`;
   },

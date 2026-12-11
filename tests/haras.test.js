@@ -35,6 +35,15 @@ const check = async (W, H, fails, tag) => {
       UI.act('hs', { op: 'breed2', m: pr.mares[0].id, s: pr.studs[0].id }); ok(pr.mares[0].foal, 'o cruzamento não aconteceu');
       // corrida: o histórico do cavalo
       Horses.S().race = null; Horses.race(); ok((P.horse.races || 0) === 1, 'a corrida não entrou no histórico do cavalo');
+      // 16 cavalos: um Estábulo dá 15 baias e mais o que você monta; o 17º não entra
+      P.gold = 99999; let n = 0; while (Horses.herd().length < Horses.stalls() && n++ < 40) Horses.buy('ponei');
+      ok(Horses.herd().length + 1 === 16 && Horses.stalls() === 15, 'não chegou a 16 cavalos: ' + (Horses.herd().length + 1));
+      Horses.buy('ponei'); ok(Horses.herd().length + 1 === 16, 'passou de 16 cavalos');
+      for (const t of ['cavalos', 'visual', 'cruzar', 'premio']) { UI.showHaras(t); fits(t + ' (16 cavalos)'); }
+      UI.showHaras('cavalos'); ok(UI.panel.querySelectorAll('.hs-tile:not(.free)').length === 16, 'a janela não mostra os 16 cavalos: ' + UI.panel.querySelectorAll('.hs-tile:not(.free)').length);
+      { const L = UI.panel.querySelector('.hs-tiles'); ok(L.scrollHeight <= L.clientHeight + 2 || /auto|scroll/.test(getComputedStyle(L).overflowY), 'a lista dos 16 cavalos não rola'); }
+      const last = Horses.herd()[Horses.herd().length - 1]; UI.act('hs', { op: 'sel', i: last.id, k: 'visual' }); UI.act('hs', { op: 'look', k: 'mane', v: '#e8d08a' }); ok(last.look && last.look.mane === '#e8d08a', 'não personalizou o 16º cavalo');
+      UI.showHaras('visual'); ok(UI.panel.querySelectorAll('.hs-chip').length === 16, 'a escolha do cavalo para personalizar não tem os 16');
       return bad;
     });
     fails.push(...r.map(x => `${tag}: ${x}`));
