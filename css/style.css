@@ -6905,7 +6905,7 @@ body:not(.small) .rn-works .rn-it small, body:not(.small) .rn-works .rn-t small 
 /* diplomacia: botões de ícone */
 body:not(.small) .rn-dip .act-row button.dp-ic { padding: 3px 7px; min-width: 30px; }
 body:not(.small) .rn-dip .act-row .dp-tag { font-size: 10px; padding: 1px 6px; }
-body:not(.small) .rn-inv .rn-t small, body:not(.small) .rn-works .rn-t small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+body:not(.small) .rn-inv .rn-t small, body:not(.small) .rn-works .rn-t small { line-height: 1.25; } /* o texto inteiro, sem cortar com "…" */
 body:not(.small) .rn-inv .rn-it, body:not(.small) .rn-works .rn-it { padding-top: 4px; padding-bottom: 4px; }
 body:not(.small) .rn-works .cr-prog { display: block; height: 4px; }
 /* Procurados: o mural de cartazes (procurados.js) */
@@ -7795,3 +7795,8 @@ body:not(.small) .dpx-ac button { font-size: 11.5px; padding: 3px 6px; }
 body:not(.small) .dpx .rn-bar, body:not(.small) .dpx > span:nth-child(2) { min-width: 0; }
 body:not(.small) .dpx-ac button small { font-size: 11px; opacity: .8; margin-left: 2px; }
 body:not(.small) .dpx .rn-dn small { white-space: normal; }
+.cr-vil .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* os 4 caminhos para governar uma vila, 2 por linha */
+/* menu da esquerda: nome inteiro mesmo com a bolinha de aviso e em negrito (Empreendimentos, Sociedades secretas) */
+body:not(.small) #panel .snav-i { gap: 6px; }
+body:not(.small) #panel .snav-i em { padding: 1px 4px; }
+body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }

@@ -38,6 +38,10 @@ module.exports = async () => {
       // o histórico vai no jogo salvo
       const snap = JSON.parse(JSON.stringify(Game.snapshot()));
       ok(JSON.stringify(snap).includes('"hist":[['), 'o histórico dos empreendimentos não foi salvo');
+      // a contagem dos meses seguidos: 317 → 353 → 317 → 303 → 300 caiu 3 meses seguidos (não 4); 300 → 310 subiu 1
+      const tr = BizBoard.trend([[317, 0], [353, 0], [317, 0], [303, 0], [300, 0]]).txt;
+      ok(/caindo há 3 meses seguidos/.test(tr), 'a contagem dos meses seguidos errou: ' + tr);
+      ok(/subindo em relação ao mês anterior/.test(BizBoard.trend([[300, 0], [310, 0]]).txt), 'um mês só de alta não ficou "em relação ao mês anterior"');
       UI.close();
       return bad;
     });

@@ -9,7 +9,7 @@ const FAMILY_BIZ = {
   ffarm:  { name: 'Quinta',  icon: '🌾', w: 3, h: 2, income: 7,  ranks: ['peasant', 'hunter'] },
   fvine:  { name: 'Vinhedo', icon: '🍇', w: 3, h: 2, income: 8,  ranks: ['innkeeper', 'lumber'] },
 };
-// quanto cada ofício rende por dia para a família
+// quanto cada ofício rende por mês para a família
 const RANK_INCOME = { knight: 7, merchant: 12, smith: 10, lumber: 8, mason: 8, innkeeper: 10, hunter: 6, mercenary: 5, peasant: 3, wanderer: 1 };
 const NOBLE_RANKS = ['ruler', 'consort', 'heir'];
 const SHOP_RANKS = ['merchant', 'smith', 'lumber', 'mason', 'innkeeper'];

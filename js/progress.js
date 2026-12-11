@@ -40,11 +40,11 @@ const ACHIEVEMENTS = [
 ];
 
 const PROFESSIONS = {
-  smith:    { name: 'Ferreiro',     f: 'Ferreira',     icon: '⚒️', desc: 'Trabalha na sua forja: produz 1 Barra de Ferro por dia.' },
+  smith:    { name: 'Ferreiro',     f: 'Ferreira',     icon: '⚒️', desc: 'Trabalha na sua forja: produz 1 Barra de Ferro por mês.' },
   farmer:   { name: 'Lavrador',     f: 'Lavradora',    icon: '🌾', desc: 'Rega todas as suas plantações e colhe as maduras todo dia.' },
   merchant: { name: 'Comerciante',  f: 'Comerciante',  icon: '⚖️', desc: 'Vende um pouco das sobras do baú da cabana e traz ouro todo dia.' },
   knight:   { name: 'Cavaleiro',    f: 'Dama Cavaleira', icon: '🛡️', desc: 'Torna-se um capanga forte, com armadura de ferro.' },
-  governor: { name: 'Governador',   f: 'Governadora',  icon: '👑', desc: 'Administra um dos seus reinos: +6 de felicidade por dia nele.' },
+  governor: { name: 'Governador',   f: 'Governadora',  icon: '👑', desc: 'Administra um dos seus reinos: +6 de felicidade por mês nele.' },
   scholar:  { name: 'Erudito',      f: 'Erudita',      icon: '📖', desc: 'Estuda muito: se herdar a família, começa com +4 níveis.' },
 };
 

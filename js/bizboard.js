@@ -38,8 +38,9 @@ const BizBoard = {
   trend(S) {
     const p = S.map(x => x[0] - x[1]);
     if (p.length < 2) return { cls: '', txt: p.length ? 'Primeiro mês fechado: a comparação aparece no mês que vem.' : 'Nenhum mês fechado ainda: os números aparecem quando o mês virar.' };
-    let n = 1; const up = p[p.length - 1] > p[p.length - 2];
-    while (n < p.length - 1 && (p[p.length - n] > p[p.length - n - 1]) === up && p[p.length - n] !== p[p.length - n - 1]) n++;
+    // n = quantos meses seguidos o lucro andou na mesma direção (cada mês comparado com o anterior)
+    let n = 0; const up = p[p.length - 1] > p[p.length - 2], L = p.length;
+    while (n < L - 1 && (p[L - 1 - n] > p[L - 2 - n]) === up && p[L - 1 - n] !== p[L - 2 - n]) n++;
     if (p[p.length - 1] === p[p.length - 2]) return { cls: '', txt: 'O lucro ficou igual ao do mês anterior.' };
     const avg = Math.round(p.slice(-3).reduce((a, b) => a + b, 0) / Math.min(3, p.length));
     return { cls: up ? 'ok' : 'bad', txt: `${up ? '📈 Seus ganhos estão subindo' : '📉 Seus ganhos estão caindo'}${n > 1 ? ` há ${n} meses seguidos` : ' em relação ao mês anterior'} · média dos últimos ${Math.min(3, p.length)} meses: ${this.money(avg)} 🪙 de lucro.` };

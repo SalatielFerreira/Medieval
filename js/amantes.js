@@ -1,7 +1,7 @@
 'use strict';
 // Amantes: casado (ou namorando), o herói pode ter casos às escondidas com outras pessoas solteiras.
 //  · na conversa com alguém de amizade e romance 50+: "💋 Propor um caso" (no lugar de "Pedir em namoro");
-//  · com quem já é amante: "🌙 Encontro às escondidas" (um por dia: romance e amizade sobem) e "💔 Terminar o caso";
+//  · com quem já é amante: "🌙 Encontro às escondidas" (um por mês: romance e amizade sobem) e "💔 Terminar o caso";
 //  · cada encontro tem chance de ser visto (maior com mais amantes), e todo mês pode correr um boato: aí surge uma
 //    testemunha e você tem até o mês que vem para subornar (na conversa com ela) ou combinar um álibi com o amante;
 //    descoberto, o cônjuge perde romance e amizade; se o casamento esfriar demais, ele pede o divórcio sozinho;
@@ -50,7 +50,7 @@ const Lovers = {
   },
   meet(p) {
     if (!this.isLover(p)) return null;
-    if (p.meetDay === G.day && p.loverDay !== G.day) return { text: 'Hoje não... já nos arriscamos demais.', note: 'Um encontro por dia.' };
+    if (p.meetDay === G.day && p.loverDay !== G.day) return { text: 'Hoje não... já nos arriscamos demais.', note: 'Um encontro por mês.' };
     p.meetDay = G.day;
     const r = U.rint(6, 10); p.rom = Math.min(100, p.rom + r); People.addAff(p, 4);
     if (typeof Mind !== 'undefined' && Mind.feel) Mind.feel(p, 'joy', 40);
@@ -327,7 +327,7 @@ const Bastards = {
   // o encontro pode dar um bebê
   const mt0 = Lovers.meet.bind(Lovers);
   Lovers.meet = function (p) {
-    const r = mt0(p); if (!r || !p.lover || p.meetDay !== G.day || /Um encontro por dia/.test(r.note || '')) return r;
+    const r = mt0(p); if (!r || !p.lover || p.meetDay !== G.day || /Um encontro por mês/.test(r.note || '')) return r;
     const b = Bastards.tryConceive(p); if (b) r.note += ' ' + b;
     return r;
   };

@@ -1008,7 +1008,7 @@ const UI = {
       const bcard = b => { const d = BIZ_TYPES[b.type], fc = Biz.forecast(b), n = Biz.workerCount(b);
         return `<div class="bz-card ${n ? '' : 'idle'}"><span class="bz-ic">${Game.buildIcon(b.type)}</span><div class="bz-tx"><b>${BUILDINGS[b.type].name}</b>
           <span class="bz-seats">${Array.from({ length: d.slots }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<small>${n}/${d.slots}</small></span>
-          <small>${n ? `−${fc.wages} 🪙/dia${fc.gold ? ` · +${fc.gold} 🪙` : ` · ${outOf(b.type)}`}` : 'sem funcionários'}${b.till ? ` · caixa ${b.till} 🪙` : ''}</small></div>
+          <small>${n ? `−${fc.wages} 🪙/mês${fc.gold ? ` · +${fc.gold} 🪙` : ` · ${outOf(b.type)}`}` : 'sem funcionários'}${b.till ? ` · caixa ${b.till} 🪙` : ''}</small></div>
           <button data-act="bizopen" data-s="${b.id}">Abrir</button></div>`; };
       const T = Biz.totals(), money = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('pt-BR');
       const ledger = `<div class="card bz-ledger kalone"><div class="sec">📒 Contas de todos os empreendimentos <span>${biz.length} ${biz.length === 1 ? 'empreendimento' : 'empreendimentos'}</span></div>
@@ -1024,7 +1024,7 @@ const UI = {
       const each = `${biz.length ? `<div class="card bz-eachcard"><div class="sec">📊 Por empreendimento <span>desde o início</span></div>
         <div class="bz-each"><div class="acc-line head"><span>Empreendimento</span><span>Faturou</span><span>Salários</span><span>Lucro</span></div>
           ${biz.map(b => { const e = Biz.earn(b); return `<div class="acc-line"><span>${Game.buildIcon(b.type)} ${BUILDINGS[b.type].name}</span><span class="ok">+${money(e.rev)}</span><span class="bad">−${money(e.wages)}</span><b class="${e.rev - e.wages >= 0 ? 'ok' : 'bad'}">${money(e.rev - e.wages)}</b></div>`; }).join('')}</div></div>` : ''}`;
-      const dash = `<div class="card bz-dash kalone"><div class="sec">Painel do dono <span>por dia</span></div>
+      const dash = `<div class="card bz-dash kalone"><div class="sec">Painel do dono <span>por mês</span></div>
           <div class="bz-stats"><div><span class="bz-big">💼</span><b>${biz.length}</b><small>${biz.length === 1 ? 'empreendimento' : 'empreendimentos'}</small></div>
             <div><span class="bz-big">👷</span><b>${staff}/${slots}</b><small>funcionários</small><i class="bz-bar"><i style="width:${slots ? staff / slots * 100 : 0}%"></i></i></div>
             <div><span class="bz-big">💸</span><b class="${wages ? 'bad' : ''}">−${wages}</b><small>salários 🪙</small></div>
@@ -1137,8 +1137,9 @@ const UI = {
   villageWaysHtml() {
     const site = Families.playerSite(), have = k => k === 'gold' ? P.gold : Inv.count(k);
     return `<div class="card"><div class="sec">Como virar governador de uma vila</div><div class="ways">
-      <div class="way"><span class="way-ic">📜</span><b>Pedir ao rei</b><small>No castelo do reino, com boa relação e ouro.</small></div>
-      <div class="way"><span class="way-ic">⚔️</span><b>Conquistar</b><small>Converse com o governador da vila e desafie-o. O rei decide se é uma afronta.</small></div>
+      <div class="way"><span class="way-ic">📜</span><b>Pedir ao rei</b><small>No castelo do reino, sendo no mínimo ${Patente.name(PT_GOV, P.sex)} do reino, com boa relação e ouro.</small></div>
+      <div class="way"><span class="way-ic">🗳️</span><b>Eleição</b><small>Candidate-se quando a vila escolher governador (também pede ${Patente.name(PT_GOV, P.sex)} do reino).</small></div>
+      <div class="way"><span class="way-ic">⚔️</span><b>Conquistar</b><small>Converse com o governador da vila e desafie-o. Sem ser ${Patente.name(PT_GOV, P.sex)} do reino, a vila rompe com ele e fica livre sob você.</small></div>
       <div class="way"><span class="way-ic">🏗️</span><b>Fundar</b><small>A Vila ${this.esc(G.surname)}, livre de qualquer reino (${FOUND_COST.gold.toLocaleString('pt-BR')} Salin).</small></div></div></div>
     <div class="card found"><div class="sec">🏗️ Fundar uma vila (você escolhe o nome)</div>
       <p class="dt-desc">Fique no centro de um lugar aberto em terra selvagem (fora dos reinos, longe de outras vilas e castelos) e funde uma vila com o nome da sua família, livre de qualquer reino. Colonos se mudam para lá e pagam impostos a você. No seu reino, a vila nasce do reino.</p>
@@ -1247,7 +1248,7 @@ const UI = {
         <div class="card"><div class="sec">👪 Membros <span>chefe da família: ${h ? this.esc(h.name) : '—'}</span></div><div class="scroll" style="max-height:260px">
           ${mem.map(p => `<div class="crow2">${this.personLine(p, p.maiden && p.maiden !== p.surname ? 'nascid' + (p.sex === 'f' ? 'a ' : 'o ') + p.maiden : '')}${p === h ? ` <span class="tag">chefe da família</span>` : ''}${Families.isChief(p) ? ' <span class="tag gold">governador da vila</span>' : ''}</div>`).join('')}</div></div>
         <div class="card"><div class="sec">🏗️ Empreendimentos</div>
-          ${bizs.map(s => `<div class="crow2">${FAMILY_BIZ[s.type].icon} <b>${FAMILY_BIZ[s.type].name}</b> <small class="muted">rende ${FAMILY_BIZ[s.type].income} 🪙/dia</small></div>`).join('') || '<p class="muted">Ainda nenhum. Famílias ricas abrem moinhos, empórios, oficinas, quintas e vinhedos.</p>'}
+          ${bizs.map(s => `<div class="crow2">${FAMILY_BIZ[s.type].icon} <b>${FAMILY_BIZ[s.type].name}</b> <small class="muted">rende ${FAMILY_BIZ[s.type].income} 🪙/mês</small></div>`).join('') || '<p class="muted">Ainda nenhum. Famílias ricas abrem moinhos, empórios, oficinas, quintas e vinhedos.</p>'}
           <div class="act-row" style="margin-top:8px"><button data-act="tree" data-f="${f.id}">🌳 Árvore e relações</button>${typeof f.seat === 'number' ? `<button data-act="fping" data-f="${f.id}">📍 Marcar a sede no mapa</button>` : ''}
             ${Court.canDeal(f) ? (Court.isEnemy(f) ? `<button class="primary" data-act="fpeace" data-f="${f.id}">🕊️ Pedir paz</button>`
               : `${Court.isAlly(f) ? `<button data-act="funally" data-f="${f.id}">💔 Desfazer a aliança</button>` : `<button class="primary" data-act="fally" data-f="${f.id}" ${P.gold >= Court.ALLY_COST ? '' : 'disabled'}>🤝 Propor aliança — ${Court.ALLY_COST} 🪙</button>`}<button class="danger" data-act="fenemy" data-f="${f.id}">⚔️ Declarar inimiga</button>`) : ''}
@@ -1323,7 +1324,7 @@ const UI = {
     const rows = Biz.list().map(s => {
       const full = Biz.workerCount(s) >= BIZ_TYPES[s.type].slots, sk = Biz.skilled(p, s);
       return `<button class="rrow" data-act="tk" data-op="hire" data-s="${s.id}" data-id="${id}" ${full || P.gold < 15 ? 'disabled' : ''}><span class="ri">${Game.buildIcon(s.type)}</span>
-        <span><b>${BUILDINGS[s.type].name}</b><small>${Biz.workerCount(s)}/${BIZ_TYPES[s.type].slots} funcionários · salário ${Biz.wage(p, s)} 🪙/dia${sk ? ' · ⭐ especialista (+50%)' : ''}</small></span><span class="rs ${full ? 'mat' : 'ok'}">${full ? 'Lotado' : 'Contratar'}</span></button>`;
+        <span><b>${BUILDINGS[s.type].name}</b><small>${Biz.workerCount(s)}/${BIZ_TYPES[s.type].slots} funcionários · salário ${Biz.wage(p, s)} 🪙/mês${sk ? ' · ⭐ especialista (+50%)' : ''}</small></span><span class="rs ${full ? 'mat' : 'ok'}">${full ? 'Lotado' : 'Contratar'}</span></button>`;
     }).join('');
     this.open('💼 Contratar ' + this.esc(p.name), `${this.personScene(p, `Em qual empreendimento ${this.esc(p.name)} vai trabalhar? O contrato custa 15 🪙 de adiantamento, e o salário é pago todo amanhecer.`, 'blue')}
       <div class="list">${rows}</div><div class="btns"><button data-act="tk" data-op="open" data-id="${id}">← Voltar à conversa</button></div>`, 'showHire', [id]);
@@ -1337,7 +1338,7 @@ const UI = {
     const outTxt = Object.entries(fc.out).filter(([, n]) => n > 0).map(([k, n]) => `${UI.ii(k)} ${n} ${ITEMS[k].name}`).join(', ') + (fc.gold ? ` 🪙 ${fc.gold}` : '');
     const body = `<div class="kgrid two">
       <div class="card"><div class="sec">👷 Funcionários <span>${ws.length}/${d.slots}</span></div>
-        ${ws.map(p => `<div class="crow"><span class="ri">${p.sex === 'm' ? '👨' : '👩'}</span><span><b>${this.esc(People.full(p))}</b><small>${People.title(p)} · ${Biz.wage(p, s)} 🪙/dia${Biz.skilled(p, s) ? ' · ⭐ especialista' : ''} · humor ${Math.round(p.aff)}</small></span>
+        ${ws.map(p => `<div class="crow"><span class="ri">${p.sex === 'm' ? '👨' : '👩'}</span><span><b>${this.esc(People.full(p))}</b><small>${People.title(p)} · ${Biz.wage(p, s)} 🪙/mês${Biz.skilled(p, s) ? ' · ⭐ especialista' : ''} · humor ${Math.round(p.aff)}</small></span>
           <span class="act-row"><button data-act="bizfire2" data-s="${sid}" data-id="${p.id}">Demitir</button></span></div>`).join('') || '<p class="muted">Ninguém trabalhando ainda.</p>'}
         <div class="sec" style="margin-top:10px">Candidatos <span>vilas próximas · contrato 15 🪙</span></div>
         ${cands.map(({ p, d: dd }) => `<div class="crow"><span class="ri">${p.sex === 'm' ? '👨' : '👩'}</span><span><b>${this.esc(People.full(p))}</b><small>${People.title(p)}, ${p.age} anos · ${this.esc(People.homeName(p))} · ${Math.round(dd)} passos${Biz.skilled(p, s) ? ' · ⭐ especialista' : ''}</small></span>
@@ -1829,7 +1830,7 @@ const UI = {
       case 'profmenu': this.showProf(p.id); return;
       case 'hiremenu': this.showHire(p.id); return;
       case 'church': { const ch = World.villages[p.home.idx] && World.villages[p.home.idx].chapel; if (ch) this.showChapel(ch.id); return; }
-      case 'hire': { const s = World.structs[+d.s]; if (Biz.hire(p, s)) { this.showTalk(p.id, { text: 'Pode contar comigo, patrão! Começo amanhã cedo.', note: `Salário: ${Biz.wage(p, s)} 🪙 por dia.` }); return; } break; }
+      case 'hire': { const s = World.structs[+d.s]; if (Biz.hire(p, s)) { this.showTalk(p.id, { text: 'Pode contar comigo, patrão! Começo amanhã cedo.', note: `Salário: ${Biz.wage(p, s)} 🪙 por mês.` }); return; } break; }
       case 'bizfire': Biz.fire(p); this.showTalk(p.id, { text: 'Tudo bem... boa sorte com os negócios.', note: '' }); return;
       case 'setprof': Progress.setProf(p, d.k); this.showTalk(p.id, { text: 'Vou dar o meu melhor para honrar a família!', note: PROFESSIONS[d.k].desc }); return;
     }
@@ -2049,7 +2050,7 @@ const UI = {
         <div class="scroll" data-scroll="ptinv">${sellable.length ? sellable.map(row).join('') : '<p class="muted">Cozinhe pratos no Forno ou fabrique cerveja, hidromel e vinho na Cervejaria.</p>'}</div></div>
       <div class="card col"><div class="sec">No balcão <span>${stocked.reduce((a, k) => a + st[k], 0)} itens</span></div>
         <div class="scroll">${stocked.length ? stocked.map(k => `<div class="crow"><span class="ri">${UI.ii(k)}</span><span><b>${ITEMS[k].name}</b><small>×${st[k]}</small></span></div>`).join('') : '<p class="muted">Balcão vazio.</p>'}</div>
-        <div class="kv"><div>Caixa<b>${s.till || 0} 🪙</b></div><div>Fregueses/dia<b>${civ >= 0 ? 8 : 4}</b></div></div>
+        <div class="kv"><div>Caixa<b>${s.till || 0} 🪙</b></div><div>Fregueses/mês<b>${civ >= 0 ? 8 : 4}</b></div></div>
         <div class="act-row"><button class="primary" data-act="ptcollect" data-s="${sid}" ${(s.till || 0) > 0 ? '' : 'disabled'}>🪙 Recolher o caixa</button></div></div></div>
       <small class="muted">A cada amanhecer os fregueses compram o que está no balcão (os itens mais caros primeiro). Tavernas dentro de um reino vendem o dobro e melhoram a relação com ele.</small>`, 'showPTavern', [sid], 'Venda seus pratos e bebidas');
   },
