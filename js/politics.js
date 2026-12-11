@@ -259,7 +259,7 @@ const Politics = {
       const sc = this.score(vi, who), nm = who === 'player' ? 'Você' : People.full(G.people[who]), pct = Math.round((res[who] || 0) / tot * 100);
       return `<div class="pol-c ${who === 'player' ? 'me' : ''}"><b>${UI.esc(nm)}</b><span class="pol-sc"><i title="Feitos pela vila">🏗️ ${sc.d}</i><i title="Relacionamento com os moradores">💞 ${sc.r}</i><i title="Fama">⭐ ${sc.f}</i></span>
         <span class="pol-bar"><i style="width:${pct}%"></i></span><small>${pct}% dos votos${who !== 'player' && E.support === who ? ' · você apoia' : ''}</small>
-        ${who !== 'player' && E.support !== who ? `<button data-act="pol" data-op="support" data-v="${vi}" data-p="${who}">Apoiar</button>` : ''}</div>`;
+        ${who !== 'player' && E.support !== who && !(E.me || v.lord === 'player') ? `<button data-act="pol" data-op="support" data-v="${vi}" data-p="${who}">Apoiar</button>` : ''}</div>`;
     }).join('');
     const running = E.me || v.lord === 'player';
     const tie = E.tie ? `<div class="pol-tie"><b>⚖️ Empate: ${E.tie.by === 'rei' ? 'como rei' : 'como governador anterior'}, você decide quem governa</b><small>Se não decidir até ${Calendar.short(E.tie.day + 1)}, o conselho da vila escolhe.</small>
@@ -268,7 +268,7 @@ const Politics = {
       <p class="dt-desc">Governador: <b>${UI.esc(chief)}</b>${v.lord === 'player' ? ' (você concorre à reeleição)' : ''} · mandato de ${POL_TERM} meses · anciãos: ${Society.elders(vi).map(p => UI.esc(p.name)).join(', ') || '—'}</p>
       <div class="pol-cands">${rows || `<p class="muted">Ninguém se inscreveu ainda — os moradores se inscrevem a partir de ${Calendar.short(Math.max(G.day, E.next - 3))}.</p>`}</div>
       <div class="act-row">${!running ? `<button class="primary" data-act="pol" data-op="run" data-v="${vi}" ${P.gold >= 50 ? '' : 'disabled'}>🗳️ Candidatar-se (50 🪙)</button>` : `<button data-act="pol" data-op="rally" data-v="${vi}" ${P.gold >= 40 ? '' : 'disabled'}>📣 Comício (40 🪙)</button>`}
-        <button data-act="pol" data-op="donate" data-v="${vi}" ${P.gold >= 100 ? '' : 'disabled'}>🏗️ Doar 100 🪙 às obras</button><button data-act="pol" data-op="party" data-v="${vi}" ${P.gold >= 150 && v.partyDay !== G.day ? '' : 'disabled'}>🎉 Festa (150 🪙)</button></div></div>`;
+        <button data-act="pol" data-op="donate" data-v="${vi}" ${P.gold >= 100 ? '' : 'disabled'} title="Doar 100 🪙 às obras da vila">🏗️ Doar 100 🪙</button><button data-act="pol" data-op="party" data-v="${vi}" ${P.gold >= 150 && v.partyDay !== G.day ? '' : 'disabled'}>🎉 Festa (150 🪙)</button></div></div>`;
   },
   // as famílias que podem tramar contra o seu trono (Reinado → Conselho, dentro do quadro dos complôs)
   throneCard() {
@@ -364,10 +364,10 @@ const Politics = {
       ['⚖️', 'Mandato e empate', `O mandato dura ${POL_TERM} meses e quem governa também precisa se reeleger. No empate, o rei decide (numa vila livre, o governador anterior ou o ancião).`],
     ].map(([ic, t, d]) => `<div class="pol-how"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('');
     return `<div class="pol-sum">
-      <section class="pol-box"><div class="pol-h">🗳️ As suas campanhas <span>${mine.length}</span></div><div class="pol-sc kscroll" data-scroll="polcamp">${camp || `<p class="muted">Você não está em nenhuma eleição. Em <b>🏘️ Vilas e eleições</b>, escolha um reino e uma vila para se candidatar, apoiar ou financiar alguém.</p>`}</div>
+      <section class="pol-box"><div class="pol-h">🗳️ As suas campanhas <span>${mine.length}</span></div><div class="pol-scr kscroll" data-scroll="polcamp">${camp || `<p class="muted">Você não está em nenhuma eleição. Em <b>🏘️ Vilas e eleições</b>, escolha um reino e uma vila para se candidatar, apoiar ou financiar alguém.</p>`}</div>
         <div class="pol-foot">Você pode concorrer em <b>${can}</b> vila${can === 1 ? '' : 's'}${can ? '' : ' (suba de patente num reino ou tente uma vila livre)'}.</div></section>
-      <section class="pol-box"><div class="pol-h">📅 Próximas eleições <span>${L.length} vilas</span></div><div class="pol-sc kscroll" data-scroll="polnext">${next}</div></section>
-      <section class="pol-box"><div class="pol-h">📜 Como funciona</div><div class="pol-sc kscroll">${how}</div></section></div>`;
+      <section class="pol-box"><div class="pol-h">📅 Próximas eleições <span>${L.length} vilas</span></div><div class="pol-scr kscroll" data-scroll="polnext">${next}</div></section>
+      <section class="pol-box"><div class="pol-h">📜 Como funciona</div><div class="pol-scr kscroll">${how}</div></section></div>`;
   },
   // ---------------------------------------------------------------- vilas: os reinos no alto, a lista à esquerda e a vila escolhida à direita
   pageVils() {

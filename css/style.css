@@ -7816,13 +7816,13 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .pol-h span { margin-left: auto; font: 11px var(--ui-font); text-transform: none; letter-spacing: 0; color: #c9b48a; }
 .pol-m { font-style: normal; font-size: 12px; margin-left: 4px; }
 .pol-ri { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; font-size: 18px; }
-.pol-bar { flex: 1; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; } .pol-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6a8ad0, #a8c0f0); }
-.pol-bar.gold i, .pol-cd.me .pol-bar i { background: linear-gradient(90deg, #c9932f, #ffe9b0); }
+.pol-app .pol-bar { flex: 1; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; } .pol-app .pol-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6a8ad0, #a8c0f0); }
+.pol-app .pol-bar.gold i, .pol-cd.me .pol-bar i { background: linear-gradient(90deg, #c9932f, #ffe9b0); }
 .pol-vote { display: flex; align-items: center; gap: 6px; font-size: 11.5px; } .pol-vote > b { color: #f1e4c6; min-width: 32px; text-align: right; } .pol-vote small { color: #c9b48a; font-size: 11px; white-space: nowrap; }
 /* resumo */
 .pol-sum { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; }
 .pol-box { min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,.025); border: 1px solid rgba(214,174,96,.18); }
-.pol-sc { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+.pol-scr { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
 .pol-foot { flex: none; font-size: 11.5px; color: #c9b48a; padding-top: 5px; border-top: 1px dashed rgba(214,174,96,.2); } .pol-foot b { color: var(--gold-hi); }
 .pol-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.2); border: 1px solid rgba(214,174,96,.15); }
 .pol-row.tie { border-color: var(--gold); background: rgba(214,174,96,.12); }
@@ -7879,3 +7879,15 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 /* notícias */
 .pol-log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
 .pol-li { display: flex; gap: 10px; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,.025); font-size: 12.5px; color: #f1e4c6; } .pol-li small { flex: none; width: 84px; color: #c9b48a; font-size: 11px; padding-top: 1px; }
+/* a eleição na página da vila que você governa: um candidato por linha (nome, números, barra e votos); a lista rola e os botões ficam sempre à vista */
+.vj .pol-v.card { display: flex !important; flex-direction: column; overflow: hidden !important; }
+.vj .pol-v > .sec, .vj .pol-v > p, .vj .pol-v > .act-row { flex: none; }
+.vj .pol-v .pol-cands { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: 2px 0 4px; }
+.vj .pol-v .pol-c { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px auto; column-gap: 6px; align-items: center; padding: 3px 8px; }
+.vj .pol-v .pol-c > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.vj .pol-v .pol-c > small { white-space: nowrap; text-align: right; }
+.vj .pol-v .pol-c > button { grid-column: 1 / -1; justify-self: start; }
+.vj .pol-v .pol-c > .pol-bar { height: 5px; }
+.vj .pol-v > p.dt-desc { line-height: 1.3; }
+.vj .pol-v > .act-row { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
+.vj .pol-v > .act-row > button { flex: 1 1 auto; padding: 3px 5px !important; white-space: nowrap; }

@@ -53,6 +53,10 @@ module.exports = async () => {
       // a vila que você governa: abre a página da vila (a reeleição fica lá)
       v.lord = 'player'; await go('vilas', { v: vi }); ok(q('[data-act="polGo"]') && !q('[data-op="run"]'), 'na vila que você governa falta o atalho para a página dela');
       UI.act('polGo', { v: vi }); ok(UI.sel.rnRole === 'v:' + vi, 'o atalho não abriu a página da vila');
+      // a página da vila governada: com três adversários, os botões da eleição continuam à vista (a lista rola)
+      E.next = G.day + 1; for (const p2 of Politics.pool(vi)) if (E.reg.length < 3 && !E.reg.includes(p2.id)) E.reg.push(p2.id);
+      Reinado.go('v:' + vi); await wait(); const pv = q('.vj .pol-v'), row = pv && pv.querySelector(':scope > .act-row');
+      ok(pv && row && row.getBoundingClientRect().bottom <= pv.getBoundingClientRect().bottom + 1, 'a eleição na página da vila governada corta os botões');
       UI.close(); return bad.filter(Boolean);
     });
     fails.push(...r);
