@@ -7960,3 +7960,4 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .sf-grid textarea { width: 100%; }
 .sf-grid .lg-form label { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
 .sf-grid .lg-form label.sf-name { display: flex !important; }
+.go-life { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.35; color: #d9c79c; white-space: normal; }

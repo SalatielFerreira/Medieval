@@ -204,7 +204,8 @@ const Social = {
       + this.row(sibs.length === 1 ? 'Irmão(ã)' : 'Irmãos', sibs.map(q => this.link(q)).join(' '))
       + this.row('Casa', fam ? `<button class="pf-p" data-act="famview" data-f="${p.fam}">🏛️ ${UI.esc(Families.name(fam))}</button>${Families.isChief(p) ? ' <small>chefe da casa</small>' : ''}` : '')
       + this.row('Nasceu', p.maiden && p.maiden !== p.surname ? `família ${UI.esc(p.maiden)}` : '');
-    const workCard = this.row('Ofício', `${UI.esc(People.title(p))}${p.gentry ? ` · ${p.sex === 'f' ? 'Dona' : 'Dom'} ⚜️` : ''}`)
+    const workCard = this.row('Nível', p.kin === 'child' && p.age >= 14 ? `⭐ ${Heranca.level(p)} <small>se você continuar com ${p.sex === 'f' ? 'ela' : 'ele'}</small>` : '')
+      + this.row('Ofício', `${UI.esc(People.title(p))}${p.gentry ? ` · ${p.sex === 'f' ? 'Dona' : 'Dom'} ⚜️` : ''}`)
       + this.row('Sociedade', p.age >= 16 ? this.socTxt(p) : '')
       + this.row('Loja', shop ?`🏪 ${UI.esc(sdef ? sdef.name : 'loja própria')} em ${UI.esc(People.homeName(p))}` : '')
       + this.row('Trabalha', p.job !== undefined && p.job !== null && World.structs[p.job] ? `💼 no seu ${UI.esc(BUILDINGS[World.structs[p.job].type].name)}` : '')
