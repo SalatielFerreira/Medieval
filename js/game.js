@@ -1952,7 +1952,7 @@ const Game = {
       G.ledger.unshift({ day: G.day, gold: dg, got, notes });
       if (G.ledger.length > 30) G.ledger.length = 30;
       const parts = [dg ? `${dg > 0 ? '+' : ''}${dg} 🪙` : '', ...got.slice(0, 3)].filter(Boolean);
-      UI.msg(`📒 Resumo do mês: ${parts.join(' · ') || 'sem mudanças no seu bolso'}${got.length > 3 ? ' ...' : ''} (Diário → Contas)`, dg < 0 ? 'bad' : '');
+      UI.msg(`📒 Resumo do mês: ${parts.join(' · ') || 'sem mudanças no seu bolso'}${got.length > 3 ? ' ...' : ''} (Portfólio → Finanças)`, dg < 0 ? 'bad' : '');
     }
   },
   // mensagens de rotina durante o resumo vão para o Diário; fora dele aparecem normalmente

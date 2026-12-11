@@ -769,7 +769,7 @@ const UI = {
     // Quadro maior que o espaço: ele "escorre" para as páginas seguintes. O quadro é desmontado em peças (os filhos dele;
     // um filho grande — uma lista, uma grade — é desmontado nas linhas dele) e remontado página a página numa cópia vazia
     // do quadro, com o título (.sec) repetido na continuação. Um subtítulo nunca fica sozinho no pé da página.
-    const keep = '.og-apage, .rn-cpick, .ct, .lj, .op, .vj, .k3, .rx, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .ln-map, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour';
+    const keep = '.cx-log, .og-apage, .rn-cpick, .ct, .lj, .op, .vj, .k3, .rx, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .ln-map, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour';
     const solid = 'select, svg, canvas, button, .ju-cells, .seg, .chips, .swatches, .tabs, .act-row, .titles, .rn-it, .rn-row, .rn-dip, .law, .rn-seat';
     // (desmonta-se uma lista — filhos parecidos — ou o que não cabe numa página inteira; um quadro dentro de uma grade vai inteiro)
     const homog = c => { const k = [...c.children], m = {}; if (k.length < 3) return false; for (const x of k) { const t = x.tagName + '.' + String(x.className).split(' ')[0]; m[t] = (m[t] || 0) + 1; } return Math.max(...Object.values(m)) >= k.length * 0.6; };
@@ -918,7 +918,7 @@ const UI = {
     if (S.knav === 'market' || S.knav === 'news') S.knav = 'overview'; // páginas que saíram do Reino
     if (typeof Reinado !== 'undefined') Reinado.route(); // os atalhos antigos (k:, v:, crown, villages...) caem no Reinado
     const alerts = this.kAlerts();
-    const groups = [['Você', [['overview', '🏠', 'Visão geral', alerts.length, alerts.length > 0], ['family', '👪', 'Família'],
+    const groups = [['Você', [['overview', '🏠', 'Visão geral', alerts.length, alerts.length > 0], ['fin', '💰', 'Finanças'], ['family', '👪', 'Família'],
       ['biz', '💼', 'Empreendimentos', Biz.list().length], ['families', '🏛️', 'Grandes Casas'], ['tree', '🌳', 'Linhagens']]]];
     const page = this.kPage(S.knav);
     this.open('Portfólio', `<div class="iconnav">${this.navHtml(groups, S.knav, 'knav', `<div class="kpg">${page}</div>`)}</div>`, 'showKingdom', [], 'Você, seus reinos e o mundo');
@@ -2739,7 +2739,7 @@ const HELP_HTML = `
 <li>Com a <b>Enxada</b>, are a terra, plante sementes e colha; regue com o <b>Regador</b> (encha na água). Chuva também rega.</li>
 <li>Construa <b>Galinheiro, Curral e Colmeia</b> para ovos, leite, lã e mel; cozinhe no <b>Forno</b> e fabrique bebidas na <b>Cervejaria</b>. Pratos e bebidas dão <b>efeitos temporários</b>.</li>
 <li>Monte sua própria <b>Taverna</b> e venda pratos e bebidas.</li>
-<li>A economia (impostos, soldos, salários, colheitas) anda uma vez por mês; veja o resumo em Diário → Contas. As pessoas envelhecem um ano em janeiro.</li>
+<li>A economia (impostos, soldos, salários, colheitas) anda uma vez por mês; veja tudo em Portfólio → Finanças. As pessoas envelhecem um ano em janeiro.</li>
 <li>Fique atento: às vezes um <b>dragão</b> desce das montanhas. Ele aparece marcado no mapa.</li>
 <li>Capangas sobem de nível lutando. Escolha a <b>postura</b> de cada um (agressivo, equilibrado ou defensivo) conversando com eles.</li>
 <li>Segure o clique (ou o Espaço) para atacar e coletar sem parar. Para o <b>golpe forte</b>, segure V e solte.</li>
