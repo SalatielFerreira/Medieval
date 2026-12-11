@@ -7956,3 +7956,4 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 body.small .cx-cols, body.small .cx-hist, body.small .cx-cols.cx-w { height: auto; min-height: 0; grid-template-columns: 1fr; }
 body.small .cx-log { height: 55vh; min-height: 0; overflow-y: auto; } body.small .cx-sc { flex: none; } body.small .cx-chart { height: 160px; flex: none; }
 body.small .cx-top { flex-wrap: wrap; } body.small .cx-chip { flex: 1 1 45%; }
+.scx-bro small i.ok { white-space: nowrap; font-style: normal; font-weight: 700; } /* "🎖️ recrutado por você" (templo.js) */

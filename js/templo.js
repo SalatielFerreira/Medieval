@@ -122,7 +122,7 @@ const Soc2 = {
     const S = this.S(); S.tried = S.tried || {}; S.tried[pid] = G.day;
     const ch = this.recruitChance(p), aff = Math.round(p.aff || 0);
     if (Math.random() < ch) {
-      p.ssoc = k; delete p.socOut; p.socMiss = 0; S.infl += G.civs.some(c => c.rulerId === p.id) ? 15 : NOBLE_RANKS.includes(p.rank) ? 6 : 3; People.addAff(p, 10); Progress.add('soc_recruit');
+      p.ssoc = k; delete p.socOut; p.socMiss = 0; p.socBy = 'player'; p.socDay = G.day; S.infl += G.civs.some(c => c.rulerId === p.id) ? 15 : NOBLE_RANKS.includes(p.rank) ? 6 : 3; People.addAff(p, 10); Progress.add('soc_recruit');
       // na sociedade que veio da sua guilda, quem entra também conta para a guilda
       if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
       const t = `🎖️ ${People.full(p)} fez o juramento: agora é ${p.sex === 'f' ? 'irmã' : 'irmão'} da ${nm}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
@@ -346,11 +346,12 @@ const Soc2 = {
     // todos os irmãos, dos mais importantes aos mestres de ofício: clique para conversar
     const wt = p => G.civs.some(c => c.rulerId === p.id && c.ruler !== 'player') ? 4 : ['consort', 'heir'].includes(p.rank) || NOBLE_RANKS.includes(p.rank) ? 3 : p.rank === 'knight' ? 2 : 1;
     const icon = p => ['', '🔨', '🛡️', '🎖️', '👑'][wt(p)];
-    const bros = k ? Secret.brothers(k).filter(p => p.alive).sort((a, b) => wt(b) - wt(a) || (b.met ? 1 : 0) - (a.met ? 1 : 0) || (b.aff || 0) - (a.aff || 0))
-      .map(p => [icon(p), p, wt(p) === 4 ? `Rei de ${cname(p)}` : People.title(p)]) : [];
+    const mem = Secret.members(K.key), byMe = p => p.socBy === 'player' ? 1 : 0;
+    const bros = mem.sort((a, b) => byMe(b) - byMe(a) || (byMe(a) && (b.socDay || 0) - (a.socDay || 0)) || wt(b) - wt(a) || (b.met ? 1 : 0) - (a.met ? 1 : 0) || (b.aff || 0) - (a.aff || 0))
+      .map(p => [icon(p), p, wt(p) === 4 ? `Rei de ${cname(p)}` : People.title(p)]);
     const kn = KOrders.knights();
-    const cardC = `<section class="card scx-card scx-c"><div class="sec">🤝 Os irmãos <span>${k ? `${Secret.brothers(k).length} membros · clique para conversar` : 'a sua sociedade'}</span></div>
-        <div class="scx-list">${bros.length ? bros.map(([ic, p, t]) => `<button class="scx-bro scx-click" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><span>${ic}</span><b>${esc(People.full(p))}</b><small>${esc(t)} · ${esc(People.homeName ? People.homeName(p) : '')}${p.met ? ` · amizade ${Math.round(p.aff || 0)}` : ' · ainda não se conhecem'}</small><em>💬</em></button>`).join('') : '<p class="muted">Nenhum rei, nobre ou cavaleiro entre os irmãos ainda.</p>'}
+    const cardC = `<section class="card scx-card scx-c"><div class="sec">🤝 Os irmãos <span>${mem.length} ${mem.length === 1 ? 'membro' : 'membros'} · clique para conversar</span></div>
+        <div class="scx-list">${bros.length ? bros.map(([ic, p, t]) => `<button class="scx-bro scx-click" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><span>${ic}</span><b>${esc(People.full(p))}</b><small>${esc(t)} · ${esc(People.homeName ? People.homeName(p) : '')}${p.met ? ` · amizade ${Math.round(p.aff || 0)}` : ' · ainda não se conhecem'}${byMe(p) ? ` · <i class="ok">🎖️ recrutad${p.sex === 'f' ? 'a' : 'o'} por você</i>` : ''}</small><em>💬</em></button>`).join('') : '<p class="muted">Nenhum rei, nobre ou cavaleiro entre os irmãos ainda.</p>'}
 </div>
         <div class="sec scx-sub">🛡️ Cavaleiros que seguem você <span>${kn.length}</span></div>
         <div class="scx-kn">${kn.length ? kn.map(p => `<span class="scx-chip">${d.icon} ${esc(People.full(p))}${p.korderWait ? ' · esperando vaga' : ''}</span>`).join('') : `<small class="muted">${r >= 1 ? 'Nenhum cavaleiro agora.' : 'A partir de Companheiro a sociedade manda cavaleiros.'}</small>`}

@@ -57,6 +57,8 @@ const Secret = {
     const own = KOrders.S().key === 'own';
     return own && (this.ssoc(p) === 'own' || (typeof Commerce !== 'undefined' && Commerce.guildOf(p) === 'player')) ? 'own' : null;
   },
+  // os membros de uma sociedade (também a que você fundou)
+  members(k) { return !k ? [] : k === 'own' ? G.people.filter(p => p.age >= 16 && this.socOf(p) === 'own') : this.brothers(k).filter(p => p.alive); },
   socDef(k) { return k === 'own' ? KOrders.S().own || { name: 'Sua sociedade', icon: '⚜️' } : SECRET_SOC[k]; },
   socName(k) { const d = this.socDef(k); return d ? d.name : ''; },
   brothers(k) { return G.people.filter(p => this.isBro(p, k) && p.age >= 16); },

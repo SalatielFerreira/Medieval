@@ -13,6 +13,8 @@ module.exports = async () => {
       const free = () => People.living().find(p => p.alive && p.age >= 18 && !p.capanga && !p.kin && !Secret.socOf(p) && p.home.type === 'village');
       const acts = p => { const a = []; Lifesim.acts(p, a); return a; };
       const ficha = p => Social.html(p);
+      const panel = () => { const t = document.createElement('div'); t.innerHTML = Secret.page(); return [...t.querySelectorAll('.scx-c .scx-bro')]; };
+      const listed = p => { const L = panel(), i = L.findIndex(b => +b.dataset.id === p.id); return i < 0 ? -1 : /recrutad/.test(L[i].textContent) ? i : -2; };
       // sem sociedade: a ficha diz "nenhuma" e não há convite
       const p = free(); p.met = true;
       ok(/Sociedade/.test(ficha(p)) && /nenhuma/.test(ficha(p)), 'a ficha não mostra que a pessoa não é de sociedade');
@@ -35,6 +37,7 @@ module.exports = async () => {
       ok(/Cavaleiros Templários/.test(ficha(p)) && /(seu irmão|sua irmã)/.test(ficha(p)), 'a ficha não mostra a sociedade do novo irmão');
       ok(!acts(p).some(x => x[0] === 'scinv'), 'convite oferecido a quem já é seu irmão');
       ok(Lifesim.chips(p).some(c => /Cavaleiros Templários/.test(c)), 'a etiqueta da conversa não mostra a sociedade');
+      ok(listed(p) === 0, 'o recrutado não aparece no topo do painel da sociedade, marcado: ' + listed(p));
       // amizade 60: a chance é (60 − 20) / 80 = 50%
       const q = free(); q.met = true; q.aff = 60;
       ok(Math.abs(Soc2.recruitChance(q) - 0.5) < 1e-9, 'chance errada com amizade 60: ' + Soc2.recruitChance(q));
@@ -53,6 +56,8 @@ module.exports = async () => {
       ok(UI.panel.querySelector('[data-op="scinv"]'), 'a conversa não mostra o botão de convidar');
       UI.talkAct({ op: 'scinv', id: t.id }); ok(Secret.socOf(t) === k, 'o convite pela conversa não funcionou');
       ok(/Conte comigo/.test(UI.panel.textContent), 'a conversa não mostra a resposta');
+      ok(listed(t) === 0 && listed(q) >= 0 && listed(p) >= 0, 'os recrutados não aparecem no painel (o mais novo primeiro)');
+      ok(listed(o) === -1, 'quem é de outra sociedade aparece no painel');
       UI.close();
       // a sociedade que você fundou
       KOrders.leave('teste'); G.day++; P.gold = 50000; G.fame = 200; Game.becomeRuler(1, 'teste'); KOrders.found('Ordem do Teste', KO_COLORS[0]);
@@ -60,6 +65,7 @@ module.exports = async () => {
       ok(Secret.socOf(p) === k, 'o irmão dos Templários deixou de ser Templário quando você saiu');
       const w = free(); w.met = true; w.aff = 100; roll(0.999); r = Soc2.recruit(w.id); Math.random = r0;
       ok(Secret.socOf(w) === 'own' && /Ordem do Teste/.test(ficha(w)), 'o convite para a sua sociedade não funcionou');
+      ok(listed(w) === 0 && listed(p) === -1, 'o painel da sociedade fundada não mostra os membros certos: ' + listed(w) + ' ' + listed(p));
       return out;
     });
     fails.push(...out);
