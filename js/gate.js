@@ -466,7 +466,8 @@ Object.assign(Gate, {
 // O governador demole e muda de lugar as muralhas e os portões da vila dele, dentro e fora dela; os seus muros de pedra e de
 // madeira valem em qualquer lugar. No modo Demolir, um clique num trecho de muro derruba na hora e arrastar derruba vários.
 {
-  const chiefOf = s => s.type === 'vgate' ? Gate.mine(s) : (() => { const v = World.villages[s.village]; return !!v && v.lord === 'player'; })();
+  // (os que você ergueu ou tomou numa fortaleza, marcados byP, são seus em qualquer lugar, até dentro de um reino)
+  const chiefOf = s => !!s.byP || (s.type === 'vgate' ? Gate.mine(s) : (() => { const v = World.villages[s.village]; return !!v && v.lord === 'player'; })());
   const mv0 = Urban.movable.bind(Urban);
   Urban.movable = function (s) { if (s && (s.type === 'vwall' || s.type === 'vgate') && chiefOf(s)) return null; return mv0(s); };
   const pe2 = Urban.placeErr.bind(Urban);

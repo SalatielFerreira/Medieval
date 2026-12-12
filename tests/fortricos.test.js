@@ -89,6 +89,25 @@ module.exports = async () => {
       People.living().forEach(x => { x.rfWant = 0; }); P.x = 5 * TILE; P.y = 5 * TILE; RF.monthTick(); ok(RF.abandoned(R2) && R2.sold === 0, 'sem família a fortaleza não ficou abandonada');
       ok(!m2.gate.blocks, 'a fortaleza abandonada continua trancada');
       UI.act('rf', { op: 'claim', i: String(id2) }); ok(!RF.get(id2), 'não deu para tomar a abandonada');
+      // os muros tomados são seus em qualquer lugar, até dentro de um reino em que você não governa a vila: demolir (clique e arrasto)
+      const walls = World.structs.filter(s => s && !s.removed && s.type === 'vwall' && s.byP && s.x >= r.x && s.x < r.x + T0.w && s.y >= r.y && s.y < r.y + T0.h), w0 = walls[0], wv = w0 && World.villages[w0.village];
+      const gt = World.structs.find(s => s && !s.removed && s.type === 'vgate' && s.x === m.gate.x && s.y === m.gate.y);
+      // (a fortaleza cai num lugar sorteado: se ficou fora de um reino, o terreno dela passa a ser do reino da vila mais perto, como na foto)
+      if (w0 && World.terr[World.idx(w0.x, w0.y)] < 0) for (let j = r.y; j < r.y + T0.h; j++) for (let i = r.x; i < r.x + T0.w; i++) World.terr[World.idx(i, j)] = wv && !wv.free ? wv.civ : 0;
+      ok(w0 && w0.village >= 0 && wv && wv.lord !== 'player' && World.terr[World.idx(w0.x, w0.y)] >= 0 && !Urban.authority(w0.x, w0.y), 'o teste não pôs a fortaleza dentro de um reino em que você não manda: ' + (w0 && [w0.village, wv && wv.lord, World.terr[World.idx(w0.x, w0.y)], walls.length]));
+      ok(walls.length > 8 && walls.every(s => !Urban.movable(s)), 'não dá para demolir os muros da fortaleza tomada: ' + (w0 && Urban.movable(w0)));
+      ok(gt && !Urban.movable(gt), 'não dá para demolir o portão da fortaleza tomada: ' + (gt && Urban.movable(gt)));
+      const other = World.structs.find(s => s && !s.removed && s.type === 'vwall' && !s.byP && World.villages[s.village] && World.villages[s.village].lord !== 'player');
+      ok(!other || Urban.movable(other), 'dá para demolir a muralha de uma vila que não é sua');
+      const hit = (x, y) => { G.mouse.wx = (x + 0.5) * TILE; G.mouse.wy = (y + 0.5) * TILE; };
+      const row = walls.filter(s => s.y === r.y && s.x > r.x && s.x < r.x + 4).sort((a, b) => a.x - b.x);
+      Urban.mode = 'u:demolish'; hit(row[0].x, row[0].y); Urban.click(); hit(row[row.length - 1].x, row[0].y); Urban.update(); Urban.drag = false; Urban.mode = null;
+      ok(row.length >= 2 && row.every(s => s.removed), 'clicar e arrastar no modo Demolir não derrubou os muros da fortaleza: ' + row.map(s => s.removed));
+      const gone = row.map(s => s.x + ',' + s.y);
+      Game.save(); await Game.load(G.slot || 1);
+      ok(!World.structs.some(s => s && !s.removed && s.type === 'vwall' && gone.includes(s.x + ',' + s.y)), 'os muros demolidos voltaram depois de carregar');
+      const wl = World.structs.find(s => s && !s.removed && s.type === 'vwall' && s.byP && s.y === r.y + T0.h - 1 && s.x > r.x && s.x < r.x + T0.w - 1);
+      ok(wl && !Urban.movable(wl), 'depois de carregar não dá mais para demolir os muros tomados: ' + (wl ? Urban.movable(wl) : 'sem muro'));
       return bad;
     });
     fails.push(...out);
