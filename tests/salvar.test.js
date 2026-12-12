@@ -30,7 +30,7 @@ module.exports = async () => {
       // salvar e carregar
       Depths.L().forest = 12; G.usurper = { 1: 5 }; World.villages[0].grow = { d: 1.5, econ: 1, mood: 0.5, raided: false, day: 9 };
       Game.save();
-      for (const id of kit) delete ITEMS[id]; // como ao abrir o jogo do zero: as peças da sociedade fundada ainda não existem
+      for (const id of kit) { if (P.equip[ITEMS[id].slot] === id) P.equip[ITEMS[id].slot] = null; delete P.inv[id]; delete ITEMS[id]; } // como ao abrir o jogo do zero: as peças da sociedade fundada ainda não existem
       await Game.load(G.slot || 1);
       const kit2 = KOrders.armorKeys();
       ok(kit2.every(id => ITEMS[id]), 'as peças da sociedade sumiram do jogo depois de carregar');

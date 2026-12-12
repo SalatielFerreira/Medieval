@@ -19,8 +19,7 @@ const InvPlus = {
   ring() { return P.equip && P.equip.ring; },
   // tira dos lugares do herói os itens que não existem mais
   clean() {
-    // o kit da sociedade que você fundou é feito no fim do carregamento (as cores dela): não sai daqui
-    const gone = k => !ITEMS[Inv.baseOf(k)] && !/^ko_[a-z]+_own$/.test(Inv.baseOf(k));
+    const gone = k => !ITEMS[Inv.baseOf(k)];
     for (const k of Object.keys(P.inv || {})) if (gone(k)) delete P.inv[k];
     if (P.stacks) for (const k of Object.keys(P.stacks)) if (gone(k)) delete P.stacks[k];
     if (P.quick) P.quick = P.quick.map(k => k && gone(k) ? null : k);

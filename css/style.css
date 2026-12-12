@@ -7997,3 +7997,6 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .gt-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .gt-stack > .card { margin: 0; }
 .gt .gt-log .gt-ll { max-height: 120px; }
+.tp-net { display: flex; flex-direction: column; min-height: 0; }
+.tp-net .tp-posts { max-height: calc(100vh - 430px); min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; }
+.tp-net .tp-posts .crow { flex: none; }

@@ -368,6 +368,8 @@ const Game = {
     P.quick = [null, null]; // o bolso saiu do jogo (jogos salvos antigos chegam com ele vazio)
     P.equip = Object.assign({ weapon: null, tool: null, tool2: null, head: null, torso: null, legs: null, feet: null, ring: null }, P.equip || {});
     P.bag = P.bag || []; P.stacks = P.stacks || {}; P.stackSeq = P.stackSeq || 0;
+    // o kit da sociedade que você fundou (as cores dela) existe antes da limpeza e antes de a tela ler a roupa
+    { const ko = s.urban && s.urban.korder; if (ko && ko.own && typeof KOrders !== 'undefined') KOrders.makeItems('own', ko.own); }
     if (typeof InvPlus !== 'undefined') InvPlus.clean(); // itens que saíram do jogo (jogo salvo antigo)
     (s.vlife || []).forEach((l, i) => { if (World.villages[i]) Object.assign(World.villages[i], l); });
     Towns.init(); Towns.applyAll();

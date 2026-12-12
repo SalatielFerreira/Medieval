@@ -16,6 +16,8 @@ const SOC2_POSTS = {
   tesoureiro: { icon: '💰', name: 'Tesoureiro', desc: 'Cuida das contas: os investimentos da loja rendem até +1% ao mês, conforme a competência.', fx: v => `+${(v / 100).toFixed(2).replace('.', ',')}% ao mês nos investimentos` },
   orador:     { icon: '🗣️', name: 'Orador',     desc: 'Fala pela loja nas cortes: até +6 de influência por mês, conforme a competência.', fx: v => `+${Math.round(6 * v / 100)} de influência por mês` },
   guarda:     { icon: '🛡️', name: 'Guarda do Templo', desc: 'Protege os irmãos: quanto mais competente, menos assassinos chegam até você.', fx: v => `${v}% de chance por mês de deter um assassino` },
+  recrutador: { icon: '🕯️', name: 'Recrutador', desc: 'Traz gente nova: todo mês pode trazer para a loja um morador que não é de sociedade nenhuma, conforme a competência.', fx: v => `${Math.round(60 * v / 100)}% de chance por mês de trazer um irmão novo` },
+  esmoler:    { icon: '🤲', name: 'Esmoler', desc: 'Leva a caridade da loja às vilas: até +3 de fama e +4 de bondade da irmandade por mês, conforme a competência.', fx: v => `+${Math.max(1, Math.round(3 * v / 100))} de fama e +${Math.max(1, Math.round(4 * v / 100))} de bondade por mês` },
 };
 const SOC2_FUNDS = {
   comercio: { icon: '⚖️', name: 'Rotas de comércio', lo: -0.005, hi: 0.03, desc: 'rende 0% a 3% ao mês' },
@@ -155,6 +157,8 @@ const Soc2 = {
   SKILL: {
     tesoureiro: { ranks: { merchant: 45, trader: 45, banker: 50, innkeeper: 30, clerk: 40, jeweler: 35, ruler: 30, consort: 25, heir: 25, priest: 15 }, traits: { ganancioso: 15, desconfiado: 10, leal: 5, romantico: -5 }, rich: true },
     orador:     { ranks: { ruler: 45, consort: 40, heir: 40, priest: 40, minstrel: 45, merchant: 25, innkeeper: 20, knight: 15, arenamaster: 20 }, traits: { alegre: 15, gentil: 10, orgulhoso: 5, timido: -15, rabugento: -10, desconfiado: -5 }, noble: 20 },
+    recrutador: { ranks: { innkeeper: 40, minstrel: 40, priest: 35, merchant: 25, trader: 25, consort: 25, heir: 25, knight: 20, ruler: 20 }, traits: { alegre: 15, gentil: 10, orgulhoso: 5, timido: -15, desconfiado: -10, rabugento: -10 }, noble: 10 },
+    esmoler:    { ranks: { priest: 50, healer: 40, innkeeper: 25, farmer: 20, peasant: 15, consort: 25, heir: 20 }, traits: { gentil: 20, leal: 10, alegre: 5, ganancioso: -20, rabugento: -10 } },
     guarda:     { ranks: { knight: 45, captain: 40, jailer: 35, arenamaster: 35, mercenary: 40, hunter: 30, smith: 20, ruler: 20 }, traits: { corajoso: 15, leal: 10, desconfiado: 5, timido: -10, alegre: -5 } },
   },
   skill(p, post) {
@@ -327,7 +331,24 @@ const Soc2 = {
     this.knightPay();
     S.infl += Math.round(6 * this.postPow('orador'));
     if ((G.assassins || 0) > 0 && Math.random() < this.postPow('guarda')) G.assassins--;
+    this.recruiterTick(); this.almonerTick();
     if (dues || gain) Game.note(`🏛️ Loja: mensalidades ${paid} 🪙 (${n + (me ? 1 : 0)} irmãos)${don ? `, doações ${don} 🪙 (${dn})` : ''}${gain ? `, investimentos ${gain >= 0 ? '+' : ''}${gain} 🪙` : ''}.`);
+  },
+  // o Recrutador traz um morador sem sociedade (os de mais peso primeiro, com um pouco de sorte)
+  recruiterTick() {
+    const k = this.key(), h = this.holder('recrutador'); if (!k || !h || Math.random() >= 0.6 * this.postPow('recrutador')) return null;
+    const c = People.living().filter(p => p.alive && p.age >= 18 && !p.capanga && !p.socOut && p !== h && !Secret.socOf(p)).sort((a, b) => this.weight(b) - this.weight(a) || Math.random() - 0.5).slice(0, 12);
+    const p = c[Math.floor(Math.random() * c.length)]; if (!p) return null;
+    p.ssoc = k; p.socRoll = true; p.socMiss = 0; p.socBy = 'lodge'; p.socDay = G.day; this.S().infl += NOBLE_RANKS.includes(p.rank) ? 4 : 2;
+    if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
+    const t = `🕯️ ${People.full(h)} (${SOC2_POSTS.recrutador.name}) trouxe ${People.full(p)} para a ${Secret.socName(k)}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
+    return p;
+  },
+  // o Esmoler: fama para você e bondade para a irmandade
+  almonerTick() {
+    const w = this.postPow('esmoler'); if (!w) return;
+    const S = this.S(), f = Math.max(1, Math.round(3 * w)), b = Math.max(1, Math.round(4 * w));
+    G.fame = (G.fame || 0) + f; S.karma = Math.min(100, (S.karma || 0) + b);
   },
   // ---------------------------------------------------------------- cavaleiros irmãos que seguem você
   // só cavaleiros que já são irmãos da sociedade (nada de cavaleiro inventado): vestem o kit e ganham soldo
@@ -515,9 +536,9 @@ const Soc2 = {
           <div class="act-row tp-pbar"><button data-act="tp" data-op="candx">◀ Voltar</button>${cd ? `<button data-act="tp" data-op="uncand" data-k="${key}" ${adm ? '' : 'disabled'}>Retirar a indicação</button>` : ''}</div></div>`;
     } else if (tab === 'rede') {
       const C = this.candidates(), tr = S.tried || {}, q = UI.sel.tpQ || '', qq = this.plain(q);
-      body = `<div class="card"><div class="sec">🤝 Networking <span>uma vez por mês</span></div><p class="dt-desc">Um banquete no templo (50 🪙, do cofre ou do seu bolso): você conhece irmãos, a amizade com eles sobe e a influência da loja cresce.</p>
+      body = `<div class="card tp-net"><div class="sec">🤝 Networking <span>uma vez por mês</span></div><p class="dt-desc">Um banquete no templo (50 🪙, do cofre ou do seu bolso): você conhece irmãos, a amizade com eles sobe e a influência da loja cresce.</p>
           <div class="act-row">${B('net', 0, this.netOk() ? '🍷 Reunir os irmãos' : '✔ Os irmãos já se reuniram', !!this.temple() && this.netOk())}</div>${this.temple() ? '' : '<small class="muted">A sociedade ainda não tem templo.</small>'}
-          <div class="sec" style="margin-top:10px">🏅 Cargos da loja</div>${Object.entries(SOC2_POSTS).map(([q, Q2]) => { const h = this.holder(q), v = h ? this.skill(h, q) : 0; return `<div class="crow"><span class="ri">${Q2.icon}</span><span><b>${Q2.name}: ${h ? esc(People.full(h)) : '<i>vago</i>'}</b><small>${h ? `competência <b class="${this.skillCls(v)}">${v}% (${this.skillName(v)})</b> · ${Q2.fx(v)}` : Q2.desc}</small></span><span class="act-row">${B('post', q, h ? '👤 Trocar' : '👤 Escolher', adm)}</span></div>`; }).join('')}</div>
+          <div class="sec" style="margin-top:10px">🏅 Cargos da loja <span>${Object.keys(SOC2_POSTS).filter(q => this.holder(q)).length}/${Object.keys(SOC2_POSTS).length}</span></div><div class="tp-posts kscroll">${Object.entries(SOC2_POSTS).map(([q, Q2]) => { const h = this.holder(q), v = h ? this.skill(h, q) : 0; return `<div class="crow" title="${esc(Q2.desc)}"><span class="ri">${Q2.icon}</span><span><b>${Q2.name}: ${h ? esc(People.full(h)) : '<i>vago</i>'}</b><small>${h ? `competência <b class="${this.skillCls(v)}">${v}% (${this.skillName(v)})</b> · ${Q2.fx(v)}` : Q2.desc.split(':')[0]}</small></span><span class="act-row">${B('post', q, h ? '👤 Trocar' : '👤 Escolher', adm)}</span></div>`; }).join('')}</div></div>
         <div class="card bk3-wide tp-rec"><div class="sec">🎖️ Recrutar <span class="tp-qn">${C.length} sem sociedade</span></div><p class="dt-desc">Todos que ainda não são de uma sociedade: a sua família primeiro, depois reis, príncipes, governadores, cavaleiros e o povo. A chance sobe com a amizade (100 aceita sempre, abaixo de 20 ninguém aceita); cada um ouve a proposta uma vez por mês. Também dá para convidar conversando com a pessoa.</p>
           <input class="tp-q" type="search" maxlength="30" placeholder="🔍 Buscar pelo nome" value="${esc(q)}" aria-label="Buscar pelo nome">
           <div class="tp-clist kscroll">${C.length ? C.map(p => { const done = tr[p.id] === G.day, ch = Math.round(this.recruitChance(p) * 100), nm = this.plain(People.full(p));

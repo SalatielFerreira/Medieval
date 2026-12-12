@@ -11,29 +11,29 @@
 //    que governa (ou no reino mais perto).
 const SOC_LORE = {
   crafts:    { ranks: ['Aprendiz', 'Companheiro', 'Mestre Maçom', 'Grão-Mestre'], temple: 'Grande Loja', head: 'Grão-Mestre', member: 'irmão',
-    posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Cobridor', secretario: 'Secretário' },
+    posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Cobridor', secretario: 'Secretário', recrutador: 'Padrinho', esmoler: 'Hospitaleiro' },
     custom: 'Sessões de avental, com o esquadro e o compasso sobre o altar; cada grau tem o seu toque e a sua palavra de passe.' },
   smiths:    { ranks: ['Escudeiro', 'Cavaleiro', 'Comendador', 'Mestre do Templo'], temple: 'Comendadoria', head: 'Mestre do Templo', member: 'irmão cavaleiro',
-    posts: { tesoureiro: 'Tesoureiro da Ordem', orador: 'Senescal', guarda: 'Marechal', secretario: 'Capelão' },
+    posts: { tesoureiro: 'Tesoureiro da Ordem', orador: 'Senescal', guarda: 'Marechal', secretario: 'Capelão', recrutador: 'Recrutador', esmoler: 'Esmoler' },
     custom: 'Manto branco com a cruz vermelha; o capítulo se reúne de joelhos e os irmãos juram pobreza, castidade e obediência.' },
   merchants: { ranks: ['Noviço', 'Minerval', 'Iluminado', 'Areopagita'], temple: 'Igreja Minerval', head: 'Areopagita', member: 'iluminado',
-    posts: { tesoureiro: 'Tesoureiro', orador: 'Insinuante', guarda: 'Censor', secretario: 'Escrivão' },
+    posts: { tesoureiro: 'Tesoureiro', orador: 'Insinuante', guarda: 'Censor', secretario: 'Escrivão', recrutador: 'Aliciador', esmoler: 'Benfeitor' },
     custom: 'Cada irmão usa um nome secreto; as cartas andam em cifra e ninguém conhece mais que o seu superior direto.' },
   weavers:   { ranks: ['Noviço', 'Cruzado', 'Senescal', 'Nautonnier'], temple: 'Priorado', head: 'Nautonnier', member: 'irmão',
-    posts: { tesoureiro: 'Tesoureiro', orador: 'Arauto', guarda: 'Condestável', secretario: 'Arquivista' },
+    posts: { tesoureiro: 'Tesoureiro', orador: 'Arauto', guarda: 'Condestável', secretario: 'Arquivista', recrutador: 'Recrutador', esmoler: 'Esmoler' },
     custom: 'Guardam a genealogia da linhagem sagrada e juram sobre o pergaminho dos ancestrais, à luz de uma única vela.' },
   victuals:  { ranks: ['Irmão Servente', 'Cavaleiro de Justiça', 'Bailio', 'Grão-Prior'], temple: 'Grão-Priorado', head: 'Grão-Prior', member: 'irmão hospitalário',
-    posts: { tesoureiro: 'Conservador', orador: 'Hospitalário', guarda: 'Marechal', secretario: 'Chanceler' },
+    posts: { tesoureiro: 'Conservador', orador: 'Hospitalário', guarda: 'Marechal', secretario: 'Chanceler', recrutador: 'Recrutador', esmoler: 'Esmoler' },
     custom: 'Manto negro com a cruz branca de oito pontas; os pobres e os enfermos são servidos antes dos irmãos sentarem à mesa.' },
   hunters:   { ranks: ['Meio-Irmão', 'Cavaleiro', 'Comendador', 'Alto Mestre'], temple: 'Comenda', head: 'Alto Mestre', member: 'irmão cavaleiro',
-    posts: { tesoureiro: 'Tressler', orador: 'Grão-Comendador', guarda: 'Marechal', secretario: 'Chanceler' },
+    posts: { tesoureiro: 'Tressler', orador: 'Grão-Comendador', guarda: 'Marechal', secretario: 'Chanceler', recrutador: 'Recrutador', esmoler: 'Esmoler' },
     custom: 'Manto branco com a cruz negra; vivem em castelos-conventos e caçam as feras das fronteiras.' },
   healers:   { ranks: ['Zelator', 'Theoricus', 'Philosophus', 'Imperator'], temple: 'Templo da Rosa', head: 'Imperator', member: 'frater',
-    posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Guardião do Portal', secretario: 'Arquivista' },
+    posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Guardião do Portal', secretario: 'Arquivista', recrutador: 'Iniciador', esmoler: 'Esmoler' },
     custom: 'Estudam a alquimia e a cura em silêncio; uma rosa sobre a cruz marca a porta da casa de cada irmão.' },
 };
 const SOC_LORE_OWN = { ranks: ['Iniciado', 'Irmão', 'Mestre', 'Grão-Mestre'], temple: 'Templo', head: 'Grão-Mestre', member: 'irmão',
-  posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Guarda do Templo', secretario: 'Secretário' }, custom: '' };
+  posts: { tesoureiro: 'Tesoureiro', orador: 'Orador', guarda: 'Guarda do Templo', secretario: 'Secretário', recrutador: 'Recrutador', esmoler: 'Esmoler' }, custom: '' };
 const SOC_DEF_RANKS = ['Aprendiz', 'Companheiro', 'Mestre', 'Grão-Mestre'];
 CIV_STRUCTS.soc_lodge = { name: 'Templo', blocks: true };
 if (typeof FIXED_STRUCTS !== 'undefined' && !FIXED_STRUCTS.includes('soc_lodge')) FIXED_STRUCTS.push('soc_lodge');
