@@ -276,7 +276,7 @@ const Politics = {
     const m = Reign.main(), fams = Object.values(Families.F()).filter(f => !f.player && f.civ === m.id && Families.adults(f).length).sort((a, b) => a.loyalty - b.loyalty).slice(0, 4);
     const R = Reign.R(), bought = Reign.councilors(m.id).filter(mb => mb.boughtBy !== undefined && R.plots.some(x => x.found && x.fam === mb.boughtBy));
     return `<div class="pol-throne"><small class="muted">Quem pode tramar (famílias com pouca lealdade e dinheiro compram o conselho e mandam traidores; os complôs não descobertos atacam em 2 meses):</small>
-      <div class="rn-fams">${fams.map(f => `<span>🏛️ ${UI.esc(Families.name(f))} · lealdade <b class="${f.loyalty < 25 ? 'bad' : f.loyalty > 60 ? 'ok' : ''}">${Math.round(f.loyalty)}</b> · ${Math.round(f.wealth)} 🪙</span>`).join('') || '<span>ninguém</span>'}</div>
+      <div class="rn-fams">${fams.map(f => `<span>${Families.armsSvg(f, 14)} ${UI.esc(Families.name(f))} · lealdade <b class="${f.loyalty < 25 ? 'bad' : f.loyalty > 60 ? 'ok' : ''}">${Math.round(f.loyalty)}</b> · ${Math.round(f.wealth)} 🪙</span>`).join('') || '<span>ninguém</span>'}</div>
       ${bought.length ? `<p class="bad">🤫 Conselheiros comprados pelos golpistas: ${bought.map(mb => UI.esc(mb.name)).join(', ')}.</p>` : ''}</div>`;
   },
   // ---------------------------------------------------------------- financiar, desistir e retirar o apoio

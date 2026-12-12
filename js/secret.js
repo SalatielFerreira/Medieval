@@ -17,13 +17,13 @@
 //    🕯️ influência: a relação com os reinos de reis irmãos sobe todo mês e os irmãos votam em você nas eleições das vilas.
 // O estado de antes (G.urban.korder) continua o mesmo; os convites ficam em G.urban.secret.
 const SECRET_SOC = {
-  smiths:    { name: 'Cavaleiros Templários', icon: '✠', col: '#e8e4dc', cross: '#b8202a', mat: 'silver', lvl: 5, fame: 30, strict: true, oath: 'Não cometer crimes e não tirar vidas inocentes.', likes: ['bandits', 'camp', 'donate'], motto: 'Non nobis, Domine.' },
-  merchants: { name: 'Illuminati', icon: '👁️', col: '#1a2a4a', cross: '#e8c06a', mat: 'gold', lvl: 4, fame: 40, oath: 'Guardar os segredos da sociedade e fazer o ouro trabalhar.', likes: ['donate', 'guardians', 'camp'], motto: 'A luz por trás do trono.' },
-  crafts:    { name: 'Maçonaria', icon: '📐', col: '#2a3a5a', cross: '#d8d8e0', mat: 'iron', lvl: 3, fame: 20, oath: 'Construir, proteger os irmãos e nunca trair a palavra.', likes: ['donate', 'camp', 'bandits'], motto: 'O esquadro e o compasso.' },
-  weavers:   { name: 'Priorado de Sião', icon: '⚜️', col: '#5a1a3a', cross: '#f0d0a0', mat: 'gold', lvl: 4, fame: 30, oath: 'Proteger a linhagem e os segredos do Priorado.', likes: ['guardians', 'donate', 'beast'], motto: 'O sangue guarda o segredo.' },
-  victuals:  { name: 'Cavaleiros Hospitalários', icon: '✚', col: '#1a1a20', cross: '#f4f4f4', mat: 'iron', lvl: 3, fame: 20, strict: true, oath: 'Socorrer os pobres, não roubar e não tirar vidas inocentes.', likes: ['donate', 'bandits', 'guardians'], motto: 'Pro fide, pro utilitate hominum.' },
-  hunters:   { name: 'Ordem Teutônica', icon: '🦅', col: '#e8e4dc', cross: '#1a1a20', mat: 'iron', lvl: 6, fame: 40, oath: 'Nunca recusar a caça a uma fera.', likes: ['beast', 'guardians', 'camp'], motto: 'Ajudar, defender, curar.' },
-  healers:   { name: 'Rosa-Cruz', icon: '🌹', col: '#7a1a3a', cross: '#f0d0d8', mat: 'gold', lvl: 4, fame: 30, oath: 'Buscar o saber escondido e curar quem sofre.', likes: ['guardians', 'donate', 'beast'], motto: 'A rosa floresce na cruz.' },
+  smiths:    { name: 'Cavaleiros Templários', icon: '✠', emb: 'cross', col: '#e8e4dc', cross: '#b8202a', mat: 'silver', lvl: 5, fame: 30, strict: true, oath: 'Não cometer crimes e não tirar vidas inocentes.', likes: ['bandits', 'camp', 'donate'], motto: 'Non nobis, Domine.' },
+  merchants: { name: 'Illuminati', icon: '👁️', emb: 'eye', col: '#1a2a4a', cross: '#e8c06a', mat: 'gold', lvl: 4, fame: 40, oath: 'Guardar os segredos da sociedade e fazer o ouro trabalhar.', likes: ['donate', 'guardians', 'camp'], motto: 'A luz por trás do trono.' },
+  crafts:    { name: 'Maçonaria', icon: '📐', emb: 'compass', col: '#2a3a5a', cross: '#d8d8e0', mat: 'iron', lvl: 3, fame: 20, oath: 'Construir, proteger os irmãos e nunca trair a palavra.', likes: ['donate', 'camp', 'bandits'], motto: 'O esquadro e o compasso.' },
+  weavers:   { name: 'Priorado de Sião', icon: '⚜️', emb: 'fleur', col: '#5a1a3a', cross: '#f0d0a0', mat: 'gold', lvl: 4, fame: 30, oath: 'Proteger a linhagem e os segredos do Priorado.', likes: ['guardians', 'donate', 'beast'], motto: 'O sangue guarda o segredo.' },
+  victuals:  { name: 'Cavaleiros Hospitalários', icon: '✚', emb: 'crossl', col: '#1a1a20', cross: '#f4f4f4', mat: 'iron', lvl: 3, fame: 20, strict: true, oath: 'Socorrer os pobres, não roubar e não tirar vidas inocentes.', likes: ['donate', 'bandits', 'guardians'], motto: 'Pro fide, pro utilitate hominum.' },
+  hunters:   { name: 'Ordem Teutônica', icon: '🦅', emb: 'eagle', col: '#e8e4dc', cross: '#1a1a20', mat: 'iron', lvl: 6, fame: 40, oath: 'Nunca recusar a caça a uma fera.', likes: ['beast', 'guardians', 'camp'], motto: 'Ajudar, defender, curar.' },
+  healers:   { name: 'Rosa-Cruz', icon: '🌹', emb: 'rose', col: '#7a1a3a', cross: '#f0d0d8', mat: 'gold', lvl: 4, fame: 30, oath: 'Buscar o saber escondido e curar quem sofre.', likes: ['guardians', 'donate', 'beast'], motto: 'A rosa floresce na cruz.' },
 };
 // as ordens de antes viram as sociedades
 const SECRET_FROM = { templo: 'smiths', dragao: 'hunters', rosa: 'healers', hospital: 'victuals' };
@@ -132,7 +132,9 @@ const Secret = {
     const B = this.brothers(k), kings = B.filter(p => G.civs.some(c => !c.dead && c.rulerId === p.id && c.ruler !== 'player')), nobles = B.filter(p => ['consort', 'heir'].includes(p.rank)), knights = B.filter(p => p.rank === 'knight' && !p.korder);
     return { kings, nobles, knights, crafts: B.length - kings.length - nobles.length - knights.length };
   },
-  emblem(d, sz) { return `<span class="sc-emb" style="--c:${d.col};--x:${d.cross};width:${sz}px;height:${Math.round(sz * 1.15)}px;font-size:${Math.round(sz * 0.45)}px">${d.icon}</span>`; },
+  // o brasão da sociedade: o escudo na cor dela com o emblema desenhado (d.emb; os antigos, pelo símbolo)
+  embKey(d) { return d ? d.emb || Emblem.key(d.icon) : 'star'; },
+  emblem(d, sz) { return `<span class="sc-emb sv" style="width:${sz}px;height:${Math.round(sz * 1.2)}px">${Arms.svg({ field: d.col || '#5a4a8a', metal: d.cross || '#e8d8a0', division: 'plain', charge: this.embKey(d), chargeCol: d.cross || '#e8d8a0' }, sz)}</span>`; },
   benefits(r, k) {
     const kb = G.civs.filter(c => this.kingBro(c.id)), inv = Math.round(SECRET_INV[Math.max(0, r)] * 100);
     return [['🛡️', 'Proteção dos irmãos', kb.length ? `${kb.map(c => CIV_DEFS[c.id].short).join(', ')}: ${r >= 2 ? 'o caso é abafado' : 'multa pela metade'}; pena de prisão menor` : 'Nenhum rei irmão agora: os irmãos não aceitam matar você'],

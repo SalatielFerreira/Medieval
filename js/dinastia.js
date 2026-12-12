@@ -7,7 +7,7 @@
 const Dinastia = {
   esc(s) { return UI.esc(s); },
   face(p) { return p.alive === false && !p.becamePlayer ? '✝' : p.becamePlayer ? '👑' : p.age < 14 ? '🧒' : p.sex === 'f' ? '👩' : '👨'; },
-  arms(sz) { return G.mainRealm !== null && G.mainRealm !== undefined && G.civs[G.mainRealm] ? Heraldry.armsSvg(G.mainRealm, sz) : `<span class="dn-shield" style="width:${sz}px;height:${Math.round(sz * 1.15)}px">${this.esc((G.surname || '?')[0])}</span>`; },
+  arms(sz) { return Families.armsSvg(Families.ensurePlayer(), sz); }, // o brasão da sua casa
   tree() {
     const T = Lineage.tree(), esc = this.esc.bind(this), n = T.length, alive = T.reduce((a, h) => a + h.kids.filter(k => k.p.alive).length, 0);
     const KMAX = n > 4 ? 3 : 5;

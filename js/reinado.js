@@ -275,8 +275,8 @@ const Reinado = {
           <div class="hswatch">${TINCTURES.map(([cl, n]) => `<button class="sw ${hx.color === cl ? 'on' : ''}" data-act="hset" data-c="${ci}" data-k="color" data-v="${cl}" title="${n}" style="background:${cl}"></button>`).join('')}</div>
           <div class="hswatch">${METALS.map(([cl, n]) => `<button class="sw ${hx.metal === cl ? 'on' : ''}" data-act="hset" data-c="${ci}" data-k="metal" data-v="${cl}" title="${n}" style="background:${cl}"></button>`).join('')}</div></div>
         <div class="card rn-hflag"><div class="sec">Bandeira</div><div class="hgrid">${FLAG_PATTERNS.map(([k, n]) => pick('flag', k, Heraldry.flagSvg(ci, 54, 36, { flag: k }), n, hx.flag === k)).join('')}</div></div>
-        <div class="card rn-harms"><div class="sec">Brasão: divisão e símbolo</div><div class="hgrid">${ARMS_DIVISIONS.map(([k, n]) => pick('division', k, Heraldry.armsSvg(ci, 34, { division: k }), n, hx.division === k)).join('')}</div>
-          <div class="hgrid">${CHARGES.map(ch => pick('charge', ch, Heraldry.armsSvg(ci, 30, { charge: ch }), '', hx.charge === ch)).join('')}</div></div>`;
+        <div class="card rn-harms"><div class="sec">Brasão <span>partição, símbolo (${Emblem.name(hx.charge)}) e a cor dele</span></div>${(() => { const at = (k, v) => `data-act="hset" data-c="${ci}" data-k="${k}" data-v="${v}"`, a = { field: hx.color, metal: hx.metal, division: hx.division, charge: hx.charge, chargeCol: hx.chargeCol };
+          return ArmsEdit.parts(a, at, 28) + ArmsEdit.chargeCols(a, at) + `<div class="rn-hembs kscroll">${ArmsEdit.emblems(a, at, 28)}</div>`; })()}</div>`;
     },
   },
   // ---------------------------------------------------------------- papel de governador

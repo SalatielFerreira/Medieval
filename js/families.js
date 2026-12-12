@@ -38,6 +38,13 @@ const Families = {
   members(f, all) { return G.people.filter(p => p.fam === f.id && (all || p.alive)); },
   adults(f) { return this.members(f).filter(p => p.age >= 16); },
   name(f) { return f.player ? `Casa ${f.surname} (sua)` : `Casa ${f.surname}`; },
+  // o brasão da casa: sorteado uma vez (o campo na cor da família) e guardado com ela; o seu, você monta ao começar
+  arms(f) {
+    if (!f) return null;
+    if (!f.arms || !f.arms.charge) { const a = Arms.random(f.id * 7919 + String(f.surname || '').length * 131 + 17); if (!f.player) a.field = EmbCol.hex(f.color); f.arms = a; }
+    return f.arms;
+  },
+  armsSvg(f, size) { const a = this.arms(f); return a ? Arms.svg(a, size) : ''; },
   // o chefe da família: o adulto mais velho com ofício, ou o mais velho
   head(f) {
     if (f.player) return null;

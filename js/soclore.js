@@ -176,7 +176,7 @@ const Lodges = {
   const dx0 = drawStructExtra;
   drawStructExtra = function (ctx, s, X, Y, time, H) {
     if (s.type !== 'soc_lodge') return dx0(ctx, s, X, Y, time, H);
-    const d = SECRET_SOC[s.soc] || { col: '#5a4a8a', cross: '#e8d8a0', icon: '🕯️' }, { R, w, h, shadow } = H;
+    const d = Secret.socDef(s.soc) || { col: '#5a4a8a', cross: '#e8d8a0', emb: 'candle' }, { R, w, h, shadow } = H;
     shadow();
     R(4, h - 18, w - 8, 14, '#8e877a'); R(4, h - 6, w - 8, 3, '#6e675a');
     R(10, 28, w - 20, h - 46, '#d8d2c4');
@@ -184,7 +184,7 @@ const Lodges = {
     ctx.fillStyle = d.col; ctx.beginPath(); ctx.moveTo(X + 2, Y + 30); ctx.lineTo(X + w / 2, Y + 4); ctx.lineTo(X + w - 2, Y + 30); ctx.fill();
     ctx.fillStyle = d.cross; ctx.fillRect(X + 2, Y + 28, w - 4, 3);
     R(w / 2 - 8, h - 38, 16, 20, '#3a2a1e');
-    ctx.font = '14px serif'; ctx.textAlign = 'center'; ctx.fillStyle = d.cross; ctx.fillText(d.icon, X + w / 2, Y + 24); ctx.textAlign = 'left';
+    const im = Emblem.img(Secret.embKey(d), d.cross || '#e8d8a0'); if (im) ctx.drawImage(im, X + w / 2 - 8, Y + 11, 16, 16);
   };
   const il0 = Game.interactLabel.bind(Game);
   Game.interactLabel = function (s) { if (s && s.type === 'soc_lodge') return `${Lodges.name(s.soc, s.owner)} — ${KOrders.S().key === s.soc ? 'entrar' : 'só para irmãos (falar com o ' + SocLore.of(s.soc).head + ')'}`; return il0(s); };
@@ -201,17 +201,17 @@ const Lodges = {
   Soc2.show = function (tab) { return sh0(tab === 'costumes' ? 'loja' : tab); };
   // ---- a janela de fundar a sua sociedade: o nome e o brasão (símbolo, cor do campo e do símbolo), o lema e o
   // juramento, os graus, o templo, os cargos e os costumes — tudo escolhido uma vez, na criação
-  SocLore.ICONS = ['⚜️', '🦁', '🦅', '🐉', '🌹', '✠', '🗝️', '👁️', '⚔️', '🔥', '🌙', '☀️', '🐺', '💀', '🌿', '🕯️', '📐', '✚', '🐍', '👑'];
   SocLore.FIELDS = ['#b8202a', '#2a4a8a', '#2a6a3a', '#7a1a5a', '#c8a030', '#1a1a20', '#e8e4dc', '#5a3a1a', '#1a5a5a', '#4a2a6a'];
   SocLore.MARKS = ['#f0e0b0', '#ffffff', '#1a1a20', '#e8c06a', '#b8202a', '#c0c0c8'];
-  SocLore.sf = function () { return UI.sel.sf || (UI.sel.sf = { icon: '⚜️', col: SocLore.FIELDS[0], x: SocLore.MARKS[0] }); };
+  SocLore.sf = function () { const F = UI.sel.sf || (UI.sel.sf = { emb: 'fleur', col: SocLore.FIELDS[0], x: SocLore.MARKS[0] }); if (!F.emb) F.emb = Emblem.key(F.icon); return F; };
+  SocLore.embGrid = function (F) { return Emblem.keys().map(k => `<button class="${k === F.emb ? 'on' : ''}" data-act="sf" data-op="ic" data-v="${k}" title="${Emblem.name(k)}">${Emblem.svg(k, F.x, 24)}</button>`).join(''); };
   SocLore.foundForm = function () {
     const F = this.sf(), D = SOC_LORE_OWN, esc = UI.esc.bind(UI), fe = KOrders.canFound(), inp = (id, v, ph, max) => `<input id="${id}" maxlength="${max || 40}" value="${esc(v || '')}" placeholder="${esc(ph || '')}">`;
     const pick = (op, list, cur, show) => `<div class="sf-pick sf-${op}">${list.map(v => `<button class="${v === cur ? 'on' : ''}" data-act="sf" data-op="${op}" data-v="${v}" ${show ? `style="--v:${v}"` : ''} title="${show ? v : ''}">${show ? '' : v}</button>`).join('')}</div>`;
     const html = `<div class="sf-grid">
       <section class="card lg-form sf-arms"><div class="sec">🛡️ Nome e brasão</div>
-        <div class="sf-top"><span class="sf-emb">${Secret.emblem({ col: F.col, cross: F.x, icon: F.icon }, 74)}</span><label class="sf-name"><span>Nome da sociedade</span>${inp('koName', UI.sel.sfName || '', `Irmandade de ${G.surname || G.name}`)}</label></div>
-        <small class="sf-l">Símbolo</small>${pick('ic', this.ICONS, F.icon)}
+        <div class="sf-top"><span class="sf-emb">${Secret.emblem({ col: F.col, cross: F.x, emb: F.emb }, 74)}</span><label class="sf-name"><span>Nome da sociedade</span>${inp('koName', UI.sel.sfName || '', `Irmandade de ${G.surname || G.name}`)}</label></div>
+        <small class="sf-l">Símbolo <b class="sf-embn">${Emblem.name(F.emb)}</b></small><div class="sf-pick sf-ic kscroll">${this.embGrid(F)}</div>
         <small class="sf-l">Cor do campo</small>${pick('col', this.FIELDS, F.col, true)}
         <small class="sf-l">Cor do símbolo</small>${pick('x', this.MARKS, F.x, true)}
         <div class="sec" style="margin-top:8px">✒️ Lema e juramento</div><label><span>Lema</span>${inp('slmo', '', 'A palavra do líder é a lei.')}</label><label><span>Juramento</span>${inp('slo', '', 'Nunca trair um irmão.')}</label></section>
@@ -239,7 +239,7 @@ const Lodges = {
     const e = KOrders.canFound(); if (e) { UI.msg(e, 'bad'); return false; }
     KOrders.found(name, KO_COLORS.includes(F.col) ? F.col : KO_COLORS[0]);
     const own = KOrders.S().own; if (KOrders.S().key !== 'own' || !own) return false;
-    Object.assign(own, { icon: F.icon, col: F.col, cross: F.x }); this.saveForm();
+    Object.assign(own, { emb: F.emb, icon: Object.keys(EMB_FROM_OLD).find(c => EMB_FROM_OLD[c] === F.emb && c.length > 1) || '⚜️', col: F.col, cross: F.x }); this.saveForm();
     KOrders.makeItems('own', own); if (typeof SocX !== 'undefined') SocX.ensure(); else Lodges.ensure();
     for (const x of Lodges.L().list) if (x.k === 'own') Lodges.head('own', x.ci); // cada templo já com o seu líder (um irmão)
     UI.sel.sf = null; UI.sel.sfName = '';
@@ -251,9 +251,12 @@ const Lodges = {
     // todo botão de fundar (das telas de quem não é de sociedade) abre a janela de fundar
     if (a === 'ko' && d.op === 'found') { SocLore.foundForm(); return; }
     if (a === 'sf') {
-      const F = SocLore.sf(), key = { ic: 'icon', col: 'col', x: 'x' }[d.op];
-      if (key) { F[key] = d.v; const box = UI.panel && UI.panel.querySelector('.sf-' + d.op); if (box) for (const b of box.querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === d.v);
-        const em = UI.panel && UI.panel.querySelector('.sf-emb'); if (em) em.innerHTML = Secret.emblem({ col: F.col, cross: F.x, icon: F.icon }, 74); return; }
+      const F = SocLore.sf(), key = { ic: 'emb', col: 'col', x: 'x' }[d.op];
+      if (key) { F[key] = d.v; const q = s => UI.panel && UI.panel.querySelector(s), box = q('.sf-' + d.op); if (box) for (const b of box.querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === d.v);
+        const em = q('.sf-emb'); if (em) em.innerHTML = Secret.emblem({ col: F.col, cross: F.x, emb: F.emb }, 74);
+        const nm = q('.sf-embn'); if (nm) nm.textContent = Emblem.name(F.emb);
+        if (d.op === 'x') { const g = q('.sf-ic'), top = g ? g.scrollTop : 0; if (g) { g.innerHTML = SocLore.embGrid(F); g.scrollTop = top; } }
+        return; }
       if (d.op === 'go') SocLore.found();
       return;
     }

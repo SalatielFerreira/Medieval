@@ -40,7 +40,7 @@ const Arvore = {
     const grandHtml = grand.length ? grand.map(g => this.card(g, { sub: `${g.age} anos`, cls: 'small' })).join('') : '';
     // casas ligadas pelo casamento (as dos cônjuges)
     const inlaws = [...new Set([sp, ...kids.map(k => k.spouse !== undefined && k.spouse !== null && k.spouse !== 'player' ? People.get(k.spouse) : null)].filter(Boolean).map(q => Families.of(q)).filter(x => x && !x.player))];
-    const crest = `<span class="av-crest" style="--c:${f.color || PLAYER_COLOR}">${esc((G.surname || '?')[0])}</span>`;
+    const crest = `<button class="av-crest sv" data-act="armsEdit" title="Mudar o brasão da casa">${Families.armsSvg(f, 64)}</button>`;
     const side = `<div class="card av-side">${crest}<h3>Casa ${esc(G.surname || '')}</h3><small class="av-since">desde ${Calendar.short(f.since || 1)}</small>
         <div class="av-stats"><div><b>${dyn.length + 1}</b><small>gerações</small></div><div><b>${alive}</b><small>vivos</small></div><div><b>${kids.length}</b><small>filhos</small></div><div><b>${grand.length}</b><small>netos</small></div></div>
         <div class="av-heir"><span>👑</span><div><small>Herdeiro</small><b>${heir ? esc(People.full(heir)) : 'ninguém ainda'}</b><i>${heir ? `${heir.age} anos · assume quando você morrer` : 'um filho com 16 anos ou mais herda a casa'}</i></div></div>

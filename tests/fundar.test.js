@@ -13,14 +13,14 @@ module.exports = async () => {
       UI.sel.knav = 'x:ordens'; UI.showKingdom(); UI.act('ko', { op: 'found' });
       ok(UI.cur && UI.cur.fn === 'showSocFound', 'o botão de fundar não abriu a janela de fundar');
       ok(UI.panel.querySelector('#koName') && UI.panel.querySelectorAll('.sf-ic button').length >= 12 && UI.panel.querySelector('.sf-col') && UI.panel.querySelector('#slr0') && UI.panel.querySelector('#slc'), 'a janela de fundar não tem nome, brasão, graus e costumes');
-      UI.act('sf', { op: 'ic', v: '🐉' }); UI.act('sf', { op: 'col', v: '#1a5a5a' }); UI.act('sf', { op: 'x', v: '#ffffff' });
-      ok(/🐉/.test(UI.panel.querySelector('.sf-emb').textContent) && UI.panel.querySelector('.sf-ic button.on').dataset.v === '🐉', 'o brasão não mudou na hora');
+      UI.act('sf', { op: 'ic', v: 'dragon' }); UI.act('sf', { op: 'col', v: '#1a5a5a' }); UI.act('sf', { op: 'x', v: '#ffffff' });
+      ok(UI.panel.querySelector('.sf-emb svg') && UI.panel.querySelector('.sf-emb').innerHTML.includes('dragon') && UI.panel.querySelector('.sf-ic button.on').dataset.v === 'dragon', 'o brasão não mudou na hora');
       const set = (id, v) => { UI.panel.querySelector('#' + id).value = v; };
       set('koName', 'Ordem do Dragão'); set('slr3', 'Doutor'); set('slm', 'primos'); set('slmo', 'Do fogo, a luz.'); set('slc', 'Capuz verde.');
       UI.act('sf', { op: 'go' });
       const K = KOrders.S(), own = K.own;
       ok(K.key === 'own' && own && own.name === 'Ordem do Dragão', 'não fundou a sociedade com o nome escolhido');
-      ok(own && own.icon === '🐉' && own.col === '#1a5a5a' && own.cross === '#ffffff', 'o brasão escolhido não ficou na sociedade');
+      ok(own && own.emb === 'dragon' && own.icon === '🐉' && own.col === '#1a5a5a' && own.cross === '#ffffff', 'o brasão escolhido não ficou na sociedade');
       ok(SocLore.of('own').ranks[3] === 'Doutor' && SocLore.of('own').member === 'primos' && own.motto === 'Do fogo, a luz.' && SocLore.of('own').custom === 'Capuz verde.', 'os nomes e costumes da janela não ficaram');
       ok(UI.cur && UI.cur.fn === 'showKingdom', 'depois de fundar não abriu o painel da sociedade');
       // um templo em cada reino

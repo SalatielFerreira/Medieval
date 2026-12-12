@@ -9,7 +9,7 @@
 //    livros e o olho, a cripta do Priorado com vitrais, a enfermaria dos Hospitalários, o salão de armas Teutônico, o
 //    laboratório da Rosa-Cruz e o salão das runas de Thule com a lareira e o barco. Só os irmãos entram; lá dentro estão
 //    o líder do templo e os irmãos daquele reino, e o altar abre a janela do templo.
-SECRET_SOC.thule = { name: 'Sociedade Thule', icon: '❄️', col: '#1e3a5a', cross: '#cfe8ff', mat: 'silver', lvl: 4, fame: 30,
+SECRET_SOC.thule = { name: 'Sociedade Thule', icon: '❄️', emb: 'snowflake', col: '#1e3a5a', cross: '#cfe8ff', mat: 'silver', lvl: 4, fame: 30,
   oath: 'Guardar as runas do norte e nunca revelar o caminho para Thule.', likes: ['beast', 'guardians', 'wolves', 'soc_net'], motto: 'Além do gelo, a ilha perdida.' };
 KORDERS.thule = SECRET_SOC.thule;
 KOrders.makeItems('thule', SECRET_SOC.thule);

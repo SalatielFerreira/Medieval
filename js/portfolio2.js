@@ -69,7 +69,7 @@ const Lines = {
 
 const Houses = {
   esc(s) { return UI.esc(s); },
-  crest(f, sz) { return `<span class="gc-crest" style="--c:${f.color};--s:${sz}px">${this.esc((f.surname || '?')[0])}</span>`; },
+  crest(f, sz) { return `<span class="gc-crest sv" style="--s:${sz}px">${Families.armsSvg(f, sz)}</span>`; },
   civ(f) { return f.civ >= 0 && CIV_DEFS[f.civ] ? CIV_DEFS[f.civ].short : 'sem reino'; },
   open(f) { return `data-act="${f.player ? 'knav' : 'famview'}" data-k="family" data-f="${f.id}"`; },
   html() {

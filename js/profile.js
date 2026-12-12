@@ -202,7 +202,7 @@ const Social = {
       + this.row(kids.length === 1 ? 'Filho(a)' : 'Filhos', kids.length ? kids.map(k => this.link(k, k.alive ? k.age + ' anos' : '')).join(' ') : (p.age >= 18 ? 'nenhum' : ''))
       + this.row('Pais', pars.map(q => this.link(q)).join(' '))
       + this.row(sibs.length === 1 ? 'Irmão(ã)' : 'Irmãos', sibs.map(q => this.link(q)).join(' '))
-      + this.row('Casa', fam ? `<button class="pf-p" data-act="famview" data-f="${p.fam}">🏛️ ${UI.esc(Families.name(fam))}</button>${Families.isChief(p) ? ' <small>chefe da casa</small>' : ''}` : '')
+      + this.row('Casa', fam ? `<button class="pf-p pf-fam" data-act="famview" data-f="${p.fam}">${Families.armsSvg(fam, 16)} ${UI.esc(Families.name(fam))}</button>${Families.isChief(p) ? ' <small>chefe da casa</small>' : ''}` : '')
       + this.row('Nasceu', p.maiden && p.maiden !== p.surname ? `família ${UI.esc(p.maiden)}` : '');
     const workCard = this.row('Nível', p.kin === 'child' && p.age >= 14 ? `⭐ ${Heranca.level(p)} <small>se você continuar com ${p.sex === 'f' ? 'ela' : 'ele'}</small>` : '')
       + this.row('Ofício', `${UI.esc(People.title(p))}${p.gentry ? ` · ${p.sex === 'f' ? 'Dona' : 'Dom'} ⚜️` : ''}`)

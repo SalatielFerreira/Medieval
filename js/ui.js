@@ -984,7 +984,7 @@ const UI = {
       const mcard = p => `<div class="fm-card"><span class="fm-av" style="--c:${f.color}">${roleIc(p)}</span><div class="fm-tx"><b>${this.esc(p.name)}</b><small>${role(p)} · ${p.age} anos</small></div>
         <button data-act="tk" data-op="open" data-id="${p.id}" title="Conversar">💬</button></div>`;
       const mobile = `<div class="fam-m">
-        <div class="card fm-crest kalone"><div class="fm-shield" style="--c:${f.color}"><span>${this.esc((G.surname || '?')[0])}</span></div>
+        <div class="card fm-crest kalone"><button class="fm-arms" data-act="armsEdit" title="Mudar o brasão da casa">${Families.armsSvg(f, 84)}<small>✏️ Mudar</small></button>
           <div class="fm-info"><b class="fm-name">Casa ${this.esc(G.surname)}</b><small>Geração ${gens} · ${rank ? rank + 'ª casa mais influente' : 'casa nova'}</small>
             <div class="fm-stats"><span>⭐ <b>${Families.influence(f)}</b><small>influência</small></span><span>👪 <b>${mem.length + 1}</b><small>${mem.length ? 'membros' : 'membro'}</small></span>
               <span>💍 <b>${spouse ? this.esc(spouse.name) : '—'}</b><small>cônjuge</small></span><span>👶 <b>${children.length}</b><small>${children.length === 1 ? 'filho' : 'filhos'}</small></span></div>
@@ -1001,7 +1001,7 @@ const UI = {
           ${mem.map(p => `<div class="crow2">${this.personLine(p, role(p))} ${p.alive ? `<button data-act="tk" data-op="open" data-id="${p.id}">💬</button>` : ''}</div>`).join('') || '<p class="muted">Case-se e tenha filhos para a sua casa crescer. Se você morrer, continua o jogo como um dos filhos.</p>'}</div>
         ${kids.length ? `<div class="card"><div class="sec">💒 Casamentos arranjados <span>150 🪙</span></div>${kids.map(k => `<div class="crow2">${this.personLine(k)} <button data-act="match" data-id="${k.id}">Arranjar casamento</button></div>`).join('')}
           <small class="muted">Case seus filhos com herdeiros de outros reinos (alianças) ou com as famílias mais poderosas (lealdade e fim de rivalidades).</small></div>` : ''}
-        <div class="act-row"><button data-act="knav" data-k="tree">🌳 Árvore da família e relações</button></div></div>`;
+        <div class="act-row"><button data-act="knav" data-k="tree">🌳 Árvore da família e relações</button><button data-act="armsEdit">🛡️ Brasão da casa</button></div></div>`;
     }
     if (nav === 'biz') {
       const biz = Biz.list();
@@ -1053,7 +1053,7 @@ const UI = {
       const all = Families.ranking(), total = People.living().filter(p => p.alive).length;
       // telas pequenas: 1) pódio e a sua posição · 2) ranking do 4º ao 11º · 3) casas inquietas (pouca lealdade ou em revolta)
       const civOf = fm => fm.civ >= 0 ? CIV_DEFS[fm.civ].short : 'sem reino';
-      const crest = (fm, size) => `<span class="gc-crest" style="--c:${fm.color};--s:${size}px">${this.esc((fm.surname || '?')[0])}</span>`;
+      const crest = (fm, size) => `<span class="gc-crest sv" style="--s:${size}px">${Families.armsSvg(fm, size)}</span>`;
       const mine = all.findIndex(x => x.f.player), me = all[mine];
       const revolts = all.filter(x => Families.activeRevoltOf(x.f));
       const podium = [1, 0, 2].map(i => all[i]).map((x, k) => x ? `<button class="gc-pod p${[2, 1, 3][k]}" data-act="${x.f.player ? 'knav' : 'famview'}" data-k="family" data-f="${x.f.id}">
@@ -1178,7 +1178,7 @@ const UI = {
   famRow(x, i, showCiv) {
     const f = x.f, mem = Families.members(f), rv = Families.activeRevoltOf(f);
     const status = f.player ? '<span class="tag">SUA CASA</span>' : f.noble ? '<span class="tag gold">REAL</span>' : rv ? '<span class="badge">EM REVOLTA</span>' : '';
-    return `<div class="famrow ${showCiv ? '' : 'compact'}"><span class="fr-n">${i + 1}º</span><span class="fr-dot" style="background:${f.color}"></span>
+    return `<div class="famrow ${showCiv ? '' : 'compact'}"><span class="fr-n">${i + 1}º</span><span class="fr-arms">${Families.armsSvg(f, 18)}</span>
       <span><b>${this.esc(Families.name(f))}</b> ${status}<small>${showCiv && f.civ >= 0 ? CIV_DEFS[f.civ].short + ' · ' : ''}${this.esc(Families.seatName(f))} · ${mem.length} membros${f.player ? '' : ` · ${f.wealth} 🪙`} · ${f.player ? Biz.list().length : f.biz.length} empreend.${f.founded !== null && World.villages[f.founded] ? ' · fundou ' + this.esc(World.villages[f.founded].name) : ''}</small></span>
       <span class="fr-inf" title="Influência">⭐ ${x.inf}</span>
       ${f.player || f.noble ? '<span></span>' : `<span class="pbar" title="Lealdade à coroa: ${Math.round(f.loyalty)}"><i style="width:${f.loyalty}%;background:${f.loyalty < 25 ? '#c0392b' : f.loyalty < 50 ? '#d6ae60' : '#5fd35f'}"></i></span>`}
@@ -1251,7 +1251,7 @@ const UI = {
     const mem = Families.members(f).sort((a, b) => b.age - a.age), h = Families.head(f), rv = Families.activeRevoltOf(f);
     const ruler = G.civs[f.civ] && G.civs[f.civ].ruler === 'player';
     const bizs = World.structs.filter(s => s.fam === f.id && FAMILY_BIZ[s.type]);
-    const body = `<div class="card hero-card" style="border-color:${f.color}"><div class="hc-ic" style="color:${f.color}">🏛️</div><div><b>${this.esc(Families.name(f))}</b>${f.noble ? ' <span class="tag gold">CASA REAL</span>' : ''}<br>
+    const body = `<div class="card hero-card" style="border-color:${f.color}"><div class="hc-ic hc-arms">${Families.armsSvg(f, 44)}</div><div><b>${this.esc(Families.name(f))}</b>${f.noble ? ' <span class="tag gold">CASA REAL</span>' : ''}<br>
         <span class="muted">${f.civ >= 0 ? CIV_DEFS[f.civ].name : 'Sem reino'} · sede: ${this.esc(Families.seatName(f))} · desde ${Calendar.short(f.since)}</span></div></div>
       ${rv ? `<div class="alert">🔥 Em guerra contra a coroa de ${CIV_DEFS[rv.civ].short}! Dia ${rv.days + 1} da revolta · força rebelde ${rv.str} · guarnição real ${G.civs[rv.civ].garrison}.
         ${rv.side ? `<b>Você apoia ${rv.side === 'rebel' ? 'os rebeldes' : 'a coroa'}.</b>` : ruler ? '<b>É o seu reino: vá até a vila e derrote os rebeldes!</b>' : `<div class="act-row"><button class="danger" data-act="revside" data-r="${rv.id}" data-side="rebel">🔥 Apoiar a revolta</button><button class="primary" data-act="revside" data-r="${rv.id}" data-side="crown">🛡️ Defender a coroa</button></div>`}</div>` : ''}
@@ -1719,7 +1719,7 @@ const UI = {
       `<button class="tk2-a" data-act="tk" data-op="${op}" data-id="${p.id}"><span class="tk2-ai">${ic}</span><span class="tk2-at">${lab}</span></button>`).join('')}</div></div>`).join('');
     const fam = Families.of(p), likes = p.fav && (p.aff >= 35 || p.kin) && ITEMS[p.fav];
     const chips = [
-      fam ? `<span class="famchip" data-act="famview" data-f="${p.fam}" style="border-color:${fam.color}">🏛️ ${UI.esc(Families.name(fam))}</span>` : '',
+      fam ? `<span class="famchip" data-act="famview" data-f="${p.fam}" style="border-color:${fam.color}">${Families.armsSvg(fam, 14)} ${UI.esc(Families.name(fam))}</span>` : '',
       Families.isChief(p) ? `<span class="tag">${p.sex === 'f' ? 'Governadora' : 'Governador'} de ${UI.esc(World.villages.find(v => v.chief === p.id).name)}</span>` : '',
       ...Lifesim.chips(p), `<span>🎭 ${t.name}</span>`, likes ? `<span>❤️ Gosta de ${UI.ii(p.fav)} ${ITEMS[p.fav].name}</span>` : '',
       p.job !== undefined && p.job !== null && World.structs[p.job] ? `<span>💼 Trabalha no seu ${UI.esc(BUILDINGS[World.structs[p.job].type].name)}</span>` : '',
@@ -2567,6 +2567,9 @@ const UI = {
       case 'cvsend': { const cv = this.sel.cv; if (Market.send(+d.f, cv.to, cv.cargo, cv.guards)) this.sel.cv = { to: null, cargo: {}, guards: 1 }; break; }
       case 'atlasciv': this.sel.atlas = +d.c; this.sel.knav = 'atlas'; this.showKingdom(); return;
       case 'famview': this.showFamily(+d.f); return;
+      case 'armsEdit': this.sel.armsDraft = null; this.showArmsEdit(); return;
+      case 'armsSave': { const f = Families.ensurePlayer(); if (this.sel.armsDraft) f.arms = Object.assign({}, this.sel.armsDraft); this.sel.armsDraft = null; this.msg('🛡️ O brasão da sua casa foi guardado.', 'gold'); this.sel.knav = 'family'; this.showKingdom(); return; }
+      case 'armsCancel': this.sel.armsDraft = null; this.sel.knav = 'family'; this.showKingdom(); return;
       case 'bizopen': this.showBiz(+d.s); return;
       case 'bizhire': { const p = People.get(+d.id); Biz.hire(p, World.structs[+d.s]); this.showBiz(+d.s); return; }
       case 'bizfire2': { Biz.fire(People.get(+d.id)); this.showBiz(+d.s); return; }

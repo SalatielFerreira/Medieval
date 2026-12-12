@@ -6,21 +6,20 @@ const TINCTURES = [['#2f6fd6', 'Azul'], ['#c8322f', 'Vermelho'], ['#3fae4a', 'Ve
   ['#3fb7c9', 'Turquesa'], ['#7a1f2a', 'Vinho'], ['#2a4a8a', 'Azul-marinho'], ['#5a6a2a', 'Oliva'], ['#2a2a30', 'Negro'], ['#a8791a', 'Ouro velho']];
 const METALS = [['#f2c45a', 'Ouro'], ['#e8eef4', 'Prata'], ['#1e1e24', 'Negro']];
 const FLAG_PATTERNS = [['plain', 'Lisa'], ['stripe', 'Faixa'], ['vertical', 'Dividida'], ['cross', 'Cruz'], ['saltire', 'Aspa'], ['chevron', 'Divisa'], ['quarters', 'Quartéis'], ['border', 'Bordadura']];
-const ARMS_DIVISIONS = [['plain', 'Liso'], ['pale', 'Partido'], ['fess', 'Cortado'], ['quarterly', 'Esquartelado'], ['bend', 'Banda'], ['chief', 'Chefe']];
-const CHARGES = ['⚜', '♛', '⚔', '✠', '☀', '✦', '☾', '♞', '♜', '⚓', '✿', '♣', '❄', '✚'];
+const ARMS_DIVISIONS = ARMS_PARTS; // as partições e os símbolos são os do editor de brasão (js/emblems.js)
+const CHARGES = Emblem.keys();
 // a bandeira e o brasão de cada reino no começo do jogo (mesma ordem de CIV_DEFS)
 const HERALDRY_DEFAULT = [
-  { flag: 'cross',    metal: '#f2c45a', division: 'chief',     charge: '♛' }, // Midgard
-  { flag: 'stripe',   metal: '#f2c45a', division: 'pale',      charge: '⚔' }, // Dorne
-  { flag: 'saltire',  metal: '#e8eef4', division: 'fess',      charge: '❄' }, // Winterfel
-  { flag: 'border',   metal: '#f2c45a', division: 'plain',     charge: '♣' }, // Valáquia
-  { flag: 'chevron',  metal: '#e8eef4', division: 'bend',      charge: '☾' }, // Olympus
-  { flag: 'quarters', metal: '#e8eef4', division: 'quarterly', charge: '⚓' }, // Babilônia
-  { flag: 'vertical', metal: '#e8eef4', division: 'plain',     charge: '✿' }, // Gondor
+  { flag: 'cross',    metal: '#f2c45a', division: 'chief',     charge: 'crown' }, // Midgard
+  { flag: 'stripe',   metal: '#f2c45a', division: 'pale',      charge: 'swords' }, // Dorne
+  { flag: 'saltire',  metal: '#e8eef4', division: 'fess',      charge: 'snowflake' }, // Winterfel
+  { flag: 'border',   metal: '#f2c45a', division: 'plain',     charge: 'clover' }, // Valáquia
+  { flag: 'chevron',  metal: '#e8eef4', division: 'bend',      charge: 'moon' }, // Olympus
+  { flag: 'quarters', metal: '#e8eef4', division: 'quarterly', charge: 'anchor' }, // Babilônia
+  { flag: 'vertical', metal: '#e8eef4', division: 'plain',     charge: 'rose' }, // Gondor
 ];
 // nomes e cores originais (o jogo muda CIV_DEFS quando o rei renomeia ou troca a cor)
 const CIV_BASE = CIV_DEFS.map((d, i) => Object.assign({ name: d.name, short: d.short, color: d.color, roof: d.roof }, HERALDRY_DEFAULT[i]));
-const HERALD_FONT = '"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",serif';
 
 const Heraldry = {
   H() { return G.heraldry || (G.heraldry = {}); },
@@ -35,7 +34,7 @@ const Heraldry = {
   get(ci, o) {
     const L = this.lead(ci), b = CIV_BASE[L], h = this.H()[L] || {};
     return Object.assign({ name: CIV_DEFS[ci].name, short: CIV_DEFS[ci].short, color: Game.civColor(ci),
-      metal: h.metal || b.metal, flag: h.flag || b.flag, division: h.division || b.division, charge: h.charge || b.charge }, o || {});
+      metal: h.metal || b.metal, flag: h.flag || b.flag, division: h.division || b.division, charge: Emblem.key(h.charge || b.charge), chargeCol: h.chargeCol || null }, o || {});
   },
   customColor(ci) { const h = this.H()[this.lead(ci)]; return !!(h && h.color); },
   // volta os nomes e cores originais e aplica as mudanças guardadas no jogo salvo
@@ -87,25 +86,12 @@ const Heraldry = {
       case 'border': p = `<rect x="1.6" y="1.6" width="26.8" height="16.8" fill="none" stroke="${m}" stroke-width="2.6"/>`; break;
     }
     const charge = x.flag === 'plain' || x.flag === 'border' || x.flag === 'stripe'
-      ? `<text x="15" y="14.2" text-anchor="middle" font-size="10" font-family='${HERALD_FONT}' fill="${x.flag === 'stripe' ? f : m}" stroke="#1a1208" stroke-width="0.5" paint-order="stroke">${x.charge}&#xFE0E;</text>` : '';
+      ? `<g transform="translate(9 4) scale(0.375)">${Emblem.inner(x.charge, x.flag === 'stripe' && !x.chargeCol ? f : Arms.chargeCol(x))}</g>` : '';
     return `<svg class="hflag" width="${w}" height="${h}" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="${f}"/>${p}${charge}<rect width="30" height="20" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="0.8"/></svg>`;
   },
   armsSvg(ci, size, o) {
-    const x = this.get(ci, o), f = x.color, m = x.metal, id = ['sh', ci, x.division, x.charge.codePointAt(0), f.slice(1), m.slice(1)].join('_'); // fixo: a imagem fica guardada
-    let d = '';
-    switch (x.division) {
-      case 'pale': d = `<rect x="20" width="20" height="48" fill="${m}"/>`; break;
-      case 'fess': d = `<rect y="22" width="40" height="26" fill="${m}"/>`; break;
-      case 'quarterly': d = `<rect x="20" width="20" height="22" fill="${m}"/><rect y="22" width="20" height="26" fill="${m}"/>`; break;
-      case 'bend': d = `<path d="M-2 4 L6 -2 L42 40 L34 48 Z" fill="${m}"/>`; break;
-      case 'chief': d = `<rect width="40" height="14" fill="${m}"/>`; break;
-    }
-    const sh = 'M3 3 H37 V22 C37 35 28 42 20 45.5 C12 42 3 35 3 22 Z';
-    const h = Math.round(size * 1.2);
-    return `<svg class="harms" width="${size}" height="${h}" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><path d="${sh}"/></clipPath></defs>
-      <g clip-path="url(#${id})"><rect width="40" height="48" fill="${f}"/>${d}</g>
-      <text x="20" y="${x.division === 'chief' ? 33 : 30}" text-anchor="middle" font-size="17" font-family='${HERALD_FONT}' fill="${m === '#1e1e24' ? '#f2c45a' : m}" stroke="#1a1208" stroke-width="1.1" paint-order="stroke">${x.charge}&#xFE0E;</text>
-      <path d="${sh}" fill="none" stroke="#1a1208" stroke-width="2.2"/><path d="${sh}" fill="none" stroke="#d6ae60" stroke-width="0.9" transform="translate(20 24) scale(0.9) translate(-20 -24)"/></svg>`;
+    const x = this.get(ci, o);
+    return Arms.svg({ field: x.color, metal: x.metal, division: x.division, charge: x.charge, chargeCol: x.chargeCol }, size);
   },
   // imagem (do SVG) para desenhar no mapa, guardada para não refazer a cada quadro
   img(ci, kind) {

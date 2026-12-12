@@ -276,6 +276,15 @@ const Menu = {
       <div class="mx-bar"><button class="mx-btn" data-m="back">${mxi('back')}Voltar</button><button class="mx-btn pri big" data-m="start">Começar a jornada${mxi('go')}</button></div>`, 'create');
     this.ageNote(); this.nameTag();
   },
+  // o brasão da sua família: o escudo, a bandeira, as cores e o símbolo (vale para a casa toda no jogo)
+  armsCard() {
+    const h = this.hero;
+    if (!h.arms || !h.arms.charge) h.arms = Arms.random(Math.floor(Math.random() * 1e6));
+    this.setCard(`${this.head('Brasão da família', 'O escudo da Casa ' + UI.esc(h.surname || h.name) + ': aparece na sua casa, na lista das famílias e na ficha dos seus parentes')}
+      <div class="mx-arms aed" id="menuArms"></div>
+      <div class="mx-bar"><button class="mx-btn" data-m="armsBack">${mxi('back')}Voltar ao herói</button><p class="mx-tip">Dá para mudar depois, em Portfólio → Família.</p><button class="mx-btn pri big" data-m="armsGo">Começar a jornada${mxi('go')}</button></div>`, 'arms');
+    ArmsEdit.mount(document.getElementById('menuArms'), h.arms, null, 'Casa ' + (h.surname || h.name));
+  },
   nameTag() {
     const el = document.getElementById('heroTag');
     if (el) el.textContent = `${(this.hero.name || '').trim() || 'Sem nome'} ${(this.hero.surname || '').trim()}`;
@@ -383,9 +392,13 @@ const Menu = {
         Dialog.confirm({ icon: '📜', title: 'Espaço ocupado', text: `O espaço ${slot} já tem um jogo salvo. Ele será substituído quando você salvar. Continuar?`, ok: 'Começar mesmo assim', danger: true }, () => this.act('start', { sure: true }));
         return;
       }
+      this.hero.name = name; this.hero.slot = slot;
+      this.armsCard(); // depois do herói, o brasão da família; só então o jogo começa
+    } else if (a === 'armsBack') this.createCard();
+    else if (a === 'armsGo') {
       this.hide();
-      const h = this.hero;
-      const hero = Object.assign({}, h, { name, slot, diff: h.diff, style: { hair: h.hairStyle, beard: h.sex === 'f' ? 'none' : h.beardStyle, makeup: h.sex === 'f' ? h.makeup || 'none' : 'none', tunic: h.tunic, pants: h.pants } });
+      const h = this.hero, name = h.name, slot = h.slot;
+      const hero = Object.assign({}, h, { name, slot, diff: h.diff, arms: Object.assign({}, h.arms), style: { hair: h.hairStyle, beard: h.sex === 'f' ? 'none' : h.beardStyle, makeup: h.sex === 'f' ? h.makeup || 'none' : 'none', tunic: h.tunic, pants: h.pants } });
       UI.loading('Gerando o mundo...', prog => Game.newGame(hero, prog));
     }
   },
