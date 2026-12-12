@@ -8056,3 +8056,14 @@ button.av-crest.sv { min-height: 0; padding: 0; cursor: pointer; } button.av-cre
 .famchip svg, .rn-fams svg { vertical-align: -3px; }
 body.small button.av-crest.sv { min-height: 0 !important; min-width: 0 !important; padding: 0 !important; } body.small button.av-crest.sv svg { width: 34px; height: 41px; }
 .hflag { vertical-align: -4px; border-radius: 2px; }
+/* fortalezas dos ricos: a janela do portão */
+.rf { display: flex; flex-direction: column; gap: 10px; }
+.rf-top { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid rgba(200,160,80,.35); border-radius: 10px; background: linear-gradient(180deg, rgba(60,40,20,.55), rgba(30,20,10,.55)); }
+.rf-top h3 { margin: 2px 0; font-size: 18px; color: #f0d890; }
+.rf-top i { font-size: 12px; color: #cdbb98; }
+.rf-top small { color: #b8a27a; }
+.rf-arms svg { width: 46px; height: 55px; display: block; }
+.rf-arms.rf-none { font-size: 34px; }
+.rf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rf-act { display: flex; justify-content: center; gap: 8px; }
+.rf-act button { padding: 8px 18px; font-size: 14px; }
