@@ -189,6 +189,13 @@ const Commerce = {
     P.gold -= next - (a.mine || 0); a.mine = next; a.top = next;
     UI.msg(`🔨 Seu lance: ${next} 🪙 por ${ITEMS[a.item].name}. O leilão fecha na virada do mês.`, 'gold');
   },
+  // onde fica o negócio: o reino (ou terras livres) e a vila mais perto
+  where(s) {
+    const cx = Math.floor(s.x + s.w / 2), cy = Math.floor(s.y + s.h / 2), c = World.terr && World.inb(cx, cy) ? World.terr[World.idx(cx, cy)] : -1;
+    const realm = c >= 0 && CIV_DEFS[c] && G.civs[c] && !G.civs[c].dead ? CIV_DEFS[c].name : 'Terras livres';
+    let best = null, bd = 1e9; for (const v of World.villages) { if (!v || v.ruin) continue; const d = U.dist(v.x, v.y, cx, cy); if (d < bd) { bd = d; best = v; } }
+    return { realm, civ: c, village: best && bd <= 40 ? best.name : null, near: bd <= 18 };
+  },
   // ---------------------------------------------------------------- 8. sócios
   partnerCands(s) {
     const v = this.value(s);

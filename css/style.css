@@ -8000,3 +8000,5 @@ body.small .cx-simple .cx-cols { grid-template-columns: 1fr; max-height: none; }
 .tp-net { display: flex; flex-direction: column; min-height: 0; }
 .tp-net .tp-posts { max-height: calc(100vh - 430px); min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-right: 2px; }
 .tp-net .tp-posts .crow { flex: none; }
+.nb-loc { font-size: 12px; color: #d8c49a; margin: -2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-loc b { color: #fff3d6; font-weight: 600; }

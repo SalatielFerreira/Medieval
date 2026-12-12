@@ -17,6 +17,7 @@ const NegBoard = {
     const e = Biz.earn(s), val = Commerce.value(s), roi = val ? Math.round((e.paid || 0) / val * 100) : 0, ws = Biz.workers(s), cond = Commerce.cond(s), d = BIZ_TYPES[s.type];
     const last = e.last ? e.last.rev - e.last.wages : 0, p = s.partner && G.people[s.partner.pid], strike = s.strike > G.day;
     return `<div class="nb-card ${strike ? 'strike' : ''} ${last < 0 ? 'loss' : ''}"><div class="nb-ch"><span class="nb-ic">${Game.buildIcon(s.type)}</span><b>${esc(BUILDINGS[s.type].name)}</b><em class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${m(last)} 🪙/mês</em></div>
+      ${(w => `<div class="nb-loc" title="Onde fica o negócio">📍 <b>${esc(w.realm)}</b>${w.village ? ` · ${w.near ? 'em' : 'perto de'} ${esc(w.village)}` : ''}</div>`)(Commerce.where(s))}
       ${strike ? '<div class="nb-warn">✊ Em greve: negocie com os grevistas</div>' : ''}
       <div class="nb-st"><span>💰 Devolveu <b>${roi}%</b>${this.bar(roi, 'roi')}</span><span>🏚️ Estado <b class="${cond < 60 ? 'bad' : ''}">${cond}%</b>${this.bar(cond, cond < 60 ? 'low' : 'cond')}</span>
         <span>👷 Funcionários <b>${ws.length}/${d ? d.slots : ws.length}</b><small>${ws.length ? ws.map(w => esc(w.name)).join(', ') : 'ninguém'}</small></span></div>
@@ -32,7 +33,7 @@ const NegBoard = {
     let body;
     if (tab === 'biz') {
       const t = Biz.totals();
-      body = `<div class="sv-strip"><span>📈 Último mês <b class="${t.lastProfit >= 0 ? '' : 'bad'}">${m(t.lastProfit)} 🪙</b></span><span>🏦 Desde o início <b>${m(t.profit)} 🪙</b></span><span>🏭 <b>${L.length}</b> ${L.length === 1 ? 'negócio' : 'negócios'}</span><span>✊ <b>${L.filter(s => s.strike > G.day).length}</b> em greve</span><span class="muted">Mais números no Painel e em Contas.</span></div>
+      body = `<div class="sv-strip"><span>📈 Último mês <b class="${t.lastProfit >= 0 ? '' : 'bad'}">${m(t.lastProfit)} 🪙</b></span><span>🏦 Desde o início <b>${m(t.profit)} 🪙</b></span><span>🏭 <b>${L.length}</b> ${L.length === 1 ? 'negócio' : 'negócios'}</span><span>✊ <b>${L.filter(s => s.strike > G.day).length}</b> em greve</span><span class="muted">Mais números no Painel.</span></div>
         ${L.length ? `<div class="nb-grid sv-pl">${L.map(s => this.card(s)).join('')}</div>` : '<div class="sv-none">🏭<small>Você ainda não tem empreendimentos. Construa um em Construção → Empreendimentos.</small></div>'}`;
     } else if (tab === 'contracts') {
       const row = (k, btn) => { const have = Inv.count(k.item), left = k.due - G.day;

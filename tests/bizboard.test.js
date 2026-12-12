@@ -30,6 +30,8 @@ module.exports = async () => {
       ok(tabs.length === 5 && !tabs.some(t => /Contas|Concorrência|Ocorrências/.test(t)), 'as abas Contas, Concorrência ou Ocorrências ainda aparecem: ' + tabs.join(' | '));
       ok(typeof Rivalry === 'undefined' && !('log' in Commerce.st()) && typeof Commerce.log === 'undefined', 'a concorrência ou o registro de ocorrências continuam no jogo');
       for (const t of ['lista']) { UI.act('bzbtab', { t }); ok(UI.sel.bzTab === t, 'a aba ' + t + ' não abriu'); ok(fits(), 'a página ' + t + ' não cabe na janela'); }
+      // onde fica cada negócio: o reino (ou terras livres) e a vila
+      { const w = Commerce.where(s0), want = CIV_DEFS[World.villages[0].civ].name; ok(w.realm === want && w.village, 'o negócio não diz em que reino fica: ' + JSON.stringify(w) + ' ≠ ' + want); ok(/📍/.test(UI.panel.querySelector('.bzb-card .nb-loc').textContent) && UI.panel.querySelector('.bzb-card .nb-loc').textContent.includes(want), 'a lista não mostra o reino do negócio'); UI.act('bzbtab', { t: 'nb_biz' }); const lc = UI.panel.querySelector('.nb-card .nb-loc'); ok(lc && lc.textContent.includes(want), 'a página Negócios não mostra o reino do negócio'); ok(fits(), 'a página Negócios não cabe na janela com o reino'); UI.act('bzbtab', { t: 'lista' }); }
       // muitos empreendimentos: a lista vira páginas e nenhum fica cortado
       for (let i = 0; i < 12; i++) hire(build(['biz_mill', 'biz_farm', 'biz_bakery'][i % 3]));
       UI.sel.bzPg = {}; UI.act('bzbtab', { t: 'lista' });
