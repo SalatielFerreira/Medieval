@@ -2,7 +2,8 @@
 // Religiões e culturas: cada reino tem a sua fé e o seu povo, com gostos, saudação e festa própria.
 //  • 7 religiões (Cristianismo, Islamismo, Judaísmo, Budismo, Hinduísmo, Zoroastrismo e Paganismo Nórdico), cada uma com um dom para quem a segue. Você escolhe a sua (e pode se converter) nos templos;
 //    rezar num templo de outra fé rende metade. Reinos da mesma fé se aproximam; de fés diferentes, se estranham.
-//  • Como rei, você pode decretar a sua fé como a religião do reino (o povo estranha no começo).
+//  • Como rei, você escolhe a religião do reino (qualquer uma das 7; o povo estranha no começo: −15 de felicidade) e a
+//    bandeira da fé no seu reino (o brasão: cores, partição e símbolo), em Reinado → Brasão ou na janela das religiões.
 //  • 7 culturas: cada povo paga mais pelo que gosta (mexe nos preços), valoriza presentes do seu gosto e tem uma
 //    festa anual (o reino fica mais feliz e vira feira).
 
@@ -29,7 +30,12 @@ const CULTURES = [
 
 const Religion = {
   // a bandeira da fé: o campo na cor dela e o símbolo desenhado (js/emblems.js)
-  flag(k, w = 27, h = 18) { const r = RELIGIONS[k]; if (!r) return ''; return Arms.flag({ field: r.color, metal: '#fffaf0', charge: r.emb, chargeCol: EmbCol.lum(r.color) > 0.6 ? '#4a2a10' : '#fffaf0' }, w, h); },
+  flag(k, w = 27, h = 18) { return RELIGIONS[k] ? Arms.flag(this.defLook(k), w, h) : ''; },
+  defLook(k) { const r = RELIGIONS[k]; return { field: r.color, metal: '#fffaf0', division: 'plain', charge: r.emb, chargeCol: EmbCol.lum(r.color) > 0.6 ? '#4a2a10' : '#fffaf0' }; },
+  // a bandeira da fé num reino: a que o rei montou (enquanto a fé for a mesma) ou a de sempre
+  look(ci) { const k = this.of(ci); if (!k) return null; const L = (this.R().look || {})[ci]; return L && L.r === k ? L : Object.assign({ r: k }, this.defLook(k)); },
+  civFlag(ci, w = 27, h = 18) { const L = this.look(ci); return L ? Arms.flag(L, w, h) : ''; },
+  setLook(ci, a) { const R = this.R(), L = R.look || (R.look = {}); L[ci] = { r: this.of(ci), field: a.field, metal: a.metal, division: a.division, charge: a.charge, chargeCol: a.chargeCol || null }; },
   R() { G.urban = G.urban || {}; return G.urban.rel || (G.urban.rel = { map: {}, mine: null, fest: {} }); },
   of(ci) { if (ci < 0 || ci === undefined || !CIV_DEFS[ci]) return null; return this.R().map[ci] || CIV_RELIGION[ci % CIV_RELIGION.length]; },
   culture(ci) { return ci >= 0 && CULTURES[ci % CULTURES.length] || null; },
@@ -53,11 +59,11 @@ const Religion = {
     Diplo.chronicle(`${RELIGIONS[r].icon} ${G.name} se converteu: agora segue ${RELIGIONS[r].name}.`, true);
     Progress.diary(`${RELIGIONS[r].icon} Converteu-se: ${RELIGIONS[r].name}.`);
   },
-  decree(ci) {
-    const c = G.civs[ci], r = this.mine(); if (!c || c.ruler !== 'player' || this.of(ci) === r) return;
+  decree(ci, r = this.mine()) {
+    const c = G.civs[ci]; if (!c || c.ruler !== 'player' || !RELIGIONS[r] || this.of(ci) === r) return;
     this.R().map[ci] = r; c.happy = Math.max(0, c.happy - 15);
     UI.msg(`📜 Decreto: ${RELIGIONS[r].name} é agora a fé de ${CIV_DEFS[ci].name}. O povo estranha (−15 de felicidade), mas os reinos da mesma fé passam a ver vocês como irmãos.`, 'gold', true);
-    Diplo.chronicle(`📜 ${CIV_DEFS[ci].name} adotou a ${RELIGIONS[r].name} por decreto de ${G.name}.`, true);
+    Diplo.chronicle(`📜 ${CIV_DEFS[ci].name} adotou o ${RELIGIONS[r].name} por decreto de ${G.name}.`, true);
   },
   // todo mês: aproximação entre reinos da mesma fé, distância entre fés diferentes; festas dos povos
   monthTick() {
@@ -79,17 +85,17 @@ const Religion = {
   },
   card(ci) {
     const r = RELIGIONS[this.of(ci)], cu = this.culture(ci); if (!r || !cu) return '';
-    return `<div class="card"><div class="sec">${this.flag(this.of(ci), 24, 16)} ${UI.esc(r.name)} · ${cu.icon} ${UI.esc(cu.people)}</div><p class="dt-desc">Fé de ${CIV_DEFS[ci].short}: ${r.about} Povo: ${UI.esc(cu.value)}. Gostam de ${cu.likes.filter(k => ITEMS[k]).map(k => ITEMS[k].name).join(', ')} (pagam 25% a mais). Festa: ${UI.esc(cu.festName)}.${this.of(ci) === this.mine() ? ' <b class="ok">É a sua fé.</b>' : ''}</p></div>`;
+    return `<div class="card"><div class="sec">${this.civFlag(ci, 24, 16)} ${UI.esc(r.name)} · ${cu.icon} ${UI.esc(cu.people)}</div><p class="dt-desc">Fé de ${CIV_DEFS[ci].short}: ${r.about} Povo: ${UI.esc(cu.value)}. Gostam de ${cu.likes.filter(k => ITEMS[k]).map(k => ITEMS[k].name).join(', ')} (pagam 25% a mais). Festa: ${UI.esc(cu.festName)}.${this.of(ci) === this.mine() ? ' <b class="ok">É a sua fé.</b>' : ''}</p></div>`;
   },
   // janela das religiões (nos templos e com os sacerdotes)
   show(ci) {
     const here = this.of(ci), mine = this.mine(), c = G.civs[ci];
-    const h = `<p>Sua fé: <b>${this.flag(mine, 24, 16)} ${RELIGIONS[mine].name}</b> · fé acumulada: ${Math.round(G.piety || 0)}. ${here ? `Fé deste lugar: <b>${this.flag(here, 24, 16)} ${RELIGIONS[here].name}</b>.` : ''}</p>
+    const h = `<p>Sua fé: <b>${this.flag(mine, 24, 16)} ${RELIGIONS[mine].name}</b> · fé acumulada: ${Math.round(G.piety || 0)}. ${here ? `Fé deste lugar: <b>${this.civFlag(ci, 24, 16)} ${RELIGIONS[here].name}</b>.` : ''}</p>
       <div class="kgrid two">${Object.entries(RELIGIONS).map(([k, r]) => { const civs = G.civs.filter(x => this.of(x.id) === k).map(x => CIV_DEFS[x.id].short);
         return `<div class="card"><div class="sec">${this.flag(k, 30, 20)} ${r.name}${k === mine ? ' <small class="ok">sua fé</small>' : ''}</div>
           <p class="dt-desc">${r.about} Dom dos fiéis: ${r.gift}<br>Reinos: ${civs.join(', ') || 'nenhum'}.</p>
           ${k !== mine && k === here ? `<div class="act-row"><button class="primary" data-act="relconv" data-r="${k}">Converter-se</button></div>` : ''}</div>`; }).join('')}</div>
-      ${c && c.ruler === 'player' && here !== mine ? `<div class="act-row"><button data-act="reldecree" data-c="${ci}">📜 Decretar a ${RELIGIONS[mine].name} como fé de ${CIV_DEFS[ci].short} (−15 de felicidade)</button></div>` : ''}
+      ${c && c.ruler === 'player' ? `<div class="act-row"><button class="primary" data-act="armsEdit" data-kind="faith" data-id="${ci}">⛪ Religião e bandeira da fé de ${CIV_DEFS[ci].short}</button></div>` : ''}
       <p class="muted">Para se converter a outra fé, vá a um templo dela (as capelas e catedrais seguem a fé do reino) ou fale com um sacerdote dela.</p>`;
     UI.open('⛪ Religiões', h, 'showReligions', [ci], 'As fés dos reinos');
   },
@@ -154,11 +160,11 @@ const Religion = {
     if (fn === 'showCastle' && args && args[0] !== undefined) body += Religion.card(args[0]);
     return op0(title, body, fn, args, sub);
   };
+  UI.showReligions = ci => Religion.show(ci); // reabrir (atualizar e voltar do brasão)
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'relshow') { Religion.show(+d.c); return; }
     if (a === 'relconv') { Religion.convert(d.r); Religion.show(Religion.civAt(P.x, P.y)); return; }
-    if (a === 'reldecree') { Religion.decree(+d.c); Religion.show(+d.c); return; }
     return a0(a, d);
   };
 }

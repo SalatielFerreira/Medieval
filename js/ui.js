@@ -2511,9 +2511,6 @@ const UI = {
       case 'cvsend': { const cv = this.sel.cv; if (Market.send(+d.f, cv.to, cv.cargo, cv.guards)) this.sel.cv = { to: null, cargo: {}, guards: 1 }; break; }
       case 'atlasciv': this.sel.atlas = +d.c; this.sel.knav = 'atlas'; this.showKingdom(); return;
       case 'famview': this.showFamily(+d.f); return;
-      case 'armsEdit': this.sel.armsDraft = null; this.showArmsEdit(); return;
-      case 'armsSave': { const f = Families.ensurePlayer(); if (this.sel.armsDraft) f.arms = Object.assign({}, this.sel.armsDraft); this.sel.armsDraft = null; this.msg('🛡️ O brasão da sua casa foi guardado.', 'gold'); this.sel.knav = 'family'; this.showKingdom(); return; }
-      case 'armsCancel': this.sel.armsDraft = null; this.sel.knav = 'family'; this.showKingdom(); return;
       case 'bizopen': this.showBiz(+d.s); return;
       case 'bizhire': { const p = People.get(+d.id); Biz.hire(p, World.structs[+d.s]); this.showBiz(+d.s); return; }
       case 'bizfire2': { Biz.fire(People.get(+d.id)); this.showBiz(+d.s); return; }

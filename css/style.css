@@ -8002,7 +8002,7 @@ button.fm-arms small { font-size: 11px; color: #c9b48a; }
 #menu .mx-arms button { color: inherit; font: inherit; cursor: pointer; }
 #menu .mx-arms .aed-rnd { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(232, 192, 106, .45); background: rgba(0, 0, 0, .35); color: #f1d79a; font-weight: 700; }
 #menu .mx-arms .aed-rnd:hover { border-color: #f2c45a; color: #fff2c8; }
-.aed-win { height: min(500px, 64vh); }
+.aed-win { height: min(540px, 75vh); }
 .aed-win .aed-big svg { width: 110px; height: 132px; }
 .aed-save { justify-content: flex-end; margin-top: 10px; }
 .rn-harms .aed-parts { margin: 4px 0 6px; } .rn-harms .aed-cc { margin-bottom: 6px; }
@@ -8106,3 +8106,26 @@ button.ld-p:hover { border-color: rgba(230,190,100,.6); background: rgba(80,55,2
 .ld-you { background: rgba(200,160,60,.16); } .ld-none b { color: #9a8a6a; }
 .ld-vs { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; flex: 1; }
 .ld-vn { font-size: 11px; color: #d8c49a; margin: 1px 0 2px; }
+/* a fortaleza: o brasão ao lado do nome */
+.fort-id { display: flex; gap: 8px; align-items: center; margin: 2px 0 6px; }
+.fort-id .fort-name { flex: 1; margin: 0; }
+.fort-name input { background: rgba(0,0,0,.35); color: #f0e2c0; border: 1px solid rgba(200,160,80,.35); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+.fort-arms { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 6px; border-radius: 8px; background: rgba(0,0,0,.25); border: 1px solid rgba(200,160,80,.3); }
+.fort-arms:hover { border-color: rgba(230,190,100,.7); }
+.fort-arms small { font-size: 9.5px; color: #d8c08a; white-space: nowrap; }
+.fort-arms svg { width: 30px; height: 36px; }
+/* janela do brasão: as opções de cada caso (cor da casa, religião do reino) */
+.aed-x { margin-top: 4px; }
+.aed-rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.aed-rel button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 7px; background: rgba(0,0,0,.25); border: 1px solid rgba(200,160,80,.22); }
+.aed-rel button.on { border-color: #f2c45a; background: rgba(120,90,30,.35); }
+.aed-rel small { font-size: 10px; color: #d8c8a0; line-height: 1.1; text-align: center; }
+.aed-note { display: block; font-size: 11px; color: #c8b48a; margin-top: 5px; }
+.aed-note.bad { color: #f0a080; }
+.aed-house { margin-top: 6px; }
+.hp-faith { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-left: 14px; border-left: 1px solid rgba(200,160,80,.2); }
+.hp-faith small { font-size: 11px; color: #d8c8a0; white-space: nowrap; }
+.aed-win .aed-opts { overflow-y: auto; min-height: 0; }
+.fort-id .fort-name { min-width: 0; }
+.fort-id .fort-name input { width: 0; min-width: 0; }
+.fort-id .fort-name button { flex: none; padding-left: 9px; padding-right: 9px; white-space: nowrap; }

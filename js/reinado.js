@@ -266,8 +266,8 @@ const Reinado = {
       const hx = Heraldry.get(ci), pick = (k, v, inner, label, on) => `<button class="hpick ${on ? 'on' : ''}" data-act="hset" data-c="${ci}" data-k="${k}" data-v="${v}" title="${label}">${inner}<small>${label}</small></button>`;
       const lead = G.mainRealm !== null && G.mainRealm !== undefined && G.mainRealm !== ci && G.civs[G.mainRealm] && G.civs[G.mainRealm].ruler === 'player';
       return `<div class="card herald-prev"><div class="sec">Prévia <span>a bandeira tremula nas torres; o brasão fica sobre o portão</span></div>
-          <div class="hp-row">${Heraldry.flagSvg(ci, 120, 80)}${Heraldry.armsSvg(ci, 76)}</div>
-          <div class="act-row">${lead ? `<button data-act="hfollow" data-c="${ci}" data-v="1">🛡️ Usar a marca de ${esc(CIV_DEFS[G.mainRealm].short)}</button>` : ''}<button data-act="hreset" data-c="${ci}">↺ Voltar ao original</button></div></div>
+          <div class="hp-row">${Heraldry.flagSvg(ci, 120, 80)}${Heraldry.armsSvg(ci, 76)}${Religion.of(ci) ? `<span class="hp-faith" title="A bandeira da fé no reino">${Religion.civFlag(ci, 66, 44)}<small>⛪ ${esc(RELIGIONS[Religion.of(ci)].name)}</small></span>` : ''}</div>
+          <div class="act-row">${G.civs[ci] && G.civs[ci].ruler === 'player' ? `<button data-act="armsEdit" data-kind="faith" data-id="${ci}">⛪ Religião do reino</button>` : ''}${lead ? `<button data-act="hfollow" data-c="${ci}" data-v="1">🛡️ Usar a marca de ${esc(CIV_DEFS[G.mainRealm].short)}</button>` : ''}<button data-act="hreset" data-c="${ci}">↺ Voltar ao original</button></div></div>
         <div class="card rn-hname"><div class="sec">Nome e cores</div>
           <div class="cr-names"><label>Nome completo<input id="hName" maxlength="32" value="${esc(d.name)}"></label><label>Nome curto<input id="hShort" maxlength="14" value="${esc(d.short)}"></label></div>
           <div class="act-row"><button class="primary" data-act="hname" data-c="${ci}">✍️ Renomear o reino</button></div>

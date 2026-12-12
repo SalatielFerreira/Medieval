@@ -291,33 +291,36 @@ const ARMS_CHARGE_COLS = ['#f2c45a', '#e8eef4', '#fffaf0', '#1e1e24', '#c8322f',
 const ArmsEdit = {
   sw(k, list, cur, attr) { cur = cur ? EmbCol.hex(cur) : ''; return `<div class="aed-sw">${list.map(c => `<button class="${EmbCol.hex(c) === cur ? 'on' : ''}" ${attr(k, c)} style="--c:${c}" title="${c}"></button>`).join('')}</div>`; },
   parts(a, attr, size = 30) { return `<div class="aed-grid aed-parts">${ARMS_PARTS.map(([k, n]) => `<button class="${a.division === k ? 'on' : ''}" ${attr('division', k)} title="${n}">${Arms.svg(Object.assign({}, a, { division: k }), size)}<small>${n}</small></button>`).join('')}</div>`; },
-  emblems(a, attr, size = 30) { const col = Arms.chargeCol(a); return `<div class="aed-grid aed-embs">${Emblem.keys().map(k => `<button class="${a.charge === k ? 'on' : ''}" ${attr('charge', k)} title="${Emblem.name(k)}">${Emblem.svg(k, col, size)}</button>`).join('')}</div>`; },
+  emblems(a, attr, size = 30) { const c0 = Arms.chargeCol(a), col = EmbCol.lum(c0) < 0.3 ? '#e8d8a0' : c0; return `<div class="aed-grid aed-embs">${Emblem.keys().map(k => `<button class="${a.charge === k ? 'on' : ''}" ${attr('charge', k)} title="${Emblem.name(k)}">${Emblem.svg(k, col, size)}</button>`).join('')}</div>`; },
   // a cor do símbolo: as bolinhas e uma escolha livre
   chargeCols(a, attr, inputId) { const cur = Arms.chargeCol(a); return `<div class="aed-cc">${this.sw('chargeCol', ARMS_CHARGE_COLS, cur, attr)}${inputId ? `<label class="aed-free" title="Outra cor"><input type="color" id="${inputId}" value="${EmbCol.hex(cur)}"><span>outra</span></label>` : ''}</div>`; },
   // o editor inteiro, que cuida de si mesmo (no menu de começo e na janela da família)
-  full(a, title) {
+  // opts.extra(a): mais opções na coluna do meio (botões data-ae); opts.onKey(k, v, a): trata uma chave própria
+  full(a, title, opts) {
     const at = (k, v) => `data-ae="1" data-k="${k}" data-v="${v}"`;
     return `<div class="aed-prev"><div class="aed-big">${Arms.svg(a, 132)}</div><div class="aed-flag">${Arms.flag(a, 120, 80)}</div>${title ? `<b class="aed-t">${UI.esc(title)}</b>` : ''}
         <button class="aed-rnd" data-ae="1" data-k="rnd" data-v="1">🎲 Sortear outro</button></div>
       <div class="aed-opts"><div class="aed-sec">Partição do escudo</div>${this.parts(a, at, 34)}
         <div class="aed-sec">Cor do campo</div>${this.sw('field', ARMS_FIELD_COLS, a.field, at)}
         <div class="aed-sec">Segunda cor</div>${this.sw('metal', ARMS_METALS.concat(ARMS_TINCTURES.slice(0, 8)), a.metal, at)}
-        <div class="aed-sec">Cor do símbolo</div>${this.chargeCols(a, at, 'aedFree')}</div>
+        <div class="aed-sec">Cor do símbolo</div>${this.chargeCols(a, at, 'aedFree')}${opts && opts.extra ? opts.extra(a, at) : ''}</div>
       <div class="aed-sym"><div class="aed-sec">Símbolo <span>${Emblem.name(a.charge)}</span></div>${this.emblems(a, at, 36)}</div>`;
   },
   // põe o editor num elemento; onChange recebe o brasão a cada mudança
-  mount(el, a, onChange, title) {
+  mount(el, a, onChange, title, opts) {
     if (!el) return;
-    const st = el._aed = { a, onChange, title };
-    const draw = () => { const sc = el.querySelector('.aed-embs'), top = sc ? sc.scrollTop : 0; el.innerHTML = this.full(st.a, st.title); const s2 = el.querySelector('.aed-embs'); if (s2) s2.scrollTop = top; };
+    const st = el._aed = { a, onChange, title, opts };
+    const draw = () => { const sc = el.querySelector('.aed-embs'), top = sc ? sc.scrollTop : 0; el.innerHTML = this.full(st.a, st.title, st.opts); const s2 = el.querySelector('.aed-embs'); if (s2) s2.scrollTop = top; };
     draw();
     if (el._aedBound) return; el._aedBound = true;
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-ae]'); if (!b || !el.contains(b)) return;
       const S = el._aed, k = b.dataset.k, v = b.dataset.v;
-      if (k === 'rnd') { const r = Arms.random(Math.floor(Math.random() * 1e6)); Object.assign(S.a, r); }
+      if (S.opts && S.opts.onKey && S.opts.onKey(k, v, S.a)) { /* chave própria de quem abriu */ }
+      else if (k === 'rnd') { const r = Arms.random(Math.floor(Math.random() * 1e6)); Object.assign(S.a, r); }
       else S.a[k] = v;
-      el.innerHTML = this.full(S.a, S.title); if (S.onChange) S.onChange(S.a);
+      const sc = el.querySelector('.aed-embs'), top = sc ? sc.scrollTop : 0;
+      el.innerHTML = this.full(S.a, S.title, S.opts); const s2 = el.querySelector('.aed-embs'); if (s2) s2.scrollTop = top; if (S.onChange) S.onChange(S.a);
     });
     el.addEventListener('input', e => {
       if (e.target.id !== 'aedFree') return;
@@ -326,6 +329,6 @@ const ArmsEdit = {
       if (big) big.innerHTML = Arms.svg(S.a, 132); if (fl) fl.innerHTML = Arms.flag(S.a, 120, 80);
       if (S.onChange) S.onChange(S.a);
     });
-    el.addEventListener('change', e => { if (e.target.id === 'aedFree') { const S = el._aed; el.innerHTML = this.full(S.a, S.title); } });
+    el.addEventListener('change', e => { if (e.target.id === 'aedFree') { const S = el._aed; el.innerHTML = this.full(S.a, S.title, S.opts); } });
   },
 };

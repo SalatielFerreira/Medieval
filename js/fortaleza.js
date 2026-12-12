@@ -4,7 +4,9 @@
 //  • lá dentro você constrói o que quiser (sem o "só o rei de lá constrói aqui"), descansa (a vida e o fôlego voltam
 //    mais rápido) e os portões fecham sozinhos diante de inimigos;
 //  • os capangas montam guarda nela ("Mandar fazer guarda" → a fortaleza);
-//  • ela aparece no mapa e no canto da tela com o nome que você der (o portão abre a janela dela).
+//  • ela aparece no mapa e no canto da tela com o nome que você der (o portão abre a janela dela);
+//  • ela tem brasão próprio (cores, partição e símbolo; no começo, o da sua casa): a bandeira tremula sobre cada portão
+//    e a cor dela marca a fortaleza no mapa e no canto da tela.
 // A volta de uma vila é do governador (vila fechada) e a do castelo é do rei: nenhuma das duas vira fortaleza.
 const FORT_MAX = 4000, FORT_MIN = 9, FORT_WALLS = ['wall_stone', 'wall_wood', 'vwall'];
 const Fort = {
@@ -55,6 +57,17 @@ const Fort = {
   get(id) { return this.all().find(f => f.id === id) || null; },
   here() { return this.of(P.x / TILE, P.y / TILE); },
   name(f) { const d = this.S()[f.id]; return (d && d.name) || `Fortaleza de ${G.name}`; },
+  rec(f) { const S = this.S(); return S[f.id] || (S[f.id] = {}); },
+  // o brasão da fortaleza (sem um próprio, o da sua casa)
+  arms(f) { const d = this.S()[f.id]; return d && d.arms && d.arms.charge ? d.arms : Families.arms(Families.ensurePlayer()); },
+  color(f) { return EmbCol.hex(this.arms(f).field || PLAYER_COLOR); },
+  setArms(f, a) { this.rec(f).arms = { field: a.field, metal: a.metal, division: a.division, charge: a.charge, chargeCol: a.chargeCol || null }; this.flags = new Map(); if (World.chunks) World.chunks = new Map(); },
+  // a bandeira dos portões (uma imagem por brasão, guardada)
+  flagImg(f) {
+    const a = this.arms(f), key = [a.field, a.metal, a.charge, a.chargeCol].join('|'); this.flags = this.flags || new Map();
+    let im = this.flags.get(key); if (!im) { im = new Image(); im.onload = () => { if (World.chunks && World.chunks.size) World.chunks = new Map(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(Arms.flag(a, 30, 20)); this.flags.set(key, im); }
+    return im.complete && im.naturalWidth ? im : null;
+  },
   ofGate(s) { return this.all().find(f => f.gates.includes(s)) || null; },
   // o que tem lá dentro
   inside(f) { const out = { builds: 0, chests: 0 }; for (const s of World.structs) { if (!s || s.removed || s.hidden || s.owner !== 'player') continue; if (this.of(s.x + s.w / 2, s.y + s.h / 2) !== f) continue; out.builds++; if (/chest|bau|storage/.test(s.type)) out.chests++; } return out; },
@@ -69,7 +82,7 @@ const Fort = {
   show(id) { const f = this.get(id); if (!f) { UI.msg('Esse lugar não está mais todo fechado por muros e portões.', 'bad'); return; } Gate.open(f.gates[0].id); },
   act(d) {
     const f = this.get(+d.i); if (!f) return;
-    if (d.op === 'name') { const el = document.getElementById('fortName'), n = String(el ? el.value : '').replace(/[<>]/g, '').trim().slice(0, 28); if (n) { this.S()[f.id] = { name: n }; UI.msg(`🏰 Agora é ${n}.`, 'gold'); } }
+    if (d.op === 'name') { const el = document.getElementById('fortName'), n = String(el ? el.value : '').replace(/[<>]/g, '').trim().slice(0, 28); if (n) { this.rec(f).name = n; UI.msg(`🏰 Agora é ${n}.`, 'gold'); } }
     UI.refresh();
   },
 };
@@ -101,12 +114,28 @@ const Fort = {
   UI.updateHUD = function (...a) {
     const r = hud0(...a);
     const f = !G.dungeon && Fort.here(), el = document.getElementById('clkZone');
-    if (f && el) { const h = `<i class="clk-dot" style="background:${PLAYER_COLOR}"></i><span>🏰 ${UI.esc(Fort.name(f))}</span> <span class="badge" style="background:#a8791a">SUA FORTALEZA</span>`; if (el.innerHTML !== h) el.innerHTML = h; }
+    if (f && el) { const h = `<i class="clk-dot" style="background:${Fort.color(f)}"></i><span>🏰 ${UI.esc(Fort.name(f))}</span> <span class="badge" style="background:#a8791a">SUA FORTALEZA</span>`; if (el.innerHTML !== h) el.innerHTML = h; }
     return r;
   };
   // no mapa
   const pl0 = MapView.places.bind(MapView);
-  MapView.places = function () { const out = pl0(); for (const f of Fort.all()) out.push({ kind: 'mine', x: f.cx + 0.5, y: f.cy + 0.5, name: Fort.name(f), sub: 'Sua fortaleza', color: PLAYER_COLOR }); return out; };
+  MapView.places = function () { const out = pl0(); for (const f of Fort.all()) out.push({ kind: 'mine', x: f.cx + 0.5, y: f.cy + 0.5, name: Fort.name(f), sub: 'Sua fortaleza', color: Fort.color(f) }); return out; };
+  // a bandeira da fortaleza sobre cada portão dela
+  const ds0 = World.drawStruct.bind(World);
+  World.drawStruct = function (ctx, s, X, Y, time) {
+    const r = ds0(ctx, s, X, Y, time);
+    if (s && s.type === 'vgate' && !Fort.dirty) {
+      const f = Fort.gring.get(s.id);
+      if (f && f.kind === 'fort') {
+        const px = X + Math.round(s.w * TILE / 2), py = Y - 4, wave = Math.sin((time || 0) * 3 + s.x) * 1.2;
+        ctx.fillStyle = '#3a2a1a'; ctx.fillRect(px - 1, py - 32, 2, 34);
+        const im = Fort.flagImg(f);
+        if (im) ctx.drawImage(im, px + 1, py - 32 + wave, 24, 16);
+        else { ctx.fillStyle = Fort.color(f); ctx.fillRect(px + 1, py - 32 + wave, 24, 16); }
+      }
+    }
+    return r;
+  };
   // descansar lá dentro
   let acc = 0;
   const up0 = Game.update.bind(Game);

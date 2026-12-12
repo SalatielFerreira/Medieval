@@ -94,7 +94,8 @@ const Cerc = {
     if (r.kind === 'fort') {
       const ins = Fort.inside(r), post = { kind: 'fort', id: r.id }, gu = Guards.at(post);
       place = `<div class="card gt-c gt-place"><div class="sec">🏰 A fortaleza <span>${r.n} blocos lá dentro</span></div>
-        <div class="fort-name"><input id="fortName" maxlength="28" value="${esc(Fort.name(r))}" aria-label="Nome da fortaleza"><button class="primary" data-act="fort" data-op="name" data-i="${r.id}">✏️ Dar nome</button></div>
+        <div class="fort-id"><button class="fort-arms" data-act="armsEdit" data-kind="fort" data-id="${r.id}" title="Mudar o brasão e as cores da fortaleza">${Arms.svg(Fort.arms(r), 34)}<small>✏️ Brasão</small></button>
+          <div class="fort-name"><input id="fortName" maxlength="28" value="${esc(Fort.name(r))}" aria-label="Nome da fortaleza"><button class="primary" data-act="fort" data-op="name" data-i="${r.id}" title="Dar nome à fortaleza" aria-label="Dar nome">✏️</button></div></div>
         <div class="gt-kv"><span>🧱 Muros</span><b>${r.walls}</b></div><div class="gt-kv"><span>🏠 Suas construções lá dentro</span><b>${ins.builds}</b></div>
         <div class="gt-kv"><span>🛡️ Guardas (capangas)</span><b>${gu.length}/${Guards.cap(post)}</b></div>
         <small class="muted">${gu.length ? esc(gu.map(p => p.name).join(', ')) + ' · ' : ''}converse com um capanga → “Mandar fazer guarda”. Lá dentro você constrói o que quiser e a vida volta mais rápido.</small></div>`;
