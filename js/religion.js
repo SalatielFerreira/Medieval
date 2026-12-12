@@ -7,13 +7,13 @@
 //    festa anual (o reino fica mais feliz e vira feira).
 
 const RELIGIONS = {
-  sol:     { name: 'Cristianismo',      icon: '✝️', color: '#f2c14a', about: 'Fé em Deus e nos ensinamentos de Jesus Cristo.',          temple: 'Igreja',           gift: 'Fé rende 25% a mais e cada prece cura você.' },
-  islam:   { name: 'Islamismo',         icon: '☪️', color: '#3a9a6a', about: 'Fé em Deus (Alá) e nos ensinamentos do profeta Maomé.',   temple: 'Mesquita',         gift: 'Caravanas e mercados: você vende 5% mais caro e compra 3% mais barato.' },
-  jud:     { name: 'Judaísmo',          icon: '✡️', color: '#4a7ad0', about: 'Fé no Deus de Abraão, na Torá e na tradição dos sábios.', temple: 'Sinagoga',         gift: 'Estudo e sabedoria: 15% a mais de experiência.' },
-  lua:     { name: 'Budismo',           icon: '☸️', color: '#e8a040', about: 'O caminho de Buda: meditação, compaixão e iluminação.',  temple: 'Mosteiro',         gift: 'Mente disciplinada: magias 15% mais fortes e gastam menos energia.' },
-  terra:   { name: 'Hinduísmo',         icon: '🕉️', color: '#d86a3a', about: 'O dharma e os deuses do panteão hindu.',                  temple: 'Templo',           gift: 'Colheitas e criações rendem 20% a mais.' },
-  chama:   { name: 'Zoroastrismo',      icon: '🔥', color: '#e86a2a', about: 'Fé em Ahura Mazda e no fogo sagrado, sinal da verdade.',   temple: 'Templo do Fogo',   gift: 'Forja, fundição e armeiro rendem 15% a mais.' },
-  antigos: { name: 'Paganismo Nórdico', icon: '🪓', color: '#6a8ab0', about: 'Os deuses nórdicos: Odin, Thor, Freya e os antigos.',      temple: 'Salão dos Deuses', gift: 'Golpes corpo a corpo 10% mais fortes.' },
+  sol:     { name: 'Cristianismo',      icon: '✝️', emb: 'crossl', color: '#f2c14a', about: 'Fé em Deus e nos ensinamentos de Jesus Cristo.',          temple: 'Igreja',           gift: 'Fé rende 25% a mais e cada prece cura você.' },
+  islam:   { name: 'Islamismo',         icon: '☪️', emb: 'crescent', color: '#3a9a6a', about: 'Fé em Deus (Alá) e nos ensinamentos do profeta Maomé.',   temple: 'Mesquita',         gift: 'Caravanas e mercados: você vende 5% mais caro e compra 3% mais barato.' },
+  jud:     { name: 'Judaísmo',          icon: '✡️', emb: 'hexagram', color: '#4a7ad0', about: 'Fé no Deus de Abraão, na Torá e na tradição dos sábios.', temple: 'Sinagoga',         gift: 'Estudo e sabedoria: 15% a mais de experiência.' },
+  lua:     { name: 'Budismo',           icon: '☸️', emb: 'wheel', color: '#e8a040', about: 'O caminho de Buda: meditação, compaixão e iluminação.',  temple: 'Mosteiro',         gift: 'Mente disciplinada: magias 15% mais fortes e gastam menos energia.' },
+  terra:   { name: 'Hinduísmo',         icon: '🕉️', emb: 'lotus', color: '#d86a3a', about: 'O dharma e os deuses do panteão hindu.',                  temple: 'Templo',           gift: 'Colheitas e criações rendem 20% a mais.' },
+  chama:   { name: 'Zoroastrismo',      icon: '🔥', emb: 'flame', color: '#e86a2a', about: 'Fé em Ahura Mazda e no fogo sagrado, sinal da verdade.',   temple: 'Templo do Fogo',   gift: 'Forja, fundição e armeiro rendem 15% a mais.' },
+  antigos: { name: 'Paganismo Nórdico', icon: '🪓', emb: 'mjolnir', color: '#6a8ab0', about: 'Os deuses nórdicos: Odin, Thor, Freya e os antigos.',      temple: 'Salão dos Deuses', gift: 'Golpes corpo a corpo 10% mais fortes.' },
 };
 const cultoA = g => g.startsWith('o ') ? 'ao ' + g.slice(2) : g.startsWith('a ') ? 'à ' + g.slice(2) : 'a ' + g;
 const CIV_RELIGION = ['sol', 'islam', 'antigos', 'jud', 'lua', 'chama', 'terra']; // Midgard, Dorne, Winterfel, Valáquia, Olympus, Babilônia, Gondor
@@ -28,6 +28,8 @@ const CULTURES = [
 ];
 
 const Religion = {
+  // a bandeira da fé: o campo na cor dela e o símbolo desenhado (js/emblems.js)
+  flag(k, w = 27, h = 18) { const r = RELIGIONS[k]; if (!r) return ''; return Arms.flag({ field: r.color, metal: '#fffaf0', charge: r.emb, chargeCol: EmbCol.lum(r.color) > 0.6 ? '#4a2a10' : '#fffaf0' }, w, h); },
   R() { G.urban = G.urban || {}; return G.urban.rel || (G.urban.rel = { map: {}, mine: null, fest: {} }); },
   of(ci) { if (ci < 0 || ci === undefined || !CIV_DEFS[ci]) return null; return this.R().map[ci] || CIV_RELIGION[ci % CIV_RELIGION.length]; },
   culture(ci) { return ci >= 0 && CULTURES[ci % CULTURES.length] || null; },
@@ -77,14 +79,14 @@ const Religion = {
   },
   card(ci) {
     const r = RELIGIONS[this.of(ci)], cu = this.culture(ci); if (!r || !cu) return '';
-    return `<div class="card"><div class="sec">${r.icon} ${UI.esc(r.name)} · ${cu.icon} ${UI.esc(cu.people)}</div><p class="dt-desc">Fé de ${CIV_DEFS[ci].short}: ${r.about} Povo: ${UI.esc(cu.value)}. Gostam de ${cu.likes.filter(k => ITEMS[k]).map(k => ITEMS[k].name).join(', ')} (pagam 25% a mais). Festa: ${UI.esc(cu.festName)}.${this.of(ci) === this.mine() ? ' <b class="ok">É a sua fé.</b>' : ''}</p></div>`;
+    return `<div class="card"><div class="sec">${this.flag(this.of(ci), 24, 16)} ${UI.esc(r.name)} · ${cu.icon} ${UI.esc(cu.people)}</div><p class="dt-desc">Fé de ${CIV_DEFS[ci].short}: ${r.about} Povo: ${UI.esc(cu.value)}. Gostam de ${cu.likes.filter(k => ITEMS[k]).map(k => ITEMS[k].name).join(', ')} (pagam 25% a mais). Festa: ${UI.esc(cu.festName)}.${this.of(ci) === this.mine() ? ' <b class="ok">É a sua fé.</b>' : ''}</p></div>`;
   },
   // janela das religiões (nos templos e com os sacerdotes)
   show(ci) {
     const here = this.of(ci), mine = this.mine(), c = G.civs[ci];
-    const h = `<p>Sua fé: <b>${RELIGIONS[mine].icon} ${RELIGIONS[mine].name}</b> · fé acumulada: ${Math.round(G.piety || 0)}. ${here ? `Fé deste lugar: <b>${RELIGIONS[here].icon} ${RELIGIONS[here].name}</b>.` : ''}</p>
+    const h = `<p>Sua fé: <b>${this.flag(mine, 24, 16)} ${RELIGIONS[mine].name}</b> · fé acumulada: ${Math.round(G.piety || 0)}. ${here ? `Fé deste lugar: <b>${this.flag(here, 24, 16)} ${RELIGIONS[here].name}</b>.` : ''}</p>
       <div class="kgrid two">${Object.entries(RELIGIONS).map(([k, r]) => { const civs = G.civs.filter(x => this.of(x.id) === k).map(x => CIV_DEFS[x.id].short);
-        return `<div class="card"><div class="sec"><span class="cdot" style="background:${r.color}"></span> ${r.icon} ${r.name}${k === mine ? ' <small class="ok">sua fé</small>' : ''}</div>
+        return `<div class="card"><div class="sec">${this.flag(k, 30, 20)} ${r.name}${k === mine ? ' <small class="ok">sua fé</small>' : ''}</div>
           <p class="dt-desc">${r.about} Dom dos fiéis: ${r.gift}<br>Reinos: ${civs.join(', ') || 'nenhum'}.</p>
           ${k !== mine && k === here ? `<div class="act-row"><button class="primary" data-act="relconv" data-r="${k}">Converter-se</button></div>` : ''}</div>`; }).join('')}</div>
       ${c && c.ruler === 'player' && here !== mine ? `<div class="act-row"><button data-act="reldecree" data-c="${ci}">📜 Decretar a ${RELIGIONS[mine].name} como fé de ${CIV_DEFS[ci].short} (−15 de felicidade)</button></div>` : ''}

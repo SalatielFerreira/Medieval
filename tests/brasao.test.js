@@ -90,6 +90,9 @@ module.exports = async () => {
         UI.act('sf', { op: 'ic', v: 'wolf' }); UI.act('sf', { op: 'x', v: '#ffffff' });
         UI.panel.querySelector('#koName').value = 'Ordem do Lobo'; UI.act('sf', { op: 'go' });
         const own = KOrders.S().own; ok(own && own.emb === 'wolf', 'a sociedade fundada não guardou o emblema: ' + (own && own.emb));
+        // as religiões: cada fé com a sua bandeira e o símbolo desenhado, todos diferentes
+        const rf = Object.keys(RELIGIONS).map(k => Religion.flag(k)); ok(rf.every(x => x.includes('<svg') && !/<text/.test(x)) && new Set(Object.values(RELIGIONS).map(r => r.emb)).size === rf.length && Object.values(RELIGIONS).every(r => EMBLEMS[r.emb]), 'religião sem bandeira desenhada própria');
+        UI.close(); Religion.show(1); ok(UI.panel.querySelectorAll('.hflag').length >= 7, 'a janela das religiões não mostra as bandeiras');
         // salvar e carregar: o brasão das famílias e da sociedade continuam
         const myArms = JSON.stringify(Families.ensurePlayer().arms), fa = JSON.stringify(f1.arms), fid = f1.id;
         Game.save(); await Game.load(G.slot || 1);

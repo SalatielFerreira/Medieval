@@ -8055,3 +8055,4 @@ body.small .av-crest.sv svg { width: 40px; height: 48px; }
 button.av-crest.sv { min-height: 0; padding: 0; cursor: pointer; } button.av-crest.sv:hover svg { filter: drop-shadow(0 0 6px rgba(255, 213, 74, .7)); }
 .famchip svg, .rn-fams svg { vertical-align: -3px; }
 body.small button.av-crest.sv { min-height: 0 !important; min-width: 0 !important; padding: 0 !important; } body.small button.av-crest.sv svg { width: 34px; height: 41px; }
+.hflag { vertical-align: -4px; border-radius: 2px; }

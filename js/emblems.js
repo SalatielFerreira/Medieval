@@ -189,6 +189,15 @@ const EMBLEMS = {
     `<path d="M9.5 30 Q8 22.5 11.5 17 Q9.5 11.5 13 7.5 Q16 4.5 20.5 5.2 L23 2.5 L22.8 6.3 Q24.6 7.4 25.3 9.4 L30.2 12.6 Q29.4 15.6 27.4 16.2 Q27.6 14.4 25.4 13.6 L23.6 14.6 Q21 18 22 22.5 Q23 26.5 25 30 Z" fill="${m}" stroke="${d}" stroke-width="1.1" stroke-linejoin="round"/>` +
     `<path d="M25.3 9.4 L30.2 12.6 Q29.4 15.6 27.4 16.2 Q27.6 14.4 25.4 13.6 Z" fill="${l}" stroke="${d}" stroke-width=".8" stroke-linejoin="round"/><circle cx="21" cy="9.6" r="1.4" fill="${l}" stroke="${d}" stroke-width=".6"/><circle cx="21.2" cy="9.6" r=".6" fill="${d}"/>` +
     `<path d="M13 19.5 L15.5 21.5 L13.5 22.5 M12.6 24 L15.4 25.6 L13.2 26.8 M14.5 14 L17 16.5 L14.8 17.4" stroke="${l}" stroke-width=".9" fill="none" stroke-linejoin="round"/>` },
+  crescent: { n: 'Crescente e estrela', f: (m, d, l) => `<path d="M18 3.5 A12.5 12.5 0 1 0 18 28.5 A13.2 13.2 0 0 1 18 3.5 Z" fill="${m}" stroke="${d}" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 10 Q5.5 15 7.5 21" stroke="${l}" stroke-width="1.3" fill="none" stroke-linecap="round"/>` +
+    `<path d="${embStar(23, 16, 5, 6, 2.5, -Math.PI / 2 + 0.3)}" fill="${m}" stroke="${d}" stroke-width="1" stroke-linejoin="round"/>` },
+  hexagram: { n: 'Estrela de seis pontas', f: (m, d, l) => { const up = 'M16 2.5 L28.2 23.5 H3.8 Z', dn = 'M16 29.5 L3.8 8.5 H28.2 Z';
+    return `<g fill="none" stroke-linejoin="round"><path d="${up}" stroke="${d}" stroke-width="4.4"/><path d="${dn}" stroke="${d}" stroke-width="4.4"/><path d="${up}" stroke="${m}" stroke-width="2.4"/><path d="${dn}" stroke="${m}" stroke-width="2.4"/></g><path d="M12.4 8.5 L16 2.5 L19.6 8.5" stroke="${l}" stroke-width=".8" fill="none"/>`; } },
+  lotus: { n: 'Lótus', f: (m, d, l) => { const pet = (a, rx, ry) => `<ellipse cx="16" cy="${22 - ry}" rx="${rx}" ry="${ry}" transform="rotate(${a} 16 22)" fill="${m}" stroke="${d}" stroke-width="1"/>`;
+    return pet(-72, 3, 7.5) + pet(72, 3, 7.5) + pet(-38, 3.4, 9) + pet(38, 3.4, 9) + pet(0, 3.8, 10.5) + `<path d="M16 14 V21" stroke="${l}" stroke-width="1" stroke-linecap="round"/><path d="M4 24 Q16 29 28 24 Q16 26.5 4 24 Z" fill="${l}" stroke="${d}" stroke-width="1" stroke-linejoin="round"/><path d="M7 27.5 Q16 31 25 27.5" stroke="${d}" stroke-width="1" fill="none"/>`; } },
+  mjolnir: { n: 'Martelo dos deuses', f: (m, d, l) => `<path d="M4 4 H28 L26.5 7 L28 13 H4 L5.5 7 Z" fill="${m}" stroke="${d}" stroke-width="1.1" stroke-linejoin="round"/><path d="M7 6.5 H25 M7 10.5 H25" stroke="${l}" stroke-width=".8"/>` +
+    `<path d="M13.8 13 H18.2 V25 H13.8 Z" fill="#8a5a30" stroke="${d}" stroke-width="1"/><path d="M13.8 15.5 L18.2 17.5 M13.8 18.5 L18.2 20.5 M13.8 21.5 L18.2 23.5" stroke="${d}" stroke-width=".8"/>` +
+    `<circle cx="16" cy="27.5" r="2.6" fill="none" stroke="${d}" stroke-width="2.6"/><circle cx="16" cy="27.5" r="2.6" fill="none" stroke="${m}" stroke-width="1.2"/><path d="M12 8.5 L16 7 L20 8.5 L16 10 Z" fill="${d}"/>` },
 };
 
 // cores: aceita #rgb, #rrggbb e hsl(...); mistura com preto ou branco; brilho de 0 a 1
