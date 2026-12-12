@@ -5,7 +5,7 @@
 if (!WIDE_PANELS.includes('showCastle')) WIDE_PANELS.push('showCastle');
 const CASTLE_ACTS = {
   bank: ['🏦', 'O banco do reino', 'Conta, aplicações, empréstimos e expedições.'],
-  tribute: ['🎁', 'Oferecer tributo', 'Um presente em ouro ao soberano: a relação com o reino sobe.'],
+  tribute: ['🎁', 'Oferecer tributo', 'Ouro ou algo de valor ao soberano: a relação com o reino sobe.'],
   claim: ['📜', 'Reivindicar o trono', 'Com relação 75 ou mais, o soberano pode passar a coroa a você, sem guerra.'],
   war: ['⚔️', 'Mensageiro de guerra', 'Declarar guerra ou mandar um ultimato em ouro.'],
   peace: ['🕊️', 'Mensageiro de paz', 'Oferecer ouro para acabar com a guerra.'],
@@ -24,7 +24,7 @@ const CASTLE_ACTS = {
       const tiles = stats ? [...stats.children].map(d => `<div class="cs3-tile">${d.innerHTML}</div>`).join('') : '';
       const acts = btns ? [...btns.querySelectorAll('button')].map(b => { const k = b.dataset.act, A = CASTLE_ACTS[k] || ['•', b.textContent.trim(), ''];
         b.classList.add('cs3-btn'); const cost = (b.textContent.match(/(\d[\d.]*)\s*(?:🪙|$)/) || b.textContent.match(/—\s*(\d[\d.]*)/) || [])[1];
-        b.innerHTML = { bank: '🏦 Abrir o banco', tribute: `🎁 Dar ${cost || 100} 🪙`, claim: `📜 Reivindicar — ${cost || 1500} 🪙`, war: '📜 Enviar o mensageiro', peace: '🕊️ Enviar o mensageiro' }[k] || b.innerHTML; return `<div class="cs3-act ${b.disabled ? 'off' : ''} ${k === 'war' ? 'war' : ''}"><span class="cs3-ai">${A[0]}</span><div><b>${esc(A[1])}</b><small>${esc(A[2])}</small></div>${b.outerHTML}</div>`; }).join('') : '';
+        b.innerHTML = { bank: '🏦 Abrir o banco', tribute: '🎁 Escolher o presente', claim: `📜 Reivindicar — ${cost || 1500} 🪙`, war: '📜 Enviar o mensageiro', peace: '🕊️ Enviar o mensageiro' }[k] || b.innerHTML; return `<div class="cs3-act ${b.disabled ? 'off' : ''} ${k === 'war' ? 'war' : ''}"><span class="cs3-ai">${A[0]}</span><div><b>${esc(A[1])}</b><small>${esc(A[2])}</small></div>${b.outerHTML}</div>`; }).join('') : '';
       const rel = Math.round(c.relation || 0), relCls = rel >= 40 ? 'ok' : rel <= -30 ? 'bad' : '';
       const html = `<div class="cs3" style="--c:${col}">
         <div class="cs3-hero"><div class="cs3-arms">${arms ? arms.outerHTML : ''}${flag ? flag.outerHTML : ''}</div>

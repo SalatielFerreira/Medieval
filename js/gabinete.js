@@ -384,8 +384,6 @@ UI.showCorte = function (tab) {
     }
     return op1(title, body, fn, args, sub);
   };
-  const ci0 = UI.courtInvHtml && UI.courtInvHtml.bind(UI);
-  if (ci0) UI.courtInvHtml = function () { return ci0().replace(/<\/div>$/, `<div class="act-row"><button data-act="corte">🏛️ Corte e cidadania</button></div></div>`); };
   const tc1 = UI.titleCard.bind(UI);
   UI.titleCard = function (ci) {
     if (!Cid.allows(ci) && Court.levelIn(ci) < 0) return `<div class="card" style="margin-top:10px"><div class="sec">⚜️ Títulos de nobreza</div><p class="dt-desc">${this.esc(Cid.why(ci))}</p><div class="act-row"><button data-act="corte" data-t="cid">🪪 Cidadania</button></div></div>`;

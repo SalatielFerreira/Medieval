@@ -10,7 +10,7 @@
 //    economia, as lojas, a eleição, as obras e "Deixar o governo") e ⚔️ Militar (o reino da vila, a lealdade, mudar de
 //    lado, os guardas e a defesa, que cercovila.js põe nesta aba). O governo das vilas (lealdade, caixa, repasse) é de governo.js.
 //  • Títulos e corte: títulos (com as vantagens e a renúncia de cada um), corte e relação com os reinos, como virar
-//    governador e fundar uma vila, e a Sociedade (UI.sel.crTab, como na antiga Coroa e títulos).
+//    governador e fundar uma vila, a Sociedade e as Lideranças (UI.sel.crTab, como na antiga Coroa e títulos).
 // Saíram do menu Seus reinos (k:), Suas vilas (v:), Coroa e títulos (crown), Vilas e guardas (villages), Finanças do
 // reino (x:finance), Sociedade (x:society) e Tratados (x:pacts): Reinado.route() leva cada atalho antigo ao lugar novo.
 // Cada número, quadro e ação aparece num lugar só.
@@ -20,7 +20,7 @@ const RN_TABS = [['reino', '📊', 'Reino'], ['tesouro', '💰', 'Tesouro'], ['l
 // as abas antigas da página do reino (ksub) e do Reinado (rgTab) → a aba nova
 const RN_KSUB = { resumo: 'reino', coroa: 'leis', economia: 'tesouro', obras: 'obras', exercito: 'exercito', conselho: 'conselho', diplo: 'diplo', brasao: 'brasao' };
 const RN_RG = { council: 'conselho', spy: 'conselho', aud: 'vassalos', fiefs: 'vassalos', heirs: 'corte', diplo: 'diplo', pacts: 'diplo', money: 'tesouro', army: 'exercito', court: 'corte', law: 'leis', jus: 'leis' };
-const RN_TIT = [['titulos', '⚜️', 'Títulos'], ['corte', '👑', 'Corte e reinos'], ['vilas', '🏘️', 'Vilas'], ['sociedade', '🤝', 'Sociedade']];
+const RN_TIT = [['titulos', '⚜️', 'Títulos'], ['corte', '👑', 'Corte e reinos'], ['vilas', '🏘️', 'Vilas'], ['sociedade', '🤝', 'Sociedade'], ['lider', '👥', 'Lideranças']];
 
 const Reinado = {
   // ---------------------------------------------------------------- papéis e caminhos
@@ -322,7 +322,8 @@ const Reinado = {
         <small class="muted">${nx.perks}</small></div>` : above);
       if (cards[1]) cards[1].insertAdjacentHTML('beforeend', `<div class="cr-civ">${CIVIL_TITLES.map(ct => `<div class="${Court.hasCivil(ct.id) ? 'got' : ''}"><span>${ct.icon}</span><b>${Court.civilName(ct)}</b><small>${ct.req}</small><em>${Court.hasCivil(ct.id) ? '✓' : ''}</em></div>`).join('')}</div>`);
       body = `<div class="cr-page cr-tit">${t.innerHTML}</div>`;
-    } else if (tab === 'corte') body = `<div class="cr-page cr-2"><div class="cr-col">${UI.courtInvHtml()}</div><div class="cr-col">${UI.relCardHtml()}</div></div>`;
+    } else if (tab === 'corte') body = Cortes.page(); // cortes.js: a corte e os 7 reinos (guerra, paz e presente)
+    else if (tab === 'lider') body = Cortes.leaders(); // os reis e os governadores (clique para conversar)
     else if (tab === 'vilas') body = `<div class="cr-page cr-soc cr-vil">${UI.villageWaysHtml()}${UI.guardsHtml('away')}</div>`;
     else body = `<div class="cr-page cr-soc">${UIP.capture(() => UIP._raw.society(UI.sel.socTab))}</div>`;
     return tabs + body;

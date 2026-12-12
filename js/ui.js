@@ -1096,62 +1096,6 @@ const UI = {
       <small class="muted">Ganhos pelos seus feitos · ${got.length}/${CIVIL_TITLES.length}</small></div></div>`; })()}`;
   },
   // a corte do rei: o convite pendente, a corte em que você está ou quem está mais perto de convidar
-  courtInvHtml() {
-    // corte do rei: só o convite pendente (aceitar ou recusar) ou a corte em que você já está
-    const inv = G.courtInvite, cur = RoyalCourt.C();
-    if (inv && !RoyalCourt.isMember(inv.civ)) {
-      const c = G.civs[inv.civ], o = COURT_OFFICES.advisor;
-      return `<div class="card court-inv kalone"><div class="sec">👑 Convite da corte</div>
-        <div class="ci-letter"><div class="ci-seal">${Heraldry.armsSvg(inv.civ, 46)}</div><div class="ci-text">
-          <p><b>${this.esc(c.rulerName)}</b> convida você para a corte de <b>${CIV_DEFS[inv.civ].name}</b>.</p>
-          <div class="ci-office">${o.icon} <b>${RoyalCourt.officeName('advisor')}</b> · ~${o.pay} 🪙 por mês</div></div></div>
-        <small class="muted">${cur ? `Aceitar faz você deixar a corte de ${CIV_DEFS[cur.civ].short}. ` : ''}Na corte é preciso aparecer no castelo de tempos em tempos.</small>
-        <div class="act-row"><button class="primary" data-act="cjoin" data-c="${inv.civ}">✔ Aceitar</button><button data-act="cdecline" data-c="${inv.civ}">Recusar</button></div></div>`;
-    }
-    if (cur) {
-      const o = COURT_OFFICES[cur.office];
-      return `<div class="card court-inv kalone"><div class="sec">👑 Sua corte</div>
-        <div class="ci-letter"><div class="ci-seal">${Heraldry.armsSvg(cur.civ, 46)}</div><div class="ci-text">
-          <p>Você está na corte de <b>${CIV_DEFS[cur.civ].name}</b>.</p>
-          <div class="ci-office">${o.icon} <b>${RoyalCourt.officeName(cur.office)}</b></div></div></div>
-        <small class="muted">Troque de cargo e peça audiências no castelo do rei.</small></div>`;
-    }
-    // as exigências de verdade (cidadania.js: relação, amizade com o rei, reconhecimento, cidadania e paz), reino a reino
-    if (typeof Cid !== 'undefined' && Cid.ruled().length) return `<div class="card court-inv kalone"><div class="sec">👑 Convite da corte</div>
-      <div class="ci-letter empty"><div class="ci-seal">👑</div><div class="ci-text"><p>Você é soberano.</p><small class="muted">Quem tem coroa não serve na corte de outro rei.</small></div></div></div>`;
-    const L = G.civs.filter(c => c && !c.dead && c.ruler !== 'player' && Cid.king(c.id)).map(c => {
-      const ck = Cid.checks(c.id, 'advisor'), ok = ck.filter(x => x[1]).length;
-      const prog = ck.reduce((a, x) => a + (x[1] ? 1 : typeof x[2] === 'number' && x[3] ? U.clamp(x[2] / x[3], 0, 0.99) : 0), 0);
-      const ref = G.courtRefused && G.courtRefused[c.id] !== undefined ? 6 * ECON_DAYS - (G.day - G.courtRefused[c.id]) : 0;
-      return { c, ck, ok, prog, ref: ref > 0 ? ref : 0 };
-    }).sort((a, b) => b.prog - a.prog);
-    const best = L[0], N = best ? best.ck.length : 5;
-    const bar = (v, max) => `<span class="ci-bar"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></span>`;
-    const row = x => typeof x[2] === 'number' && x[3] ? `<div class="ci-row ${x[1] ? 'ok' : ''}"><span>${x[0]}</span>${bar(x[2], x[3])}<b>${Math.max(0, x[2])}/${x[3]}</b></div>`
-      : `<div class="ci-row ci-yn ${x[1] ? 'ok' : ''}"><span>${x[0]}</span><b class="${x[1] ? 'ok' : 'bad'}">${x[1] ? '✔' : '✖'} ${this.esc(String(x[2]))}</b></div>`;
-    const status = !best ? 'Nenhum rei para convidar você agora.'
-      : best.ok === N ? (best.ref ? `Você recusou ${CIV_DEFS[best.c.id].short} há pouco: o rei volta a convidar em ${best.ref} ${best.ref === 1 ? 'mês' : 'meses'}.` : `Você cumpre tudo em ${CIV_DEFS[best.c.id].short}: o convite chega numa das próximas viradas de mês (ou peça o lugar em Corte e cidadania).`)
-      : `Falta em ${CIV_DEFS[best.c.id].short}: ${best.ck.filter(x => !x[1]).map(x => x[0].replace(/^\S+ /, '').toLowerCase()).join(', ')}.`;
-    const others = L.slice(1).map(x => { const miss = x.ck.find(y => !y[1]); return `<div class="ci-k"><span class="cdot" style="background:${Game.civColor(x.c.id)}"></span><b>${CIV_DEFS[x.c.id].short}</b><em class="${x.ok === N ? 'ok' : ''}">${x.ok}/${N}</em><small>${miss ? `falta: ${this.esc(miss[0].replace(/^\S+ /, '').toLowerCase())}${typeof miss[2] === 'number' && miss[3] ? ` (${Math.max(0, miss[2])}/${miss[3]})` : ''}` : 'cumpre tudo'}</small></div>`; }).join('');
-    return `<div class="card court-inv kalone"><div class="sec">👑 Convite da corte</div>
-      <div class="ci-letter empty"><div class="ci-seal">📜</div><div class="ci-text"><p>Nenhum convite no momento.</p>
-        <small class="muted">${status}</small></div></div>
-      ${best ? `<div class="ci-near"><div class="ci-near-h">Mais perto de convidar: <b>${CIV_DEFS[best.c.id].short}</b> <em>${best.ok}/${N} exigências</em></div>${best.ck.map(row).join('')}</div>` : ''}
-      ${others ? `<div class="ci-others"><div class="ci-near-h">Os outros reinos</div>${others}</div>` : ''}</div>`;
-  },
-  // a sua relação pessoal com cada reino
-  relCardHtml() {
-    // relação com cada reino num medidor simples: de -100 (inimigo) a +100 (aliado)
-    const face = r => r >= 75 ? '😀' : r >= 40 ? '🙂' : r >= 10 ? '😐' : r > -20 ? '😶' : r > -60 ? '😠' : '😡';
-    const rows = G.civs.map(c => {
-      const mine = c.ruler === 'player', r = mine ? 100 : Math.round(c.relation), pct = (r + 100) / 2;
-      const col = mine ? '#e8c06a' : r >= 40 ? '#5fd35f' : r >= 10 ? '#9be37a' : r > -20 ? '#c9b48a' : r > -60 ? '#e8944a' : '#e05a4a';
-      return `<div class="rmeter"><span class="cdot" style="background:${Game.civColor(c.id)}"></span><b>${CIV_DEFS[c.id].short}</b>
-        <span class="rm-bar"><i style="width:${pct}%;background:${col}"></i><em></em></span>
-        <span class="rm-val">${c.atWar && !mine ? '<span class="badge" title="Em guerra com você: a relação não passa de −20 até a paz (Mensageiro de paz, no castelo do reino)">GUERRA</span> ' : ''}${mine ? '👑' : face(r)} ${mine ? 'seu reino' : (r > 0 ? '+' : '') + r}</span></div>`;
-    }).join('');
-    return `<div class="card rel-card kalone"><div class="sec">🤝 Sua relação com os 7 reinos <span>−100 inimigo · +100 aliado</span></div><div class="rmeters">${rows}</div></div>`;
-  },
   // como virar governador e fundar a sua vila
   villageWaysHtml() {
     const site = Families.playerSite(), have = k => k === 'gold' ? P.gold : Inv.count(k);
