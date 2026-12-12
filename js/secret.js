@@ -33,6 +33,8 @@ const SECRET_RANKS = ['Aprendiz', 'Companheiro', 'Mestre', 'Grão-Mestre'];
 const SECRET_INV = [0.05, 0.08, 0.12, 0.18], SECRET_ARMY = [0, 3, 6, 12];
 
 // as sociedades no lugar das ordens (as missões, a armadura e os cavaleiros continuam com orders.js)
+// (o kit das ordens antigas continua existindo para os jogos salvos, com um emblema próprio: não repete o das sociedades)
+{ const OLD_EMB = { templo: 'sword', dragao: 'dragon', rosa: 'heart', hospital: 'chalice' }; for (const k of Object.keys(KORDERS)) if (OLD_EMB[k]) KOrders.makeItems(k, Object.assign({}, KORDERS[k], { emb: OLD_EMB[k] })); }
 for (const k of Object.keys(KORDERS)) delete KORDERS[k];
 Object.assign(KORDERS, SECRET_SOC);
 SECRET_RANKS.forEach((n, i) => { if (KO_RANKS[i]) KO_RANKS[i][0] = n; });

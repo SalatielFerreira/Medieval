@@ -104,7 +104,10 @@ const KOrders = {
     for (const [part, slot, nm, price, def, shape, dark] of this.KIT) {
       const id = `ko_${part}_${k}`, c = dark ? this.mixCol(col, '#000000', dark) : col;
       if (!ITEMS[id] || ITEMS[id].color !== c) ITEMS[id] = { name: `${nm} da ${d.name}`, icon: icons[part], cat: 'Armaduras', price, slot, def, color: c, korder: k, key: id, ...(part === 'tabard' || part === 'helm' ? { crest: cr } : {}) };
-      if (typeof ART_SHAPES !== 'undefined') { ART_SHAPES[id] = this.KIT_ART[part](cr, d.emb || Emblem.key(d.icon)); ART_ITEMS[id] = [id, 'soc_' + k]; } else ART_ITEMS[id] = [shape, 'soc_' + k];
+      if (typeof ART_SHAPES !== 'undefined') {
+        // o emblema da sociedade também no elmo, nas grevas e nas botas (assim nenhuma peça repete a de outra sociedade)
+        const emb = d.emb || Emblem.key(d.icon), base = this.KIT_ART[part](cr, emb), ov = { helm: [12.5, 5.6, 0.22], greaves: [9.1, 18.6, 0.15], boots: [8.2, 8.6, 0.19] }[part];
+        ART_SHAPES[id] = ov ? (m, dd, l) => base(m, dd, l) + `<g transform="translate(${ov[0]} ${ov[1]}) scale(${ov[2]})">${Emblem.inner(emb, cr)}</g>` : base; ART_ITEMS[id] = [id, 'soc_' + k]; } else ART_ITEMS[id] = [shape, 'soc_' + k];
       if (typeof ART_CACHE !== 'undefined') delete ART_CACHE[id];
     }
   },
@@ -209,6 +212,14 @@ const KOrders = {
       if (P.stacks) for (const k of Object.keys(P.stacks)) if (gone(k)) delete P.stacks[k];
       if (P.equip) for (const sl in P.equip) if (P.equip[sl] && gone(P.equip[sl])) P.equip[sl] = null;
       if (P.bag) P.bag = P.bag.map(k => k && gone(k) ? null : k);
+      // a vestimenta das ordens de antes vira a da sociedade que ficou no lugar (Templo → Templários, Rosa → Rosa-Cruz...)
+      if (typeof SECRET_FROM !== 'undefined') {
+        const nw = k => { const b = Inv.baseOf(k), m = b.match(/^ko_([a-z]+)_([a-z]+)$/); return m && SECRET_FROM[m[2]] && ITEMS[`ko_${m[1]}_${SECRET_FROM[m[2]]}`] ? `ko_${m[1]}_${SECRET_FROM[m[2]]}` + k.slice(b.length) : null; };
+        for (const k of Object.keys(P.inv || {})) { const n = nw(k); if (n) { P.inv[n] = (typeof P.inv[k] === 'number' ? (P.inv[n] || 0) + P.inv[k] : P.inv[k]); delete P.inv[k]; } }
+        if (P.stacks) for (const k of Object.keys(P.stacks)) { const n = nw(k); if (n) { P.stacks[n] = P.stacks[k]; delete P.stacks[k]; } }
+        if (P.equip) for (const sl in P.equip) { const n = P.equip[sl] && nw(P.equip[sl]); if (n) P.equip[sl] = n; }
+        if (P.bag) P.bag = P.bag.map(k => (k && nw(k)) || k);
+      }
     }
     return r;
   };
