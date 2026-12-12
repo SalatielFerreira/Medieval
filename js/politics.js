@@ -408,7 +408,7 @@ const Politics = {
     const cards = ids.map(who => {
       const me = who === 'player', p = me ? null : G.people[+who], sc = this.score(vi, me ? 'player' : p.id), pct = Math.round((res[who] || 0) / tot * 100);
       const sup = !me && E.support === p.id, fn = me ? 0 : this.fundN(vi, p.id);
-      const sub = me ? (mineGov ? 'governador · tenta a reeleição' : 'candidato') : `${People.title(p)} · ${p.age} anos${v.chief === p.id ? ' · governador' : ''}${p.aff ? ` · amizade ${Math.round(p.aff)}` : ''}`;
+      const sub = me ? (mineGov ? 'governador · tenta a reeleição' : 'candidato') : `${People.title(p)} · ${p.age} anos${v.chief === p.id && !/^Governador/.test(People.title(p)) ? ' · governador' : ''}${p.aff ? ` · amizade ${Math.round(p.aff)}` : ''}`;
       let acts = '';
       if (me && !mineGov) acts = `<button data-act="pol" data-op="rally" data-v="${vi}" ${P.gold >= 40 ? '' : 'disabled'}>📣 Comício <small>40 🪙</small></button><button class="ghost" data-act="pol" data-op="quit" data-v="${vi}">Desistir</button>`;
       else if (me) acts = '<small class="muted">O comício fica na página da vila.</small>';

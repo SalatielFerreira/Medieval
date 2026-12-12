@@ -14,7 +14,7 @@ module.exports = async () => {
       const pick = (rank) => G.people.find(p => p.alive && p.age >= 18 && p.rank === rank && Biz.can(p) === true);
       const a = pick('peasant') || pick('wanderer'), was = a.rank;
       ok(Biz.hire(a, bak), 'não contratou');
-      ok(a.rank === 'baker' && /Padeir/.test(People.title(a)), `o contratado não virou Padeiro: ${a.rank} / ${People.title(a)}`);
+      ok(a.rank === 'baker' && /Padeir/.test(People.trade(a)), `o contratado não virou Padeiro: ${a.rank} / ${People.trade(a)}`);
       // quem trabalha para você não vira lojista da vila
       Shops.ensure(); ok(!a.shop, 'o funcionário virou lojista da vila');
       Biz.fire(a); ok(a.rank === was && a.oldRank === undefined, `dispensado não voltou ao ofício: ${a.rank}`);

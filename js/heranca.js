@@ -24,13 +24,10 @@ const Heranca = {
   },
   // o que o filho faz da vida: [ícone, texto]
   life(p) {
-    const out = [], king = typeof Grown !== 'undefined' ? Grown.king(p) : null, vi = Chiefdom.vilOf(p), seat = this.seat(p), sp = typeof p.spouse === 'number' ? G.people[p.spouse] : null;
+    const out = [], sp = typeof p.spouse === 'number' ? G.people[p.spouse] : null, posts = People.posts(p), trade = People.trade(p);
     out.push(['⭐', 'Nível ' + this.level(p)]);
-    if (king) out.push(['👑', `${p.sex === 'f' ? 'Rainha' : 'Rei'} de ${CIV_DEFS[king.id].short}`]);
-    else out.push(['💼', People.title(p)]);
-    if (p.nt >= 0 && G.civs[p.ntCiv]) out.push(['⚜️', `${Patente.name(p.nt, p.sex)} de ${CIV_DEFS[p.ntCiv].short}`]);
-    if (seat) out.push(['📜', `${COURT_OFFICES[seat.k][p.sex === 'f' ? 'f' : 'name']} de ${CIV_DEFS[seat.ci].short}`]);
-    if (vi >= 0) out.push(['🏘️', `${p.sex === 'f' ? 'Governadora' : 'Governador'} de ${World.villages[vi].name}`]);
+    if (!posts.length || !People.plain(p)) out.push(['💼', trade]);
+    for (const x of posts) out.push([x[0], x[2]]);
     if (sp && sp.alive) out.push(['💍', `${p.sex === 'f' ? 'casada' : 'casado'} com ${sp.name}`]);
     const kids = (p.children || []).map(id => G.people[id]).filter(q => q && q.alive);
     if (kids.length) out.push(['👶', kids.length === 1 ? '1 filho' : kids.length + ' filhos']);
@@ -148,5 +145,34 @@ const Heranca = {
       const p = People.get(+b.dataset.id), sp = b.querySelector('span'); if (!p || !sp) continue;
       sp.insertAdjacentHTML('beforeend', `<small class="go-life">${Heranca.life(p).map(x => `${x[0]} ${UI.esc(x[1])}`).join(' · ')}</small>`);
     }
+  };
+}
+
+// 👤 Os cargos de verdade de um morador, do mais alto ao mais baixo: [ícone, cargo, cargo com o lugar] — o trono, a
+// cadeira no círculo do rei, o governo das vilas e o título de nobreza. O título de cada um (People.title, na ficha, na
+// conversa e nas listas) passa a ser o cargo mais alto; sem cargo, o ofício de sempre (People.trade).
+People.posts = function (p) {
+  const out = [];
+  if (!p || !p.alive) return out;
+  const f = p.sex === 'f', at = ci => CIV_DEFS[ci] ? ' de ' + CIV_DEFS[ci].short : '';
+  const king = G.civs.find(c => c && !c.dead && c.rulerId === p.id && c.ruler !== 'player');
+  if (king) { const t = CIV_DEFS[king.id].title[f ? 1 : 0]; out.push(['👑', t, t + at(king.id)]); }
+  const C = typeof Politics !== 'undefined' ? Politics.S().circle || {} : {};
+  for (const ci in C) for (const k0 in C[ci]) if (C[ci][k0] === p.id) {
+    const o = KING_CIRCLE[k0] || KING_CIRCLE[KING_CIRCLE_OLD[k0]];
+    if (o) out.push([o[2], o[f ? 1 : 0], o[f ? 1 : 0] + at(+ci)]);
+  }
+  for (const v of World.villages) if (v && v.chief === p.id) { const t = f ? 'Governadora' : 'Governador'; out.push(['🏘️', t, `${t} de ${v.name}`]); }
+  if (!king && p.nt >= 0 && PATENTES[p.nt] && G.civs[p.ntCiv]) { const t = Patente.name(p.nt, p.sex); out.push([PATENTES[p.nt].icon, t, t + at(p.ntCiv)]); }
+  return out;
+};
+{
+  const tt = People.title.bind(People);
+  People.trade = p => tt(p);
+  // o ofício é só o de camponês (quem tem cargo e não tem outro ofício: a ficha mostra o cargo no lugar)
+  People.plain = p => !!p && tt(p) === RANKS.peasant[p.sex === 'f' ? 'f' : 'm'];
+  People.title = function (p) {
+    if (p && p.alive && !p.hero && !(p.jail > G.day)) { const ps = People.posts(p); if (ps.length) return ps[0][1]; }
+    return tt(p);
   };
 }
