@@ -383,42 +383,42 @@ const CREATURES = {
 // prod = produção diária com 150 habitantes
 const CIV_DEFS = [
   { name: 'Reino de Midgard',      short: 'Midgard',  ruler: 'Rei Aldric',           color: '#2f6fd6', roof: '#34558f', title: ['Rei', 'Rainha'], rname: 'Aldric', rsex: 'm',
-    prod: { wheat: 34, wood: 14, stone: 8, iron_ore: 3 }, desc: 'Planícies férteis e cavaleiros orgulhosos.' },
+    prod: { wheat: 34, wood: 14, stone: 8, iron_ore: 3 }, desc: 'A terra dos homens em Asgard: trigo farto, castelos de pedra e cavaleiros orgulhosos.' },
   { name: 'Reino de Dorne',        short: 'Dorne',    ruler: 'Rainha Seraphine',     color: '#c8322f', roof: '#8e2f2b', title: ['Rei', 'Rainha'], rname: 'Seraphine', rsex: 'f',
-    prod: { wheat: 24, wood: 8, stone: 18, iron_ore: 7 }, desc: 'Areias quentes, pedreiros e legiões disciplinadas.' },
+    prod: { wheat: 24, wood: 8, stone: 18, iron_ore: 7 }, desc: 'Pátios de sombra, arcos de pedra e legiões que marcham sob o sol de Sodoma.' },
   { name: 'Reino de Winterfel',    short: 'Winterfel', ruler: 'Rei Bjorn',           color: '#3fb7c9', roof: '#2f6e7a', title: ['Rei', 'Rainha'], rname: 'Bjorn', rsex: 'm',
-    prod: { wheat: 22, wood: 18, stone: 8, iron_ore: 8 }, desc: 'Guerreiros das terras geladas do norte.' },
+    prod: { wheat: 22, wood: 18, stone: 8, iron_ore: 8 }, desc: 'Machados, hidromel e salões de madeira: o inverno não perdoa quem não luta.' },
   { name: 'Reino de Valáquia',     short: 'Valáquia', ruler: 'Rei Lorien',           color: '#3fae4a', roof: '#2d6e33', title: ['Rei', 'Rainha'], rname: 'Lorien', rsex: 'm',
-    prod: { wheat: 30, wood: 22, stone: 4, iron_ore: 2 }, desc: 'Guardiões das florestas antigas.' },
+    prod: { wheat: 30, wood: 22, stone: 4, iron_ore: 2 }, desc: 'Florestas antigas, torres nas brumas e antepassados que nunca dormem.' },
   { name: 'Reino de Olympus',      short: 'Olympus',  ruler: 'Rei Malgrave',         color: '#8e44c4', roof: '#5b2d80', title: ['Rei', 'Rainha'], rname: 'Malgrave', rsex: 'm',
-    prod: { wheat: 20, wood: 8, stone: 14, iron_ore: 12 }, desc: 'Mineiros das altas colinas, perto dos deuses.' },
+    prod: { wheat: 20, wood: 8, stone: 14, iron_ore: 12 }, desc: 'Mármore, filosofia e o monte de onde os deuses olham os homens.' },
   { name: 'Reino da Babilônia',    short: 'Babilônia',  ruler: 'Rei Edmund',         color: '#e08a2a', roof: '#9a5a22', title: ['Rei', 'Rainha'], rname: 'Edmund', rsex: 'm',
-    prod: { wheat: 28, wood: 12, stone: 10, iron_ore: 5 }, desc: 'Mercadores ricos e portos movimentados.' },
+    prod: { wheat: 28, wood: 12, stone: 10, iron_ore: 5 }, desc: 'Jardins suspensos, zigurates de tijolo e o maior mercado de Sodoma.' },
   { name: 'Reino de Gondor',       short: 'Gondor',   ruler: 'Rainha Isolde',        color: '#d14f9a', roof: '#8a2f62', title: ['Rei', 'Rainha'], rname: 'Isolde', rsex: 'f',
-    prod: { wheat: 26, wood: 16, stone: 9, iron_ore: 6 }, desc: 'Arqueiros das colinas e vinhedos sem fim.' },
-  // os reinos dos continentes novos (terreno 15): Kemet em Sodoma, com Dorne e Babilônia; Yamato e Otomano em Ratanabá
+    prod: { wheat: 26, wood: 16, stone: 9, iron_ore: 6 }, desc: 'Muralhas de pedra cinzenta, arqueiros das colinas e vinhedos sem fim.' },
+  // os reinos dos continentes novos (terreno 15): Kemet em Sodoma, com Dorne e Babilônia; Yamato e o Império Otomano em Ratanabá
   { name: 'Reino de Kemet',        short: 'Kemet',    ruler: 'Faraó Khafra',         color: '#d4a514', roof: '#8a6a12', title: ['Faraó', 'Rainha'], rname: 'Khafra', rsex: 'm',
     prod: { wheat: 32, wood: 6, stone: 20, iron_ore: 4 }, desc: 'Filhos do grande rio: pirâmides, escribas e celeiros cheios.',
     vnames: ['Tebas', 'Mênfis', 'Abidos', 'Heliópolis', 'Assuã', 'Sais', 'Elefantina', 'Bubástis'] },
   { name: 'Império de Yamato',     short: 'Yamato',   ruler: 'Imperatriz Himiko',    color: '#6d7c8c', roof: '#3f4a56', title: ['Imperador', 'Imperatriz'], rname: 'Himiko', rsex: 'f',
     prod: { wheat: 26, wood: 20, stone: 8, iron_ore: 8 }, desc: 'Samurais de aço dobrado, templos de madeira e cerejeiras.',
     vnames: ['Nara', 'Asuka', 'Kamakura', 'Izumo', 'Naniwa', 'Hakata', 'Kyo', 'Edo'] },
-  { name: 'Império Otomano',       short: 'Otomano',  ruler: 'Imperador Taizong',    color: '#14a38b', roof: '#0c6656', title: ['Imperador', 'Imperatriz'], rname: 'Taizong', rsex: 'm',
-    prod: { wheat: 30, wood: 14, stone: 12, iron_ore: 6 }, desc: 'A muralha sem fim, a seda e o jade do Império do Meio.',
-    vnames: ["Chang'an", 'Luoyang', 'Kaifeng', 'Hangzhou', 'Nanjing', 'Xuzhou', 'Yangzhou', 'Chengdu'] },
+  { name: 'Império Otomano',       short: 'Otomano',  ruler: 'Sultão Osman',         color: '#14a38b', roof: '#0c6656', title: ['Sultão', 'Sultana'], rname: 'Osman', rsex: 'm',
+    prod: { wheat: 30, wood: 14, stone: 12, iron_ore: 6 }, desc: 'Cúpulas, minaretes e bazares: o divã do sultão governa entre dois mares.',
+    vnames: ['Bursa', 'Edirne', 'Esmirna', 'Ancara', 'Konya', 'Trebizonda', 'Sinope', 'Antália'] },
 ];
 // terreno 15: três continentes (ilhas grandes) no mar aberto, e o continente de cada reino. Centro, raios (fração do
 // lado do mapa) e o giro de cada um; entre eles só se passa de navio.
 const ISLES = [
   { id: 1, name: 'Asgard', title: 'Continente de Asgard', icon: '🏔️', cx: 0.29, cy: 0.29, rx: 0.225, ry: 0.2, ang: -0.18,
-    motto: 'A terra além do vento norte',
-    desc: 'O continente mais antigo: campos férteis, florestas sem fim, colinas de minério e a neve do norte. Cinco coroas disputam o mesmo chão.' },
+    motto: 'A terra que os deuses deixaram aos homens',
+    desc: 'O continente mais antigo: campos férteis, florestas sem fim, colinas de minério e a neve do norte. Cinco coroas disputam o chão que os deuses deixaram.' },
   { id: 2, name: 'Sodoma', title: 'Continente de Sodoma', icon: '🏜️', cx: 0.56, cy: 0.76, rx: 0.21, ry: 0.16, ang: 0.12,
-    motto: 'O berço do primeiro império',
-    desc: 'Sol forte, dunas, oásis e grandes rios. Terra de pedreiros, mercadores e faraós, onde nasceram as primeiras cidades.' },
+    motto: 'Ouro, areia e cidades que nunca dormem',
+    desc: 'Sol forte, dunas, oásis e grandes rios. Terra de pedreiros, mercadores e faraós, de cidades ricas e famosas pelos excessos.' },
   { id: 3, name: 'Ratanabá', title: 'Continente de Ratanabá', icon: '⛩️', cx: 0.78, cy: 0.33, rx: 0.18, ry: 0.18, ang: 0.35,
-    motto: 'Tudo o que há sob o céu',
-    desc: 'Montes verdes, baías e templos ao leste. Dois impérios antigos, de samurais e de mandarins, se vigiam do outro lado do mar.' },
+    motto: 'A terra perdida que o mar escondeu',
+    desc: 'Montes verdes, baías e florestas que escondem as ruínas de um povo esquecido. Dois impérios, o dos samurais e o dos sultões, disputam a terra perdida.' },
 ];
 const CIV_ISLE = [1, 2, 1, 1, 1, 2, 1, 2, 3, 3];
 CIV_DEFS.forEach((c, i) => { c.isle = CIV_ISLE[i]; });
