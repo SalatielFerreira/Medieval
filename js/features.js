@@ -317,10 +317,14 @@ const Saves = {
   },
   infoOf(s, n) {
     return { slot: n, name: s.name + (s.surname ? ' ' + s.surname : ''), day: s.day, age: s.player.age, sex: s.player.sex, savedAt: s.savedAt || 0,
-      ruled: (s.civs || []).filter(c => c.ruler === 'player').length, level: s.player.level };
+      ruled: (s.civs || []).filter(c => c.ruler === 'player').length, level: s.player.level, terrain: s.terrain || 1, isle: s.startIsle || 1,
+      old: this.old(s) };
   },
+  // terreno 15 (três continentes e dez reinos): os jogos de antes são de outro mundo e não abrem mais
+  OLD_MSG: 'Este jogo foi salvo numa versão antiga do mundo (antes dos três continentes) e não pode mais ser aberto. Comece um jogo novo.',
+  old(s) { return !s || (s.terrain || 1) < 15; },
   info(n) {
-    try { const m = localStorage.getItem(this.metaKey(n)); if (m && localStorage.getItem(this.key(n))) return JSON.parse(m); } catch (e) { /* sem resumo: lê o jogo inteiro */ }
+    try { const m = localStorage.getItem(this.metaKey(n)); if (m && localStorage.getItem(this.key(n))) { const o = JSON.parse(m); o.old = !(o.terrain >= 15); return o; } } catch (e) { /* sem resumo: lê o jogo inteiro */ }
     const s = this.read(n);
     if (!s || !s.player) return null;
     return this.infoOf(s, n);
@@ -394,22 +398,24 @@ const WorldGen = {
     return [
       `const TILE=${TILE},WORLD_W=${WORLD_W},WORLD_H=${WORLD_H},WORLD_PAD=${WORLD_PAD},DIRS4=${JSON.stringify(DIRS4)};`,
       `const T=${JSON.stringify(T)},TINFO=${JSON.stringify(TINFO)},OBJ=${JSON.stringify(OBJ)};`,
-      `const CIV_DEFS=${JSON.stringify(CIV_DEFS)},VILLAGE_NAMES=${JSON.stringify(VILLAGE_NAMES)},BUILDINGS=${JSON.stringify(BUILDINGS)},CIV_STRUCTS=${JSON.stringify(CIV_STRUCTS)},CAVE_NAMES=${JSON.stringify(CAVE_NAMES)};`,
+      `const CIV_DEFS=${JSON.stringify(CIV_DEFS)},VILLAGE_NAMES=${JSON.stringify(VILLAGE_NAMES)},BUILDINGS=${JSON.stringify(BUILDINGS)},CIV_STRUCTS=${JSON.stringify(CIV_STRUCTS)},CAVE_NAMES=${JSON.stringify(CAVE_NAMES)},ISLES=${JSON.stringify(ISLES)};`,
       fnObj('U', U, Object.keys(U)),
       MinHeap.toString() + ';',
       fnObj('Dungeon', Dungeon, ['placeCaves']),
-      'const World={' + ['idx', 'inb', 'tile', 'generate', 'areaOk', 'areaFree', 'addStruct', 'findPath', 'carveRoad'].map(k => World[k].toString()).join(',') + ',buildMinimap(){}};',
+      'const World={' + ['idx', 'inb', 'tile', 'generate', 'areaOk', 'areaFree', 'addStruct', 'findPath', 'carveRoad', 'isleElev'].map(k => World[k].toString()).join(',') + ',buildMinimap(){}};',
       `const MOUNT_CUT=${MOUNT_CUT};`,
-      `onmessage=e=>{postMessage({hello:true});World.onProgress=(p,l)=>postMessage({progress:p,label:l});World.mountCut=e.data.cut;World.terrainV=e.data.terrain;
+      `onmessage=e=>{postMessage({hello:true});World.onProgress=(p,l)=>postMessage({progress:p,label:l});World.mountCut=e.data.cut;World.terrainV=e.data.terrain;World.startIsle=e.data.isle;
         const ok=World.generate(e.data.seed);
         if(!ok){postMessage({done:true,ok:false});return;}
         const W=World;
         postMessage({done:true,ok:true,seed:W.seed,tiles:W.tiles,obj:W.obj,objHp:W.objHp,terr:W.terr,sgrid:W.sgrid,elev:W.elev,structs:W.structs,
-          villages:W.villages,capitals:W.capitals,camps:W.camps,islands:W.islands,caves:W.caves,start:W.start,startCabin:W.startCabin});};`,
+          villages:W.villages,capitals:W.capitals,camps:W.camps,islands:W.islands,caves:W.caves,start:W.start,startCabin:W.startCabin,
+          isles:W.isles,isleOf:W.isleOf,isleN:W.isleN,starts:W.starts});};`,
     ].join('\n');
   },
-  // terrain: versão do terreno (jogos salvos antigos guardam a versão 1)
-  run(seed, onProgress, terrain) {
+  // terrain: versão do terreno (jogos salvos antigos guardam a versão 1); isle: o continente onde o herói nasce (1 a 3)
+  run(seed, onProgress, terrain, isle) {
+    World.startIsle = isle || 1;
     setWorldSize(terrain || TERRAIN_V); World.busy = true; World.terrainV = terrain || TERRAIN_V; // o mundo antigo não é desenhado enquanto o novo (de outro tamanho) é gerado
     const cut = TERRAIN_CUTS[terrain || TERRAIN_V];
     World.mountCut = cut;
@@ -444,7 +450,7 @@ const WorldGen = {
         World.thinMountains(); World.buildMinimap();
         resolve(true);
       };
-      w.postMessage({ seed, cut, terrain: terrain || TERRAIN_V });
+      w.postMessage({ seed, cut, terrain: terrain || TERRAIN_V, isle: World.startIsle });
     });
   },
 };

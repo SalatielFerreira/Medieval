@@ -23,9 +23,12 @@ module.exports = async () => {
       const open = async () => { UI.sel.knav = 'x:reign'; UI.sel.rnRole = 't'; UI.sel.crTab = 'corte'; UI.showKingdom(); await wait(); };
       await open();
       ok(UI.panel.querySelectorAll('.ci-near .ci-row').length === 5, 'o convite não mostra as cinco exigências');
+      const alive = G.civs.filter(x => !x.dead), tabsOf = (sel, w) => { let n = 0; for (const d of ISLES) { UI.sel.isleTab = Object.assign(UI.sel.isleTab || {}, { [w]: d.id }); UI.showKingdom(); n += UI.panel.querySelectorAll(sel).length; } delete UI.sel.isleTab[w]; UI.showKingdom(); return n; };
+      // três continentes: cada aba mostra os reinos de um continente; somadas, todos os reinos
+      ok(tabsOf('.kr-row:not(.kr-head)', 'corte') === alive.length, 'faltam reinos nas abas dos continentes');
       const rows = [...UI.panel.querySelectorAll('.kr-row:not(.kr-head)')];
-      ok(rows.length === G.civs.filter(x => !x.dead).length, 'faltam reinos na lista: ' + rows.length);
-      ok(rows.filter(x => /\d\/5/.test(x.querySelector('.kr-i').textContent)).length >= 6, 'os reinos não dizem quantas exigências do convite cumprem');
+      ok(rows.length === Isles.pick('corte', alive).length && rows.some(x => x.querySelector(`[data-c="${c.id}"]`)), 'faltam reinos na lista: ' + rows.length);
+      ok(rows.filter(x => /\d\/5/.test(x.querySelector('.kr-i').textContent)).length === rows.length, 'os reinos não dizem quantas exigências do convite cumprem');
       ok(rows.every(x => x.querySelector('[data-op="war"]') && x.querySelector('[data-op="peace"]') && x.querySelector('[data-op="gift"]')), 'falta Guerra, Paz ou Presente em algum reino');
       ok(rows.every(x => x.querySelector('[data-act="tk"]')), 'o soberano não abre a conversa');
       const pg = UI.panel.querySelector('.kpg'), card = UI.panel.querySelector('.court-inv'), btn = card && card.querySelector('[data-act="corte"]');
@@ -55,10 +58,11 @@ module.exports = async () => {
       UI.act('kr', { op: 'peace', c: String(c.id) }); ok(UI.cur && UI.cur.fn === 'showEnvoy', 'a Paz em guerra não abre o mensageiro de paz'); c.atWar = false;
       // Lideranças
       UI.sel.crTab = 'lider'; UI.showKingdom(); await wait();
-      const cards = UI.panel.querySelectorAll('.ld-k:not(.ld-tip):not(.ld-free)');
-      ok(cards.length === G.civs.filter(x => !x.dead).length, 'Lideranças não mostra todos os reinos: ' + cards.length);
+      ok(tabsOf('.ld-k:not(.ld-tip):not(.ld-free)', 'lider') === alive.length, 'Lideranças não mostra todos os reinos nas abas');
       const nv = World.villages.filter(v => v && !v.ruin && !v.free).length;
-      ok(UI.panel.querySelectorAll('.ld-k .ld-vs [data-act="tk"], .ld-k .ld-vs .ld-you, .ld-k .ld-vs .ld-none').length === nv, 'faltam governadores');
+      ok(tabsOf('.ld-k .ld-vs [data-act="tk"], .ld-k .ld-vs .ld-you, .ld-k .ld-vs .ld-none', 'lider') === nv, 'faltam governadores');
+      const cards = UI.panel.querySelectorAll('.ld-k:not(.ld-tip):not(.ld-free)');
+      ok(cards.length === Isles.pick('lider', alive).length, 'Lideranças não mostra todos os reinos: ' + cards.length);
       const kb = UI.panel.querySelector(`.ld-k [data-act="tk"][data-id="${c.rulerId}"]`); ok(kb, 'o rei não aparece em Lideranças');
       const lpg = UI.panel.querySelector('.kpg'); ok(lpg.scrollHeight <= lpg.clientHeight + 1, 'Lideranças não cabe na página');
       ok([...UI.panel.querySelectorAll('.ld-k')].every(x => x.getBoundingClientRect().bottom <= lpg.getBoundingClientRect().bottom + 1), 'um quadro de Lideranças fica cortado');

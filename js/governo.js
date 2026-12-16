@@ -112,7 +112,7 @@ const Gov = {
     const v = World.villages[vi]; let ci = -1, score = -1e9;
     for (const c of G.civs) {
       if (!c || c.dead || c.anarchy || c.id === skip || !World.capitals[c.id]) continue;
-      const d = U.dist(World.capitals[c.id].x, World.capitals[c.id].y, v.x, v.y); if (d > 120) continue;
+      const d = U.dist(World.capitals[c.id].x, World.capitals[c.id].y, v.x, v.y); if (d > 120 || !World.sameIsle(v.x, v.y, World.capitals[c.id].x, World.capitals[c.id].y)) continue;
       const s = this.appeal(c.id) - d * 0.15; if (s > score) { score = s; ci = c.id; }
     }
     return { ci, score };

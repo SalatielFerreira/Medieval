@@ -260,7 +260,7 @@ const People = {
       ruler: 'O trono escuta. Fale com respeito.', heir: 'Um dia este reino será meu.', knight: 'Juramos proteger o reino até o último fôlego.',
       beggar: 'Uma moedinha para um pobre coitado?', hunter: 'Os cervos estão gordos nesta estação. Quer peles?', smith: 'Meu martelo nunca descansa.',
       lumber: 'Madeira boa é madeira seca.', mason: 'Pedra não mente: ou aguenta ou racha.', innkeeper: 'Cerveja fresca e camas quentes!',
-      merchant: 'Tenho de tudo um pouco, é só pedir.', wanderer: 'Já andei por todos os sete reinos.', mercenary: 'Pague bem e eu luto bem.',
+      merchant: 'Tenho de tudo um pouco, é só pedir.', wanderer: 'Já andei por todos os dez reinos.', mercenary: 'Pague bem e eu luto bem.',
     };
     let line = U.pick(pool);
     if (p.age >= 14 && !p.hostile && a > -50 && Math.random() < 0.5) line += ' ' + (Math.random() < 0.5 && rankLines[p.rank] ? rankLines[p.rank] : TRAITS[p.trait].line);

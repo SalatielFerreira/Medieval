@@ -1128,7 +1128,7 @@ const UI = {
       ${f.player || f.noble ? '<span></span>' : `<span class="pbar" title="Lealdade à coroa: ${Math.round(f.loyalty)}"><i style="width:${f.loyalty}%;background:${f.loyalty < 25 ? '#c0392b' : f.loyalty < 50 ? '#d6ae60' : '#5fd35f'}"></i></span>`}
       ${f.player ? '<span></span>' : `<button data-act="famview" data-f="${f.id}">Ver</button>`}</div>`;
   },
-  // os sete reinos: cortes, vilas, famílias e números de cada um
+  // os dez reinos: cortes, vilas, famílias e números de cada um
   atlasHtml() {
     const S = this.sel;
     const ci = S.atlas !== undefined ? S.atlas : (G.zone >= 0 ? G.zone : 0);

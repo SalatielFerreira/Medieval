@@ -45,7 +45,7 @@ const UIP = {
     }
     if (typeof Loans !== 'undefined') for (const l of Loans.L().filter(x => x.left > 0 && x.missed > 0)) add('🧾', `Parcela atrasada com ${Loans.lenderName(l)} (${l.missed}ª vez): pague antes que mandem cobradores.`, () => UI.showLoans(l.kind, l.ci, l.pid), 3);
     if (typeof Crime !== 'undefined') for (const ci in Crime.W()) { const w = Crime.wanted(+ci); if (w) add('⚖️', `Você é procurado em ${CIV_DEFS[ci].short} (multa ${w.bounty} 🪙)${w.resist ? ': os guardas atacam' : ''}.`, null, w.resist ? 3 : 2); }
-    if (typeof Games !== 'undefined' && Games.S().on && Object.keys(Games.S().me).length < 3) add('🏅', `Jogos dos Sete Reinos em ${Games.hostName()}: vá à arena competir.`, () => UIP.goPage('x:games'), 1, `até ${Calendar.short(Games.S().day + 1)}`);
+    if (typeof Games !== 'undefined' && Games.S().on && Object.keys(Games.S().me).length < 3) add('🏅', `Jogos dos Dez Reinos em ${Games.hostName()}: vá à arena competir.`, () => UIP.goPage('x:games'), 1, `até ${Calendar.short(Games.S().day + 1)}`);
     if (typeof Mercs !== 'undefined') for (const d of MERC_CO) { const c = Mercs.co(d.id); if (c.emp === 'player' && c.unpaid) add(d.icon, `${d.name} está sem soldo (${c.unpaid} mês): pague ou ela troca de lado.`, () => UIP.goPage('x:merc'), 3); }
     if (P.hunger < 20) add('🍖', 'Você está com fome: coma algo.', () => UI.showInventory(), 2);
     return out.sort((a, b) => b.urg - a.urg);
@@ -205,7 +205,7 @@ const UIP = {
     if (nav === 'x:alerts') return UIP.alertsPage();
     if (nav === 'x:board') return UI.pageHead('📊', 'Negócios', 'Seus empreendimentos, encomendas, guildas e mercados') + UIP.capture(() => UIP._raw.board(UI.sel.bbTab));
     if (nav === 'x:merc') return UI.pageHead('⚔️', 'Mercenários', 'Companhias livres para a guerra e para golpes') + Mercs.page();
-    if (nav === 'x:games') return UI.pageHead('🏅', 'Jogos dos Sete Reinos', 'Justa, arco e flecha e duelos entre os reinos') + Games.page();
+    if (nav === 'x:games') return UI.pageHead('🏅', 'Jogos dos Dez Reinos', 'Justa, arco e flecha e duelos entre os reinos') + Games.page();
     return kp0(nav);
   };
   // as janelas de Negócios e Sociedade abrem como páginas do Portfólio (a Sociedade dentro do Reinado → Títulos e corte)

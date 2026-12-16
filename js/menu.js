@@ -174,7 +174,7 @@ const Menu = {
   // ------------------------------------------------------------ cartões
   // janela inicial: medalhão ⚜ preso na borda de cima, a frase e os três caminhos em cartões (o principal em ouro)
   mainCard() {
-    const info = Game.saveInfo(), used = Saves.list().filter(Boolean).length;
+    const info = Saves.list().filter(x => x && !x.old).sort((a, b) => b.savedAt - a.savedAt)[0] || null, used = Saves.list().filter(Boolean).length;
     const opt = (m, ic, title, sub, cls, extra) => `<button class="mx-opt ${cls || ''}" data-m="${m}" ${extra || ''}><span class="mx-ic">${mxi(ic)}</span><span class="mx-tx"><b>${title}</b><small>${sub}</small></span><span class="mx-go">${mxi('go')}</span></button>`;
     const cont = info ? `${UI.esc(info.name)}${info.age ? ` · ${info.age} anos` : ''} · ${Calendar.short(info.day)} · nível ${info.level || 1}` : '';
     this.setCard(`
@@ -213,6 +213,11 @@ const Menu = {
         <div class="mx-empty"><span class="mx-plus">${mxi('plus')}</span><b>Espaço livre</b><small>Comece uma nova história aqui ou traga um jogo de um arquivo</small></div>
         <div class="mx-sl-acts"><button class="mx-btn pri" data-m="newin" data-n="${n}">${mxi('swords')}Novo jogo aqui</button><div class="mx-sl-tools">${imp}</div></div></div>`;
       const kb = Saves.size(n);
+      if (inf.old) return `<div class="mx-slot old">${top.replace('</div>', '<span class="mx-tag old">Versão antiga</span></div>')}
+        <div class="mx-sl-hero"><div class="mx-av">${UI.esc((inf.name || '?').trim().charAt(0).toUpperCase())}</div><div class="mx-sl-who"><b>${UI.esc(inf.name)}</b><small>${inf.sex === 'f' ? 'Heroína' : 'Herói'} · ${inf.age} anos</small></div></div>
+        <div class="mx-old">${mxi('scroll')}<span>Salvo antes dos três continentes: este mundo não existe mais e o jogo não abre. Apague para liberar o espaço ou comece um jogo novo aqui.</span></div>
+        <div class="mx-sl-acts"><button class="mx-btn pri" data-m="newin" data-n="${n}">${mxi('swords')}Novo jogo aqui</button>
+          <div class="mx-sl-tools"><button class="mx-tool" data-m="export" data-n="${n}" title="Baixar o jogo num arquivo .json">${mxi('download')}<span>Exportar</span></button><button class="mx-tool del" data-m="del" data-n="${n}" title="Apagar este jogo salvo" aria-label="Apagar">${mxi('trash')}<span>Apagar</span></button></div></div></div>`;
       return `<div class="mx-slot ${inf === latest ? 'last' : ''}">${top}
         <div class="mx-sl-hero"><div class="mx-av">${UI.esc((inf.name || '?').trim().charAt(0).toUpperCase())}</div><div class="mx-sl-who"><b>${UI.esc(inf.name)}</b><small>${inf.sex === 'f' ? 'Heroína' : 'Herói'} · ${inf.age} anos</small></div></div>
         <div class="mx-chips"><span>${mxi('star')}Nível ${inf.level || 1}</span><span>${mxi('clock')}${Calendar.short(inf.day)}</span>${inf.ruled ? `<span>${mxi('crown')}${inf.ruled} ${inf.ruled === 1 ? 'reino' : 'reinos'}</span>` : ''}</div>
@@ -276,13 +281,38 @@ const Menu = {
       <div class="mx-bar"><button class="mx-btn" data-m="back">${mxi('back')}Voltar</button><button class="mx-btn pri big" data-m="start">Começar a jornada${mxi('go')}</button></div>`, 'create');
     this.ageNote(); this.nameTag();
   },
+  // onde o herói nasce: os três continentes lado a lado, cada um com o mapa do mundo (o dele aceso), o lema, a
+  // descrição e os reinos dele; um clique escolhe
+  isleMap(id) {
+    // o contorno de cada continente: a elipse dele com a costa ondulada (baías e cabos), sempre o mesmo desenho
+    const shape = d => { const pts = []; for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, w = 1 + 0.1 * Math.sin(3 * a + d.id * 1.7) + 0.06 * Math.sin(7 * a + d.id * 2.3) + 0.035 * Math.sin(13 * a + d.id), ex = Math.cos(a) * d.rx * 100 * w, ey = Math.sin(a) * d.ry * 100 * w;
+      pts.push(`${(d.cx * 100 + ex * Math.cos(d.ang) - ey * Math.sin(d.ang)).toFixed(1)},${(d.cy * 100 + ex * Math.sin(d.ang) + ey * Math.cos(d.ang)).toFixed(1)}`); } return pts.join(' '); };
+    const el = ISLES.map(d => `<polygon class="${d.id === id ? 'on' : ''}" points="${shape(d)}"/>`).join('');
+    const ships = '<path class="mx-cn-route" d="M38 48 Q47 60 52 64 M52 40 Q62 34 66 32 M70 48 Q66 58 62 64"/>';
+    return `<svg class="mx-cn-map" viewBox="0 0 100 100" aria-hidden="true">${ships}${el}</svg>`;
+  },
+  continentCard() {
+    const h = this.hero, cur = h.isle || 1;
+    const cards = ISLES.map(d => {
+      const civs = CIV_DEFS.filter(c => c.isle === d.id);
+      return `<button class="mx-cn ${d.id === cur ? 'on' : ''}" data-m="isle" data-v="${d.id}" aria-pressed="${d.id === cur}">
+        <div class="mx-cn-top">${this.isleMap(d.id)}<span class="mx-cn-ic">${d.icon}</span>${d.id === cur ? `<span class="mx-tag">${mxi('star')}Sua terra</span>` : ''}</div>
+        <div class="mx-cn-nm"><b>${UI.esc(d.name)}</b><i>${UI.esc(d.motto)}</i></div>
+        <p class="mx-cn-ds">${UI.esc(d.desc)}</p>
+        <div class="mx-cn-rl"><small>${civs.length} ${civs.length === 1 ? 'reino' : 'reinos'}</small>${civs.map(c => `<span style="--c:${c.color}"><i></i><b>${UI.esc(c.short)}</b><em>${UI.esc(c.ruler)}</em></span>`).join('')}</div>
+      </button>`;
+    }).join('');
+    this.setCard(`${this.head('Onde você nasce?', 'Três continentes no mar aberto. Entre eles só se passa de navio: escolha a terra da sua cabana')}
+      <div class="mx-cns">${cards}</div>
+      <div class="mx-bar"><button class="mx-btn" data-m="cnBack">${mxi('back')}Voltar ao herói</button><p class="mx-tip">Os outros continentes ficam do outro lado do mar: dá para chegar lá de navio, saindo dos portos.</p><button class="mx-btn pri big" data-m="cnGo">Escolher o brasão${mxi('go')}</button></div>`, 'cont');
+  },
   // o brasão da sua família: o escudo, a bandeira, as cores e o símbolo (vale para a casa toda no jogo)
   armsCard() {
     const h = this.hero;
     if (!h.arms || !h.arms.charge) h.arms = Arms.random(Math.floor(Math.random() * 1e6));
     this.setCard(`${this.head('Brasão da família', 'O escudo da Casa ' + UI.esc(h.surname || h.name) + ': aparece na sua casa, na lista das famílias e na ficha dos seus parentes')}
       <div class="mx-arms aed" id="menuArms"></div>
-      <div class="mx-bar"><button class="mx-btn" data-m="armsBack">${mxi('back')}Voltar ao herói</button><p class="mx-tip">Dá para mudar depois, em Portfólio → Família.</p><button class="mx-btn pri big" data-m="armsGo">Começar a jornada${mxi('go')}</button></div>`, 'arms');
+      <div class="mx-bar"><button class="mx-btn" data-m="armsBack">${mxi('back')}Voltar ao continente</button><p class="mx-tip">Dá para mudar depois, em Portfólio → Família.</p><button class="mx-btn pri big" data-m="armsGo">Começar a jornada${mxi('go')}</button></div>`, 'arms');
     ArmsEdit.mount(document.getElementById('menuArms'), h.arms, null, 'Casa ' + (h.surname || h.name));
   },
   nameTag() {
@@ -340,7 +370,8 @@ const Menu = {
       else go();
     }
     else if (a === 'load') {
-      const n = +d.n;
+      const n = +d.n, inf = Saves.info(n);
+      if (inf && inf.old) { Dialog.alert({ icon: '🗺️', title: 'Jogo de uma versão antiga', text: Saves.OLD_MSG }); return; }
       this.hide();
       UI.loading('Carregando sua jornada...', async prog => { if (!(await Game.load(n, prog))) { this.show(); Dialog.alert({ icon: '⚠️', title: 'Não foi possível carregar', text: 'Este jogo salvo não pôde ser aberto.' }); } });
     }
@@ -393,8 +424,11 @@ const Menu = {
         return;
       }
       this.hero.name = name; this.hero.slot = slot;
-      this.armsCard(); // depois do herói, o brasão da família; só então o jogo começa
-    } else if (a === 'armsBack') this.createCard();
+      this.continentCard(); // depois do herói, o continente onde ele nasce e o brasão da família; só então o jogo começa
+    } else if (a === 'isle') { this.hero.isle = +d.v; this.continentCard(); }
+    else if (a === 'cnBack') this.createCard();
+    else if (a === 'cnGo') { this.hero.isle = this.hero.isle || 1; this.armsCard(); }
+    else if (a === 'armsBack') this.continentCard();
     else if (a === 'armsGo') {
       this.hide();
       const h = this.hero, name = h.name, slot = h.slot;

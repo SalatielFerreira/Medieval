@@ -25,7 +25,7 @@ ACHIEVEMENTS.push(
   { id: 'traders',    icon: '📦', name: 'Rota das Especiarias',        desc: 'Tenha 3 tratados de comércio ao mesmo tempo.', t: () => typeof Pacts !== 'undefined' && Pacts.main() >= 0 && Pacts.S().trade.filter(t => t.a === Pacts.main() || t.b === Pacts.main()).length >= 3 },
   { id: 'vassals',    icon: '💰', name: 'Senhor de Vassalos',          desc: 'Receba tributo de 2 reinos.',          t: () => typeof Pacts !== 'undefined' && Pacts.S().trib.filter(t => G.civs[t.to] && G.civs[t.to].ruler === 'player').length >= 2 },
   { id: 'investor',   icon: '📊', name: 'Investidor',                  desc: 'Tenha ações das 5 companhias da Bolsa.', t: () => typeof Bolsa !== 'undefined' && Object.keys(Bolsa.X().own).length >= 5 },
-  { id: 'champion',   icon: '🥇', name: 'Campeão dos Sete Reinos',     desc: 'Ganhe uma medalha de ouro nos Jogos.', t: () => typeof Games !== 'undefined' && (Games.S().history || []).some(h => Object.values(h.ev || {}).some(L => L && L[0] && L[0].who === 'player')) },
+  { id: 'champion',   icon: '🥇', name: 'Campeão dos Dez Reinos',     desc: 'Ganhe uma medalha de ouro nos Jogos.', t: () => typeof Games !== 'undefined' && (Games.S().history || []).some(h => Object.values(h.ev || {}).some(L => L && L[0] && L[0].who === 'player')) },
   { id: 'winters3',   icon: '🥶', name: 'Coração de Gelo',             desc: 'Sobreviva a 3 invernos.',              t: s => (s.winters || 0) >= 3 },
   { id: 'famous',     icon: '⭐', name: 'Nome nas Canções',            desc: 'Chegue a 200 de fama.',                t: () => (G.fame || 0) >= 200 },
 );

@@ -257,7 +257,8 @@ const Game = {
     G.name = name;
     G.slot = opts.slot || Saves.firstFree() || 1;
     G.terrain = TERRAIN_V;
-    const ok = await WorldGen.run(WORLD_SEED, onProgress, G.terrain);
+    G.startIsle = Math.max(1, Math.min(ISLES.length, opts.isle || 1)); // o continente onde o herói nasce
+    const ok = await WorldGen.run(WORLD_SEED, onProgress, G.terrain, G.startIsle);
     if (!ok) throw new Error('Falha ao gerar o mundo');
     this.initCivs();
     G.family = { spouse: null, tryChild: false, dueDay: 0 };
@@ -304,7 +305,7 @@ const Game = {
   },
   snapshot() {
     return {
-      v: 5, slot: G.slot, savedAt: Date.now(), seed: World.seed, terrain: G.terrain || TERRAIN_V, ping: G.ping, name: G.name, surname: G.surname, time: G.time, day: G.day, spawn: G.spawn,
+      v: 5, slot: G.slot, savedAt: Date.now(), seed: World.seed, terrain: G.terrain || TERRAIN_V, startIsle: G.startIsle || 1, ping: G.ping, name: G.name, surname: G.surname, time: G.time, day: G.day, spawn: G.spawn,
       player: { x: G.place ? G.place.back.x : P.x, y: G.place ? G.place.back.y : P.y, hp: P.hp, maxHp: P.maxHp, maxSt: P.maxSt || 100, maxHu: P.maxHu || 100, statPts: P.statPts || 0, stamina: P.stamina, hunger: P.hunger, gold: P.gold, level: P.level, xp: P.xp, inv: P.inv, equip: P.equip,
         quick: P.quick, sex: P.sex, age: P.age, hairBase: P.hairBase, skin: P.skin, horse: P.horse || null, cart: !!P.cart, bagLvl: P.bagLvl || 1, invOrder: P.invOrder || [], bag: P.bag || [], stacks: P.stacks || {}, stackSeq: P.stackSeq || 0, style: P.style || null, seed: P.seed || null, water: P.water || 0, digMode: P.digMode || 'dig' },
       plots: G.plots, order: G.order, battles: G.battles, stats: G.stats, ach: G.ach, diary: G.diary, dynasty: G.dynasty, diff: G.diff, legends: G.legends || {}, usurper: G.usurper || {},
@@ -354,10 +355,12 @@ const Game = {
   async load(slot, onProgress, data) {
     const s = data || Saves.read(slot);
     if (!s) return false;
+    // terreno 15 (três continentes, dez reinos): os jogos salvos de antes não abrem mais
+    if (Saves.old(s)) { UI.msg(Saves.OLD_MSG, 'bad', true); return false; }
     Realm.reset();
-    // jogos salvos antes da mudança das montanhas não têm "terrain": usam o terreno antigo (versão 1)
-    G.terrain = s.terrain || 1;
-    const ok = await WorldGen.run(s.seed, onProgress, G.terrain);
+    G.terrain = s.terrain;
+    G.startIsle = s.startIsle || 1;
+    const ok = await WorldGen.run(s.seed, onProgress, G.terrain, G.startIsle);
     if (!ok) return false;
     G.slot = slot;
     G.name = s.name; G.ping = s.ping || null; G.time = s.time; G.day = s.day; G.spawn = s.spawn; G.civs = s.civs;
@@ -617,6 +620,8 @@ const Game = {
       this.progT = 2;
       Progress.check();
       if (!G.dungeon && World.islands.some(is => U.dist(P.x / TILE, P.y / TILE, is.x, is.y) < is.r)) G.stats.islands = 1;
+      // terreno 15: pisar em outro continente (o "Navegador")
+      if (!G.dungeon && !G.place && World.isleOf && !P.sailing) { const il = World.isleAt(P.x / TILE, P.y / TILE); if (il && il !== (G.startIsle || 1) && !World.isWater(World.tile(Math.floor(P.x / TILE), Math.floor(P.y / TILE)))) { if (!G.stats.islands) Progress.diary(`🌍 Pisou pela primeira vez em ${ISLES[il - 1].name}, do outro lado do mar.`); G.stats.islands = 1; } }
     }
     War.update(dt);
     Ride.follow(dt);
@@ -2509,7 +2514,7 @@ const Resume = {
     if (st.kind === 'menu') {
       Menu.show();
       if (st.hero) Menu.hero = st.hero;
-      if (st.card === 'create') Menu.createCard(); else if (st.card === 'slots') Menu.slotsCard();
+      if (st.card === 'create') Menu.createCard(); else if (st.card === 'slots') Menu.slotsCard(); else if (st.card === 'cont') Menu.continentCard();
       return true;
     }
     if (st.kind !== 'game' || !st.data) return false;

@@ -17,7 +17,7 @@ const RELIGIONS = {
   antigos: { name: 'Paganismo Nórdico', icon: '🪓', emb: 'mjolnir', color: '#6a8ab0', about: 'Os deuses nórdicos: Odin, Thor, Freya e os antigos.',      temple: 'Salão dos Deuses', gift: 'Golpes corpo a corpo 10% mais fortes.' },
 };
 const cultoA = g => g.startsWith('o ') ? 'ao ' + g.slice(2) : g.startsWith('a ') ? 'à ' + g.slice(2) : 'a ' + g;
-const CIV_RELIGION = ['sol', 'islam', 'antigos', 'jud', 'lua', 'chama', 'terra']; // Midgard, Dorne, Winterfel, Valáquia, Olympus, Babilônia, Gondor
+const CIV_RELIGION = ['sol', 'islam', 'antigos', 'jud', 'lua', 'chama', 'terra', 'islam', 'lua', 'lua']; // Midgard, Dorne, Winterfel, Valáquia, Olympus, Babilônia, Gondor, Kemet, Yamato, Cathay
 const CULTURES = [
   { people: 'Midgardianos', icon: '🌾', value: 'Honra e trabalho no campo', greet: 'Que os seus campos sejam fartos!', likes: ['beer', 'mead', 'cooked_meat', 'bread', 'wool_cloak', 'iron_axe'], fest: 2, festName: 'Festa da Colheita' },
   { people: 'Dorneses', icon: '🏜️', value: 'Comércio e hospitalidade', greet: 'Sol e sombra para você, viajante.', likes: ['wine', 'spices', 'silk_cloth', 'olive_oil', 'grape', 'dates'], fest: 1, festName: 'Festa do Sol Alto' },
@@ -26,6 +26,9 @@ const CULTURES = [
   { people: 'Olimpianos', icon: '🏛️', value: 'Saber e artes', greet: 'Saudações, amigo da sabedoria.', likes: ['wine', 'olive_oil', 'marble_block', 'book', 'painting', 'lute'], fest: 1, festName: 'Jogos Olímpicos' },
   { people: 'Babilônios', icon: '🐫', value: 'Riqueza e luxo', greet: 'Que o ouro corra na sua bolsa!', likes: ['spices', 'perfume', 'pearl', 'gold_ring', 'silk_cloth', 'pearl_necklace'], fest: 2, festName: 'Grande Bazar' },
   { people: 'Gondorianos', icon: '🐎', value: 'Cavalaria e fé', greet: 'Honra e escudo, amigo!', likes: ['iron_sword', 'saddle', 'bread', 'wine', 'kite_shield', 'horsehair'], fest: 0, festName: 'Torneio da Primavera' },
+  { people: 'Kemitas', icon: '🏺', value: 'O grande rio e a vida eterna', greet: 'Que o rio encha os seus celeiros!', likes: ['bread', 'beer', 'dates', 'gold_ring', 'clay_pot', 'wheat'], fest: 1, festName: 'Festa da Cheia do Rio' },
+  { people: 'Yamatos', icon: '🌸', value: 'Honra, disciplina e silêncio', greet: 'Que a sua lâmina e o seu nome fiquem limpos.', likes: ['herbal_tea', 'salted_fish', 'cooked_fish', 'iron_sword', 'candle', 'silk_cloth'], fest: 0, festName: 'Festival das Cerejeiras' },
+  { people: 'Cataios', icon: '🐉', value: 'Harmonia, estudo e a ordem do céu', greet: 'Que o céu te dê dez mil anos!', likes: ['silk_cloth', 'herbal_tea', 'spices', 'book', 'gold_bar', 'candle'], fest: 3, festName: 'Ano-Novo Lunar' },
 ];
 
 const Religion = {

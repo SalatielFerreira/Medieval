@@ -6,7 +6,7 @@ const LEGENDS = {
   troll:        { k: 'trollking_maul',  name: 'Martelo do Rei Troll',   icon: '🔨', slot: 'weapon', dmg: 56, color: '#7a8a5a', len: 27, price: 2400, desc: 'Esmaga armaduras: golpes pesados que derrubam qualquer um.' },
   skel_king:    { k: 'deathless_blade', name: 'Lâmina do Rei Morto',    icon: '⚔️', slot: 'weapon', dmg: 50, color: '#b8f0ff', len: 28, price: 2600, desc: 'Fria como o túmulo: cada golpe devolve um pouco de vida.', leech: 0.08 },
   spider_queen: { k: 'widow_bow',       name: 'Arco da Viúva Negra',    icon: '🏹', slot: 'weapon', dmg: 34, ranged: true, color: '#3a2a3a', len: 16, price: 2200, desc: 'Flechas envenenadas que voam longe.' },
-  dragon:       { k: 'dragonfang',      name: 'Presa do Dragão',        icon: '🗡️', slot: 'weapon', dmg: 66, color: '#ff8a3a', len: 30, price: 4200, desc: 'Forjada do dente do Dragão Ancestral: a arma mais forte dos Sete Reinos.' },
+  dragon:       { k: 'dragonfang',      name: 'Presa do Dragão',        icon: '🗡️', slot: 'weapon', dmg: 66, color: '#ff8a3a', len: 30, price: 4200, desc: 'Forjada do dente do Dragão Ancestral: a arma mais forte dos Dez Reinos.' },
 };
 for (const L of Object.values(LEGENDS)) if (!ITEMS[L.k]) ITEMS[L.k] = { name: L.name, icon: L.icon, cat: 'Armas', price: L.price, slot: L.slot, dmg: L.dmg, ranged: L.ranged, color: L.color, len: L.len, legend: true, desc: L.desc, leech: L.leech };
 

@@ -97,7 +97,7 @@ const BankPlus = {
     const Q = [100, 500, 1000, 5000, 10000, 100000], r = this.renda(ci), here = r ? r.n : 0, an = !!G.civs[ci].anarchy, fund = Math.round(X.fund);
     const others = X.rendas.filter(x => x.ci !== ci), allM = X.rendas.reduce((a, x) => a + x.m, 0);
     return `<div class="card rd-card"><div class="sec">🏛️ Fundo das Guildas <span>~1% ao mês</span></div>
-        <div class="bp-big"><b>${fund.toLocaleString('pt-BR')} 🪙</b><small>aplicados nas oficinas dos sete reinos</small></div>
+        <div class="bp-big"><b>${fund.toLocaleString('pt-BR')} 🪙</b><small>aplicados nas oficinas dos dez reinos</small></div>
         <p class="dt-desc">Rende em média 1% ao mês, quase nunca perde e sai quando você quiser (2% de taxa na saída).</p>
         <div class="rd-ops"><span>Pôr</span><div class="act-row">${Q.map(n => b('fin', n, `+${n}`, P.gold >= n)).join('')}${b('fin', 'all', 'Tudo', P.gold > 0)}</div>
         <span>Tirar</span><div class="act-row">${Q.map(n => b('fout', n, `−${n}`, fund >= n)).join('')}${b('fout', 'all', 'Tudo', fund >= 1)}</div></div></div>

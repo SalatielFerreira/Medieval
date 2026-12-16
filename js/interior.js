@@ -526,7 +526,7 @@ const Places = {
     }
     this.exit(true);
     if (!best) { UI.msg('A água em frente ao porto está bloqueada: você saiu pela porta.', 'bad'); return; }
-    P.sailing = true; P.fishing = null; P.mounted = false; P.x = (best.x + 0.5) * TILE; P.y = (best.y + 0.8) * TILE;
+    P.sailing = typeof Sea !== 'undefined' && Sea.ship() ? 'ship' : true; P.fishing = null; P.mounted = false; P.x = (best.x + 0.5) * TILE; P.y = (best.y + 0.8) * TILE;
     UI.msg('🛶 Você saiu do porto navegando! Aperte Interagir perto da margem para desembarcar.', 'gold');
     Sound.play('splash');
   },

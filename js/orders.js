@@ -186,7 +186,7 @@ const KOrders = {
     const rows = Object.entries(KORDERS).map(([k, o]) => { const e = this.why(k); return `<div class="crow ko-row" style="--ko:${o.col};--kx:${o.cross}"><span class="ri ko-ic">${o.icon}</span><span><b>${o.name}</b><small>Juramento: ${o.oath} · nível ${o.lvl}, fama ${o.fame}${o.piety ? `, fé ${o.piety}` : ''}</small></span>
       <span class="act-row"><button class="primary" data-act="ko" data-op="join" data-k="${k}" ${e ? 'disabled' : ''} title="${e || ''}">${e ? esc(e) : 'Fazer o juramento'}</button></span></div>`; }).join('');
     const fe = this.canFound();
-    return `<div class="card"><div class="sec">⚜️ As ordens dos Sete Reinos</div><p class="dt-desc">Cada ordem dá missões; cumprindo, você sobe de Escudeiro a Grão-Mestre, ganha a armadura dela e cavaleiros que seguem você. Quebrar o juramento três vezes é expulsão.</p>${rows}</div>
+    return `<div class="card"><div class="sec">⚜️ As ordens dos Dez Reinos</div><p class="dt-desc">Cada ordem dá missões; cumprindo, você sobe de Escudeiro a Grão-Mestre, ganha a armadura dela e cavaleiros que seguem você. Quebrar o juramento três vezes é expulsão.</p>${rows}</div>
       <div class="card"><div class="sec">✨ Fundar a sua ordem <span>${fe ? esc(fe) : 'você pode'}</span></div>
         <div class="act-row ko-found"><input id="koName" maxlength="40" placeholder="Ordem de ${esc(G.surname || G.name)}">${KO_COLORS.map(c => `<button class="ko-col" data-act="ko" data-op="col" data-c="${c}" style="background:${c}" ${UI.sel.koCol === c ? 'data-on="1"' : ''}></button>`).join('')}
         <button class="primary" data-act="ko" data-op="found" ${fe ? 'disabled' : ''}>⚜️ Fundar — 4.000 🪙</button></div></div>`;

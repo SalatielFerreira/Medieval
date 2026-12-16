@@ -55,7 +55,7 @@ const RealmView = {
           <b>${fmt(v)}${unit.trim() === '%' ? '%' : ''}</b><span class="rv-d ${!d ? '' : good ? 'ok' : 'bad'}">${!prev ? 'primeiro mês' : d ? `${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))} no mês` : '= igual ao mês passado'}</span>${this.spark(H, k)}</div>`;
       }).join('');
       const th = Board.threats(ci);
-      const threats = `<div class="card rv-threats"><div class="sec">🚨 Ameaças <span>${th.length || 'nenhuma'}</span></div>${th.length ? th.slice(0, 8).map(t => `<div class="rv-thr l${t.lvl}"><span>${t.ic}</span><span>${esc(t.t)}</span><em>${['', 'atenção', 'sério', 'grave'][t.lvl]}</em></div>`).join('') + (th.length > 8 ? `<small class="muted">e mais ${th.length - 8}</small>` : '')
+      const threats = `<div class="card rv-threats"><div class="sec">🚨 Ameaças <span>${th.length || 'nenhuma'}</span></div>${th.length ? th.slice().sort((a, b) => b.lvl - a.lvl).slice(0, 3).map(t => `<div class="rv-thr l${t.lvl}" title="${esc(t.t)}"><span>${t.ic}</span><span class="rv-tt">${esc(t.t)}</span><em>${['', 'atenção', 'sério', 'grave'][t.lvl]}</em></div>`).join('') + (th.length > 3 ? `<small class="muted">e mais ${th.length - 3}: ${th.slice().sort((a, b) => b.lvl - a.lvl).slice(3).map(t => t.ic).join(' ')}</small>` : '')
         : '<div class="rv-calm">🕊️<b>Tudo em paz</b><small>Nenhuma ameaça ao reino neste mês.</small></div>'}</div>`;
       const maxPop = Math.max(...civs.map(o => Board.now(o.id).pop), 1), maxArmy = Math.max(...civs.map(o => Board.now(o.id).army), 1);
       const cmp = `<div class="card rv-cmp"><div class="sec">🏰 Entre os reinos <span>população e exército</span></div>${civs.map(o => { const n = Board.now(o.id);

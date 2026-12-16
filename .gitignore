@@ -4,3 +4,4 @@ desktop.ini
 __shot_tmp.html
 node_modules/
 t.log
+tests/.run/

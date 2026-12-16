@@ -45,8 +45,10 @@ function mixHex(a, b, t) { const x = U.hexRgb(a), y = U.hexRgb(b); return '#' + 
 // Versão 12: mapa 20% maior e biomas: tundra entre a neve e o campo, estepe e deserto ao sul, pântanos nas baixadas
 // úmidas perto de rios e lagos (com recursos e animais próprios); a passagem de um bioma para o outro é gradual.
 // Versão 14: cada reino começa com uma vila só (as outras surgem com o tempo, fundadas pelas famílias e pelos reis).
-const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626 };
-const TERRAIN_V = 14, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
+// Versão 15: três continentes no mar aberto (Hiperbórea, Akkad e Tianxia) e dez reinos; entre eles só se passa de
+// navio. Jogos salvos das versões anteriores não abrem mais.
+const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626, 15: 0.7626 };
+const TERRAIN_V = 15, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
 
 // níveis das estradas (Construção → Infraestrutura): quanto mais alto, mais rápido se anda; o custo é por bloco
 const ROAD_LV = [null,
@@ -106,15 +108,19 @@ const World = {
 
     const nE = U.makeNoise(seed), nM = U.makeNoise(seed ^ 0x5bd1), nD = U.makeNoise(seed ^ 0x2c3a);
 
+    // versão 15: três ilhas grandes no mar aberto (a elevação vem de isleElev; sem as ilhas pequenas)
+    const V15 = (this.terrainV || 0) >= 15;
+    this.isles = null; this.isleOf = null;
+    if (V15) this.isleElev(seed);
     // elevação bruta: continente que ocupa quase todo o mapa, caindo para o mar só nas bordas
     const PAD = WORLD_PAD, IN = WORLD_W - PAD * 2;
-    for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
+    if (!V15) for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
       const nx = (x - PAD) / IN - 0.5, ny = (y - PAD) / IN - 0.5;
       const d = Math.sqrt(nx * nx + ny * ny) * 2 * 0.55 + Math.max(Math.abs(nx), Math.abs(ny)) * 2 * 0.45;
       this.elev[y * WORLD_W + x] = (U.fbm(nE, (x - PAD) / 24, (y - PAD) / 24, 5) - 0.5) * 1.25 + 0.56 - Math.pow(d, 6) * 0.8;
     }
     // nível do mar por percentil (medido só no quadrado do continente): garante ~74% de terra ali
-    const inner = []; for (let y = PAD; y < WORLD_H - PAD; y++) for (let x = PAD; x < WORLD_W - PAD; x++) inner.push(this.elev[y * WORLD_W + x]);
+    const inner = []; if (!V15) for (let y = PAD; y < WORLD_H - PAD; y++) for (let x = PAD; x < WORLD_W - PAD; x++) inner.push(this.elev[y * WORLD_W + x]);
     const sorted = Float32Array.from(inner).sort(), NI = sorted.length;
     const pc = p => sorted[Math.floor(NI * p)];
     const knots = [[sorted[0] - 1e-6, 0], [pc(0.2), 0.27], [pc(0.26), 0.33], [pc(0.29), 0.36], [pc(0.8), 0.635], [pc(0.91), 0.735], [sorted[NI - 1] + 1e-6, 0.9]];
@@ -125,7 +131,7 @@ const World = {
       }
       return 0.9;
     };
-    for (let i = 0; i < N; i++) this.elev[i] = Math.max(0, remap(this.elev[i]));
+    if (!V15) for (let i = 0; i < N; i++) this.elev[i] = Math.max(0, remap(this.elev[i]));
     // ilhas no mar aberto, longe de qualquer costa: só alcançáveis de barco
     const openSea = (cx, cy, r) => {
       for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++)
@@ -133,7 +139,8 @@ const World = {
       return true;
     };
     this.islands = [];
-    if ((this.terrainV || 0) >= 10) {
+    if (V15) { /* as três ilhas grandes já estão na elevação */ }
+    else if ((this.terrainV || 0) >= 10) {
       // anel: 7 ilhas em ângulos iguais em volta da terra firme, todas com a mesma folga até a costa;
       // as ilhas maiores vão para os setores com mais mar (assim ninguém precisa sair do lugar)
       const ir = U.mulberry32(seed ^ 0x7c15), cx = WORLD_W / 2, cy = WORLD_H / 2, a0 = ir() * Math.PI * 2, slot = Math.PI * 2 / 7;
@@ -233,7 +240,9 @@ const World = {
       if (bump > 0) e = Math.max(e, 0.3 + bump * 0.42);
       this.elev[i] = e;
       const m = U.fbm(nM, x / 18, y / 18, 4);
-      const north = y + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30 < WORLD_H * 0.24;
+      // (versão 15: a neve fica só no norte da Ilha da Coroa, a de Winterfel)
+      const north = V15 ? this.isleOf[i] === 1 && y + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30 < this.isleN.y0 + this.isleN.h * 0.24
+        : y + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30 < WORLD_H * 0.24;
       let t;
       if (e < 0.27) t = T.DEEP;
       else if (e < 0.33) t = T.WATER;
@@ -246,7 +255,7 @@ const World = {
 
     if (this.onProgress) this.onProgress(0.2, 'Erguendo montanhas e cavando rios');
     // rios
-    for (let r = 0; r < 18; r++) {
+    for (let r = 0; r < (V15 ? 30 : 18); r++) {
       let sx = 0, sy = 0, ok = false;
       for (let k = 0; k < 400 && !ok; k++) {
         sx = Math.floor(rng() * WORLD_W); sy = Math.floor(rng() * WORLD_H);
@@ -312,24 +321,32 @@ const World = {
       }
     }
 
-    // ponto inicial: campo perto do centro
-    let start = null, sd = 1e9;
-    for (let y = 8; y < WORLD_H - 8; y++) for (let x = 8; x < WORLD_W - 8; x++) {
-      if (this.tiles[this.idx(x, y)] !== T.GRASS) continue;
-      let d = U.dist(x, y, WORLD_W / 2, WORLD_H / 2);
-      if (d >= sd || !this.areaOk(x - 2, y - 2, 6, 7)) continue;
-      // prefere começar perto de água (para pescar e navegar)
-      let water = false;
-      for (let j = y - 9; j <= y + 9 && !water; j++) for (let k = x - 9; k <= x + 9; k++) if (this.tile(k, j) === T.WATER) { water = true; break; }
-      if (!water) d += 30;
-      if (d < sd) { sd = d; start = { x, y }; }
-    }
-    if (!start) return false;
-    this.start = start;
+    // ponto inicial: campo perto do centro, de preferência perto de água (para pescar e navegar). Versão 15: um em
+    // cada continente (perto do meio dele); o herói nasce no que escolheu (World.startIsle) e os outros dois ficam
+    // como terra livre, sem reino (o mundo é o mesmo, seja qual for a escolha)
+    const findStart = (isle, c) => {
+      let best = null, sd = 1e9;
+      for (let y = 8; y < WORLD_H - 8; y++) for (let x = 8; x < WORLD_W - 8; x++) {
+        if (this.tiles[this.idx(x, y)] !== T.GRASS) continue;
+        if (isle && this.isleOf[this.idx(x, y)] !== isle) continue;
+        let d = U.dist(x, y, c.x, c.y);
+        if (d >= sd || !this.areaOk(x - 2, y - 2, 6, 7)) continue;
+        let water = false;
+        for (let j = y - 9; j <= y + 9 && !water; j++) for (let k = x - 9; k <= x + 9; k++) if (this.tile(k, j) === T.WATER) { water = true; break; }
+        if (!water) d += 30;
+        if (d < sd) { sd = d; best = { x, y }; }
+      }
+      return best;
+    };
+    const starts = V15 ? this.isles.map(is => findStart(is.id, is)) : [findStart(0, { x: WORLD_W / 2, y: WORLD_H / 2 })];
+    if (starts.some(s => !s)) return false;
+    const startIsle = V15 ? Math.max(1, Math.min(3, this.startIsle || 1)) : 1;
+    const start = starts[startIsle - 1];
+    this.start = start; this.starts = starts;
 
-    // alcançabilidade a partir do início
+    // alcançabilidade a partir do início (versão 15: a partir do começo de cada continente — entre eles só de navio)
     const reach = new Uint8Array(N);
-    const q = [this.idx(start.x, start.y)]; reach[q[0]] = 1;
+    const q = starts.map(s => this.idx(s.x, s.y)); for (const i of q) reach[i] = 1;
     while (q.length) {
       const c = q.pop(), cx = c % WORLD_W, cy = (c / WORLD_W) | 0;
       for (const [dx, dy] of DIRS4) {
@@ -341,7 +358,7 @@ const World = {
       }
     }
 
-    if (this.onProgress) this.onProgress(0.5, 'Fundando os sete reinos');
+    if (this.onProgress) this.onProgress(0.5, V15 ? 'Fundando os dez reinos' : 'Fundando os dez reinos');
     // capitais: amostragem de pontos bem distantes entre si
     const NC = CIV_DEFS.length;
     const cands = [];
@@ -351,7 +368,21 @@ const World = {
     }
     if (cands.length < 20) return false;
     const chosen = [start], caps = [];
-    for (let k = 0; k < NC; k++) {
+    // versão 15: por ilha — os castelos dela bem espaçados entre si, longe da costa e (na Coroa) do começo
+    const groups = [];
+    if (V15) for (const is of this.isles) {
+      const ring = Array.from({ length: 20 }, (_, k) => { const a = k / 20 * Math.PI * 2, lx = Math.cos(a) * is.rx * 0.97, ly = Math.sin(a) * is.ry * 0.97; return { x: is.x + lx * is.c - ly * is.s, y: is.y + lx * is.s + ly * is.c }; });
+      const pool = cands.filter(c => this.isleOf[this.idx(c.x, c.y)] === is.id), near = [starts[is.id - 1], ...ring], got = [];
+      const n = CIV_DEFS.filter(d => d.isle === is.id).length;
+      for (let k = 0; k < n; k++) {
+        let best = null, bd = -1;
+        for (const c of pool) { let md = 1e9; for (const o of near) md = Math.min(md, U.dist(c.x, c.y, o.x, o.y)); if (md > bd) { bd = md; best = c; } }
+        if (!best || bd < 20) return false;
+        got.push(best); near.push(best);
+      }
+      groups.push({ isle: is.id, left: got });
+    }
+    else for (let k = 0; k < NC; k++) {
       let best = null, bd = -1;
       for (const c of cands) {
         let md = 1e9;
@@ -369,18 +400,37 @@ const World = {
         if (types.includes(this.tile(x, y))) n++;
       return n;
     };
-    const left = caps.slice();
-    const take = fn => { let bi = 0; for (let i = 1; i < left.length; i++) if (fn(left[i]) > fn(left[bi])) bi = i; return left.splice(bi, 1)[0]; };
-    this.capitals[2] = take(c => -c.y);                           // Winterfel: mais ao norte
-    this.capitals[3] = take(c => around(c, [T.FOREST]));          // Valáquia: florestas
-    this.capitals[4] = take(c => around(c, [T.HILL, T.MOUNT]));   // Olympus: colinas
-    this.capitals[1] = take(c => around(c, [T.HILL, T.SAND]));    // Dorne
-    this.capitals[6] = take(c => around(c, [T.HILL]));            // Gondor: colinas suaves
-    this.capitals[5] = take(c => around(c, [T.SAND, T.WATER]));   // Babilônia: costa
-    this.capitals[0] = left[0];                                   // Midgard
+    const pick = (left, fn) => { let bi = 0; for (let i = 1; i < left.length; i++) if (fn(left[i]) > fn(left[bi])) bi = i; return left.splice(bi, 1)[0]; };
+    if (V15) for (const g of groups) {
+      const L = g.left;
+      if (g.isle === 1) {
+        this.capitals[2] = pick(L, c => -c.y);                          // Winterfel: no norte gelado
+        this.capitals[3] = pick(L, c => around(c, [T.FOREST]));         // Valáquia: florestas
+        this.capitals[4] = pick(L, c => around(c, [T.HILL, T.MOUNT]));  // Olympus: colinas
+        this.capitals[6] = pick(L, c => around(c, [T.HILL]));           // Gondor: colinas suaves
+        this.capitals[0] = L[0];                                        // Midgard
+      } else if (g.isle === 2) {
+        this.capitals[5] = pick(L, c => around(c, [T.SAND, T.WATER]));  // Babilônia: a costa e os portos
+        this.capitals[1] = pick(L, c => around(c, [T.HILL, T.SAND]));   // Dorne
+        this.capitals[7] = L[0];                                        // Kemet: o vale do rio
+      } else {
+        this.capitals[8] = pick(L, c => c.x);                           // Yamato: a ponta leste (o sol nasce lá)
+        this.capitals[9] = L[0];                                        // Cathay
+      }
+    } else {
+      const left = caps.slice();
+      const take = fn => pick(left, fn);
+      this.capitals[2] = take(c => -c.y);                           // Winterfel: mais ao norte
+      this.capitals[3] = take(c => around(c, [T.FOREST]));          // Valáquia: florestas
+      this.capitals[4] = take(c => around(c, [T.HILL, T.MOUNT]));   // Olympus: colinas
+      this.capitals[1] = take(c => around(c, [T.HILL, T.SAND]));    // Dorne
+      this.capitals[6] = take(c => around(c, [T.HILL]));            // Gondor: colinas suaves
+      this.capitals[5] = take(c => around(c, [T.SAND, T.WATER]));   // Babilônia: costa
+      this.capitals[0] = left[0];                                   // Midgard
+    }
     // terreno 13: Valáquia fica no norte, entre Winterfel e Olympus; onde ela ficaria vira terra selvagem
     let wildSpot = null;
-    if ((this.terrainV || 0) >= 13) {
+    if ((this.terrainV || 0) >= 13 && !V15) {
       const W = this.capitals[2], O = this.capitals[4], mx = (W.x + O.x) / 2, my = (W.y + O.y) / 2;
       const others = [start, ...this.capitals.filter((c, i) => i !== 3)];
       let best = null, bd = 1e9;
@@ -395,11 +445,12 @@ const World = {
     for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
       const i = this.idx(x, y);
       if (this.tiles[i] === T.DEEP) continue;
-      if (U.dist(x, y, start.x, start.y) < 24) continue;
+      if (starts.some(s => U.dist(x, y, s.x, s.y) < 24)) continue;
       if (wildSpot && U.dist(x, y, wildSpot.x, wildSpot.y) < 34) continue; // o antigo lugar de Valáquia fica sem dono
       if (this.islands.some(is => is.ratio && U.dist(x, y, is.x, is.y) < is.r + 6)) continue; // ilhas não são de reino nenhum
       let bc = -1, bd = 62;
       for (let c = 0; c < NC; c++) {
+        if (V15 && CIV_DEFS[c].isle !== this.isleOf[i]) continue; // o reino não passa do mar da ilha dele
         const d = U.dist(x, y, this.capitals[c].x, this.capitals[c].y);
         if (d < bd) { bd = d; bc = c; }
       }
@@ -427,7 +478,7 @@ const World = {
         if (!this.areaOk(vx - 7, vy - 5, 15, 12) || !this.areaFree(vx - 8, vy - 6, 17, 14)) continue;
         if (this.villages.some(v => U.dist(v.x, v.y, vx, vy) < 24)) continue;
         const vi = this.villages.length;
-        const v = { civ: c, x: vx, y: vy, name: VILLAGE_NAMES[vn++ % VILLAGE_NAMES.length] };
+        const v = { civ: c, x: vx, y: vy, name: CIV_DEFS[c].vnames && CIV_DEFS[c].vnames[made] ? CIV_DEFS[c].vnames[made] : VILLAGE_NAMES[vn++ % VILLAGE_NAMES.length] }; // (os reinos novos: nomes da terra deles)
         // praça no centro (vx, vy-1); casas e lojas espalhadas em volta
         v.store = this.addStruct('store', vx - 7, vy - 4, 3, 2, c, { village: vi });
         v.tavern = this.addStruct('tavern', vx + 5, vy - 4, 3, 2, c, { village: vi });
@@ -455,7 +506,7 @@ const World = {
     const road = (a, b) => { const p = this.findPath(a.x, a.y, b.x, b.y); if (p) this.carveRoad(p); };
     for (const v of this.villages) road({ x: v.x, y: v.y - 1 }, this.capitals[v.civ].door);
     for (let c = 0; c < NC; c++) {
-      const others = CIV_DEFS.map((_, i) => i).filter(o => o !== c)
+      const others = CIV_DEFS.map((_, i) => i).filter(o => o !== c && (!V15 || CIV_DEFS[o].isle === CIV_DEFS[c].isle)) // (versão 15: só os da mesma ilha)
         .sort((a, b) => U.dist(this.capitals[c].x, this.capitals[c].y, this.capitals[a].x, this.capitals[a].y) -
                         U.dist(this.capitals[c].x, this.capitals[c].y, this.capitals[b].x, this.capitals[b].y));
       for (const o of others.slice(0, 2)) {
@@ -466,14 +517,15 @@ const World = {
       }
     }
     let nc = 0;
-    for (let c = 1; c < NC; c++) if (U.dist(start.x, start.y, this.capitals[c].x, this.capitals[c].y) < U.dist(start.x, start.y, this.capitals[nc].x, this.capitals[nc].y)) nc = c;
+    nc = V15 ? CIV_DEFS.findIndex(d => d.isle === startIsle) : 0;
+    for (let c = 1; c < NC; c++) if ((!V15 || CIV_DEFS[c].isle === startIsle) && U.dist(start.x, start.y, this.capitals[c].x, this.capitals[c].y) < U.dist(start.x, start.y, this.capitals[nc].x, this.capitals[nc].y)) nc = c;
     road(this.start.door, this.capitals[nc].door);
 
     // acampamentos de bandidos
-    for (let tries = 0; tries < 8000 && this.camps.length < 14; tries++) {
+    for (let tries = 0; tries < 12000 && this.camps.length < (V15 ? 20 : 14); tries++) {
       const x = 4 + Math.floor(rng() * (WORLD_W - 8)), y = 4 + Math.floor(rng() * (WORLD_H - 8));
       if (!reach[this.idx(x, y)]) continue;
-      if (U.dist(x, y, start.x, start.y) < 28) continue;
+      if (starts.some(s => U.dist(x, y, s.x, s.y) < 28)) continue;
       if (this.capitals.some(c => U.dist(x, y, c.x, c.y) < 22)) continue;
       if (this.villages.some(v => U.dist(x, y, v.x, v.y) < 16)) continue;
       if (this.camps.some(c => U.dist(x, y, c.x, c.y) < 30)) continue;
@@ -488,6 +540,65 @@ const World = {
     return true;
   },
 
+  // versão 15: a elevação das três ilhas (ISLES). Cada ilha é uma elipse girada, com a costa entortada por ruído (baías
+  // e cabos); entre duas ilhas o mar é sempre aberto (fundo: só navio passa) e em volta de cada uma há uma faixa de
+  // água rasa (barco). Na terra o relevo segue a mesma distribuição do continente antigo (as mesmas faixas de campo,
+  // colina e minério). Guarda this.isleOf: a ilha de cada bloco (a do mar em volta também), 1 a 3.
+  isleElev(seed) {
+    const W = WORLD_W, H = WORLD_H, N = W * H, S = W;
+    const nE = U.makeNoise(seed), nC = U.makeNoise(seed ^ 0x6a2b), nW = U.makeNoise(seed ^ 0x3f19), nV = U.makeNoise(seed ^ 0x7d01);
+    const I = ISLES.map(d => ({ id: d.id, cx: d.cx * S, cy: d.cy * S, rx: d.rx * S, ry: d.ry * S, c: Math.cos(d.ang), s: Math.sin(d.ang) }));
+    this.isles = I.map(d => ({ id: d.id, x: Math.round(d.cx), y: Math.round(d.cy), rx: Math.round(d.rx), ry: Math.round(d.ry), c: d.c, s: d.s }));
+    const main = I[0]; this.isleN = { y0: main.cy - main.ry, h: main.ry * 2 };
+    const isleOf = this.isleOf = new Uint8Array(N), raw = new Float32Array(N), coast = new Float32Array(N);
+    const land = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      // a costa entortada: o ponto anda (penínsulas largas e enseadas) e o raio cresce ou encolhe (baías e cabos)
+      const u = x + (U.fbm(nW, x / 96, y / 96, 3) - 0.5) * 70 + (U.fbm(nW, x / 26 + 9.1, y / 26 + 4.7, 2) - 0.5) * 14;
+      const v = y + (U.fbm(nW, x / 96 + 31.7, y / 96 + 17.3, 3) - 0.5) * 70 + (U.fbm(nW, x / 26 + 51.3, y / 26 + 23.9, 2) - 0.5) * 14;
+      const wob = 1 + (U.fbm(nC, x / 60, y / 60, 3) - 0.5) * 0.5 + (U.fbm(nC, x / 16 + 7.7, y / 16 + 3.3, 2) - 0.5) * 0.12;
+      let s1 = -9, s2 = -9, k1 = 0;
+      for (let k = 0; k < I.length; k++) {
+        const d = I[k], dx = u - d.cx, dy = v - d.cy;
+        const s = 1 - Math.hypot((dx * d.c + dy * d.s) / d.rx, (-dx * d.s + dy * d.c) / d.ry) * wob;
+        if (s > s1) { s2 = s1; s1 = s; k1 = k; } else if (s > s2) s2 = s;
+      }
+      // entre duas ilhas o mar fica fundo; e também perto da borda do mapa (o navio dá a volta por fora)
+      let sv = Math.min(s1, (s1 - s2) * 0.6 - 0.12);
+      const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+      sv = Math.min(sv, (edge - 26) / 120);
+      isleOf[i] = I[k1].id; coast[i] = sv;
+      if (sv > 0) { raw[i] = sv * 1.1 + (U.fbm(nE, x / 24, y / 24, 5) - 0.5) * 1.25; land.push(i); }
+      else this.elev[i] = Math.max(0, Math.min(0.329, 0.33 + sv * 0.88 + (U.fbm(nV, x / 20, y / 20, 2) - 0.5) * 0.03));
+    }
+    // a terra: a praia (os primeiros blocos depois da água) e, para dentro, o relevo pela posição de cada bloco entre
+    // todos (as mesmas faixas do continente antigo: ~70% campo e floresta, o resto colinas com os minérios)
+    const order = Float32Array.from(land.map(i => raw[i])).sort(), L = order.length;
+    const knots = [[0, 0.36], [0.70, 0.635], [0.85, 0.735], [1, 0.9]];
+    const rank = v => { let a = 0, b = L - 1; while (a < b) { const m = (a + b) >> 1; if (order[m] < v) a = m + 1; else b = m; } return L > 1 ? a / (L - 1) : 0; };
+    const lerp = q => { for (let k = 1; k < knots.length; k++) if (q <= knots[k][0]) { const [a, ea] = knots[k - 1], [b, eb] = knots[k]; return ea + (q - a) / (b - a) * (eb - ea); } return 0.9; };
+    for (const i of land) {
+      const sv = coast[i];
+      this.elev[i] = sv < 0.022 ? 0.33 + sv / 0.022 * 0.03 : Math.max(0.36, lerp(rank(raw[i])));
+    }
+  },
+
+  // o mar aberto: toda água ligada à borda do mapa (os lagos ficam de fora); 1 = mar
+  oceanMask() {
+    const W = WORLD_W, H = WORLD_H, m = new Uint8Array(W * H), q = [];
+    const push = i => { if (!m[i] && (this.tiles[i] === T.DEEP || this.tiles[i] === T.WATER)) { m[i] = 1; q.push(i); } };
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+    for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (i >= W) push(i - W); if (i < W * (H - 1)) push(i + W); }
+    return m;
+  },
+  // terreno 15: o continente de um bloco (1 a 3; 0 nos mundos antigos) e se dois lugares ficam no mesmo continente
+  isleAt(x, y) { return this.isleOf && this.inb(Math.round(x), Math.round(y)) ? this.isleOf[this.idx(Math.round(x), Math.round(y))] : 0; },
+  sameIsle(ax, ay, bx, by) { return !this.isleOf || this.isleAt(ax, ay) === this.isleAt(bx, by); },
+  // o continente de um reino (pelo castelo; os reinos fundados depois ficam onde nasceram)
+  civIsle(ci) { const c = this.capitals[ci]; return c ? this.isleAt(c.x, c.y) : (CIV_DEFS[ci] && CIV_DEFS[ci].isle) || 0; },
+  sameIsleCiv(a, b) { return !this.isleOf || this.civIsle(a) === this.civIsle(b); },
   areaOk(x, y, w, h) {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
       const t = this.tile(i, j);
@@ -566,8 +677,11 @@ const World = {
     const g = new Float32Array(N).fill(Infinity);
     const from = new Int32Array(N).fill(-1);
     const closed = new Uint8Array(N);
-    const COST = [Infinity, 6, 1.5, 1, 2.2, 2.5, 25, 1.8, 0.4, 0.5, 1, Infinity, 1, 1, Infinity, Infinity];
+    // (16 a 19 = pântano, deserto, tundra e estepe: antes ficavam fora da lista e viravam parede)
+    const COST = [Infinity, 6, 1.5, 1, 2.2, 2.5, 25, 1.8, 0.4, 0.5, 1, Infinity, 1, 1, Infinity, Infinity, 3, 1.6, 1.6, 1.2];
     const s = this.idx(sx, sy), e = this.idx(ex, ey);
+    // terreno 15: de um continente para outro não há caminho por terra (só de navio); não procura à toa
+    if (this.isleOf && this.isleOf[s] !== this.isleOf[e]) return null;
     const heap = new MinHeap();
     g[s] = 0; heap.push(s, 0);
     while (heap.size) {
@@ -616,24 +730,38 @@ const World = {
   // uma área mudou (árvores retiradas, obra nova): redesenha só os pedaços do chão dela, não o mapa inteiro
   touchArea(x, y, w, h) {
     if (this.chunks) for (let cy = Math.floor((y - 1) / CH); cy <= Math.floor((y + h) / CH); cy++) for (let cx = Math.floor((x - 1) / CH); cx <= Math.floor((x + w) / CH); cx++) this.chunks.delete(cx + ',' + cy);
-    if (this.mini) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (this.inb(i, j)) this.miniPixel(this.idx(i, j));
+    this.miniArea(x, y, w, h);
   },
   // uma construção apareceu, sumiu ou mudou de lugar: o mapa mostra na hora
   structTouch(s) {
     if (!this.mini || !s) return;
-    for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) if (this.inb(i, j)) this.miniPixel(this.idx(i, j));
+    this.miniArea(s.x, s.y, s.w, s.h);
+  },
+  // repinta uma área do minimapa de uma vez só (as estradas em volta de um templo mexiam em ~4 mil pontos, um por um:
+  // abrir as do jogo novo levava ~2 s); áreas pequenas continuam ponto a ponto
+  miniArea(x, y, w, h) {
+    if (!this.mini) return;
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(WORLD_W, x + w), y1 = Math.min(WORLD_H, y + h);
+    if (x1 <= x0 || y1 <= y0) return;
+    if ((x1 - x0) * (y1 - y0) < 16) { for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) this.miniPixel(this.idx(i, j)); return; }
+    if (typeof Perf !== 'undefined' && Perf.miniJob) Perf.miniDirty = true; // (o minimapa que está sendo refeito em fatias pega a mudança)
+    const g = this.mini.getContext('2d'), img = g.createImageData(x1 - x0, y1 - y0), d = img.data;
+    let o = 0;
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++, o += 4) { const c = this.miniColor(this.idx(i, j)); d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
+    g.putImageData(img, x0, y0);
   },
 
   // ---------------------------------------------------------------- consultas
   isWater(t) { return t === T.WATER || t === T.DEEP || t === T.BRIDGE; },
-  // sail = verdadeiro quando se navega de barco: só a água é passável
+  // sail = verdadeiro quando se navega: só a água é passável. Terreno 15: o barco a remo (sail === true) fica na água
+  // rasa (rios, lagos e a costa); o navio ('ship'), os piratas e os bichos do mar ('sea') vão ao mar aberto
   blocked(tx, ty, sail) {
     if (!this.inb(tx, ty)) return true;
     const i = this.idx(tx, ty);
     const s = this.sgrid[i];
     if (s >= 0 && this.structs[s].blocks) return true;
     if (this.solid && this.solid[i]) return true; // móveis dos lugares fechados
-    if (sail) return !this.isWater(this.tiles[i]);
+    if (sail) { const t = this.tiles[i]; return !this.isWater(t) || (sail === true && t === T.DEEP && !!this.isleOf); }
     if (!TINFO[this.tiles[i]].walk) return true;
     const o = this.obj[i];
     return !!(o && OBJ[o].blocks);
@@ -766,10 +894,19 @@ const World = {
     const rr = U.mulberry32(seed ^ 0x2d71);
     const dc = { x: WORLD_PAD + IN * (0.28 + rr() * 0.44), y: WORLD_PAD + IN * 0.88 }, dR = IN * 0.19, sR = IN * 0.29;
     const mside = dc.x > WORLD_W / 2 ? 0.22 : 0.78;
-    const mc = { x: WORLD_PAD + IN * (mside + (rr() - 0.5) * 0.08), y: WORLD_PAD + IN * (0.46 + rr() * 0.12) }, mR = IN * 0.115;
-    this.regions = { desert: dc, marsh: mc };
+    const mc = { x: WORLD_PAD + IN * (mside + (rr() - 0.5) * 0.08), y: WORLD_PAD + IN * (0.46 + rr() * 0.12) };
+    let mR = IN * 0.115, marshes = [mc], dRs = dR, sRs = sR;
+    // terreno 15 (três continentes): o frio só no norte de Hiperbórea; o deserto e a estepe em Akkad (o lado sul e leste
+    // dele); um pântano em Hiperbórea e as várzeas (arrozais) no sul de Tianxia
+    const V15 = !!this.isleOf, IS = V15 ? this.isles : null;
+    if (V15) {
+      const at = (is, fx, fy) => ({ x: is.x + is.rx * fx * is.c - is.ry * fy * is.s, y: is.y + is.rx * fx * is.s + is.ry * fy * is.c });
+      Object.assign(dc, at(IS[1], 0.22 + rr() * 0.1, 0.28)); dRs = IS[1].rx * 0.5; sRs = IS[1].rx * 0.82;
+      marshes = [at(IS[0], -0.5 + rr() * 0.12, 0.5), at(IS[2], 0.1, 0.62)]; mR = IN * 0.085;
+    }
+    this.regions = { desert: dc, marsh: marshes[0] };
     // o pântano não chega nas vilas, nos castelos nem no começo
-    const nearTown = (x, y, r) => this.villages.some(v => U.dist(x, y, v.x, v.y) < r) || this.capitals.some(c => c && U.dist(x, y, c.x, c.y) < r + 2) || (this.start && U.dist(x, y, this.start.x, this.start.y) < r);
+    const nearTown = (x, y, r) => this.villages.some(v => U.dist(x, y, v.x, v.y) < r) || this.capitals.some(c => c && U.dist(x, y, c.x, c.y) < r + 2) || (this.starts || [this.start]).some(st => st && U.dist(x, y, st.x, st.y) < r);
     const KEEP_OBJ = [3, 4, 5, 12, 13, 14, 15, 16]; // pedras e minérios continuam onde estão
     const objFor = (t, x, y, i) => {
       const h = U.hash2(x, y, seed + 71), wet = wd[i] <= 1;
@@ -790,15 +927,17 @@ const World = {
       const t0 = this.tiles[i];
       if (this.sgrid[i] >= 0 || !(t0 === T.GRASS || t0 === T.FOREST || t0 === T.SAND || t0 === T.SNOW)) continue;
       const x = i % WORLD_W, y = (i / WORLD_W) | 0;
-      const lat = (y - WORLD_PAD + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30) / IN + wob(x, y, 70) * 0.05;
+      const isl = V15 ? this.isleOf[i] : 0;
+      const lat = V15 ? (isl === 1 ? (y - this.isleN.y0 + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30) / this.isleN.h * 0.75 + wob(x, y, 70) * 0.05 : 1)
+        : (y - WORLD_PAD + (U.fbm(nD, x / 15, y / 15, 3) - 0.5) * 30) / IN + wob(x, y, 70) * 0.05;
       let t = t0;
       if (t0 === T.SNOW) { if (lat > 0.075) t = T.TUNDRA; }                                     // a borda da neve vira tundra
       else if (lat < 0.21) t = t0 === T.SAND ? T.SAND : T.TUNDRA;                                // norte frio
       else {
-        const dd = U.dist(x, y, dc.x, dc.y) / (1 + wob(x, y, 45) * 0.5);
-        if (dd < sR) t = dd < dR && wd[i] > 1 ? T.DESERT : (t0 === T.SAND && wd[i] <= 1 ? T.SAND : T.STEPPE);   // deserto, estepe e margens de rio
+        const dd = !V15 || isl === 2 ? U.dist(x, y, dc.x, dc.y) / (1 + wob(x, y, 45) * 0.5) : 1e9;
+        if (dd < sRs) t = dd < dRs && wd[i] > 1 ? T.DESERT : (t0 === T.SAND && wd[i] <= 1 ? T.SAND : T.STEPPE);   // deserto, estepe e margens de rio
         else {
-          const md = U.dist(x, y, mc.x, mc.y) / (1 + wob(x, y, 30) * 0.6);
+          let md = 1e9; for (const m of marshes) md = Math.min(md, U.dist(x, y, m.x, m.y) / (1 + wob(x, y, 30) * 0.6));
           if (md < mR && t0 !== T.SAND && !nearTown(x, y, 11)) {
             const pond = md < mR * 0.18 || (md < mR * 0.8 && U.fbm(nS, x / 7, y / 7, 2) > 0.62);
             set(i, pond ? T.WATER : T.SWAMP, x, y, pond); continue;

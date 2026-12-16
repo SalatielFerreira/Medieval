@@ -1,5 +1,5 @@
 'use strict';
-// Jogos dos Sete Reinos (Portfólio → Jogos) redesenhado em páginas que cabem na janela (Services.subs/paginate):
+// Jogos dos Dez Reinos (Portfólio → Jogos) redesenhado em páginas que cabem na janela (Services.subs/paginate):
 //  🏟️ O evento: onde os Jogos estão acontecendo (ou o próximo anfitrião e quantos meses faltam), o seu progresso, os
 //     prêmios no pódio e como funciona;
 //  ⚔️ As provas: as dez provas, em ordem (cada uma liberada depois da anterior), com a classificação e o botão de competir;
@@ -101,7 +101,7 @@ const Olympics = {
 Olympics.arena = function (ci) {
   const S = Games.S(), esc = this.esc.bind(this), keys = GAMES_ORDER, here = S.on && S.host === ci, done = keys.filter(ev => S.me[ev] !== undefined).length;
   const host = S.on ? S.host : Games.nextHost();
-  const head = UI.pageHead('🏅', 'Jogos dos Sete Reinos', here ? `Acontecendo nesta arena até ${Calendar.short(S.day + 1)}` : S.on ? `Este ano os Jogos são na arena de ${esc(Games.hostName())}` : `Próximos: agosto, na arena de ${esc(CIV_DEFS[host].short)}`);
+  const head = UI.pageHead('🏅', 'Jogos dos Dez Reinos', here ? `Acontecendo nesta arena até ${Calendar.short(S.day + 1)}` : S.on ? `Este ano os Jogos são na arena de ${esc(Games.hostName())}` : `Próximos: agosto, na arena de ${esc(CIV_DEFS[host].short)}`);
   const bar = `<div class="og-abar" style="--c:${Game.civColor(host)}">${this.arms(host, 40)}<div><b>${here ? '● Acontecendo agora, aqui' : S.on ? `Acontecendo em ${esc(CIV_DEFS[S.host].name)}` : `Próximos Jogos em ${esc(CIV_DEFS[host].name)}`}</b><small>${here ? `Você fez ${done} de ${keys.length} provas. Ao terminar todas, os Jogos se encerram com os pódios.` : S.on ? `Viaje até a arena de ${esc(Games.hostName())} para competir.` : `Faltam ${this.monthsLeft()} ${this.monthsLeft() === 1 ? 'mês' : 'meses'} (todo agosto, cada ano num reino).`}</small></div>
     <span class="og-aprize">${[0, 1, 2].map(k => `<em>${GAMES_MEDAL[k]} ${GAMES_PRIZE[k].toLocaleString('pt-BR')} 🪙</em>`).join('')}</span><button data-act="games">📋 Registros e medalhas</button></div>`;
   const nx = Games.nextEv(), sel = GAMES_EVENTS[UI.sel.ogEv] ? UI.sel.ogEv : (S.on && nx) || GAMES_ORDER[0];
@@ -157,5 +157,5 @@ Games.page = function () { return Olympics.html(); };
   const ac0 = UI.act.bind(UI);
   UI.act = function (a, d) { if (a === 'ogFocus') { this.sel.ogEv = d.k; this.refresh(); return; } return ac0(a, d); };
   const kp0 = UI.kPage.bind(UI);
-  UI.kPage = function (nav) { if (nav === 'x:games') return this.pageHead('🏅', 'Jogos dos Sete Reinos', 'O evento, as provas, os registros de cada edição e as medalhas') + Games.page(); return kp0(nav); };
+  UI.kPage = function (nav) { if (nav === 'x:games') return this.pageHead('🏅', 'Jogos dos Dez Reinos', 'O evento, as provas, os registros de cada edição e as medalhas') + Games.page(); return kp0(nav); };
 }

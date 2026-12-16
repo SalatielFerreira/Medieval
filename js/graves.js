@@ -69,7 +69,7 @@ const Graves = {
     const ci = realms.length && G.mainRealm !== undefined && G.mainRealm !== null && G.civs[G.mainRealm] && G.civs[G.mainRealm].ruler === 'player' ? G.mainRealm : this.nearestCiv(P.x / TILE, P.y / TILE);
     this.list().push({ pid: 'hero' + (G.dynasty || []).length, name: `${G.name} ${G.surname}`, sex: P.sex, age: P.age, born: cd.year - P.age, year: cd.year, day: G.day,
       rel: 'Herói da dinastia', title: realms.length ? (P.sex === 'f' ? 'Rainha' : 'Rei') : 'Aventureir' + (P.sex === 'f' ? 'a' : 'o'), lines,
-      epitaph: realms.length ? 'Sua coroa passou adiante; seu nome, nunca.' : 'Andou por todos os caminhos dos sete reinos.', civ: ci, kind: 'hero' });
+      epitaph: realms.length ? 'Sua coroa passou adiante; seu nome, nunca.' : 'Andou por todos os caminhos dos dez reinos.', civ: ci, kind: 'hero' });
   },
   // um cemitério perto de cada castelo (o mesmo lugar sempre que o jogo é carregado)
   place() {

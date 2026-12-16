@@ -104,6 +104,15 @@ Shops.list = function (vi) { return World.structs.filter(s => this.isShop(s) && 
 Shops.ensure = function () {
   const owners = new Set(), used = new Set();
   for (const p of People.living()) if (p.alive && p.shop) { const s = this.byKey(p.shop); if (s && this.isShop(s) && SHOP_KEEPER[s.type] === p.rank && !owners.has(s.okey)) owners.add(s.okey); else if (s || !/^(prison|cemetery|arena|bank|cathedral)@/.test(p.shop)) p.shop = null; } // (os prédios do castelo são montados no fim do carregamento: o responsável espera por eles)
+  // os prédios do castelo que mudaram de lugar (juntados ao castelo no começo do jogo, ou o rei mandou mover) nascem no
+  // lugar novo ao carregar, com outra chave: quem cuidava deles (com a chave do lugar antigo) volta para o mesmo prédio
+  // (o do mesmo tipo mais perto do lugar antigo), em vez de ficar esperando e outro ser contratado no lugar dele
+  for (const p of People.living()) {
+    const m = p.alive && p.shop && !this.byKey(p.shop) && /^(prison|cemetery|arena|bank|cathedral)@(-?\d+),(-?\d+)$/.exec(p.shop); if (!m || SHOP_KEEPER[m[1]] !== p.rank) continue;
+    let best = null, bd = 41;
+    for (const s of World.structs) if (s && s.type === m[1] && !owners.has(s.okey) && this.isShop(s)) { const d = U.dist(s.x, s.y, +m[2], +m[3]); if (d < bd) { bd = d; best = s; } }
+    if (best) { p.shop = best.okey; owners.add(best.okey); }
+  }
   const free = q => q && q.alive && !q.shop && !q.capanga && (q.job === undefined || q.job === null) && !used.has(q.id) && q.age >= 16 && !q.kin && q.spouse !== 'player' && !People.isCourt(q) && !q.trip && !q.port;
   const hired = [];
   for (const s of World.structs) {

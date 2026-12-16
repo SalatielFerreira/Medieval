@@ -57,6 +57,7 @@ const Market = {
     const price = this.cost(guards);
     if (P.gold < price) { UI.msg(`Montar a caravana custa ${price} 🪙.`, 'bad'); return false; }
     const a = World.capitals[from].door, b = World.capitals[to].door;
+    if (!World.sameIsle(a.x, a.y, b.x, b.y)) { UI.msg('Esses reinos ficam em continentes diferentes: caravana não atravessa o mar. Leve a carga de navio, no porão (Porto → Comércio).', 'bad'); return false; }
     const path = World.findPath(a.x, a.y, b.x, b.y);
     if (!path || path.length < 10) { UI.msg('Não há estrada entre esses reinos.', 'bad'); return false; }
     path.reverse();

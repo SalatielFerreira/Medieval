@@ -471,7 +471,7 @@ const Soc2 = {
       ['🕯️', 'Aceite o convite', 'Peça o apadrinhamento aqui ou na conversa com o irmão. Dentro, os irmãos protegem, enriquecem e guardam segredos com você.']];
     const ben = [['🛡️', 'Proteção', 'reis irmãos aliviam multas e prisão'], ['💰', 'Riqueza', 'empreendimentos rendem mais'], ['⚔️', 'Exército', 'cavaleiros irmãos seguem você'], ['🕯️', 'Influência', 'reis irmãos e votos nas eleições']];
     return `<div class="sco">
-      <div class="sco-top"><div class="sco-candle">🕯️</div><div class="sco-intro"><small>Irmandades escondidas nos sete reinos</small><h3>Só entra quem é convidado</h3>
+      <div class="sco-top"><div class="sco-candle">🕯️</div><div class="sco-intro"><small>Irmandades escondidas nos dez reinos</small><h3>Só entra quem é convidado</h3>
           <div class="sco-ben">${ben.map(b => `<span>${b[0]} <b>${b[1]}</b> ${b[2]}</span>`).join('')}</div></div>
         <div class="sco-steps">${steps.map((x, i) => `<div><i>${i + 1}</i><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div></div>
       ${inv.length ? `<div class="sco-invbar">🕯️ Você tem ${inv.length === 1 ? 'um convite' : inv.length + ' convites'} esperando: aceite no cartão da sociedade.</div>` : ''}

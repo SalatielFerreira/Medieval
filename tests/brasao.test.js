@@ -20,6 +20,8 @@ module.exports = async () => {
         ok(!/<text/.test(Arms.svg({ field: '#2f6fd6', metal: '#f2c45a', division: 'pale', charge: 'eagle' }, 40)), 'o escudo ainda usa letra');
         // a janela do brasão vem depois de "Começar a jornada"
         Menu.act('create'); Menu.hero.name = 'Teste'; Menu.hero.slot = 3; Menu.act('start', { sure: true });
+        ok(Menu.card === 'cont' && document.querySelectorAll('#menuCard [data-m="isle"]').length === ISLES.length, 'a escolha do continente não veio depois do herói');
+        Menu.act('cnGo', {});
         const el = document.getElementById('menuArms'); ok(el && Menu.card === 'arms', 'a janela do brasão não abriu depois de criar o herói');
         if (!el) return bad;
         ok(el.querySelectorAll('.aed-embs button').length === keys.length, 'a janela não mostra todos os emblemas');
@@ -32,8 +34,9 @@ module.exports = async () => {
         ok(Menu.hero.arms.chargeCol === '#123456', 'a cor livre do símbolo não muda o brasão');
         const card = document.getElementById('menuCard').getBoundingClientRect(), bar = document.querySelector('#menuCard .mx-bar').getBoundingClientRect();
         ok(bar.bottom <= card.bottom + 1 && bar.bottom <= innerHeight, 'a barra com "Começar a jornada" ficou fora da janela');
-        Menu.act('armsBack'); ok(Menu.card === 'create', 'Voltar não volta ao herói');
-        Menu.act('start', { sure: true }); ok(Menu.hero.arms.charge === 'dragon', 'voltar ao herói perdeu o brasão');
+        Menu.act('armsBack'); ok(Menu.card === 'cont', 'Voltar não volta ao continente');
+        Menu.act('cnBack'); ok(Menu.card === 'create', 'Voltar não volta ao herói');
+        Menu.act('start', { sure: true }); Menu.act('cnGo', {}); ok(Menu.hero.arms.charge === 'dragon', 'voltar ao herói perdeu o brasão');
         return bad;
       });
       fails.push(...out);

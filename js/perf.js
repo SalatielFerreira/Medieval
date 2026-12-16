@@ -107,15 +107,40 @@ const Perf = {
     Perf.miniDirty = true; Perf.miniJob = null;
   };
   // caravanas: a rota entre dois castelos é a mesma por um bom tempo (as estradas mudam pouco)
-  const fp0 = World.findPath.bind(World), routes = Perf.routes = new Map();
+  //  • pelas estradas: menos de 1 ms; refeita a cada 36 dias (pega as estradas novas)
+  //  • castelos sem estrada que os ligue: a busca pelo mapa todo leva até 50 ms (travaria o quadro); o terreno quase
+  //    não muda, então ela vale por muito mais tempo, e todas ficam prontas logo depois de o jogo começar ou carregar
+  //  • no máximo uma rota nova por dia: a segunda caravana do dia, sem rota guardada, sai amanhã
+  const fp0 = World.findPath.bind(World), routes = Perf.routes = new Map(), ROUTE_ROAD = 36, ROUTE_LAND = 360;
+  const route = (ax, ay, bx, by, rest) => {
+    const rp = World.roadPath ? World.roadPath(ax, ay, bx, by) : null, road = !!(rp && rp.length >= 20), p = road ? rp : fp0(ax, ay, bx, by, ...rest);
+    if (p) routes.set([ax, ay, bx, by].join(','), { day: G.day, path: p.slice(), life: road ? ROUTE_ROAD : ROUTE_LAND });
+    return p;
+  };
   Caravans.dayTick = (dt0 => function (...a) {
+    let fresh = 0;
     World.findPath = function (ax, ay, bx, by, ...rest) {
-      const k = [ax, ay, bx, by].join(','), r = routes.get(k);
-      if (r && r.day <= G.day && G.day - r.day < 36) return r.path.slice();
-      const rp = World.roadPath ? World.roadPath(ax, ay, bx, by) : null, p = rp && rp.length >= 20 ? rp : fp0(ax, ay, bx, by, ...rest); if (p) routes.set(k, { day: G.day, path: p.slice() }); return p;
+      const r = routes.get([ax, ay, bx, by].join(','));
+      if (r && r.day <= G.day && G.day - r.day < (r.life || ROUTE_ROAD)) return r.path.slice();
+      if (!World.sameIsle(ax, ay, bx, by)) return null; // outro continente: só de navio
+      if (fresh++) return null;
+      return route(ax, ay, bx, by, rest);
     };
     try { return dt0.apply(this, a); } finally { World.findPath = fp0; }
   })(Caravans.dayTick);
+  Perf.warmRoutes = function () {
+    routes.clear();
+    const C = World.capitals || [];
+    for (let a = 0; a < C.length; a++) for (let b = 0; b < C.length; b++) {
+      if (a === b || !C[a] || !C[b] || !C[a].door || !C[b].door || !World.sameIsle(C[a].x, C[a].y, C[b].x, C[b].y)) continue;
+      try { route(C[a].door.x, C[a].door.y, C[b].door.x, C[b].door.y, []); } catch (e) { console.error(e); }
+    }
+  };
+  // depois de o jogo começar ou carregar (e de os outros módulos arrumarem estradas e prédios em volta dos castelos)
+  for (const k of ['newGame', 'load']) {
+    const f0 = Game[k].bind(Game);
+    Game[k] = async function (...a) { const r = await f0(...a); if (G.state === 'play') setTimeout(() => { if (G.state === 'play') Perf.warmRoutes(); }, 0); return r; };
+  }
   // estradas melhorando: algumas vilas por fatia (o laço pula as vilas que não estão na fatia)
   const ug0 = NpcRoads.upgradeTick.bind(NpcRoads);
   NpcRoads.upgradeTick = function (per) {

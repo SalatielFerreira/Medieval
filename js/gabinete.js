@@ -262,7 +262,7 @@ Object.assign(Gab, {
       const rows = G.civs.filter(x => x && !x.dead && x.id !== ci).map(x => { const war = Diplo.atWar(ci, x.id), al = Diplo.allied(ci, x.id), r = Math.round(Diplo.rel(ci, x.id));
         return `<div class="cd-dip">${this.arms(x.id, 22)}<div><b>${esc(CIV_DEFS[x.id].short)}</b><small>${war ? '<span class="bad">⚔️ em guerra</span>' : al ? '<span class="ok">🤝 aliados</span>' : 'neutros'} · relação ${r}</small></div>
           ${this.bar(r + 100, 200, r >= 0 ? 'ok' : 'bad')}
-          <span class="cd-dipb">${war ? `<button data-act="cprop" data-o="${x.id}" data-x="peace">🕊️ Paz</button>` : `<button data-act="cprop" data-o="${x.id}" data-x="ally" ${al ? 'disabled' : ''}>🤝 Aliança</button>${x.ruler === 'player' ? '' : `<button class="danger" data-act="cprop" data-o="${x.id}" data-x="war">⚔️ Guerra</button>`}`}</span></div>`; }).join('');
+          <span class="cd-dipb">${war ? `<button data-act="cprop" data-o="${x.id}" data-x="peace" title="Paz">🕊️<span class="cd-bl"> Paz</span></button>` : `<button data-act="cprop" data-o="${x.id}" data-x="ally" ${al ? 'disabled' : ''} title="Aliança">🤝<span class="cd-bl"> Aliança</span></button>${x.ruler === 'player' ? '' : `<button class="danger" data-act="cprop" data-o="${x.id}" data-x="war" title="Guerra">⚔️<span class="cd-bl"> Guerra</span></button>`}`}</span></div>`; }).join('');
       body = `<div class="cd-task cd-task2"><div class="card cd-dips"><div class="sec">🤝 ${esc(CIV_DEFS[ci].short)} e os outros reinos</div>${rows}</div>${logC}</div>`;
     }
     return `<div class="cd-pg">${head}${body}</div>`;

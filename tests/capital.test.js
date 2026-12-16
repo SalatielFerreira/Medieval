@@ -11,12 +11,15 @@ module.exports = async () => {
       const live = G.civs.filter(c => c && !c.dead && World.capitals[c.id]);
       for (const c of live) { const v = Capital.of(c.id); ok(v && v.capital && U.dist(v.x, v.y, World.capitals[c.id].x, World.capitals[c.id].y) < 50, `${CIV_DEFS[c.id].short} sem a vila da capital perto do castelo`); }
       ok(World.villages.filter(v => v && !v.free).length >= live.length * 2, 'o jogo não começa com duas vilas por reino');
-      // estradas: todas as capitais e vilas na mesma malha
+      // estradas: todas as capitais e vilas de cada continente na mesma malha
       const W = WORLD_W, road = k => World.tiles[k] === T.ROAD || World.tiles[k] === T.BRIDGE, comp = new Int32Array(W * WORLD_H).fill(-1); let id = 0;
       for (let k = 0; k < comp.length; k++) { if (!road(k) || comp[k] >= 0) continue; const q = [k]; comp[k] = id; for (let h = 0; h < q.length; h++) { const x = q[h] % W, y = (q[h] / W) | 0; for (const [dx, dy] of DIRS4) { if (!World.inb(x + dx, y + dy)) continue; const n = World.idx(x + dx, y + dy); if (road(n) && comp[n] < 0) { comp[n] = id; q.push(n); } } } id++; }
       const near = (x, y) => { for (let r = 0; r < 10; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (!World.inb(x + i, y + j)) continue; const k = World.idx(x + i, y + j); if (comp[k] >= 0) return comp[k]; } return -1; };
-      const ids = new Set(World.villages.filter(v => v && !v.ruin && !v.free).map(v => near(v.x, v.y)));
-      ok(ids.size === 1, `as vilas estão em ${ids.size} malhas de estrada separadas`);
+      // (três continentes: uma malha em cada um; entre eles só de navio)
+      for (const il of World.isleOf ? [1, 2, 3] : [0]) {
+        const ids = new Set(World.villages.filter(v => v && !v.ruin && !v.free && (!il || World.isleAt(v.x, v.y) === il)).map(v => near(v.x, v.y)));
+        ok(ids.size <= 1, `as vilas ${il ? `de ${ISLES[il - 1].name} ` : ''}estão em ${ids.size} malhas de estrada separadas`);
+      }
       // mudar a capital (como rei)
       const ci = live[0].id; Game.becomeRuler(ci, 'teste'); UI.close();
       const other = World.villages.findIndex(v => v && !v.free && v.civ === ci && !v.capital);

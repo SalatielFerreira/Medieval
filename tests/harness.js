@@ -25,7 +25,9 @@ async function open(opts = {}) {
   const exe = CHROMES.find(p => { try { return fs.existsSync(p); } catch (e) { return false; } });
   if (!exe) throw new Error('Chrome não encontrado: defina a variável CHROME com o caminho do navegador.');
   const srv = await serve(), port = srv.address().port;
-  const browser = await puppeteer.launch({ executablePath: exe, headless: 'new', ignoreDefaultArgs: opts.bars ? ['--hide-scrollbars'] : [] });
+  // --disable-gpu: o Chrome sem janela emula a placa de vídeo no processador; com vários testes juntos a emulação
+  // engasgava (até 0,5 quadro por segundo) e abrir o jogo ficava ~20% mais lento. O jogo só usa o canvas 2D.
+  const browser = await puppeteer.launch({ executablePath: exe, headless: 'new', args: ['--disable-gpu', '--mute-audio'], ignoreDefaultArgs: opts.bars ? ['--hide-scrollbars'] : [] });
   const page = await browser.newPage(); await page.setViewport({ width: opts.width || 1366, height: opts.height || 720 });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 400)));

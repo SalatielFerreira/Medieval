@@ -47,7 +47,7 @@ module.exports = async () => {
       UI.act('ksub', { s: 'conselho' }); at('ksub conselho', () => UI.sel.rnTab === 'conselho');
       UI.sel.knav = 'x:finance'; UI.showKingdom(); at('x:finance', () => UI.sel.rnTab === 'tesouro' && /Entradas/.test(UI.panel.textContent) && /Saídas/.test(UI.panel.textContent));
       UI.sel.knav = 'x:pacts'; UI.showKingdom(); at('x:pacts', () => UI.sel.rnTab === 'diplo');
-      UI.sel.crTab = 'corte'; UI.sel.knav = 'crown'; UI.showKingdom(); at('crown + corte', () => UI.sel.rnRole === 't' && /relação com os 7 reinos/i.test(UI.panel.textContent));
+      UI.sel.crTab = 'corte'; UI.sel.knav = 'crown'; UI.showKingdom(); at('crown + corte', () => UI.sel.rnRole === 't' && /relação com os 10 reinos/i.test(UI.panel.textContent));
       UI.act('crtab', { t: 'titulos' }); at('crtab', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'titulos');
       UI.sel.knav = 'villages'; UI.showKingdom(); at('villages', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'vilas');
       UI.sel.knav = 'x:society'; UI.showKingdom(); at('x:society', () => UI.sel.rnRole === 't' && UI.sel.crTab === 'sociedade');

@@ -5,7 +5,8 @@ const TILE = 32;
 // tamanho do mundo em blocos: a versão 3 do terreno tem mar aberto em volta do continente (margem WORLD_PAD)
 let WORLD_W = 320, WORLD_H = 320, WORLD_PAD = 0;
 // versão 12 do terreno: a terra firme passa de 320 para 384 blocos de lado (espaço para os biomas novos)
-function setWorldSize(terrain) { const t = terrain || 0; WORLD_PAD = t >= 8 ? 112 : t >= 7 ? 92 : t >= 3 ? 48 : 0; WORLD_W = WORLD_H = (t >= 12 ? 384 : 320) + WORLD_PAD * 2; }
+// versão 15: três ilhas grandes num mar de 720 blocos de lado (as ilhas já trazem o mar em volta: sem margem)
+function setWorldSize(terrain) { const t = terrain || 0; if (t >= 15) { WORLD_PAD = 0; WORLD_W = WORLD_H = 720; return; } WORLD_PAD = t >= 8 ? 112 : t >= 7 ? 92 : t >= 3 ? 48 : 0; WORLD_W = WORLD_H = (t >= 12 ? 384 : 320) + WORLD_PAD * 2; }
 const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // Calendário sem dias: cada ciclo é um mês. Primeiro 1 minuto de noite (o mês acabou de virar) e depois

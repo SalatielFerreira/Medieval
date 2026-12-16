@@ -34,7 +34,7 @@ const ACHIEVEMENTS = [
   { id: 'king',       icon: '👑', name: 'Soberano',            desc: 'Governe um reino.',                   t: () => G.civs.some(c => c.ruler === 'player') },
   { id: 'emperor',    icon: '🏰', name: 'Imperador',           desc: 'Governe 3 reinos ao mesmo tempo.',    t: () => G.civs.filter(c => c.ruler === 'player').length >= 3 },
   { id: 'horse',      icon: '🐴', name: 'Cavaleiro Errante',   desc: 'Compre um cavalo.',                   t: () => !!P.horse },
-  { id: 'sailor',     icon: '⛵', name: 'Navegador',           desc: 'Navegue até uma ilha distante.',      t: s => s.islands >= 1 },
+  { id: 'sailor',     icon: '⛵', name: 'Navegador',           desc: 'Atravesse o mar até outro continente.',      t: s => s.islands >= 1 },
   { id: 'level10',    icon: '⭐', name: 'Herói Lendário',      desc: 'Alcance o nível 10.',                 t: () => P.level >= 10 },
   { id: 'survivor',   icon: '❄️', name: 'Sobrevivente',        desc: 'Sobreviva a um inverno inteiro.',     t: s => s.winters >= 1 },
 ];

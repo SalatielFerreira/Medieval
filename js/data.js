@@ -396,7 +396,32 @@ const CIV_DEFS = [
     prod: { wheat: 28, wood: 12, stone: 10, iron_ore: 5 }, desc: 'Mercadores ricos e portos movimentados.' },
   { name: 'Reino de Gondor',       short: 'Gondor',   ruler: 'Rainha Isolde',        color: '#d14f9a', roof: '#8a2f62', title: ['Rei', 'Rainha'], rname: 'Isolde', rsex: 'f',
     prod: { wheat: 26, wood: 16, stone: 9, iron_ore: 6 }, desc: 'Arqueiros das colinas e vinhedos sem fim.' },
+  // os reinos dos continentes novos (terreno 15): Kemet em Akkad, com Dorne e Babilônia; Yamato e Cathay em Tianxia
+  { name: 'Reino de Kemet',        short: 'Kemet',    ruler: 'Faraó Khafra',         color: '#d4a514', roof: '#8a6a12', title: ['Faraó', 'Rainha'], rname: 'Khafra', rsex: 'm',
+    prod: { wheat: 32, wood: 6, stone: 20, iron_ore: 4 }, desc: 'Filhos do grande rio: pirâmides, escribas e celeiros cheios.',
+    vnames: ['Tebas', 'Mênfis', 'Abidos', 'Heliópolis', 'Assuã', 'Sais', 'Elefantina', 'Bubástis'] },
+  { name: 'Império de Yamato',     short: 'Yamato',   ruler: 'Imperatriz Himiko',    color: '#6d7c8c', roof: '#3f4a56', title: ['Imperador', 'Imperatriz'], rname: 'Himiko', rsex: 'f',
+    prod: { wheat: 26, wood: 20, stone: 8, iron_ore: 8 }, desc: 'Samurais de aço dobrado, templos de madeira e cerejeiras.',
+    vnames: ['Nara', 'Asuka', 'Kamakura', 'Izumo', 'Naniwa', 'Hakata', 'Kyo', 'Edo'] },
+  { name: 'Império de Cathay',     short: 'Cathay',   ruler: 'Imperador Taizong',    color: '#14a38b', roof: '#0c6656', title: ['Imperador', 'Imperatriz'], rname: 'Taizong', rsex: 'm',
+    prod: { wheat: 30, wood: 14, stone: 12, iron_ore: 6 }, desc: 'A muralha sem fim, a seda e o jade do Império do Meio.',
+    vnames: ["Chang'an", 'Luoyang', 'Kaifeng', 'Hangzhou', 'Nanjing', 'Xuzhou', 'Yangzhou', 'Chengdu'] },
 ];
+// terreno 15: três continentes (ilhas grandes) no mar aberto, e o continente de cada reino. Centro, raios (fração do
+// lado do mapa) e o giro de cada um; entre eles só se passa de navio.
+const ISLES = [
+  { id: 1, name: 'Hiperbórea', title: 'Continente de Hiperbórea', icon: '🏔️', cx: 0.29, cy: 0.29, rx: 0.225, ry: 0.2, ang: -0.18,
+    motto: 'A terra além do vento norte',
+    desc: 'O continente mais antigo: campos férteis, florestas sem fim, colinas de minério e a neve do norte. Cinco coroas disputam o mesmo chão.' },
+  { id: 2, name: 'Akkad', title: 'Continente de Akkad', icon: '🏜️', cx: 0.56, cy: 0.76, rx: 0.21, ry: 0.16, ang: 0.12,
+    motto: 'O berço do primeiro império',
+    desc: 'Sol forte, dunas, oásis e grandes rios. Terra de pedreiros, mercadores e faraós, onde nasceram as primeiras cidades.' },
+  { id: 3, name: 'Tianxia', title: 'Continente de Tianxia', icon: '⛩️', cx: 0.78, cy: 0.33, rx: 0.18, ry: 0.18, ang: 0.35,
+    motto: 'Tudo o que há sob o céu',
+    desc: 'Montes verdes, baías e templos ao leste. Dois impérios antigos, de samurais e de mandarins, se vigiam do outro lado do mar.' },
+];
+const CIV_ISLE = [1, 2, 1, 1, 1, 2, 1, 2, 3, 3];
+CIV_DEFS.forEach((c, i) => { c.isle = CIV_ISLE[i]; });
 
 const KINGDOM_RES = ['wheat', 'wood', 'stone', 'iron_ore'];
 

@@ -29,6 +29,26 @@ const Dungeon = {
       const n = world.caves.length;
       world.caves.push(world.addStruct('cave', x, y, 1, 1, 'wild', { cave: n, theme: bosses[n % 3], cname: CAVE_NAMES[n % CAVE_NAMES.length] }));
     }
+    // terreno 15: um covil do dragão em cada continente, na terra mais selvagem dele (o mais longe de castelos, vilas
+    // e do começo)
+    if (world.isles) {
+      const far = (x, y) => Math.min(...world.capitals.map(c => U.dist(x, y, c.x, c.y)), ...world.villages.map(v => U.dist(x, y, v.x, v.y)), ...(world.starts || []).map(s => U.dist(x, y, s.x, s.y)));
+      world.isles.forEach((is, k) => {
+        let best = null, bd = -1;
+        for (let tries = 0; tries < 4000; tries++) {
+          const x = Math.round(is.x + (rng() - 0.5) * is.rx * 1.8), y = Math.round(is.y + (rng() - 0.5) * is.ry * 1.8);
+          if (!world.inb(x, y)) continue;
+          const i = world.idx(x, y), t = world.tiles[i];
+          if (world.isleOf[i] !== is.id || !reach[i] || t === T.DEEP || t === T.WATER || t === T.MOUNT || world.sgrid[i] >= 0) continue;
+          const d = far(x, y); if (d > bd) { bd = d; best = { x, y, i }; }
+        }
+        if (!best) return;
+        const n = world.caves.length;
+        world.obj[best.i] = 0;
+        world.caves.push(world.addStruct('cave', best.x, best.y, 1, 1, 'wild', { cave: n, theme: 'dragon', cname: ['Covil do Dragão', 'Ninho das Escamas', 'Forja do Dragão'][k] }));
+      });
+      return;
+    }
     // masmorras do dragão nas maiores ilhas
     world.islands.slice(0, 3).forEach((is, k) => {
       for (let r = 0; r < is.r; r++) for (let a = 0; a < 16; a++) {
@@ -64,7 +84,7 @@ const Dungeon = {
     if (G.duel) Arena.lose('saiu da arena');
     this.stash = {
       tiles: W.tiles, obj: W.obj, objHp: W.objHp, terr: W.terr, sgrid: W.sgrid, elev: W.elev, structs: W.structs, regrow: W.regrow,
-      mini: W.mini, villages: W.villages, capitals: W.capitals, camps: W.camps, islands: W.islands, caves: W.caves, start: W.start, startCabin: W.startCabin,
+      mini: W.mini, villages: W.villages, capitals: W.capitals, camps: W.camps, islands: W.islands, caves: W.caves, start: W.start, startCabin: W.startCabin, isleOf: W.isleOf,
       ents: G.ents.filter(e => e.kind !== 'ally'), px: P.x, py: P.y, ping: G.ping, cave,
     };
     for (const e of this.stash.ents) if (e.npc) G.spawned.delete(e.npc.id);
@@ -76,7 +96,7 @@ const Dungeon = {
     const N = WORLD_W * WORLD_H;
     W.tiles = new Uint8Array(N).fill(T.CWALL); W.obj = new Uint8Array(N); W.objHp = new Uint8Array(N);
     W.terr = new Int8Array(N).fill(-1); W.sgrid = new Int16Array(N).fill(-1); W.elev = new Float32Array(N);
-    W.structs = []; W.regrow = []; W.chunks = new Map(); W.villages = []; W.capitals = []; W.camps = []; W.islands = []; W.caves = [];
+    W.structs = []; W.regrow = []; W.chunks = new Map(); W.villages = []; W.capitals = []; W.camps = []; W.islands = []; W.caves = []; W.isleOf = null; // (dentro da caverna não há continentes)
     // autômato celular para salões e túneis naturais
     let g = new Uint8Array(CW * CHH);
     for (let i = 0; i < g.length; i++) g[i] = rng() < 0.47 ? 1 : 0;
@@ -168,7 +188,7 @@ const Dungeon = {
     if (!G.dungeon || !this.stash) return;
     const S = this.stash, W = World;
     Object.assign(W, { tiles: S.tiles, obj: S.obj, objHp: S.objHp, terr: S.terr, sgrid: S.sgrid, elev: S.elev, structs: S.structs, regrow: S.regrow,
-      mini: S.mini, villages: S.villages, capitals: S.capitals, camps: S.camps, islands: S.islands, caves: S.caves, start: S.start, startCabin: S.startCabin });
+      mini: S.mini, villages: S.villages, capitals: S.capitals, camps: S.camps, islands: S.islands, caves: S.caves, start: S.start, startCabin: S.startCabin, isleOf: S.isleOf || W.isleOf });
     W.chunks = new Map();
     const allies = G.ents.filter(e => e.kind === 'ally' && !e.dead);
     G.ents = S.ents.concat(allies);

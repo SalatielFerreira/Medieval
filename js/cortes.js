@@ -1,7 +1,7 @@
 'use strict';
 // Reinado → Títulos e corte: as páginas "Corte e reinos" e "Lideranças".
 //  • Corte e reinos: no alto a corte (o convite com aceitar/recusar, a corte em que você está ou as cinco exigências do
-//    reino mais perto de convidar) e um resumo; embaixo os 7 reinos, cada um numa linha com o que importa — o soberano
+//    reino mais perto de convidar) e um resumo; embaixo os 10 reinos, cada um numa linha com o que importa — o soberano
 //    (clique para conversar) e a amizade dele, a relação com você, a sua posição lá (título, cidadania, corte), o convite
 //    (quantas exigências e o que falta), a força deles perto da sua — e os três recados:
 //      ⚔️ Guerra   → o mensageiro de guerra (declaração ou ultimato em ouro), o mesmo do castelo;
@@ -56,7 +56,8 @@ const Cortes = {
       <div><b>${tit}</b><small>${tit === 1 ? 'título de nobreza' : 'títulos de nobreza'}</small></div><div><b>${cit >= 0 ? esc(CIV_DEFS[cit].short) : '—'}</b><small>sua cidadania</small></div></div>`;
     // os reinos
     const myStr = Math.round(WarEnvoy.myStr(null)), S = this.S(), envoy = ci => Envoy.list().some(e => e.other === ci);
-    const rows = this.live().map(c => {
+    // (dez reinos: uma aba por continente, js/continentes.js)
+    const rows = Isles.pick('corte', this.live()).map(c => {
       const ci = c.id, own = c.ruler === 'player', p = this.ruler(ci), r = own ? 100 : Math.round(c.relation || 0), lv = Court.levelIn(ci), x = own ? null : this.inv(ci);
       const pos = [lv >= 0 ? `<span class="kr-chip">${NOBLE_TITLES[lv].icon} ${esc(Court.titleName(lv, ci))}</span>` : '', cit === ci ? '<span class="kr-chip">🪪 cidadão</span>' : '', RoyalCourt.isMember(ci) ? `<span class="kr-chip">🏛️ ${RoyalCourt.officeName(cur.office)}</span>` : ''].join('');
       const who = own ? '<b class="kr-you">👑 Você</b><small>o seu reino</small>' : p ? `<button class="kr-who" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><b>${esc(People.full(p))}</b><small>💛 amizade ${Math.round(p.aff || 0)}</small></button>` : `<b>${esc(c.rulerName || '—')}</b><small>trono vago</small>`;
@@ -77,7 +78,7 @@ const Cortes = {
     return `<div class="cr-page kr">
       <div class="kr-top"><div class="card court-inv kr-court"><div class="sec">👑 Corte <span><button data-act="corte">🏛️ Corte e cidadania</button></span></div>${court}</div>
         <div class="card kr-sumc"><div class="sec">🧭 Você e os reinos</div>${sum}</div></div>
-      <div class="card kr-list"><div class="sec">🤝 Sua relação com os ${this.live().length} reinos <span>−100 inimigo · +100 aliado · sua força ${myStr}</span></div>
+      <div class="card kr-list"><div class="sec">🤝 Sua relação com os ${this.live().length} reinos <span>−100 inimigo · +100 aliado · sua força ${myStr}</span></div>${Isles.tabs('corte', this.live())}
         <div class="kr-row kr-head"><span>Reino</span><span>Soberano</span><span>Relação</span><span>Sua posição</span><span>Convite da corte</span><span>Recados</span></div>${rows}</div></div>`;
   },
 
@@ -144,16 +145,16 @@ const Cortes = {
       const f = ch && ch !== 'player' && ch.sex === 'f';
       return ch === 'player' ? you(`governa ${esc(v.name)}`) : ch && ch.alive ? person(ch, `${f ? 'governadora' : 'governador'} de ${esc(v.name)}`) : none(`${esc(v.name)}: sem governador`);
     };
-    const cards = this.live().map(c => {
+    const cards = Isles.pick('lider', this.live()).map(c => {
       const ci = c.id, own = c.ruler === 'player', p = this.ruler(ci), vils = World.villages.map((v, vi) => ({ v, vi })).filter(o => o.v && !o.v.ruin && !o.v.free && o.v.civ === ci);
       const king = own ? you(P.sex === 'f' ? 'rainha do reino' : 'rei do reino') : p ? person(p, p.sex === 'f' ? 'rainha' : 'rei') : none('trono vago');
       return `<div class="card ld-k" style="--c:${Game.civColor(ci)}"><div class="ld-h">${Heraldry.armsSvg(ci, 26)}<b>${esc(CIV_DEFS[ci].short)}</b>${c.atWar && !own ? '<span class="badge">GUERRA</span>' : ''}<small>${vils.length} ${vils.length === 1 ? 'vila' : 'vilas'}</small></div>
         <div class="ld-sec">👑 Soberano</div>${king}<div class="ld-sec">🏘️ Governadores</div><div class="ld-vs kscroll">${vils.length ? vils.map(o => gov(o.v, o.vi)).join('') : '<p class="muted">Nenhuma vila.</p>'}</div></div>`;
     });
-    const free = World.villages.map((v, vi) => ({ v, vi })).filter(o => o.v && !o.v.ruin && o.v.free);
+    const free = World.villages.map((v, vi) => ({ v, vi })).filter(o => o.v && !o.v.ruin && o.v.free && (!Isles.on() || World.isleAt(o.v.x, o.v.y) === Isles.cur('lider')));
     if (free.length) cards.push(`<div class="card ld-k ld-free"><div class="ld-h"><span class="ld-ic">🏞️</span><b>Vilas livres</b><small>${free.length} ${free.length === 1 ? 'vila' : 'vilas'}</small></div><div class="ld-sec">🏘️ Governadores</div><div class="ld-vs kscroll">${free.map(o => gov(o.v, o.vi)).join('')}</div></div>`);
     if (cards.length % 4) cards.push(`<div class="card ld-k ld-tip"><div class="ld-h"><span class="ld-ic">💬</span><b>Conversar</b></div><p>Clique em um soberano ou governador para abrir a conversa.</p><p>💛 é a amizade com você: ela pesa no convite da corte, nos cargos, nas eleições e nos pedidos.</p><p>Para a relação com o reino inteiro, use os recados em <b>Corte e reinos</b>.</p></div>`);
-    return `<div class="cr-page ld"><div class="ld-grid">${cards.join('')}</div></div>`;
+    return `<div class="cr-page ld">${Isles.tabs('lider', this.live())}<div class="ld-grid">${cards.join('')}</div></div>`;
   },
 };
 

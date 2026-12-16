@@ -252,6 +252,7 @@ const Families = {
     if (spec.road) World.carveRoad(spec.road);
     else {
       const others = [...World.villages.filter(o => o !== v).map(o => ({ x: o.x, y: o.y - 1 })), ...World.capitals.map(c => c.door)]
+        .filter(o => o && World.sameIsle(o.x, o.y, vx, vy)) // (terreno 15: só no mesmo continente)
         .sort((a, b) => U.dist(a.x, a.y, vx, vy) - U.dist(b.x, b.y, vx, vy));
       // a estrada mais perto (que já leva às outras vilas) é o destino: o caminho fica curto e o cálculo, leve
       let to = others[0];

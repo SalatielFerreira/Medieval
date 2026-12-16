@@ -46,7 +46,7 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 - **Mochila:** ficha do personagem com as 6 partes do equipamento, a algibeira e uma grade de itens com filtros. Clique num item para ver detalhes, para que serve e como conseguir.
 - **Criação:** filtros por estação (o ponto verde indica que ela está por perto) e ingredientes no formato "tenho/preciso".
 - **Construção:** construções agrupadas em Moradia, Produção e Defesa, com o custo detalhado.
-- **Reino:** abas Resumo, Economia, Obras e Exército. Sem reino, mostra os caminhos até a coroa e as relações com os 7 reinos.
+- **Reino:** abas Resumo, Economia, Obras e Exército. Sem reino, mostra os caminhos até a coroa e as relações com os 10 reinos.
 
 **Mapa (M ou clique no minimapa):**
 - Roda do mouse ou botões + e −: zoom.
@@ -63,8 +63,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 - **Lojas especializadas** em cada vila (Armazém, Madeireira, Pedreira, Ferreiro e Taverna) e **caçadores** que vendem peles, ossos, chifres e presas. A amizade com o dono dá desconto.
 - **Família e linhagem:** case-se, tenha filhos (sexo aleatório, você escolhe o nome). O ano segue o calendário de 12 meses (12 meses; cada mês dura 6 minutos reais). Morrer é fim de jogo, mas você pode continuar como seu filho ou filha, que herda tudo.
 
-- **Mapa fixo** de 320×320 tiles, o mesmo em todas as partidas: cerca de 73% de terra, com campos, florestas, colinas, montanhas, neve, rios e lagos. Há **8 ilhas** no mar que só se alcançam de barco e guardam prata, ouro, gemas e carvalhos anciões.
-- **7 reinos:** Midgard, Dorne, Winterfel, Valáquia, Olympus, Babilônia e Gondor. Cada um tem castelo, 3 vilas espaçadas (Armazém, Ferreiro, Madeireira, Pedreira, Taverna, casas e plantações), território com fronteiras, estradas e economia própria. Há 14 acampamentos de bandidos; quando um é destruído, ele some e, depois de alguns dias, renasce em outro canto da terra selvagem (fora dos reinos).
+- **Mapa fixo** de 720×720 tiles, o mesmo em todas as partidas: **três continentes** no mar aberto (Hiperbórea, Akkad e Tianxia), com campos, florestas, colinas, neve, desertos, estepes, pântanos, rios e lagos. Entre eles só se passa de navio.
+- **10 reinos:** em Hiperbórea, Midgard, Winterfel, Valáquia, Olympus e Gondor; em Akkad, Dorne, Babilônia e Kemet; em Tianxia, Yamato e Cathay. Cada um tem castelo, 3 vilas espaçadas (Armazém, Ferreiro, Madeireira, Pedreira, Taverna, casas e plantações), território com fronteiras, estradas e economia própria. Há 14 acampamentos de bandidos; quando um é destruído, ele some e, depois de alguns dias, renasce em outro canto da terra selvagem (fora dos reinos).
 - **Árvores:** Carvalho, Pinheiro (resina), Bétula, Teixo, Macieira, Coqueiro e Carvalho Ancião (madeira nobre, exige machado de ferro).
 - **Minérios:** Rocha, Carvão, Cobre e Estanho (picareta de pedra); Ferro (bronze); Prata e Ouro (ferro); Gemas (aço). Também há Argila, Linho e Ervas.
 - **Ferramenta escolhida por você:** a ferramenta empunhada (tecla Q) define o que você coleta e com que força.
@@ -87,6 +87,49 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Tesouro do reino separado do ouro pessoal.
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
+
+## Novidades: três continentes e dez reinos
+
+- **O mundo virou três continentes** no mar aberto, quase do mesmo tamanho. As sete ilhas pequenas saíram.
+  - **Hiperbórea** ("a terra além do vento norte"): Midgard, Winterfel, Valáquia, Olympus e Gondor, com a neve e a tundra no norte e um pântano.
+  - **Akkad** ("o berço do primeiro império"): Dorne, Babilônia e o novo **Reino de Kemet** (o Egito: Faraó Khafra), com o deserto, a estepe e os oásis.
+  - **Tianxia** ("tudo o que há sob o céu"): o **Império de Yamato** (o Japão: Imperatriz Himiko) e o **Império de Cathay** (a China: Imperador Taizong), verdes e com várzeas no sul.
+- **Onde você nasce:** depois de criar o herói, uma página nova mostra os três continentes, com o mapa, a descrição e os reinos de cada um. A cabana fica no continente escolhido, e a escolha vai no jogo salvo.
+- **Barco e navio:** o barco a remo só anda na água rasa (rios, lagos e perto da costa). Para o mar aberto é preciso um navio, comprado no estaleiro do porto. Sem navio, dá para comprar uma **passagem num mercante** em qualquer porto. Os portos dos outros continentes aparecem com 🌍.
+- **Todo reino tem porto** (os dez), sempre no mar aberto. O mar fundo não pode mais ser aterrado.
+- **Guerra do outro lado do mar:** o rei manda a tropa de navio.
+  - A travessia custa ao tesouro e leva de 1 a 3 meses.
+  - No caminho, tempestades afundam navios e a frota do reino atacado pode sair ao encontro.
+  - As tropas desembarcam perto do porto inimigo. Na guerra do seu reino, o Conselho de Guerra só se reúne depois do desembarque.
+  - Os reis da IA só começam uma guerra do outro lado do mar com muito ódio.
+- **Por terra, cada continente é um mundo:** estradas, caravanas, viajantes e as vilas sem rei só ligam reinos do mesmo continente. A caravana do herói para outro continente avisa que a carga precisa ir de navio.
+- **Os reinos novos** têm brasão, fé, povo, festa, banco e nomes de vilas próprios. Os covis do dragão agora ficam um em cada continente.
+- **Janelas com dez reinos:** Corte e reinos e Lideranças ganharam abas por continente. O Painel do reino mostra "Entre os reinos" em três colunas. A Olimpíada mostra a bandeira de todos os reinos, e os camarotes ficam com os reinos do mesmo continente do anfitrião. O mapa mostra o nome de cada continente.
+- **Jogos salvos antigos** (de antes dos três continentes) não abrem mais. Eles aparecem em Jogos salvos com o selo "Versão antiga", e ainda dá para exportar ou apagar.
+- A conquista **Navegador** agora é atravessar o mar até outro continente.
+- **Cidadania e cargo de diplomata com dez reinos:** a Cidadania mostra os reinos em cinco colunas (duas linhas). A diplomacia do cargo mostra os outros nove reinos em duas colunas no computador e em três no celular, com botões só de ícone.
+- **Jogos dos Dez Reinos:** a arena tem palanques para seis reis convidados, primeiro os do mesmo continente do anfitrião.
+- **Correções:**
+  - A estrada do porto agora sai da porta mais perto da estrada principal, em vez de contornar o porto.
+  - Um empreendimento de família mudado de lugar leva junto a chave e o responsável. Antes, ao carregar, ele ganhava um responsável novo.
+  - O espião que rouba o tesouro de um reino não dá mais erro quando acha um nobre na corte.
+
+## Correções: fortalezas, castelos e um jogo novo mais rápido
+
+- **Lingote de Mithril:** as fortalezas dos ricos criavam de novo o lingote, que já existia; ele perdia o próprio código
+  (a loja do ferreiro podia quebrar com ele na mochila) e ficava mais barato, o que bagunçava a ordem das receitas de
+  mithril no armeiro. Agora o lingote é um só, com o preço de antes.
+- **Mês das fortalezas:** as fortalezas dos ricos entram na lista do mês na ordem certa (junto com a defesa das vilas).
+- **Coveiros e carcereiros:** os prédios do castelo (cemitério, prisão e banco) que foram juntados ao castelo no começo
+  do jogo ganhavam um responsável novo a cada vez que o jogo era carregado, e o de antes ficava sem posto. Agora quem
+  cuidava continua cuidando, e o carcereiro volta para a prisão logo ao carregar.
+- **Caravanas sem travar:** a rota entre castelos que não têm estrada ligando os dois levava até 50 ms para ser achada
+  no meio do jogo. Agora todas ficam prontas logo depois de o jogo começar ou carregar, e no máximo uma rota nova é
+  calculada por dia.
+- **Jogo novo mais rápido:** o minimapa era repintado ponto a ponto a cada estrada aberta (cerca de 2 s no jogo novo);
+  agora cada área é repintada de uma vez. O jogo novo ficou cerca de 1,5 s mais rápido.
+- **Testes:** barra de acompanhamento com quanto falta, os mais demorados primeiro e o Chrome dos testes mais leve (veja
+  DESENVOLVIMENTO.md).
 
 ## Novidades: menu inicial com o título ao lado e janelas em tela cheia
 
@@ -167,7 +210,7 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   moeda, dilemas, espiões, generais, herdeiros...) fica no reino principal.
 - **Governador:** a página da vila tem o crescimento, a economia e as rendas, as lojas, a eleição da vila, os guardas, as lojas
   sem dono, construir, anexar ao seu reino e "Deixar o governo".
-- **Títulos e corte:** títulos (com as vantagens e a renúncia de cada um), corte e relação com os 7 reinos, como virar
+- **Títulos e corte:** títulos (com as vantagens e a renúncia de cada um), corte e relação com os 10 reinos, como virar
   governador e fundar uma vila, e a Sociedade.
 - Pôr e tirar ouro do tesouro agora é só no Reinado → Tesouro (o banco leva até lá).
 
@@ -430,7 +473,7 @@ O que existia em dobro virou uma coisa só, sempre a que tem efeito de verdade n
 - **Fundar vila custa 100.000 Salin para todos:** o herói, os reis e agora também as famílias (antes elas fundavam com 500). Sem esse dinheiro, ninguém funda vila nova.
 - **Aposta até 100.000** na arena (ficha nova de 100.000).
 - **Peças de leilão diferenciadas:** a Coroa de Cristal aparece como uma coroa de cristais na cabeça (não mais como elmo); o Elmo de Dragão tem chifres e espinhos; a Cota de Mithril brilha com runas; o Escudo de Dragão leva o brasão dourado; as armas raras brilham na lâmina; e quem veste uma peça de leilão tem um cintilar em volta. Na mochila, elas têm moldura dourada.
-- **Jogos dos Sete Reinos com sete provas**, a maioria de luta: duelo de espadas, luta sem armas (só os punhos), Desafio dos Três (três duelos seguidos), Duelo dos Campeões (contra o herói mais forte dos reinos), justa, arco e flecha e a nova corrida a cavalo. Quando você termina todas, os Jogos se encerram na hora com a **cerimônia dos pódios**: ouro, prata e bronze em cada prova, com prêmio (1.500 / 800 / 400) e fama para os três colocados — também para os heróis dos outros reinos. Os pódios dos anos anteriores ficam guardados.
+- **Jogos dos Dez Reinos com sete provas**, a maioria de luta: duelo de espadas, luta sem armas (só os punhos), Desafio dos Três (três duelos seguidos), Duelo dos Campeões (contra o herói mais forte dos reinos), justa, arco e flecha e a nova corrida a cavalo. Quando você termina todas, os Jogos se encerram na hora com a **cerimônia dos pódios**: ouro, prata e bronze em cada prova, com prêmio (1.500 / 800 / 400) e fama para os três colocados — também para os heróis dos outros reinos. Os pódios dos anos anteriores ficam guardados.
 - **Cada título de nobreza dá mais poder no reino que o concedeu** (somando do Cavaleiro ao Duque): desconto nas lojas, voz nas eleições das vilas, feudos (as vilas maiores do reino pagam renda ao nobre), relação com a coroa que cresce sozinha, multas menores e, para o Duque, foro de nobreza (não paga multa no reino) e o direito de erguer muralha e portão em qualquer vila do reino. Os poderes aparecem no castelo e em Portfólio → Coroa e títulos.
 - **Deixar o poder** (Portfólio → Coroa e títulos): renunciar ao trono de um reino, deixar o governo de uma vila (o morador mais respeitado assume até a eleição do mês seguinte) ou renunciar a um título de nobreza.
 - **Banco com mais aplicações:** 📊 Bolsa dos Reinos (ações de cinco companhias, preço que muda todo mês com as guerras, a colheita e os naufrágios, e dividendos), 🏛️ Fundo das Guildas (rende em média 1% ao mês, quase sem risco), 👑 renda vitalícia (você entrega uma quantia ao Tesouro e recebe 2,2% dela todo mês, para sempre), 🛡️ seguro das expedições (a perdida devolve 70%) e títulos do Tesouro de 1 e de 24 meses.
@@ -476,7 +519,7 @@ O que existia em dobro virou uma coisa só, sempre a que tem efeito de verdade n
 - **👑 Reis com personalidade:** cada rei da IA é gastador, guerreiro, prudente ou devoto. Isso muda os impostos, os gastos, o uso do banco (o gastador pode quebrar o reino), as guerras e a paz, a chance de golpe, os mercenários e as leis. A personalidade vem do jeito de ser do rei e muda quando outro rei assume; ela aparece na janela do castelo.
 - **⚖️ Leis e tribunal** (Reinado → Leis e tribunal): até 5 leis em vigor (proibir duelos, imposto sobre o vinho, liberdade de culto, toque de recolher, proibir o porte de armas, feira livre, escola para todos, caça real, fim da prisão por dívida, julgamento por combate). Cada lei agrada uns grupos e irrita outros e mexe na felicidade, no tesouro, na lealdade das famílias e em partes do jogo (preços, duelos, crimes). Todo mês chegam casos ao tribunal, com provas mais ou menos fortes: absolva, multe, prenda, exile, enforque ou, com a lei, decida no combate. Condenar inocentes ou soltar culpados mexe com a sua fama de juiz, e às vezes a verdade aparece depois.
 - **⚔️ Mercenários** (taverna ou Portfólio → Gestão → Mercenários): seis companhias com nome, capitão, tamanho e preço. Lutam nas suas guerras e, num golpe, seguram a guarda real na porta da sala do trono. Com dois meses sem pagamento, a companhia troca de lado: vai para o inimigo, para quem trama contra você ou vira bando de saqueadores. Os reis guerreiros e as famílias golpistas também contratam.
-- **🏅 Jogos dos Sete Reinos:** todo agosto, cada ano num reino, os heróis disputam a justa, o arco e flecha (com um minijogo de pontaria) e os duelos na arena do reino anfitrião, e o povo viaja para assistir. Há medalhas, ouro, fama, festa no reino campeão e um quadro de medalhas de todos os anos.
+- **🏅 Jogos dos Dez Reinos:** todo agosto, cada ano num reino, os heróis disputam a justa, o arco e flecha (com um minijogo de pontaria) e os duelos na arena do reino anfitrião, e o povo viaja para assistir. Há medalhas, ouro, fama, festa no reino campeão e um quadro de medalhas de todos os anos.
 - **🧳 Viajantes:** os moradores frequentam outras vilas e reinos para fazer compras, visitar parentes e amigos, ver os Jogos, ir à feira, procurar trabalho ou passear. Você os vê andando pelas estradas quando está perto. Eles voltam com compras e amigos novos; às vezes se casam e se mudam, ou ficam famosos no lugar que visitaram.
 - **📖 Crônica da dinastia:** um livro ilustrado, com iluminuras, letra capitular e páginas para virar, com a história da sua casa: um capítulo para cada herói da família (reis, guerras, golpes, eleições, falências, casamentos, Jogos). Abre sozinho quando o herdeiro assume e a qualquer hora pelo Diário.
 - **🗺️ Mapa:** camadas novas com os bancos, as eleições (⚖️ quando há um empate esperando você), os reinos em crise ou em anarquia e os acampamentos de bárbaros.
@@ -898,7 +941,7 @@ O que existia em dobro virou uma coisa só, sempre a que tem efeito de verdade n
 - **Até 10 capangas** desde o início, andando com você em formação.
 - **População viva:** solteiros se casam, casais têm filhos, e a população dos reinos cresce. Vilas lotadas mandam famílias para vilas com espaço ou para vilas novas.
 - **Fundar sua vila:** em Portfólio → Vilas e guardas (sem precisar de título nem de conquista), funde a "Vila <seu sobrenome>" no lugar onde estiver, livre de qualquer reino (100.000 🪙, o mesmo preço que os reis NPC pagam do tesouro para fundar uma vila). Colonos chegam, a vila cresce e paga 2 🪙 por morador todo dia.
-- **Janela Portfólio (K):** além dos seus reinos, tem **Reino** (os 7 reinos: pessoas, crianças, famílias, vilas, nascimentos, corte real, famílias influentes e o governador de cada vila), **Grandes Casas** (ranking das casas mais poderosas do mundo e as casas inquietas, com pouca lealdade à coroa), **Família**, **Vilas e guardas** e **Empreendimentos**.
+- **Janela Portfólio (K):** além dos seus reinos, tem **Reino** (os 10 reinos: pessoas, crianças, famílias, vilas, nascimentos, corte real, famílias influentes e o governador de cada vila), **Grandes Casas** (ranking das casas mais poderosas do mundo e as casas inquietas, com pouca lealdade à coroa), **Família**, **Vilas e guardas** e **Empreendimentos**.
 - O criador de herói agora pede o **sobrenome da família**.
 
 ## Versão anterior
@@ -924,7 +967,7 @@ O que existia em dobro virou uma coisa só, sempre a que tem efeito de verdade n
 - **Arcos e flechas:** Arco Curto (bancada) e Arco Longo de Teixo (Madeira de Teixo), Flechas (madeira + pedra) e Flechas de Ferro (forja). Clique para atirar. Bandidos, guardas e esqueletos arqueiros também atiram.
 - **Cavalo e carroça:** compre na taverna ou no Estábulo. **R** monta e desmonta. O cavalo quase dobra a velocidade, segue você quando está a pé e aumenta a carga; a carroça aumenta muito mais.
 - **Peso e baús:** a mochila tem limite de carga; sobrecarregado, você anda devagar e não corre. Baús construíveis e um baú embutido na Cabana, na Casa e no Casarão.
-- **Reinos vivos:** relações entre os 7 reinos, incidentes, acordos, guerras com ataques a vilas que mudam de dono, tratados de paz com tributo, alianças e casamentos reais. Aba **Diplomacia** (presentes, aliança, paz, guerra) e **Crônicas** no Reino.
+- **Reinos vivos:** relações entre os 10 reinos, incidentes, acordos, guerras com ataques a vilas que mudam de dono, tratados de paz com tributo, alianças e casamentos reais. Aba **Diplomacia** (presentes, aliança, paz, guerra) e **Crônicas** no Reino.
 - **Cavernas e masmorras:** 12 cavernas nas montanhas e 3 covis nas ilhas. Interior gerado, com esqueletos, aranhas, morcegos, minérios ricos e baús de tesouro. Governadores com itens lendários: Troll (Clava do Troll), Rei Esqueleto (Lâmina Ancestral), Aranha Rainha (Capuz de Seda) e Dragão Ancestral (Escamas, Coroa de Cristal e a Couraça de Escamas de Dragão).
 - **Sons e música:** tudo sintetizado pelo próprio jogo, sem arquivos. Passos que mudam com o terreno, golpes, machado, picareta, arco, fogueira, chuva, moedas, rugido dos governadores, além de trilhas para menu, dia, noite, caverna e batalha. O volume fica nos Ajustes.
 - **Estações:** Primavera, Verão, Outono e Inverno (2 dias cada). Folhas douradas no outono, neve e rios congelados no inverno, chuva e tempestade, colheitas diferentes, lobos mais fortes e mais fome no frio (o Manto de Pele de Lobo protege).

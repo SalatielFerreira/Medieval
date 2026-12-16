@@ -181,7 +181,7 @@ const Secret = {
     }).join('');
     const fe = KOrders.canFound();
     // (três páginas: cabe na janela; as sociedades se dividem em partes se não couberem)
-    const about = `<div class="sc-hero"><div class="sc-candle">🕯️</div><div class="sc-htx"><small>Irmandades escondidas nos Sete Reinos</small><h3>Sociedades secretas</h3><p>Ninguém entra sem ser convidado: um irmão precisa confiar em você. Lá dentro, os irmãos se protegem, enriquecem juntos e sabem o que ninguém sabe.</p></div>
+    const about = `<div class="sc-hero"><div class="sc-candle">🕯️</div><div class="sc-htx"><small>Irmandades escondidas nos Dez Reinos</small><h3>Sociedades secretas</h3><p>Ninguém entra sem ser convidado: um irmão precisa confiar em você. Lá dentro, os irmãos se protegem, enriquecem juntos e sabem o que ninguém sabe.</p></div>
         <div class="sc-ways">${ben.map(b => `<div><span>${b[0]}</span><b>${b[1]}</b><small>${b[2]}</small></div>`).join('')}</div></div>
       <div class="sc-how"><b>Como entrar</b><span>1. Faça amizade com um irmão (converse, dê presentes).</span><span>2. Quanto maior a amizade, maior a chance do convite: com 100, ele é garantido (40+: 10% por mês, 60+: 25%, 80+: 50%).</span><span>3. Peça o apadrinhamento (aqui ou conversando com ele), ou espere o convite. Saiu? Um amigo convida você de volta.</span></div>`;
     const found = `<div class="card sc-found"><div class="sec">✨ Fundar a sua sociedade <span>${fe ? esc(fe) : 'você pode'}</span></div><p class="dt-desc">Você é o líder desde o primeiro dia: escolha o nome e a cor (no templo, aba Costumes, você dá os nomes dos graus, dos cargos e do líder). Todo mês a sua sociedade arma um cavaleiro novo (até 6), com soldo de 20 🪙 cada.</p>

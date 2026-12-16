@@ -11,7 +11,9 @@ module.exports = async () => {
       const seq = a => { let i = 0; Math.random = () => (i < a.length ? a[i++] : 0.5); };
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true; P.god = true; P.gold = 50000;
       try {
-        G.people.filter(p => p.alive && p.age > 18).slice(0, 80).forEach(p => { p.met = true; });
+        G.people.filter(p => p.alive && p.age > 18).slice(0, 20).forEach(p => { p.met = true; });
+        // dez reinos: mais nobres; a lista de vítimas (40, os mais importantes primeiro) precisa de gente comum conhecida
+        G.people.filter(p => p.alive && p.age > 18 && Contracts.importance(p) === 1).slice(0, 60).forEach(p => { p.met = true; });
         // a aba Encomendas aparece em Serviços
         UI.sel.knav = 'x:outlaw'; UI.sel.olTab = 'bando'; (UI.sel.svSub || (UI.sel.svSub = {})).ol0 = 'encomendas'; UI.showKingdom();
         ok(UI.panel.querySelector('.ct') && UI.panel.querySelectorAll('.ct-row').length > 3, 'a aba Encomendas não aparece em Serviços');

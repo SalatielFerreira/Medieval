@@ -16,7 +16,7 @@ const CastleRoads = {
     World.tiles[k] = T.ROAD; World.obj[k] = 0; Urban.E().roads[k] = T.ROAD; return true;
   },
   // o caminho mais curto (pela terra) de um conjunto de pontos até a estrada mais próxima que não seja deles
-  link(starts, skip) {
+  link(starts, skip, dry) {
     const W = WORLD_W, prev = new Map(), q = [];
     for (const k of starts) { prev.set(k, -1); q.push(k); }
     let found = -1;
@@ -30,7 +30,8 @@ const CastleRoads = {
         prev.set(n, k); q.push(n);
       }
     }
-    if (found < 0) return 0;
+    if (found < 0) return dry ? Infinity : 0;
+    if (dry) { let n = 0; for (let k = found; k >= 0; k = prev.get(k)) n++; return n; }
     let n = 0; for (let k = found; k >= 0; k = prev.get(k)) { if (World.tiles[k] !== T.ROAD && this.carve(k % W, (k / W) | 0)) n++; }
     return n;
   },
@@ -49,7 +50,12 @@ const CastleRoads = {
       let door = null;
       for (let d = 1; d <= 2 && !door; d++) {
         const c = []; for (let j = s.y - d; j <= s.y + s.h - 1 + d; j++) for (let i = s.x - d; i <= s.x + s.w - 1 + d; i++) if ((j === s.y - d || j === s.y + s.h - 1 + d || i === s.x - d || i === s.x + s.w - 1 + d) && land(i, j)) c.push([i, j]);
-        if (cp) c.sort((a, b) => U.dist(a[0], a[1], cp.x, cp.y) - U.dist(b[0], b[1], cp.x, cp.y)); door = c[0] || null;
+        if (cp) c.sort((a, b) => U.dist(a[0], a[1], cp.x, cp.y) - U.dist(b[0], b[1], cp.x, cp.y));
+        // a porta de onde a estrada principal está mais perto (assim a estrada sai do porto, não dá a volta nele);
+        // empate: a do lado do castelo
+        let best = Infinity;
+        for (const q of c) { const k = World.idx(q[0], q[1]), n = World.tiles[k] === T.ROAD ? 0 : this.link([k], new Set([k]), true); if (n < best) { best = n; door = q; } }
+        if (!door) door = c[0] || null;
       }
       if (door) { this.carve(door[0], door[1]); const k = World.idx(door[0], door[1]); this.link([k], new Set([k])); }
     }

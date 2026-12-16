@@ -90,7 +90,7 @@ const check = async (W, H, fails, tag) => {
       // 8. os Jogos: palanques dos reis na arena e medalhas que honram o reino
       UI.close(); const S = Games.S(); S.year = 0; Games.start(); const h = S.host;
       Places.enterRoom(Arena.arenaOf(h));
-      ok(Places.furn.filter(f => f.k === 'olybox').length === G.civs.filter(c => c && !c.dead && c.id !== h).length, 'a arena dos Jogos não tem um palanque por reino');
+      ok(Places.furn.filter(f => f.k === 'olybox').length === Oly.guests(h).length && Oly.guests(h).length === Math.min(OLY_BOX.length, G.civs.filter(c => c && !c.dead && c.id !== h).length), 'a arena dos Jogos não tem um palanque por reino convidado');
       const seated = G.ents.filter(e => e.placeNpc && e.npc && G.civs.some(c => c.id !== h && c.rulerId === e.npc.id)).length;
       ok(seated >= 4, `os reis não estão nos palanques (${seated})`);
       Places.exit(true);

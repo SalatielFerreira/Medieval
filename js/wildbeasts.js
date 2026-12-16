@@ -83,7 +83,7 @@ const Beasts = {
       const near = U.dist(P.x / TILE, P.y / TILE, b.x, b.y) < 26, e = b.ent && !b.ent.dead && G.ents.includes(b.ent) ? b.ent : null;
       if (near && !e) {
         const D = this.def(b), sp = D.land === 'water' ? { x: (b.x + 0.5) * TILE, y: (b.y + 0.8) * TILE } : freeSpotNear((b.x + 0.5) * TILE, (b.y + 0.5) * TILE, 120);
-        const c = Game.spawn(b.kind, sp.x, sp.y, { leash: 14 }); c.maxHp = BEAST_KINDS[b.kind].hp; c.hp = b.hp; c.beast = b.id; if (D.land === 'water') c.sailing = true;
+        const c = Game.spawn(b.kind, sp.x, sp.y, { leash: 14 }); c.maxHp = BEAST_KINDS[b.kind].hp; c.hp = b.hp; c.beast = b.id; if (D.land === 'water') c.sailing = 'sea';
         b.ent = c;
         if (!b.seen) { b.seen = true; UI.msg(`${D.icon} ${D.name} está aqui perto! Recompensa: ${this.bounty(b)} 🪙.`, 'bad', true); Sound.play('roar'); }
       } else if (!near && e) { b.hp = e.hp; e.dead = true; b.ent = null; }

@@ -15,7 +15,7 @@ module.exports = async () => {
       check();
       // a Sociedade dentro de Coroa e títulos; a Família dentro de Linhagens
       // Coroa e títulos virou o papel Títulos e corte do Reinado, em páginas (abas) que cabem na janela
-      for (const [t, re] of [['titulos', /Título de nobreza/i], ['corte', /relação com os 7 reinos/i], ['vilas', /Como virar governador/i], ['sociedade', /Nobreza/i]]) {
+      for (const [t, re] of [['titulos', /Título de nobreza/i], ['corte', /relação com os 10 reinos/i], ['vilas', /Como virar governador/i], ['sociedade', /Nobreza/i]]) {
         UI.sel.crTab = t; UI.sel.knav = 'crown'; UI.showKingdom(); ok(UI.sel.knav === 'x:reign' && UI.sel.rnRole === 't', 'o atalho de Coroa e títulos não abriu o Reinado'); ok(re.test(txt()), `a página ${t} de Coroa e títulos não mostra o que devia`);
         const k = UI.panel.querySelector('.kpg'); ok(!k || k.scrollHeight <= k.clientHeight + 1, `a página ${t} não cabe na janela`);
       }

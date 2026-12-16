@@ -1,5 +1,5 @@
 'use strict';
-// Jogos dos Sete Reinos: todo mês de agosto, cada ano num reino diferente, as provas acontecem na arena do reino anfitrião.
+// Jogos dos Dez Reinos: todo mês de agosto, cada ano num reino diferente, as provas acontecem na arena do reino anfitrião.
 // São dez provas, disputadas em ordem — a primeira libera a segunda, a segunda libera a terceira e assim por diante:
 // arco e flecha, lançamento de dardo, corrida a cavalo, cabo de força, luta sem armas, duelo de espadas, duelo de
 // machados, justa, o Desafio dos Três (três duelos seguidos) e, por último, o Duelo dos Campeões contra o melhor herói
@@ -18,7 +18,7 @@ const GAMES_EVENTS = {
   axes:     ['🪓', 'Duelo de machados',   'Golpes pesados dos dois lados: o machado derruba depressa.'],
   joust:    ['🐎', 'Justa',               'Três passadas a cavalo com a lança.'],
   gauntlet: ['🛡️', 'Desafio dos Três',    'Três duelos seguidos, do lutador ao campeão. Cada vitória vale pontos.'],
-  masters:  ['👑', 'Duelo dos Campeões',  'A grande final: contra o herói mais forte dos sete reinos.'],
+  masters:  ['👑', 'Duelo dos Campeões',  'A grande final: contra o herói mais forte dos dez reinos.'],
 };
 const GAMES_ORDER = Object.keys(GAMES_EVENTS); // a ordem das provas: cada uma libera a seguinte
 const GAMES_DUELS = ['duel', 'brawl', 'axes', 'gauntlet', 'masters'];
@@ -97,9 +97,9 @@ const Games = {
     const S = this.S(), cd = Calendar.of(G.day);
     S.year = cd.year; S.host = this.nextHost(); S.on = true; S.day = G.day; S.me = {}; S.champs = {};
     const c = G.civs[S.host]; c.happy = Math.min(100, c.happy + 5); c.treasury = (c.treasury || 0) + 1000; // os visitantes enchem as tavernas do anfitrião
-    UI.banner(`🏅 Jogos dos Sete Reinos em ${this.hostName()}!`);
-    UI.msg(`🏅 Começaram os Jogos dos Sete Reinos na arena de ${this.hostName()}: dez provas, uma depois da outra (${GAMES_ORDER.map(e => GAMES_EVENTS[e][1].toLowerCase()).join(', ')}). Vá até a arena para competir. Quando você terminar todas, os Jogos se encerram com os pódios.`, 'gold', true);
-    Diplo.chronicle(`🏅 ${CIV_DEFS[S.host].name} recebe os Jogos dos Sete Reinos do ano ${S.year}.`, true);
+    UI.banner(`🏅 Jogos dos Dez Reinos em ${this.hostName()}!`);
+    UI.msg(`🏅 Começaram os Jogos dos Dez Reinos na arena de ${this.hostName()}: dez provas, uma depois da outra (${GAMES_ORDER.map(e => GAMES_EVENTS[e][1].toLowerCase()).join(', ')}). Vá até a arena para competir. Quando você terminar todas, os Jogos se encerram com os pódios.`, 'gold', true);
+    Diplo.chronicle(`🏅 ${CIV_DEFS[S.host].name} recebe os Jogos dos Dez Reinos do ano ${S.year}.`, true);
   },
   // o resultado: o jogador compete com a nota que fez; os campeões da IA, pela força com um pouco de sorte.
   // Cada prova tem o seu pódio, e os três primeiros levam prêmio e fama.
@@ -117,7 +117,7 @@ const Games = {
         if (x.who === 'player') {
           P.gold += GAMES_PRIZE[k]; Court.addFame(GAMES_FAME[k]); mine++;
           UI.msg(`🏅 ${GAMES_MEDAL[k]} ${GAMES_MEDAL_N[k]} em ${GAMES_EVENTS[ev][1]}! +${GAMES_PRIZE[k]} 🪙 e +${GAMES_FAME[k]} de fama.`, 'gold', true);
-          Progress.diary(`🏅 ${GAMES_MEDAL_N[k]} em ${GAMES_EVENTS[ev][1]} nos Jogos dos Sete Reinos (${this.hostName()}).`);
+          Progress.diary(`🏅 ${GAMES_MEDAL_N[k]} em ${GAMES_EVENTS[ev][1]} nos Jogos dos Dez Reinos (${this.hostName()}).`);
         } else {
           const p = G.people[x.who]; if (!p) return;
           p.purse = People.purse(p) + Math.round(GAMES_PRIZE[k] / 4);
@@ -137,14 +137,14 @@ const Games = {
     const star = this.athletes(rec)[0];
     if (star) rec.star = { name: star.name, ci: star.ci, who: star.who, m: star.m };
     const my = rec.mine = [0, 0, 0]; for (const L of Object.values(rec.ev)) L.forEach((x, k) => { if (x && x.who === 'player') my[k]++; });
-    const bonus = (t, o, why) => { P.gold += o.gold; Court.addFame(o.fame); rec.awards.push(t); UI.msg(`${t}: ${why} +${o.gold.toLocaleString('pt-BR')} 🪙 e +${o.fame} de fama.`, 'gold', true); Progress.diary(`${t} nos Jogos dos Sete Reinos do ano ${S.year}.`); };
+    const bonus = (t, o, why) => { P.gold += o.gold; Court.addFame(o.fame); rec.awards.push(t); UI.msg(`${t}: ${why} +${o.gold.toLocaleString('pt-BR')} 🪙 e +${o.fame} de fama.`, 'gold', true); Progress.diary(`${t} nos Jogos dos Dez Reinos do ano ${S.year}.`); };
     rec.awards = [];
     if (star && star.who === 'player') bonus('🌟 Atleta dos Jogos', GAMES_STAR, `ninguém ganhou mais medalhas do que você (${star.t}).`);
-    if (my[0] === GAMES_ORDER.length) bonus('👑 Lenda dos Sete Reinos', GAMES_SWEEP, 'ouro nas dez provas! Os bardos vão cantar isso por gerações.');
+    if (my[0] === GAMES_ORDER.length) bonus('👑 Lenda dos Dez Reinos', GAMES_SWEEP, 'ouro nas dez provas! Os bardos vão cantar isso por gerações.');
     if (GAMES_ORDER.every(ev => S.me[ev] !== undefined)) bonus('🎖️ Atleta completo', GAMES_ALL, 'você disputou as dez provas.');
-    if (mine >= 5) { Court.addFame(15); UI.msg(`🌟 ${mine} medalhas nos mesmos Jogos: o povo dos sete reinos fala do seu nome (+15 de fama).`, 'gold', true); }
+    if (mine >= 5) { Court.addFame(15); UI.msg(`🌟 ${mine} medalhas nos mesmos Jogos: o povo dos dez reinos fala do seu nome (+15 de fama).`, 'gold', true); }
     this.tally(rec, this.allTime()); S.history.unshift(rec); this.trim();
-    UI.msg(`🏅 Fim dos Jogos dos Sete Reinos: ${Object.entries(rec.ev).map(([ev, L]) => `${GAMES_EVENTS[ev][0]} ${L[0] ? L[0].name : '—'}`).join(' · ')}.`, 'gold', true);
+    UI.msg(`🏅 Fim dos Jogos dos Dez Reinos: ${Object.entries(rec.ev).map(([ev, L]) => `${GAMES_EVENTS[ev][0]} ${L[0] ? L[0].name : '—'}`).join(' · ')}.`, 'gold', true);
     return rec;
   },
   // você terminou todas as provas: os Jogos se encerram agora, com a cerimônia
@@ -220,7 +220,7 @@ const Games = {
     UI.open('🏹 Arco e flecha', `<div class="arch"><p class="dt-desc">Atire quando a marca passar pelo centro do alvo. ${3 - A.shots.length} flecha(s).</p>
       <div class="arch-bar"><b class="arch-c"></b><i class="arch-mk" style="animation-duration:${A.period / 2}ms"></i></div>
       <div class="arch-shots">${A.shots.map(n => `<span class="${n >= 8 ? 'ok' : n <= 3 ? 'bad' : ''}">🎯 ${n}</span>`).join('')}</div><p><b>${pts}</b> de 30 pontos</p>
-      <div class="act-row">${A.shots.length < 3 ? '<button class="primary" data-act="gArrow">🏹 Atirar</button>' : '<button class="primary" data-act="gArchEnd">Terminar</button>'}</div></div>`, 'showArch', [], `Jogos dos Sete Reinos · ${this.hostName()}`);
+      <div class="act-row">${A.shots.length < 3 ? '<button class="primary" data-act="gArrow">🏹 Atirar</button>' : '<button class="primary" data-act="gArchEnd">Terminar</button>'}</div></div>`, 'showArch', [], `Jogos dos Dez Reinos · ${this.hostName()}`);
   },
   shoot() {
     const A = G.arch; if (!A || A.shots.length >= 3) return;
@@ -242,7 +242,7 @@ const Games = {
     UI.open('🏇 Corrida a cavalo', `<div class="arch"><p class="dt-desc">Esporeie quando a marca passar pela faixa verde. ${3 - R.laps.length} reta(s) até a chegada.</p>
       <div class="arch-bar race-bar"><b class="race-z" style="left:${(0.5 - z / 2) * 100}%;width:${z * 100}%"></b><i class="arch-mk" style="animation-duration:${R.period / 2}ms"></i></div>
       <div class="arch-shots">${R.laps.map(n => `<span class="${n >= 8 ? 'ok' : n <= 3 ? 'bad' : ''}">🏇 ${n}</span>`).join('')}</div><p><b>${pts}</b> de 30 pontos</p>
-      <div class="act-row">${R.laps.length < 3 ? '<button class="primary" data-act="gSpur">🏇 Esporear</button>' : '<button class="primary" data-act="gRaceEnd">Cruzar a chegada</button>'}</div></div>`, 'showRace', [], `Jogos dos Sete Reinos · ${this.hostName()}`);
+      <div class="act-row">${R.laps.length < 3 ? '<button class="primary" data-act="gSpur">🏇 Esporear</button>' : '<button class="primary" data-act="gRaceEnd">Cruzar a chegada</button>'}</div></div>`, 'showRace', [], `Jogos dos Dez Reinos · ${this.hostName()}`);
   },
   spur() {
     const R = G.race; if (!R || R.laps.length >= 3) return;
@@ -263,7 +263,7 @@ const Games = {
     UI.open('🎯 Lançamento de dardo', `<div class="arch"><p class="dt-desc">Solte o dardo quando a marca chegar perto da ponta direita: é a força máxima. ${3 - J.th.length} arremesso(s).</p>
       <div class="arch-bar jav-bar"><b class="jav-z"></b><i class="arch-mk" style="animation-duration:${J.period / 2}ms"></i></div>
       <div class="arch-shots">${J.th.map(m => `<span class="${m >= 60 ? 'ok' : m <= 30 ? 'bad' : ''}">🎯 ${m} m</span>`).join('')}</div><p>Melhor arremesso: <b>${best} m</b> · soma <b>${J.th.reduce((a, n) => a + n, 0)}</b> de 225 m</p>
-      <div class="act-row">${J.th.length < 3 ? '<button class="primary" data-act="gThrow">🎯 Arremessar</button>' : '<button class="primary" data-act="gJavEnd">Terminar</button>'}</div></div>`, 'showJav', [], `Jogos dos Sete Reinos · ${this.hostName()}`);
+      <div class="act-row">${J.th.length < 3 ? '<button class="primary" data-act="gThrow">🎯 Arremessar</button>' : '<button class="primary" data-act="gJavEnd">Terminar</button>'}</div></div>`, 'showJav', [], `Jogos dos Dez Reinos · ${this.hostName()}`);
   },
   throwJav() {
     const J = G.jav; if (!J || J.th.length >= 3) return;
@@ -285,7 +285,7 @@ const Games = {
     UI.open('🪢 Cabo de força', `<div class="arch"><p class="dt-desc">Puxe a corda o mais rápido que puder: são ${T.dur / 1000} segundos a partir do primeiro puxão. Traga o nó para o seu lado (a direita).</p>
       <div class="tug-bar"><b class="tug-mid"></b><span class="tug-l">adversário</span><span class="tug-r">você</span><i class="tug-knot" style="left:${this.tugPos(T)}%"></i></div>
       <p><b class="tug-n">${T.n}</b> puxões · <span class="tug-t">${T.end ? 'acabou o tempo!' : T.t0 ? `${left} s` : 'o tempo começa no primeiro puxão'}</span></p>
-      <div class="act-row">${T.end ? '<button class="primary" data-act="gTugEnd">Terminar</button>' : '<button class="primary tug-go" data-act="gPull">🪢 Puxar!</button>'}</div></div>`, 'showTug', [], `Jogos dos Sete Reinos · ${this.hostName()}`);
+      <div class="act-row">${T.end ? '<button class="primary" data-act="gTugEnd">Terminar</button>' : '<button class="primary tug-go" data-act="gPull">🪢 Puxar!</button>'}</div></div>`, 'showTug', [], `Jogos dos Dez Reinos · ${this.hostName()}`);
   },
   pull() {
     const T = G.tug; if (!T || T.end) return;
@@ -334,7 +334,7 @@ const Games = {
     }).join('');
     const table = Object.entries(S.medals).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).map(([ci, m]) => `<tr><td>${Heraldry.armsSvg(+ci, 14)} ${CIV_DEFS[ci].short}</td><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
     const hist = S.history.map((h, i) => `<div class="bank-log"><small>ano ${h.year} · ${CIV_DEFS[h.host].short}</small> ${Object.entries(h.ev).filter(([ev]) => GAMES_EVENTS[ev]).map(([ev, L]) => `${GAMES_EVENTS[ev][0]} ${esc(L[0] ? L[0].name : '—')}`).join(' · ')}${h.champion !== undefined ? ` · 🏆 ${CIV_DEFS[h.champion].short}` : ''} <button class="mini" data-act="gPodium" data-i="${i}">🏅 Pódios</button></div>`).join('');
-    return `<div class="card games-top"><div class="sec">🏅 Jogos dos Sete Reinos</div><p class="dt-desc">Todo agosto, cada ano num reino, os heróis dos sete reinos disputam sete provas na grande arena, diante do povo. ${next}.</p>
+    return `<div class="card games-top"><div class="sec">🏅 Jogos dos Dez Reinos</div><p class="dt-desc">Todo agosto, cada ano num reino, os heróis dos dez reinos disputam sete provas na grande arena, diante do povo. ${next}.</p>
       <p class="dt-desc">Em cada prova: 🥇 ${GAMES_PRIZE[0]} 🪙 · 🥈 ${GAMES_PRIZE[1]} 🪙 · 🥉 ${GAMES_PRIZE[2]} 🪙, e fama (${GAMES_FAME.join(' / ')}). O reino com mais ouros faz festa. ${S.on ? `Você fez <b>${done} de ${Object.keys(GAMES_EVENTS).length}</b> provas — ao terminar todas, os Jogos se encerram com a cerimônia dos pódios.` : ''}</p></div>
       <div class="games-grid">${evs}</div>
       ${table ? `<div class="card"><div class="sec">🏆 Quadro de medalhas</div><div class="tbl-wrap"><table class="games-t"><tr><th>Reino</th><th>🥇</th><th>🥈</th><th>🥉</th></tr>${table}</table></div></div>` : ''}
@@ -342,7 +342,7 @@ const Games = {
   },
 };
 for (const f of ['showGames', 'showPodium']) if (!WIDE_PANELS.includes(f)) WIDE_PANELS.push(f); // janelas principais: tela cheia no PC
-UI.showGames = function () { this.open('🏅 Jogos dos Sete Reinos', `<div class="gamesw">${Games.page()}</div>`, 'showGames', [], 'Dez provas em ordem entre os reinos: mira, cavalo, força e luta'); };
+UI.showGames = function () { this.open('🏅 Jogos dos Dez Reinos', `<div class="gamesw">${Games.page()}</div>`, 'showGames', [], 'Dez provas em ordem entre os reinos: mira, cavalo, força e luta'); };
 // a cerimônia dos pódios: 🏆 o pódio dos reinos do ano (com o quadro de medalhas e os prêmios especiais) e 🏅 o pódio de cada prova
 UI.showPodium = function (rec) {
   if (typeof rec === 'number') rec = Games.S().history[rec];

@@ -104,7 +104,7 @@ const Bolsa = {
     const X = this.X(), b = (op, n, label, ok) => `<button data-act="bk2" data-op="${op}" data-c="${ci}" data-n="${n}" ${ok ? '' : 'disabled'}>${label}</button>`, Q = [1, 100, 500, 1000, 5000, 10000, 100000];
     const mineR = X.rendas.filter(r => r.ci === ci), allR = X.rendas.reduce((a, r) => a + r.m, 0);
     return `<div class="kgrid two"><div class="card"><div class="sec">🏛️ Fundo das Guildas <span>${Math.round(X.fund)} 🪙</span></div>
-        <p class="dt-desc">O dinheiro é espalhado pelas oficinas dos sete reinos: rende em média 1% ao mês, quase nunca perde e sai quando você quiser (2% de taxa na saída).</p>
+        <p class="dt-desc">O dinheiro é espalhado pelas oficinas dos dez reinos: rende em média 1% ao mês, quase nunca perde e sai quando você quiser (2% de taxa na saída).</p>
         <div class="act-row">${Q.map(n => b('fin', n, `+${n}`, P.gold >= n)).join('')}${b('fin', 'all', 'Tudo', P.gold > 0)}</div>
         <div class="act-row">${Q.map(n => b('fout', n, `−${n}`, X.fund >= n)).join('')}${b('fout', 'all', 'Tudo', X.fund >= 1)}</div></div>
       <div class="card"><div class="sec">👑 Renda vitalícia de ${CIV_DEFS[ci].short} <span>${(RENDA_RATE * 100).toFixed(1)}% ao mês</span></div>

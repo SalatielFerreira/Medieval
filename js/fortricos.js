@@ -28,9 +28,11 @@ Object.assign(CREATURES, {
   farcher: { name: 'Arqueiro da torre', hp: 64, dmg: 12, speed: 80, r: 10, faction: 'fort', gold: [10, 22], xp: 34, aggro: 10 },
 });
 // lingote de mithril: o metal raro dos tesouros
-ITEMS.mithril_bar = { name: 'Lingote de Mithril', icon: '💠', cat: 'Materiais', price: 150 };
-if (typeof MAT !== 'undefined') MAT.mithril = ['#a9dcec', '#4f8299', '#effcff'];
-if (typeof ART_ITEMS !== 'undefined') ART_ITEMS.mithril_bar = ['bar', 'mithril'];
+// (a expansão já traz o lingote, com preço e receita: só cria se faltar, sem mudar o valor que ordena as receitas)
+if (!ITEMS.mithril_bar) ITEMS.mithril_bar = { name: 'Lingote de Mithril', icon: '💠', cat: 'Materiais', price: 160 };
+ITEMS.mithril_bar.key = 'mithril_bar';
+if (typeof MAT !== 'undefined' && !MAT.mithril) MAT.mithril = ['#a9dcec', '#4f8299', '#effcff'];
+if (typeof ART_ITEMS !== 'undefined' && !ART_ITEMS.mithril_bar) ART_ITEMS.mithril_bar = ['bar', 'mithril'];
 
 const RF = {
   st: new Map(), // id → as peças no mapa { walls, gate, house, chests, tower }
@@ -418,7 +420,7 @@ const RF = {
   const mv0 = Urban.movable.bind(Urban);
   Urban.movable = function (s) { const r = RF.ofStruct(s); if (r) return `É de ${RF.name(r)}: tome a fortaleza para mexer nela.`; return mv0(s); };
   // todo mês
-  Month.on('fortricos', () => RF.monthTick(), 'depois');
+  Month.on('RF.monthTick', () => RF.monthTick(), 'depois');
   const up0 = Game.update.bind(Game);
   Game.update = function (dt, ...a) { const r = up0(dt, ...a); try { RF.tick(dt || 0); } catch (e) { console.error(e); } return r; };
   // desenho: a casa, o baú e a torre de sempre, com o estandarte da família na casa

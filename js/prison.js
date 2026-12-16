@@ -161,7 +161,8 @@ const Prison = {
   const ld0 = Game.load.bind(Game);
   Game.load = async function (...a) {
     const r = await ld0(...a);
-    if (G.state === 'play') { try { Prison.init(); if (Prison.jailed()) Prison.lockUp(); } catch (e) { console.error(e); } }
+    // (a prisão é montada agora, depois de os responsáveis serem distribuídos: o carcereiro de antes volta para ela)
+    if (G.state === 'play') { try { Prison.init(); Shops.ensure(); if (Prison.jailed()) Prison.lockUp(); } catch (e) { console.error(e); } }
     return r;
   };
 

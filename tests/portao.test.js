@@ -45,7 +45,7 @@ module.exports = async () => {
           ok(Gate.mine(g), 'quem ergueu o portão não pode mais mudar de lugar ou demolir');
           Game.becomeRuler(ci, 'teste'); UI.close(); ok(Gate.canConfig(g), 'o rei não configura o portão do reino');
           // regras das caravanas
-          const d = Gate.data(g); d.manual = null; d.onlyRealm = true; d.toll = 10; const other = (ci + 1) % 7;
+          const d = Gate.data(g); d.manual = null; d.onlyRealm = true; d.toll = 10; const other = (ci + 1) % G.civs.length;
           const c1 = { id: 991, from: other, to: ci, path: [], pos: 0 }; Gate.caravanPass(c1, g); ok(c1.done, 'caravana de fora passou com "só caravanas do reino"');
           d.onlyRealm = false; d.allyFree = true; d.search = false; const g0 = P.gold; const c2 = { id: 992, from: ci, to: other, path: [], pos: 0 }; Gate.caravanPass(c2, g); ok(!c2.done && P.gold - g0 < 10 + 1 && P.gold - g0 >= 0, 'a caravana do próprio reino pagou pedágio com a isenção');
           ok(Gate.guarded(Gate.homeVillage(g)) || Gate.homeVillage(g) < 0, 'o portão sem porteiro não protege a vila');

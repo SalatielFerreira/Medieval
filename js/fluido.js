@@ -101,7 +101,15 @@ const Fluido = { frame: 0, fresh: 0, MAX: 3 };
 // ao salvar: quem falta para cuidar de um prédio é contratado antes (senão ele só aparecia ao carregar o jogo)
 {
   const sv0 = Game.save.bind(Game);
-  Game.save = function (...a) { try { if (G.state === 'play') { Shops.ensure(); Ports.ensureKeepers(); } } catch (e) { console.error(e); } return sv0(...a); };
+  // empreendimento de família que sumiu do mapa (demolido, tomado por uma obra) sai da lista da família: senão ele
+  // renascia ao carregar, com um responsável novo (só no mundo de cima: dentro da caverna o mapa é outro)
+  const pruneBiz = () => {
+    if (G.dungeon || (typeof Dungeon !== 'undefined' && Dungeon.stash) || !World.structs.length) return;
+    const live = new Set();
+    for (const s of World.structs) if (s && !s.removed && s.fam !== undefined) { live.add(s.fam + ':' + s.type + '@' + s.x + ',' + s.y); if (s.okey) live.add(s.fam + ':' + s.okey); }
+    for (const f of Object.values(G.fams || {})) if (f && f.biz && f.biz.length) f.biz = f.biz.filter(b => live.has(f.id + ':' + b.type + '@' + b.x + ',' + b.y));
+  };
+  Game.save = function (...a) { try { if (G.state === 'play') { pruneBiz(); Shops.ensure(); Ports.ensureKeepers(); } } catch (e) { console.error(e); } return sv0(...a); };
 }
 
 // com o mapa do mundo aberto (ele cobre a tela inteira), o mundo por baixo não é desenhado: era um quadro inteiro do

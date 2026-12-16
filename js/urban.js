@@ -264,7 +264,11 @@ const Urban = {
     const ok = ox + ',' + oy, nk = nx + ',' + ny;
     if (G.storage && G.storage[ok]) { G.storage[nk] = G.storage[ok]; delete G.storage[ok]; }
     // empreendimento de família: a família guarda a posição
-    if (s.fam !== undefined) { const f = Families.get(s.fam), b = f && f.biz.find(q => q.type === s.type && q.x === ox && q.y === oy); if (b) { b.x = nx; b.y = ny; } }
+    // (e a chave dele, com a do responsável, acompanha: ao carregar, o negócio volta com a chave do lugar novo)
+    if (s.fam !== undefined) {
+      const f = Families.get(s.fam), b = f && f.biz.find(q => q.type === s.type && q.x === ox && q.y === oy);
+      if (b) { b.x = nx; b.y = ny; const old = s.okey; s.okey = s.type + '@' + nx + ',' + ny; if (old !== s.okey) { for (const p of G.people) if (p.shop === old) p.shop = s.okey; if (typeof Shops !== 'undefined' && Shops._map) Shops._map = null; } }
+    }
     // castelo: a capital, o portão e tudo que depende deles vão junto
     if (s.type === 'castle' && World.capitals[s.owner]) { const cp = World.capitals[s.owner]; cp.x = s.x + 3; cp.y = s.y + 3; cp.door = { x: cp.x, y: cp.y + 4 }; World.chunks.clear(); }
     if (!quiet) this.record('move', s, ox, oy);
@@ -738,7 +742,7 @@ const Dig = {
     const town = Urban.foreignTown(tx, ty);
     if (town) return { err: `Só o governador da vila ou o rei pode cavar em ${town}` };
     if (fill) {
-      if (t === T.DEEP) return { op: 'fill', to: T.WATER, need: 2, cost: 1 };
+      if (t === T.DEEP) return World.isleOf ? { err: 'O mar aberto é fundo demais para aterrar: entre os continentes só se passa de navio' } : { op: 'fill', to: T.WATER, need: 2, cost: 1 };
       if (t === T.WATER) return { op: 'fill', to: this.mat() === 'sand' ? T.SAND : T.GRASS, need: 2, cost: 2 };
       return { err: 'Já é terra firme' };
     }

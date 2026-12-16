@@ -7,6 +7,9 @@ module.exports = async () => {
   const { page, errors, close } = await open(), fails = [];
   const shown = () => page.evaluate(() => { const el = document.getElementById('trans'); return !!el && !el.classList.contains('hidden') && !el.classList.contains('out'); });
   try {
+    // o primeiro quadro do jogo novo monta os caches (minimapa...) e leva quase 1 s; no jogo de verdade ele fica atrás da
+    // tela de carregamento: espera o jogo aquecer para medir só a cortina
+    await page.evaluate(() => new Promise(res => { let n = 0; const f = () => (++n < 4 ? requestAnimationFrame(f) : res()); requestAnimationFrame(f); }));
     await page.evaluate(() => {
       P.god = true; P.horse = { name: 'Trovão', color: '#7a4a26' }; P.mounted = true;
       const s = World.structs.find(x => x && !x.removed && x.type === 'tavern' && Places.def(x));

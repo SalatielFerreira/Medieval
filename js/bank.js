@@ -14,7 +14,7 @@
 //    uma nova dinastia (ou alguém tomar o castelo do chefe anarquista).
 
 const BANK_W = 5, BANK_H = 4, BANK_CRISIS = 3, BANK_DEBT_RATE = 0.02;
-const BANK_NAMES = ['Banco do Grifo de Ouro', 'Banco dos Mercadores de {r}', 'Casa de Crédito do Leão', 'Banco da Coroa de {r}', 'Tesouraria do Dragão Dourado', 'Banco da Torre de Prata', 'Casa Bancária do Carvalho'];
+const BANK_NAMES = ['Banco do Grifo de Ouro', 'Banco dos Mercadores de {r}', 'Casa de Crédito do Leão', 'Banco da Coroa de {r}', 'Tesouraria do Dragão Dourado', 'Banco da Torre de Prata', 'Casa Bancária do Carvalho', 'Casa dos Escribas de {r}', 'Banco da Flor de Cerejeira', 'Casa de Câmbio do Jade'];
 const BANK_RATES = [0.005, 0.01, 0.015, 0.02];
 const BANK_TERMS = [[3, 0.012, 'Título de 3 meses'], [6, 0.016, 'Título de 6 meses'], [12, 0.02, 'Título de 12 meses']];
 const BANK_EXPEDITIONS = [
@@ -309,7 +309,7 @@ const Bank = {
   anarchyTick(c) {
     const A = c.anarchy;
     // o exército anarquista saqueia uma vila por mês (do reino que caiu ou de um vizinho)
-    const near = World.villages.filter(v => v.anarch === c.id || (!v.free && U.dist(v.x, v.y, World.capitals[c.id].x, World.capitals[c.id].y) < 70));
+    const near = World.villages.filter(v => v.anarch === c.id || (!v.free && U.dist(v.x, v.y, World.capitals[c.id].x, World.capitals[c.id].y) < 70 && World.sameIsle(v.x, v.y, World.capitals[c.id].x, World.capitals[c.id].y)));
     const v = near.length ? U.pick(near) : null;
     if (v) { v.raid = { by: c.id, until: G.day + ECON_DAYS }; v.ruin = Math.min(3, (v.ruin || 0) + 1); if (v.lord === 'player' || (G.civs[v.civ] && G.civs[v.civ].ruler === 'player')) UI.msg(`🏴 O exército anarquista de ${CIV_DEFS[c.id].short} saqueou ${v.name}!`, 'bad', true); Rumors.atV && Rumors.atV(World.villages.indexOf(v), `O exército anarquista passou por ${v.name} e levou tudo.`); }
     if (G.day < A.until) return;

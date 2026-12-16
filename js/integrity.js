@@ -56,6 +56,7 @@ const Integrity = {
 
 // caminho só pelas estradas (e pontes), de perto de A até perto de B; null se não houver estrada ligando
 World.roadPath = function (ax, ay, bx, by, maxNodes) {
+  if (World.sameIsle && !World.sameIsle(ax, ay, bx, by)) return null; // terreno 15: não há estrada entre continentes
   const isRoad = i => { const t = World.tiles[i]; return t === T.ROAD || t === T.BRIDGE; };
   const near = (x, y) => { let best = -1, bd = 1e9; for (let r = 0; r <= 10 && best < 0; r++) for (let j = -r; j <= r; j++) for (let k = -r; k <= r; k++) { if (Math.max(Math.abs(j), Math.abs(k)) !== r) continue; const tx = x + k, ty = y + j; if (!World.inb(tx, ty)) continue; const i = World.idx(tx, ty); if (isRoad(i)) { const d = j * j + k * k; if (d < bd) { bd = d; best = i; } } } return best; };
   const s = near(ax, ay), e = near(bx, by); if (s < 0 || e < 0) return null;

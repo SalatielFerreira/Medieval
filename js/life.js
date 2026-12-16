@@ -146,7 +146,10 @@ const Caravans = {
   dayTick() {
     G.caravans = this.list().filter(c => !c.done);
     for (let k = 0; k < 2 && G.caravans.length < 8; k++) {
-      const a = U.rint(0, CIV_DEFS.length - 1), b = (a + U.rint(1, CIV_DEFS.length - 1)) % CIV_DEFS.length;
+      // por terra, só entre reinos do mesmo continente (de um para outro o comércio vai de navio, pelos portos)
+      const a = U.rint(0, CIV_DEFS.length - 1), near = CIV_DEFS.map((_, i) => i).filter(i => i !== a && World.sameIsleCiv(a, i));
+      if (!near.length) continue;
+      const b = U.pick(near);
       if (Diplo.atWar(a, b)) continue;
       const path = World.findPath(World.capitals[a].door.x, World.capitals[a].door.y, World.capitals[b].door.x, World.capitals[b].door.y);
       if (!path || path.length < 20) continue;
@@ -596,16 +599,23 @@ const Ports = {
   // procura uma faixa de costa (terra com água ao sul ou ao lado) até 34 blocos do castelo
   place() {
     if ((G.terrain || 0) < 3 || this.list().length) return;
-    for (let ci = 0; ci < Math.min(World.capitals.length, 7); ci++) {
+    // terreno 15: todo reino ganha porto (os dez), no mar aberto (não num lago) e no próprio continente
+    const V15 = (G.terrain || 0) >= 15, sea = V15 ? World.oceanMask() : null;
+    for (let ci = 0; ci < (V15 ? World.capitals.length : Math.min(World.capitals.length, 7)); ci++) {
       const cp = World.capitals[ci]; let best = null, bd = 1e9;
+      if (!cp) continue;
+      const isle = V15 ? World.isleAt(cp.x, cp.y) : 0;
       // terreno 11 (menos lagos): o reino sem costa perto procura o mar mais longe
-      for (const R of (G.terrain || 0) >= 13 ? [34, 64, 100] : (G.terrain || 0) >= 11 ? [34, 64] : [34]) { if (best) break;
+      for (const R of V15 ? [34, 64, 100, 150] : (G.terrain || 0) >= 13 ? [34, 64, 100] : (G.terrain || 0) >= 11 ? [34, 64] : [34]) { if (best) break;
       for (let y = cp.y - R; y <= cp.y + R; y++) for (let x = cp.x - R; x <= cp.x + R; x++) {
         if (!World.areaOk(x, y, 4, 3) || !World.areaFree(x, y, 4, 3)) continue;
         let land = true; for (let j = y; j < y + 3 && land; j++) for (let i = x; i < x + 4; i++) { const t = World.tiles[World.idx(i, j)]; if (!TINFO[t].walk || World.isWater(t) || t === T.ROAD) { land = false; break; } }
         if (!land) continue;
-        let water = 0; for (let i = x - 1; i <= x + 4; i++) { if (World.inb(i, y + 3) && World.isWater(World.tiles[World.idx(i, y + 3)])) water++; }
+        let water = 0; for (let i = x - 1; i <= x + 4; i++) { if (World.inb(i, y + 3) && World.isWater(World.tiles[World.idx(i, y + 3)]) && (!sea || sea[World.idx(i, y + 3)])) water++; }
         if (water < 4) continue;
+        if (V15 && World.isleAt(x, y) !== isle) continue;
+        // (no terreno 15, um porto não fica colado no do vizinho)
+        if (V15 && this.list().some(p => U.dist(p.x, p.y, x, y) < 16)) continue;
         const d = U.dist(x, y, cp.x, cp.y); if (d < bd && d > 9) { bd = d; best = { x, y }; }
       }
       }

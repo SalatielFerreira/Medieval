@@ -11,7 +11,7 @@ const MapView = {
     this.el = document.getElementById('mapView');
     this.el.innerHTML = `
       <div class="mv-head ph">
-        <div class="ph-ic">${icon('map')}</div><div class="ph-t"><h2>Mapa</h2><small id="mvSub">Os sete reinos e o seu destino</small></div>
+        <div class="ph-ic">${icon('map')}</div><div class="ph-t"><h2>Mapa</h2><small id="mvSub">Os dez reinos e o seu destino</small></div>
         <div class="mv-tools">
           <button data-mv="out" title="Afastar (−)">${icon('minus')}</button>
           <div class="mv-zoom" id="mvZoom">100%</div>
@@ -390,6 +390,15 @@ const MapView = {
       g.fillStyle = col; g.fillText(txt, x, y);
     };
 
+    // os continentes (terreno 15): o nome no mar, logo acima da costa de cada um
+    for (const is of World.isles || []) {
+      const d = ISLES[is.id - 1]; if (!d) continue;
+      const fs = U.clamp(z * 4.2, 16, 46);
+      g.save();
+      if ('letterSpacing' in g) g.letterSpacing = Math.round(fs * 0.32) + 'px';
+      label(d.name.toUpperCase(), X(is.x), Y(is.y - is.ry - 18), `italic 700 ${fs}px Georgia, serif`, 'rgba(255, 238, 200, 0.72)');
+      g.restore();
+    }
     // nomes dos reinos
     for (let c = 0; c < CIV_DEFS.length; c++) {
       const cp = World.capitals[c];

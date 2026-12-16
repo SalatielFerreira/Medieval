@@ -13,7 +13,10 @@ const OLY_REC = [[4, 5, 4], [2, 3, 3], [1, 2, 2]]; // por medalha (ouro, prata, 
 
 const Oly = {
   on(ci) { if (typeof Games === 'undefined') return false; const S = Games.S(); return !!S.on && S.host === ci; },
-  guests(host) { return G.civs.filter(c => c && !c.dead && !c.anarchy && c.id !== host).map(c => c.id).slice(0, OLY_BOX.length); },
+  // todos os reinos dos Jogos (o anfitrião e os convidados)
+  every(host) { return G.civs.filter(c => c && !c.dead && !c.anarchy && c.id !== host).map(c => c.id); },
+  // os convidados de honra, com palanque (6): primeiro os do mesmo continente do anfitrião (dez reinos não cabem todos)
+  guests(host) { const il = World.civIsle ? World.civIsle(host) : 0; return this.every(host).sort((a, b) => (World.civIsle && World.civIsle(a) === il ? 0 : 1) - (World.civIsle && World.civIsle(b) === il ? 0 : 1) || a - b).slice(0, OLY_BOX.length); },
   // ---------------------------------------------------------------- medalhas: reconhecimento do seu reino
   reward(rec) {
     const ci = Games.myCi(), m = [0, 0, 0];
@@ -37,12 +40,13 @@ const Oly = {
   LAYOUTS.coliseum = function (o) {
     const L = lay0.call(this, o), host = o && o.src ? o.src.owner : -1;
     if (typeof host !== 'number' || !Oly.on(host)) return L;
-    const gs = Oly.guests(host), all = [host, ...gs];
+    const gs = Oly.guests(host), all = [host, ...gs], every = [host, ...gs, ...Oly.every(host).filter(c => !gs.includes(c))];
     L.items = L.items.filter(it => !(it[0] === 'stands' && it[2] === 0) && it[0] !== 'banner' && it[0] !== 'emblem');
     gs.forEach((ci, k) => L.items.push(['olybox', OLY_BOX[k], 0, 3, 3, { civ: ci }]));
-    [3, 7, 18, 22].forEach((x, k) => L.items.push(['olymast', x, 0, 1, 3, { civ: all[(k * 2 + 1) % all.length] }]));
-    [1, 5, 9, 12, 16, 20, 24].forEach((x, k) => L.items.push(['olyflag', x, -1, 1, 1, { civ: all[k % all.length] }]));
-    L.items.push(['bunting', 4, 4, 18, 1, { civs: all }]);
+    // (as bandeiras de todos os reinos dos Jogos: 4 mastros e 7 bandeiras pequenas; quem não tem palanque tem bandeira)
+    [3, 7, 18, 22].forEach((x, k) => L.items.push(['olymast', x, 0, 1, 3, { civ: every[k % every.length] }]));
+    [1, 5, 9, 12, 16, 20, 24].forEach((x, k) => L.items.push(['olyflag', x, -1, 1, 1, { civ: every[(k + 4) % every.length] }]));
+    L.items.push(['bunting', 4, 4, 18, 1, { civs: every }]);
     L.items.push(['olyemblem', 11, 6, 4, 4, { host, gs }]);
     L.crowd = L.crowd.filter(([, y]) => y > 2);
     L.oly = gs.map((ci, k) => ({ ci, seat: [OLY_BOX[k] + 1, 1] }));
@@ -117,7 +121,7 @@ const Oly = {
     const r = ds0(ctx, s, X, Y, time);
     if (s.type !== 'arena' || !Oly.on(s.owner) || G.place) return r;
     const cp = World.capitals[s.owner]; if (!cp || cp.arena !== s) return r;
-    const w = s.w * TILE, h = s.h * TILE, all = [s.owner, ...Oly.guests(s.owner)], n = all.length;
+    const w = s.w * TILE, h = s.h * TILE, all = [s.owner, ...Oly.every(s.owner)], n = all.length;
     ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X + 4, Y - 14); ctx.quadraticCurveTo(X + w / 2, Y + 2, X + w - 4, Y - 14); ctx.stroke();
     for (let k = 0; k < 14; k++) { const t = (k + 0.5) / 14, x = X + 4 + t * (w - 8), y = Y - 14 + 4 * t * (1 - t) * 16; ctx.fillStyle = Game.civColor(all[k % n]); ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 8); ctx.fill(); }
     for (let k = 0; k < n; k++) {

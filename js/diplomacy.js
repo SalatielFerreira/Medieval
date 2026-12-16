@@ -106,7 +106,8 @@ const Diplo = {
     for (let k = 0; k < 2; k++) {
       const a = U.rint(0, n - 1), b = (a + U.rint(1, n - 1)) % n;
       const r = this.rel(a, b), aiA = G.civs[a].ruler !== 'player';
-      if (aiA && r < -40 && !this.atWar(a, b) && this.warsOf(a).length < 2) this.declareWar(a, b, U.pick(['disputa de fronteira', 'insulto na corte', 'roubo de gado', 'cobiça por suas minas']));
+      // (terreno 15: guerra do outro lado do mar só com muito ódio, porque a frota custa caro)
+      if (aiA && r < -40 && !this.atWar(a, b) && this.warsOf(a).length < 2 && (typeof Frota === 'undefined' || !Frota.cross(a, b) || (r < -60 && Math.random() < 0.4))) this.declareWar(a, b, U.pick(['disputa de fronteira', 'insulto na corte', 'roubo de gado', 'cobiça por suas minas']));
       else if (r > 45 && !this.allied(a, b) && aiA && G.civs[b].ruler !== 'player') this.ally(a, b);
       else if (r > 25 && aiA && G.civs[b].ruler !== 'player' && Math.random() < 0.3) this.royalWedding(a, b);
     }
@@ -114,6 +115,8 @@ const Diplo = {
     let invited = false;
     for (const w of D.wars.slice()) {
       if (War.mySide(w) !== null) { War.monthWar(w); continue; }
+      // terreno 15: reinos de continentes diferentes só se atacam de navio (js/frota.js)
+      if (typeof Frota !== 'undefined' && Frota.cross(w.a, w.b)) { Frota.turn(w); continue; }
       // um rei amigo pode pedir a sua ajuda
       if (!invited && !G.warCall && Math.random() < 0.3) {
         const friend = [w.a, w.b].find(x => G.civs[x].ruler !== 'player' && (G.civs[x].relation >= 35 || Court.levelIn(x) >= 0));

@@ -149,8 +149,11 @@ Ruas.connectAll = function () {
     return comp;
   };
   const near = (comp, x, y) => { for (let r = 0; r < 10; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r || !World.inb(x + i, y + j)) continue; const k = World.idx(x + i, y + j); if (comp[k] >= 0) return k; } return -1; };
-  const pts = [...World.capitals.filter(c => c && c.door).map(c => [c.door.x, c.door.y]), ...World.villages.filter(v => v && !v.ruin).map(v => [v.x, v.y])];
+  const all = [...World.capitals.filter(c => c && c.door).map(c => [c.door.x, c.door.y]), ...World.villages.filter(v => v && !v.ruin).map(v => [v.x, v.y])];
+  // terreno 15: uma malha principal em cada continente (o mar entre eles não tem estrada)
+  const groups = World.isleOf ? [1, 2, 3].map(il => all.filter(([x, y]) => World.isleAt(x, y) === il)).filter(g => g.length) : [all];
   let fixed = 0;
+  for (const pts of groups)
   for (let pass = 0; pass < pts.length + 2; pass++) {
     const comp = label(), ks = pts.map(([x, y]) => near(comp, x, y)), cnt = {};
     for (const k of ks) if (k >= 0) cnt[comp[k]] = (cnt[comp[k]] || 0) + 1;
