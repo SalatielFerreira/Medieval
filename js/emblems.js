@@ -263,11 +263,26 @@ const Arms = {
       `<g transform="translate(${20 - 16 * sc} ${cy - 16 * sc}) scale(${sc})">${Emblem.inner(ch, cc)}</g>` +
       `<path d="${sh}" fill="url(#${id}g)"/><path d="${sh}" fill="none" stroke="#1a1208" stroke-width="2.2"/><path d="${sh}" fill="none" stroke="#d6ae60" stroke-width="0.9" transform="translate(20 24) scale(0.9) translate(-20 -24)"/></svg>`;
   },
-  // bandeira 30 × 20 com o emblema no meio
+  // a partição do escudo na bandeira (quadro 30 × 20): o mesmo desenho do brasão, deitado
+  flagPart(div, m) {
+    switch (div) {
+      case 'pale': return `<rect x="15" width="15" height="20" fill="${m}"/>`;
+      case 'fess': return `<rect y="10" width="30" height="10" fill="${m}"/>`;
+      case 'quarterly': return `<rect x="15" width="15" height="10" fill="${m}"/><rect y="10" width="15" height="10" fill="${m}"/>`;
+      case 'bend': return `<path d="M-2 2.5 L3.5 -2 L32 17.5 L26.5 22 Z" fill="${m}"/>`;
+      case 'chief': return `<rect width="30" height="6" fill="${m}"/>`;
+      case 'saltire': return `<path d="M0 0 L30 20 M30 0 L0 20" stroke="${m}" stroke-width="4.5"/>`;
+      case 'chevron': return `<path d="M0 20 L15 9 L30 20 V14 L15 3 L0 14 Z" fill="${m}"/>`;
+      case 'bordure': return `<rect x="1.75" y="1.75" width="26.5" height="16.5" fill="none" stroke="${m}" stroke-width="3.5"/>`;
+      case 'cross': return `<rect x="12.75" width="4.5" height="20" fill="${m}"/><rect y="7.75" width="30" height="4.5" fill="${m}"/>`;
+    }
+    return '';
+  },
+  // bandeira 30 × 20: o campo, a partição e o emblema do brasão (no meio; abaixo do chefe quando há chefe)
   flag(a, w = 30, h = 20) {
-    a = a || {}; const f = a.field || '#2f6fd6', m = a.metal || '#f2c45a';
-    return `<svg class="hflag" width="${w}" height="${h}" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="${f}"/><rect y="16.5" width="30" height="3.5" fill="${m}"/>` +
-      `<g transform="translate(8.5 1.5) scale(0.42)">${Emblem.inner(Emblem.key(a.charge), this.chargeCol(a))}</g><rect width="30" height="20" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="0.8"/></svg>`;
+    a = a || {}; const f = EmbCol.hex(a.field || '#2f6fd6'), m = EmbCol.hex(a.metal || '#f2c45a'), sc = a.division === 'chief' ? 0.36 : 0.42, cy = a.division === 'chief' ? 13 : 10;
+    return `<svg class="hflag" width="${w}" height="${h}" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="${f}"/>${this.flagPart(a.division, m)}` +
+      `<g transform="translate(${15 - 16 * sc} ${cy - 16 * sc}) scale(${sc})">${Emblem.inner(Emblem.key(a.charge), this.chargeCol(a))}</g><rect width="30" height="20" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="0.8"/></svg>`;
   },
   // um brasão sorteado (sempre o mesmo para a mesma semente)
   random(seed) {

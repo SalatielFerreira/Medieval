@@ -96,6 +96,11 @@ module.exports = async () => {
         // as religiões: cada fé com a sua bandeira e o símbolo desenhado, todos diferentes
         const rf = Object.keys(RELIGIONS).map(k => Religion.flag(k)); ok(rf.every(x => x.includes('<svg') && !/<text/.test(x)) && new Set(Object.values(RELIGIONS).map(r => r.emb)).size === rf.length && Object.values(RELIGIONS).every(r => EMBLEMS[r.emb]), 'religião sem bandeira desenhada própria');
         UI.close(); Religion.show(1); ok(UI.panel.querySelectorAll('.hflag').length >= 7, 'a janela das religiões não mostra as bandeiras');
+        // a bandeira repete o brasão: a mesma partição e o mesmo símbolo (e não mais a faixa embaixo)
+        for (const [k] of ARMS_PARTS) {
+          const a = { field: '#c8322f', metal: '#fffaf0', division: k, charge: 'compass', chargeCol: '#e08a2a' }, fl = Arms.flag(a);
+          ok((k === 'plain' || fl.includes(Arms.flagPart(k, '#fffaf0'))) && fl.includes(Emblem.inner('compass', '#e08a2a')) && !fl.includes('y="16.5"'), 'a bandeira não segue o brasão na partição ' + k);
+        }
         // salvar e carregar: o brasão das famílias e da sociedade continuam
         const myArms = JSON.stringify(Families.ensurePlayer().arms), fa = JSON.stringify(f1.arms), fid = f1.id;
         Game.save(); await Game.load(G.slot || 1);
