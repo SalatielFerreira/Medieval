@@ -45,7 +45,7 @@ function mixHex(a, b, t) { const x = U.hexRgb(a), y = U.hexRgb(b); return '#' + 
 // Versão 12: mapa 20% maior e biomas: tundra entre a neve e o campo, estepe e deserto ao sul, pântanos nas baixadas
 // úmidas perto de rios e lagos (com recursos e animais próprios); a passagem de um bioma para o outro é gradual.
 // Versão 14: cada reino começa com uma vila só (as outras surgem com o tempo, fundadas pelas famílias e pelos reis).
-// Versão 15: três continentes no mar aberto (Hiperbórea, Akkad e Tianxia) e dez reinos; entre eles só se passa de
+// Versão 15: três continentes no mar aberto (Asgard, Sodoma e Ratanabá) e dez reinos; entre eles só se passa de
 // navio. Jogos salvos das versões anteriores não abrem mais.
 // Versão 16: os reinos de cada continente bem afastados uns dos outros (espalhados pelo continente, longe do mar
 // aberto e do começo); os jogos salvos da versão 15 continuam abrindo com o mapa deles.
@@ -455,7 +455,7 @@ const World = {
         this.capitals[7] = L[0];                                        // Kemet: o vale do rio
       } else {
         this.capitals[8] = pick(L, c => c.x);                           // Yamato: a ponta leste (o sol nasce lá)
-        this.capitals[9] = L[0];                                        // Cathay
+        this.capitals[9] = L[0];                                        // Otomano
       }
     } else {
       const left = caps.slice();
@@ -936,8 +936,8 @@ const World = {
     const mside = dc.x > WORLD_W / 2 ? 0.22 : 0.78;
     const mc = { x: WORLD_PAD + IN * (mside + (rr() - 0.5) * 0.08), y: WORLD_PAD + IN * (0.46 + rr() * 0.12) };
     let mR = IN * 0.115, marshes = [mc], dRs = dR, sRs = sR;
-    // terreno 15 (três continentes): o frio só no norte de Hiperbórea; o deserto e a estepe em Akkad (o lado sul e leste
-    // dele); um pântano em Hiperbórea e as várzeas (arrozais) no sul de Tianxia
+    // terreno 15 (três continentes): o frio só no norte de Asgard; o deserto e a estepe em Sodoma (o lado sul e leste
+    // dele); um pântano em Asgard e as várzeas (arrozais) no sul de Ratanabá
     const V15 = !!this.isleOf, IS = V15 ? this.isles : null;
     if (V15) {
       const at = (is, fx, fy) => ({ x: is.x + is.rx * fx * is.c - is.ry * fy * is.s, y: is.y + is.rx * fx * is.s + is.ry * fy * is.c });

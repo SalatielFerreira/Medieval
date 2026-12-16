@@ -1,6 +1,6 @@
 'use strict';
 // Os três continentes nas janelas (terreno 15). As janelas que mostram todos os reinos um por linha (Corte e reinos,
-// Lideranças...) ganham abas por continente — Hiperbórea (5), Akkad (3) e Tianxia (2) —, assim cada página mostra no
+// Lideranças...) ganham abas por continente — Asgard (5), Sodoma (3) e Ratanabá (2) —, assim cada página mostra no
 // máximo cinco reinos e cabe sem rolar. A aba começa no continente do seu reino (ou onde o herói nasceu).
 const Isles = {
   on() { return !!World.isleOf; },

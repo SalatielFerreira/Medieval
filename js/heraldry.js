@@ -19,7 +19,7 @@ const HERALDRY_DEFAULT = [
   { flag: 'vertical', metal: '#e8eef4', division: 'plain',     charge: 'rose' }, // Gondor
   { flag: 'stripe',   metal: '#f2c45a', division: 'chief',     charge: 'eye' }, // Kemet (o olho de Hórus)
   { flag: 'plain',    metal: '#e8eef4', division: 'plain',     charge: 'sun' }, // Yamato (o sol nascente)
-  { flag: 'border',   metal: '#f2c45a', division: 'bordure',   charge: 'dragon' }, // Cathay (o dragão imperial)
+  { flag: 'border',   metal: '#f2c45a', division: 'bordure',   charge: 'dragon' }, // Otomano (o dragão imperial)
 ];
 // nomes e cores originais (o jogo muda CIV_DEFS quando o rei renomeia ou troca a cor)
 const CIV_BASE = CIV_DEFS.map((d, i) => Object.assign({ name: d.name, short: d.short, color: d.color, roof: d.roof }, HERALDRY_DEFAULT[i]));

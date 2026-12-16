@@ -369,6 +369,14 @@ const MapView = {
     return 'new';
   },
   // ------------------------------------------------------------ desenho
+  // o pé de cada continente: a última linha de terra de cada coluna (uma vez por mapa)
+  isleFeet() {
+    if (this._feet && this._feet.src === World.isleOf) return this._feet.m;
+    const W = WORLD_W, m = new Map(), io = World.isleOf, tl = World.tiles;
+    for (const is of World.isles) m.set(is.id, new Int16Array(W).fill(-1));
+    for (let y = 0; y < WORLD_H; y++) for (let x = 0, i = y * W; x < W; x++, i++) { const id = io[i]; if (id && !World.isWater(tl[i])) { const a = m.get(id); if (a) a[x] = y; } }
+    this._feet = { src: io, m }; return m;
+  },
   draw() {
     const g = this.cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
     const z = this.z, ox = this.ox, oy = this.oy, cw = this.cw, ch = this.ch, t = performance.now() / 1000;
@@ -390,14 +398,23 @@ const MapView = {
       g.fillStyle = col; g.fillText(txt, x, y);
     };
 
-    // os continentes (terreno 15): o nome no mar, logo acima da costa de cada um
-    for (const is of World.isles || []) {
-      const d = ISLES[is.id - 1]; if (!d) continue;
-      const fs = U.clamp(z * 4.2, 16, 46);
-      g.save();
-      if ('letterSpacing' in g) g.letterSpacing = Math.round(fs * 0.32) + 'px';
-      label(d.name.toUpperCase(), X(is.x), Y(is.y - is.ry - 18), `italic 700 ${fs}px Georgia, serif`, 'rgba(255, 238, 200, 0.72)');
-      g.restore();
+    // os continentes (terreno 15): o nome no mar, abaixo de cada um, com um espaço da costa (fica fácil de ler)
+    if (World.isles) {
+      const feet = this.isleFeet();
+      for (const is of World.isles) {
+        const d = ISLES[is.id - 1]; if (!d) continue;
+        const fs = U.clamp(z * 4.2, 16, 46), txt = d.name.toUpperCase();
+        g.save();
+        if ('letterSpacing' in g) g.letterSpacing = Math.round(fs * 0.32) + 'px';
+        g.font = `italic 700 ${fs}px Georgia, serif`;
+        // a costa mais baixa embaixo da largura do nome (a ilha é torta: o nome não pode encostar em nenhuma ponta)
+        const half = g.measureText(txt).width / 2 / z + 2, a = feet.get(is.id);
+        let foot = -1;
+        if (a) for (let x = Math.max(0, Math.floor(is.x - half)); x <= Math.min(WORLD_W - 1, Math.ceil(is.x + half)); x++) if (a[x] > foot) foot = a[x];
+        if (foot < 0) foot = is.y + is.ry;
+        label(txt, X(is.x), Y(foot + 1) + Math.max(14, fs * 0.6) + fs / 2, g.font, 'rgba(255, 238, 200, 0.78)');
+        g.restore();
+      }
     }
     // nomes dos reinos
     for (let c = 0; c < CIV_DEFS.length; c++) {
