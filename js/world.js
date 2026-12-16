@@ -49,8 +49,10 @@ function mixHex(a, b, t) { const x = U.hexRgb(a), y = U.hexRgb(b); return '#' + 
 // navio. Jogos salvos das versões anteriores não abrem mais.
 // Versão 16: os reinos de cada continente bem afastados uns dos outros (espalhados pelo continente, longe do mar
 // aberto e do começo); os jogos salvos da versão 15 continuam abrindo com o mapa deles.
-const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626, 15: 0.7626, 16: 0.7626 };
-const TERRAIN_V = 16, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
+// Versão 17: o território dos reinos não tem mais o buraco em volta do começo; a casa inicial (de cada continente)
+// fica na terra selvagem, fora de todos os reinos, a mais perto do meio do continente.
+const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626, 15: 0.7626, 16: 0.7626, 17: 0.7626 };
+const TERRAIN_V = 17, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
 
 // níveis das estradas (Construção → Infraestrutura): quanto mais alto, mais rápido se anda; o custo é por bloco
 const ROAD_LV = [null,
@@ -374,7 +376,7 @@ const World = {
     const groups = [];
     // versão 16: a distância de cada bloco até o mar fundo; os castelos ficam a uma boa distância da costa e o mais
     // longe possível uns dos outros (vários sorteios; fica o que tem a menor distância entre dois castelos maior)
-    const V16 = V15 && (this.terrainV || 0) >= 16;
+    const V16 = V15 && (this.terrainV || 0) >= 16, V17 = V15 && (this.terrainV || 0) >= 17;
     let cdist = null;
     if (V16) {
       cdist = new Uint16Array(N).fill(65535); const q2 = [];
@@ -485,7 +487,7 @@ const World = {
     for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
       const i = this.idx(x, y);
       if (this.tiles[i] === T.DEEP) continue;
-      if (starts.some(s => U.dist(x, y, s.x, s.y) < 24)) continue;
+      if (!V17 && starts.some(s => U.dist(x, y, s.x, s.y) < 24)) continue; // (versão 17: sem o buraco; a casa vai para a terra selvagem)
       if (wildSpot && U.dist(x, y, wildSpot.x, wildSpot.y) < 34) continue; // o antigo lugar de Valáquia fica sem dono
       if (this.islands.some(is => is.ratio && U.dist(x, y, is.x, is.y) < is.r + 6)) continue; // ilhas não são de reino nenhum
       let bc = -1, bd = V16 ? 84 : 62; // (versão 16: os reinos, mais longe uns dos outros, dividem o continente entre si)
@@ -532,6 +534,28 @@ const World = {
         this.addStruct('field', vx + 5, vy + 5, 3, 2, c);
         this.villages.push(v); made++;
       }
+    }
+
+    // versão 17: a casa inicial de cada continente vai para a terra selvagem (fora de todos os reinos), no campo mais
+    // perto do meio do continente, longe das vilas e castelos; de preferência perto de água (pescar e navegar). Sem
+    // terra selvagem que sirva, fica onde estava e o reino abre o círculo em volta dela, como antes.
+    if (V17) for (const st of starts) {
+      const id = this.isleOf[this.idx(st.x, st.y)];
+      const wild = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { if (!this.inb(x, y)) return false; const i = this.idx(x, y); if (this.terr[i] >= 0 || this.sgrid[i] >= 0) return false; } return true; };
+      const far = (x, y) => !this.villages.some(v => U.dist(x, y, v.x, v.y) < 14) && !this.capitals.some(c => c && U.dist(x, y, c.x, c.y) < 16);
+      let best = null, sd = 1e9;
+      for (let y = 8; y < WORLD_H - 8; y++) for (let x = 8; x < WORLD_W - 8; x++) {
+        const i = this.idx(x, y);
+        if (this.tiles[i] !== T.GRASS || this.isleOf[i] !== id || !reach[i] || this.terr[i] >= 0) continue;
+        let d = U.dist(x, y, st.x, st.y);
+        if (d >= sd || !this.areaOk(x - 2, y - 2, 6, 7) || !wild(x - 3, y - 3, 8, 9) || !far(x, y)) continue;
+        let water = false;
+        for (let j = y - 9; j <= y + 9 && !water; j++) for (let k = x - 9; k <= x + 9; k++) if (this.tile(k, j) === T.WATER) { water = true; break; }
+        if (!water) d += 30;
+        if (d < sd) { sd = d; best = { x, y }; }
+      }
+      if (best) { st.x = best.x; st.y = best.y; continue; }
+      for (let y = st.y - 24; y <= st.y + 24; y++) for (let x = st.x - 24; x <= st.x + 24; x++) if (this.inb(x, y) && U.dist(x, y, st.x, st.y) < 24) this.terr[this.idx(x, y)] = -1;
     }
 
     // cabana inicial
