@@ -622,7 +622,15 @@ const Ports = {
       if (!best) continue;
       for (let j = best.y; j < best.y + 3; j++) for (let i = best.x; i < best.x + 4; i++) World.obj[World.idx(i, j)] = 0;
       const st = World.addStruct('port', best.x, best.y, 4, 3, ci);
-      const path = World.findPath(best.x + 1, best.y - 1, cp.door.x, cp.door.y); if (path) World.carveRoad(path);
+      // a estrada sai do lado do porto virado para o castelo (antes saía sempre de cima e dava a volta no porto)
+      let from = { x: best.x + 1, y: best.y - 1 }, fd = 1e9;
+      for (let j = best.y - 1; j <= best.y + 3; j++) for (let i = best.x - 1; i <= best.x + 4; i++) {
+        if (j !== best.y - 1 && j !== best.y + 3 && i !== best.x - 1 && i !== best.x + 4) continue;
+        if ((i === best.x - 1 || i === best.x + 4) && (j === best.y - 1 || j === best.y + 3)) continue; // (as quinas, não)
+        if (!World.inb(i, j)) continue; const t = World.tiles[World.idx(i, j)]; if (!TINFO[t].walk || World.isWater(t) || World.sgrid[World.idx(i, j)] >= 0) continue;
+        const d = U.dist(i, j, cp.door.x, cp.door.y); if (d < fd) { fd = d; from = { x: i, y: j }; }
+      }
+      const path = World.findPath(from.x, from.y, cp.door.x, cp.door.y); if (path) World.carveRoad(path);
     }
     World.chunks = new Map(); if (World.mini) World.buildMinimap();
   },

@@ -47,8 +47,10 @@ function mixHex(a, b, t) { const x = U.hexRgb(a), y = U.hexRgb(b); return '#' + 
 // Versão 14: cada reino começa com uma vila só (as outras surgem com o tempo, fundadas pelas famílias e pelos reis).
 // Versão 15: três continentes no mar aberto (Hiperbórea, Akkad e Tianxia) e dez reinos; entre eles só se passa de
 // navio. Jogos salvos das versões anteriores não abrem mais.
-const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626, 15: 0.7626 };
-const TERRAIN_V = 15, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
+// Versão 16: os reinos de cada continente bem afastados uns dos outros (espalhados pelo continente, longe do mar
+// aberto e do começo); os jogos salvos da versão 15 continuam abrindo com o mapa deles.
+const TERRAIN_CUTS = { 1: 0.735, 2: 0.7626, 3: 0.7626, 4: 0.7626, 5: 0.7626, 6: 0.7626, 7: 0.7626, 8: 0.7626, 9: 0.7626, 10: 0.7626, 11: 0.7626, 12: 0.7626, 13: 0.7626, 14: 0.7626, 15: 0.7626, 16: 0.7626 };
+const TERRAIN_V = 16, MOUNT_CUT = TERRAIN_CUTS[TERRAIN_V];
 
 // níveis das estradas (Construção → Infraestrutura): quanto mais alto, mais rápido se anda; o custo é por bloco
 const ROAD_LV = [null,
@@ -370,7 +372,45 @@ const World = {
     const chosen = [start], caps = [];
     // versão 15: por ilha — os castelos dela bem espaçados entre si, longe da costa e (na Coroa) do começo
     const groups = [];
-    if (V15) for (const is of this.isles) {
+    // versão 16: a distância de cada bloco até o mar fundo; os castelos ficam a uma boa distância da costa e o mais
+    // longe possível uns dos outros (vários sorteios; fica o que tem a menor distância entre dois castelos maior)
+    const V16 = V15 && (this.terrainV || 0) >= 16;
+    let cdist = null;
+    if (V16) {
+      cdist = new Uint16Array(N).fill(65535); const q2 = [];
+      for (let i = 0; i < N; i++) if (this.tiles[i] === T.DEEP) { cdist[i] = 0; q2.push(i); }
+      for (let h = 0; h < q2.length; h++) {
+        const i = q2[h], x = i % WORLD_W, d = cdist[i] + 1;
+        if (x > 0 && cdist[i - 1] > d) { cdist[i - 1] = d; q2.push(i - 1); }
+        if (x < WORLD_W - 1 && cdist[i + 1] > d) { cdist[i + 1] = d; q2.push(i + 1); }
+        if (i >= WORLD_W && cdist[i - WORLD_W] > d) { cdist[i - WORLD_W] = d; q2.push(i - WORLD_W); }
+        if (i < N - WORLD_W && cdist[i + WORLD_W] > d) { cdist[i + WORLD_W] = d; q2.push(i + WORLD_W); }
+      }
+    }
+    if (V16) for (const is of this.isles) {
+      const st = starts[is.id - 1], n = CIV_DEFS.filter(d => d.isle === is.id).length;
+      let pool = [];
+      for (let M = 26; M >= 10; M -= 4) {
+        pool = cands.filter(c => { const i = this.idx(c.x, c.y); return this.isleOf[i] === is.id && cdist[i] >= M && U.dist(c.x, c.y, st.x, st.y) >= 36; });
+        if (pool.length >= n * 12) break;
+      }
+      if (pool.length < n) return false;
+      let best = null, bs = -1;
+      for (let t = 0; t < 48; t++) {
+        const got = [pool[Math.floor(rng() * pool.length)]];
+        while (got.length < n) {
+          let b = null, bd = -1;
+          for (const c of pool) { let md = 1e9; for (const o of got) md = Math.min(md, U.dist(c.x, c.y, o.x, o.y)); if (md > bd) { bd = md; b = c; } }
+          got.push(b);
+        }
+        let mn = 1e9; for (let a = 0; a < got.length; a++) for (let b = a + 1; b < got.length; b++) mn = Math.min(mn, U.dist(got[a].x, got[a].y, got[b].x, got[b].y));
+        if (n === 1) mn = U.dist(got[0].x, got[0].y, st.x, st.y);
+        if (mn > bs) { bs = mn; best = got; }
+      }
+      if (!best || bs < 40) return false;
+      groups.push({ isle: is.id, left: best.slice() });
+    }
+    else if (V15) for (const is of this.isles) {
       const ring = Array.from({ length: 20 }, (_, k) => { const a = k / 20 * Math.PI * 2, lx = Math.cos(a) * is.rx * 0.97, ly = Math.sin(a) * is.ry * 0.97; return { x: is.x + lx * is.c - ly * is.s, y: is.y + lx * is.s + ly * is.c }; });
       const pool = cands.filter(c => this.isleOf[this.idx(c.x, c.y)] === is.id), near = [starts[is.id - 1], ...ring], got = [];
       const n = CIV_DEFS.filter(d => d.isle === is.id).length;
@@ -448,7 +488,7 @@ const World = {
       if (starts.some(s => U.dist(x, y, s.x, s.y) < 24)) continue;
       if (wildSpot && U.dist(x, y, wildSpot.x, wildSpot.y) < 34) continue; // o antigo lugar de Valáquia fica sem dono
       if (this.islands.some(is => is.ratio && U.dist(x, y, is.x, is.y) < is.r + 6)) continue; // ilhas não são de reino nenhum
-      let bc = -1, bd = 62;
+      let bc = -1, bd = V16 ? 84 : 62; // (versão 16: os reinos, mais longe uns dos outros, dividem o continente entre si)
       for (let c = 0; c < NC; c++) {
         if (V15 && CIV_DEFS[c].isle !== this.isleOf[i]) continue; // o reino não passa do mar da ilha dele
         const d = U.dist(x, y, this.capitals[c].x, this.capitals[c].y);

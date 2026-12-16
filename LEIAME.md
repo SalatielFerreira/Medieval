@@ -88,6 +88,19 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: reinos afastados e estradas limpas
+
+- **Os reinos de cada continente estão bem mais afastados:** eles se espalham pelo continente, longe da costa e do lugar onde o herói começa.
+  - A menor distância entre dois castelos do mesmo continente agora fica acima de 100 blocos.
+  - Os territórios dividem o continente entre si.
+  - Jogos salvos da versão anterior (três continentes) continuam abrindo com o mapa deles.
+- **Estradas limpas:** cada continente tem uma rede de estradas só, ligada a todos os castelos, sem pedaços soltos no meio do nada. No começo do jogo, ao carregar e a cada mês:
+  - o vão de um bloco que um prédio deixou ao mudar de lugar é tapado;
+  - a ponta de estrada que não leva a nenhum prédio é recolhida até o cruzamento;
+  - o pedaço solto que serve a prédios ganha a ligação mais curta até a estrada principal; o que não serve a nada some.
+  - As estradas que você construiu e os blocos que você cortou nunca são mexidos.
+- **A estrada do porto** agora sai do lado do porto virado para o castelo, em vez de dar a volta nele.
+
 ## Novidades: três continentes e dez reinos
 
 - **O mundo virou três continentes** no mar aberto, quase do mesmo tamanho. As sete ilhas pequenas saíram.

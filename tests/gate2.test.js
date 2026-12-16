@@ -7,11 +7,11 @@ module.exports = async () => {
   const { page, errors, close } = await open(), fails = [];
   try {
     const a = await page.evaluate(() => {
-      // um trecho de campo limpo, bem longe das vilas
+      // um trecho de campo limpo, bem longe das vilas, no território de Midgard
       const clear = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -3; i <= 3; i++) { const k = World.idx(x + i, y + j), t = World.tiles[k]; if (!TINFO[t].walk || World.isWater(t) || t === T.ROAD || t === T.BRIDGE || World.obj[k] || World.blocker(k)) return false; } return true; };
       let sp = null;
       for (let y = 30; y < WORLD_H - 30 && !sp; y += 2) for (let x = 30; x < WORLD_W - 30 && !sp; x += 2)
-        if (World.villages.every(v => U.dist(v.x, v.y, x, y) > 35) && clear(x, y)) sp = { x, y };
+        if (World.terr[World.idx(x, y)] === 0 && World.villages.every(v => U.dist(v.x, v.y, x, y) > 35) && clear(x, y)) sp = { x, y }; // (no reino que você vai governar)
       if (!sp) return { sp };
       const before = Gate.placeErr(sp.x, sp.y); // sem governar nada
       P.god = true; Game.becomeRuler(0, 'Teste.');

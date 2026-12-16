@@ -67,6 +67,15 @@ chame a função original e devolva o resultado dela.
 - **Terreno 15 (três continentes):** o jogo salvo guarda `terrain` e `startIsle` (o continente onde o herói nasceu, 1 a 3), e o
   mundo é refeito com os dois (`WorldGen.run(seed, prog, terrain, isle)`). Jogos com `terrain < 15` não abrem: `Saves.old(s)`
   barra em `Game.load`, e o menu mostra o espaço com o selo "Versão antiga" (`Saves.info(n).old`).
+- **Terreno 16 (reinos afastados):** em `World.generate`, com `terrainV >= 16`, os castelos de cada continente saem de
+  uma busca por distância (o mais longe possível uns dos outros, a pelo menos 26 blocos do mar fundo e 36 do começo;
+  48 sorteios, fica o de maior menor distância), e o território vai até 84 blocos do castelo. Jogos do terreno 15
+  continuam abrindo com o mapa deles (a regra antiga fica no `else`).
+- **Estradas limpas (`estradas.js`):** `Estradas.tidy()` roda no fim de `newGame` e de `load` (é o último arquivo a
+  embrulhar os dois) e no mês (`'Estradas.tidy'` em `MONTH_ORDER`, depois de `CastleRoads.ensure`). Ela tapa vãos de um
+  bloco, recolhe pontas sem prédio, liga à rede do continente os pedaços que servem a prédios e apaga os outros. Grava
+  tudo em `Urban.E().roads` e nunca mexe na estrada do jogador (`E.mine`) nem nos blocos cortados (`G.roadCut`). Leva
+  uns 15 ms. Teste: `tests/estradas.test.js`.
 
 ## Mapa dos arquivos (pasta `js/`)
 

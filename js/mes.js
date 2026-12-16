@@ -10,7 +10,7 @@ const MONTH_ORDER = {
   antes: ['Clima.monthTick'],
   depois: [
     // economia
-    'Bank.monthTick', 'Taxes.monthTick', 'NpcWorks.monthTick', 'ObrasPlus.monthTick', 'Oil.npcTick', 'TownPlan.monthTick', 'CastleRoads.ensure',
+    'Bank.monthTick', 'Taxes.monthTick', 'NpcWorks.monthTick', 'ObrasPlus.monthTick', 'Oil.npcTick', 'TownPlan.monthTick', 'CastleRoads.ensure', 'Estradas.tidy',
     'Capital.monthTick', 'Shops.ensure', 'Horses.monthTick',
     // pessoas e famílias
     'Grown.monthTick', 'Lovers.monthTick', 'Games.monthTick', 'Heroes.monthTick', 'COMP.monthTick', 'Beasts.monthTick',
