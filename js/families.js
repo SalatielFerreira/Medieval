@@ -725,7 +725,8 @@ const Realm = {
     return null;
   },
   // as duas listas de reinos voltam a ter só os 7 do começo (antes de um jogo novo ou de carregar)
-  reset() { CIV_DEFS.length = BASE_CIVS; CIV_BASE.length = BASE_CIVS; if (World.capitals) World.capitals.length = Math.min(World.capitals.length, BASE_CIVS); },
+  // (os reinos do jogo que está fechando saem junto: enquanto o mundo novo é gerado, a tela não lê um reino sem nome)
+  reset() { CIV_DEFS.length = BASE_CIVS; CIV_BASE.length = BASE_CIVS; if (World.capitals) World.capitals.length = Math.min(World.capitals.length, BASE_CIVS); if (G.civs) G.civs.length = Math.min(G.civs.length, BASE_CIVS); },
   // acrescenta o reino nas listas (também usado ao carregar)
   build(r) {
     const ci = r.ci;
@@ -743,14 +744,17 @@ const Realm = {
     }
     World.chunks = new Map(); if (World.mini) World.buildMinimap();
   },
-  found(tx, ty) {
+  // opts = { cu: a cultura (índice de CULTURES), rel: a religião } — escolhidas na janela de fundar (js/fundarreino.js)
+  found(tx, ty, opts) {
     const cx = tx + 3, cy = ty + 3, vi = this.villageFor(cx, cy), v = vi !== null ? World.villages[vi] : null, ci = CIV_DEFS.length;
-    const name = 'Reino ' + G.surname, short = G.surname;
+    const o = opts || {}, cu = o.cu >= 0 && CULTURES[o.cu] && o.cu < BASE_CIVS ? o.cu : 0, kind = /^Império/.test(CIV_DEFS[cu].name) ? 'Império' : 'Reino', title = CIV_DEFS[cu].title.slice();
+    const name = kind + ' ' + G.surname, short = G.surname;
     const r = { ci, x: tx, y: ty, vi, day: G.day,
-      def: { name, short, ruler: 'Rei ' + G.name, color: '#a8791a', roof: '#a8791a', title: ['Rei', 'Rainha'], rname: G.name, rsex: P.sex, prod: { wheat: 26, wood: 14, stone: 10, iron_ore: 4 }, desc: 'O reino que você fundou a partir da sua vila.', founded: true },
+      def: { name, short, ruler: title[P.sex === 'f' ? 1 : 0] + ' ' + G.name, color: '#a8791a', roof: '#a8791a', title, rname: G.name, rsex: P.sex, prod: { wheat: 26, wood: 14, stone: 10, iron_ore: 4 }, desc: `O ${kind.toLowerCase()} que você fundou, de cultura ${CULTURES[cu].people.toLowerCase()}.`, culture: cu, ...(CIV_DEFS[cu].vnames ? { vnames: CIV_DEFS[cu].vnames.slice() } : {}), founded: true },
       base: { name, short, color: '#a8791a', roof: '#a8791a', flag: 'quarters', metal: '#f2c45a', division: 'chief', charge: '♜' } };
     this.list().push(r);
     this.build(r);
+    if (RELIGIONS[o.rel]) Religion.R().map[ci] = o.rel; // a religião escolhida vale para o reino todo
     Graves.place(); // o reino novo ganha o seu cemitério
     G.civs[ci] = { id: ci, ruler: 'npc', rulerName: G.name, pop: 20 + (v ? People.residents(vi).length : 0), treasury: 150, garrison: v ? 6 : 4, tax: 0.1, happy: 65, relation: 100, atWar: false, rebel: 0, festival: 0,
       stock: { wheat: 40, wood: 30, stone: 20, iron_ore: 5 }, invest: { farms: 0, sawmill: 0, quarry: 0, mines: 0, housing: 0, walls: 0 }, founded: true };

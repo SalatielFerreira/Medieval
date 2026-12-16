@@ -8202,3 +8202,20 @@ body.small .cd-dips { grid-template-columns: repeat(3, 1fr); gap: 3px !important
 
 /* Painel do reino: cada ameaça numa linha só (o texto inteiro na dica) */
 .rv-thr .rv-tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .rv-thr { grid-template-columns: 22px minmax(0, 1fr) auto; }
+/* fundar o reino: a cultura (com a casa de amostra) e a religião */
+.fr-win { display: flex; flex-direction: column; gap: 8px; width: min(980px, 92vw); }
+.fr-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fr-head b { font-family: 'Cinzel', Georgia, serif; font-size: 20px; color: #f2d58a; }
+.fr-head span { color: #e8dcc0; }
+.fr-head small { flex-basis: 100%; color: #b8a888; }
+.fr-sec { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #c8a860; }
+.fr-cults { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.fr-cu { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 4px 6px; background: rgba(0,0,0,.25); border: 1px solid rgba(214,174,96,.25); border-radius: 8px; color: #e8dcc0; }
+.fr-cu img { width: 72px; height: 63px; image-rendering: pixelated; }
+.fr-cu b { font-size: 13px; }
+.fr-cu small { font-size: 11px; color: #b8a888; text-align: center; }
+.fr-cu.on, .fr-rel.on { border-color: #f2c45a; box-shadow: 0 0 0 1px #f2c45a inset; background: rgba(242,196,90,.12); }
+.fr-rels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.fr-rel { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; background: rgba(0,0,0,.25); border: 1px solid rgba(214,174,96,.25); border-radius: 8px; color: #e8dcc0; font-size: 12px; }
+.fr-info { background: rgba(0,0,0,.22); border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #ddd0b0; }
+.fr-info p { margin: 2px 0; }
