@@ -41,7 +41,9 @@ const Religion = {
   setLook(ci, a) { const R = this.R(), L = R.look || (R.look = {}); L[ci] = { r: this.of(ci), field: a.field, metal: a.metal, division: a.division, charge: a.charge, chargeCol: a.chargeCol || null }; },
   R() { G.urban = G.urban || {}; return G.urban.rel || (G.urban.rel = { map: {}, mine: null, fest: {} }); },
   of(ci) { if (ci < 0 || ci === undefined || !CIV_DEFS[ci]) return null; return this.R().map[ci] || CIV_RELIGION[ci % CIV_RELIGION.length]; },
-  culture(ci) { return ci >= 0 && CULTURES[ci % CULTURES.length] || null; },
+  // a cultura de um reino: a escolhida ao fundar (CIV_DEFS[ci].culture) ou a dele no começo do jogo
+  cultureIdx(ci) { const d = CIV_DEFS[ci]; return d && d.culture !== undefined && CULTURES[d.culture] ? d.culture : ci % CULTURES.length; },
+  culture(ci) { return ci >= 0 && CULTURES[this.cultureIdx(ci)] || null; },
   civAt(x, y) { const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); return World.inb(tx, ty) ? World.terr[World.idx(tx, ty)] : -1; },
   mine() {
     const R = this.R();

@@ -1479,16 +1479,12 @@ const World = {
     const ruledByPlayer = civ >= 0 && G.civs[civ] && G.civs[civ].ruler === 'player';
     const ccol = civ >= 0 ? Game.civColor(civ) : PLAYER_COLOR;
     const roofCol = civ >= 0 ? (ruledByPlayer && !Heraldry.customColor(civ) ? '#a8791a' : CIV_DEFS[civ].roof) : '#8a5a1a';
+    const AR = Arch.of(civ); // o estilo da cultura do reino dono (js/arquitetura.js)
     // bandeira do reino num mastro (castelos e arenas)
     const banner = (fx, fy, bw) => { if (civ < 0) { flag(fx, fy, ccol); return; } R(fx, fy - 20, 2, 20, '#3a2a1a'); Heraldry.drawFlag(ctx, X + fx + 2, Y + fy - 20, bw || 15, (bw || 15) * 0.66, civ, time); };
     const R = (x, y, ww, hh, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(X + x), Math.round(Y + y), ww, hh); };
     const shadow = () => { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(X + 4, Y + h - 6, w - 4, 8); };
-    const roof = (x, y, ww, hh, col) => {
-      ctx.fillStyle = col; ctx.beginPath();
-      ctx.moveTo(X + x - 3, Y + y + hh); ctx.lineTo(X + x + 6, Y + y); ctx.lineTo(X + x + ww - 6, Y + y); ctx.lineTo(X + x + ww + 3, Y + y + hh); ctx.fill();
-      ctx.fillStyle = U.shade(col, -0.12);
-      for (let k = y + 5; k < y + hh; k += 5) ctx.fillRect(X + x, Y + k, ww, 1);
-    };
+    const roof = (x, y, ww, hh, col) => Arch.roof(ctx, X, Y, x, y, ww, hh, col, AR);
     const flame = (fx, fy, sc) => {
       const f = Math.sin(time * 18 + fx) * 1.5;
       ctx.fillStyle = '#ff7b1c'; ctx.beginPath(); ctx.moveTo(X + fx - 5 * sc, Y + fy); ctx.lineTo(X + fx + f, Y + fy - 13 * sc); ctx.lineTo(X + fx + 5 * sc, Y + fy); ctx.fill();
@@ -1501,10 +1497,8 @@ const World = {
     };
     const house = (wallCol, rc) => {
       shadow();
-      R(6, 24, w - 12, h - 28, wallCol); R(6, h - 8, w - 12, 4, U.shade(wallCol, -0.15));
-      R(w / 2 - 5, h - 22, 10, 18, '#5a3a1e'); R(w / 2 + 2, h - 14, 2, 2, '#d4b14a');
-      R(12, 32, 8, 8, '#2a2a3a'); R(w - 20, 32, 8, 8, '#2a2a3a');
-      if (G.darkness > 0.2 && ((s.type !== 'vhouse' && s.type !== 'tavern') || Routine.lit(s))) { const f = 0.85 + Math.sin(time * 3 + s.id) * 0.15; R(13, 33, 6, 6, U.rgba('#ffd36b', f)); R(w - 19, 33, 6, 6, U.rgba('#ffd36b', f)); }
+      const lit = G.darkness > 0.2 && ((s.type !== 'vhouse' && s.type !== 'tavern') || Routine.lit(s));
+      Arch.house(ctx, X, Y, w, h, wallCol, rc, AR, lit, 0.85 + Math.sin(time * 3 + s.id) * 0.15);
       roof(4, 2, w - 8, 24, rc);
     };
 
@@ -1556,7 +1550,7 @@ const World = {
       }
       case 'pcastle': case 'castle': {
         shadow();
-        const stone = '#8b8d93', dark = '#5f6167';
+        const [stone, dark, keepCol, towerCol] = Arch.stone(AR);
         R(10, 34, w - 20, h - 44, '#9c8f74');                        // pátio
         R(10, 26, w - 20, 12, stone); R(10, 36, w - 20, 4, dark);     // muralha norte
         R(10, 26, 12, h - 36, stone); R(w - 22, 26, 12, h - 36, stone);
@@ -1564,16 +1558,16 @@ const World = {
         for (let k = 12; k < w - 12; k += 10) { R(k, 21, 6, 5, stone); R(k, h - 31, 6, 5, stone); }
         // torre de menagem
         const kx = w / 2 - 38;
-        R(kx, 40, 76, 70, '#9a9ca2'); R(kx, 104, 76, 6, dark);
+        R(kx, 40, 76, 70, keepCol); R(kx, 104, 76, 6, dark);
         R(kx + 30, 80, 16, 30, '#4a3220');
         R(kx + 10, 58, 8, 12, '#2a2a3a'); R(kx + 58, 58, 8, 12, '#2a2a3a');
         roof(kx, 14, 76, 30, roofCol);
         banner(w / 2 - 1, 16, 20);
         // torres
         for (const [tx, ty] of [[4, 18], [w - 32, 18], [4, h - 48], [w - 32, h - 48]]) {
-          R(tx, ty + 10, 28, 34, '#7f8187'); R(tx, ty + 40, 28, 4, dark);
+          R(tx, ty + 10, 28, 34, towerCol); R(tx, ty + 40, 28, 4, dark);
           R(tx + 11, ty + 22, 6, 8, '#2a2a3a');
-          ctx.fillStyle = roofCol; ctx.beginPath(); ctx.moveTo(X + tx - 2, Y + ty + 12); ctx.lineTo(X + tx + 14, Y + ty - 10); ctx.lineTo(X + tx + 30, Y + ty + 12); ctx.fill();
+          Arch.tower(ctx, X, Y, tx, ty, roofCol, AR);
           banner(tx + 13, ty - 8);
         }
         // portão
