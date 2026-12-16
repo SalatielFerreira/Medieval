@@ -1,4 +1,4 @@
-// Estradas limpas e reinos afastados (terreno 16): cada continente com uma rede de estradas só, que chega a todos os
+// Estradas limpas e reinos afastados (terreno 16): todo imóvel com estrada em volta; cada continente com uma rede de estradas só, que chega a todos os
 // castelos dele; nenhuma ponta de estrada que não leva a nada; os castelos de um continente bem longe uns dos outros;
 // a arrumação não muda nada na segunda vez, é rápida, e o jogo carregado continua com a rede limpa.
 'use strict';
@@ -26,6 +26,11 @@ module.exports = async () => {
       let dead = [];
       for (let k = W; k < N - W; k++) if (World.tiles[k] === T.ROAD) { const nb = [k - 1, k + 1, k - W, k + W]; if (nb.filter(isR).length <= 1 && !nb.some(st) && !nearPort(k)) dead.push((k % W) + ',' + ((k / W) | 0)); }
       ok(!dead.length, `pontas de estrada soltas: ${dead.length} (${dead.slice(0, 6).join(' ')})`);
+      // todo imóvel (templos, santuários, prédios das vilas e dos castelos) com estrada em volta
+      const ringOf = s => { let n = 0, t = 0; for (let j = s.y - 1; j <= s.y + s.h; j++) for (let i = s.x - 1; i <= s.x + s.w; i++) { if (j !== s.y - 1 && j !== s.y + s.h && i !== s.x - 1 && i !== s.x + s.w) continue; if (!World.inb(i, j)) continue; t++; if (isR(World.idx(i, j))) n++; } return n / Math.max(1, t); };
+      const noRing = World.structs.filter(s => Estradas.wantsRing(s) && ringOf(s) < 0.5);
+      ok(!noRing.length, `imóveis sem estrada em volta: ${noRing.length} (${noRing.slice(0, 5).map(s => s.type + '@' + s.x + ',' + s.y).join(' ')})`);
+      ok(World.structs.some(s => s && s.type === 'soc_lodge') && World.structs.filter(s => s && !s.removed && s.type === 'soc_lodge').every(s => ringOf(s) >= 0.6), 'templo das sociedades sem estrada em volta');
       return bad;
     }, tag);
     fails.push(...await net('jogo novo'));

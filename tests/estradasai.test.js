@@ -37,7 +37,10 @@ module.exports = async () => {
       if (g) { const rr = ring(g).filter(([i, j]) => road(i, j)).length; World.removeStruct(g); ok(ring(g).filter(([i, j]) => road(i, j)).length === rr, 'tirar um trecho de muralha apagou a estrada em volta'); }
       // 4) salvar e carregar: continua sem a estrada
       Game.save(); await Game.load(3);
-      ok(gone.length && gone.every(k => World.tiles[k] !== T.ROAD), 'a estrada voltou depois de carregar');
+      // (o prédio do castelo que o reino refaz ao carregar volta com a estrada em volta, como todo imóvel)
+      const back = World.structs.some(q => q && !q.removed && q.type === s.type && q.x === s.x && q.y === s.y);
+      if (back) ok(ring(s).filter(([i, j]) => road(i, j)).length >= 6, 'o prédio refeito ao carregar voltou sem estrada em volta');
+      else ok(gone.length && gone.every(k => World.tiles[k] !== T.ROAD), 'a estrada voltou depois de carregar');
       ok(Pack.nets() === net0, 'depois de carregar as vilas não estão ligadas como antes');
       return bad;
     });

@@ -100,6 +100,10 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - o pedaço solto que serve a prédios ganha a ligação mais curta até a estrada principal; o que não serve a nada some.
   - As estradas que você construiu e os blocos que você cortou nunca são mexidos.
 - **A estrada do porto** agora sai do lado do porto virado para o castelo, em vez de dar a volta nele.
+- **Estrada em volta de todo imóvel:** os templos das sociedades, os santuários, as fortalezas dos ricos e todos os prédios das vilas e dos castelos ganham estrada na volta toda, onde o chão deixa, ligada à estrada mais próxima. Os jogos já salvos ganham essas estradas ao carregar. Ficam de fora:
+  - o que não é imóvel: muros, portões, torres, cavernas, acampamentos e peças de um bloco, como o poço;
+  - o porto, que tem a estrada dele;
+  - as suas próprias construções.
 
 ## Novidades: três continentes e dez reinos
 

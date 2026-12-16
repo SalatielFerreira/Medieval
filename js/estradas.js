@@ -7,10 +7,15 @@
 //  3. o pedaço de estrada fora da rede principal: se serve a algum prédio, ganha a ligação mais curta até a rede
 //     principal do continente; se não serve a nada, some;
 //  4. as pontas de novo (o que sobrou dos pedaços apagados).
+// Antes de tudo, cada imóvel (templos das sociedades, santuários, fortalezas, prédios das vilas e dos castelos...)
+// ganha estrada na volta toda, onde o chão deixa, ligada à estrada mais próxima. Ficam de fora o que não é imóvel
+// (muros, portões, torres, cavernas, acampamentos, peças de um bloco como o poço), o porto (que tem a estrada dele, da
+// porta até a estrada principal), os lotes vazios das vilas e as suas construções (a sua base é você quem desenha).
 // A estrada que você construiu e o bloco que você cortou nunca são mexidos. Cada mudança fica gravada como as obras
 // (Urban.E().roads), e o jogo carregado volta igual.
 const ESTRADAS_LINK_MAX = 140; // o caminho mais longo para ligar um pedaço à rede (blocos)
 const ESTRADAS_SMALL = 40;     // pedaço sem prédio até este tamanho: some; maior, é ligado
+const ESTRADAS_NORING = ['camp', 'cave', 'port', 'castle', 'dock', 'bridge'];
 
 const Estradas = {
   R: null, // a máscara das estradas (e pontes) durante a arrumação: 1 = estrada
@@ -49,6 +54,46 @@ const Estradas = {
     ch.push(k);
   },
   unroad(k, ch) { this.put(k, Urban.groundOf(k), ch); },
+  // 0. a estrada em volta de cada imóvel
+  wantsRing(s) {
+    return !!s && !s.removed && !s.hidden && s.w * s.h >= 2 && s.owner !== 'player' && !s.built && !ESTRADAS_NORING.includes(s.type) && !/wall|gate|tower|fence|palisade|pier/.test(s.type);
+  },
+  rings(ch) {
+    const R = this.R, C = CastleRoads; let n = 0;
+    for (const s of World.structs) {
+      if (!this.wantsRing(s)) continue;
+      const ring = []; let fresh = 0;
+      for (let j = s.y - 1; j <= s.y + s.h; j++) for (let i = s.x - 1; i <= s.x + s.w; i++) {
+        if (j !== s.y - 1 && j !== s.y + s.h && i !== s.x - 1 && i !== s.x + s.w) continue;
+        if (!World.inb(i, j)) continue; const k = World.idx(i, j);
+        if (R[k]) { ring.push(k); continue; }
+        if (this.mine(k) || !C.free(k) || !ROAD_GROUND.includes(World.tiles[k])) continue;
+        this.put(k, T.ROAD, ch); ring.push(k); fresh++;
+      }
+      if (!fresh) continue;
+      n++;
+      // ligado à estrada mais próxima que não seja a dele
+      const path = this.near(ring, new Set(ring));
+      if (path) for (const k of path) if (!R[k]) this.put(k, T.ROAD, ch);
+    }
+    return n;
+  },
+  // o caminho mais curto (pela terra livre, até 4000 blocos de busca) de um anel até outra estrada
+  near(starts, skip) {
+    const W = WORLD_W, N = W * WORLD_H, R = this.R, prev = new Map(), q = [], cut = G.roadCut || {};
+    for (const k of starts) { prev.set(k, -1); q.push(k); }
+    for (let h = 0; h < q.length && q.length < 4000; h++) {
+      const k = q[h];
+      if (R[k] && !skip.has(k)) { const out = []; for (let c = k; c >= 0; c = prev.get(c)) out.push(c); return out; }
+      const x = k % W;
+      for (const m of [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W]) {
+        if (m < 0 || m >= N || prev.has(m)) continue;
+        if (!R[m] && (this.structAt(m) || cut[m] || !ROAD_GROUND.includes(World.tiles[m]))) continue;
+        prev.set(m, k); q.push(m);
+      }
+    }
+    return null;
+  },
   // 1. vãos de um bloco: chão livre entre duas pontas de estrada, uma de cada lado
   gaps(ch) {
     const W = WORLD_W, N = W * WORLD_H, cut = G.roadCut || {};
@@ -144,6 +189,7 @@ const Estradas = {
     this.mask();
     const r = {};
     try {
+      r.rings = this.rings(ch);
       this._ends = this.endList();
       r.gaps = this.gaps(ch);
       r.spurs = this.spurs(ch);

@@ -75,7 +75,9 @@ chame a função original e devolva o resultado dela.
   embrulhar os dois) e no mês (`'Estradas.tidy'` em `MONTH_ORDER`, depois de `CastleRoads.ensure`). Ela tapa vãos de um
   bloco, recolhe pontas sem prédio, liga à rede do continente os pedaços que servem a prédios e apaga os outros. Grava
   tudo em `Urban.E().roads` e nunca mexe na estrada do jogador (`E.mine`) nem nos blocos cortados (`G.roadCut`). Leva
-  uns 15 ms. Teste: `tests/estradas.test.js`.
+  uns 15 ms. Antes de tudo, `Estradas.rings` abre a estrada em volta de cada imóvel (`Estradas.wantsRing(s)`: não é do
+  jogador, não está escondido, tem 2 blocos ou mais e não é muro, portão, torre, caverna, acampamento, porto nem castelo)
+  e liga o anel à estrada mais próxima (`Estradas.near`). Teste: `tests/estradas.test.js`.
 
 ## Mapa dos arquivos (pasta `js/`)
 
