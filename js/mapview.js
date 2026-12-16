@@ -517,7 +517,7 @@ const MapView = {
   // tela começando no bloco (ox, oy); devolve true se algum pedaço ainda não estava pronto
   base(g, z, ox, oy, cw, ch) {
     const X = tx => (tx - ox) * z, Y = ty => (ty - oy) * z; let partial = false;
-    g.fillStyle = '#16385f'; g.fillRect(0, 0, cw, ch);
+    g.fillStyle = TINFO[T.DEEP].c; g.fillRect(0, 0, cw, ch); // fora do mundo, o mesmo mar fundo: o mapa parece não ter fim
 
     if (z >= 9) {
       const tx0 = Math.max(0, Math.floor(ox / CH)), tx1 = Math.min(WORLD_W / CH - 1, Math.floor((ox + cw / z) / CH));
