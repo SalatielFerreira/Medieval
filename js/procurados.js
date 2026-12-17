@@ -112,18 +112,7 @@ const Bounty = {
   },
 };
 
-if (typeof SVX_GUIDE !== 'undefined') SVX_GUIDE.procurado = { name: 'Procurados', tip: 'Os cartazes dos reinos: quem está a prêmio, o reino que paga e quanto — a sua cabeça também.',
-  use: 'Caçar recompensas: achar um procurado, prender (vale tudo) ou matar (vale a metade); e limpar o seu nome com o perdão.',
-  how: ['Marque a pessoa com ☆ para ver onde ela está no mapa.', 'Converse com ela e use ⛓️ Prender.', 'Se for você no cartaz, pague o perdão do reino.'],
-  when: 'Quando precisar de ouro — ou antes de entrar num reino onde a sua cabeça vale ouro.' };
-
 {
-  // a página "Procurado" vira o mural
-  const sb0 = Services.subs.bind(Services);
-  Services.subs = function (g, list) {
-    if (g === 'ol0' || g === 'ol1') list = list.map(x => x[0] === 'procurado' ? [x[0], x[1], x[2], Bounty.page()] : x);
-    return sb0(g, list);
-  };
   const sk0 = UI.showKingdom.bind(UI);
   UI.showKingdom = function (...a) { const r = sk0(...a); if (this.sel.knav === 'x:outlaw' && this.panel) Bounty.drawPortraits(this.panel); return r; };
   const act0 = UI.act.bind(UI);

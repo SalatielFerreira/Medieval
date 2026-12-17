@@ -15,7 +15,7 @@ module.exports = async () => {
       const per = {}; for (const b of Object.values(S)) per[b.ci] = (per[b.ci] || 0) + 1;
       ok(Object.values(per).every(n => n <= BTY_MAX), 'um reino com cartazes demais');
       // o mural: retratos desenhados e cabe na janela
-      UI.sel.olTab = 'bando'; (UI.sel.svSub = UI.sel.svSub || {}).ol0 = 'procurado'; UI.sel.knav = 'x:outlaw'; UI.showKingdom();
+      UI.sel.olTab = 'procurados'; UI.sel.knav = 'x:outlaw'; UI.showKingdom();
       const cards = UI.panel.querySelectorAll('.bty-card'), cv = UI.panel.querySelector('canvas.bty-por:not(.me)');
       ok(cards.length === ids.length, `o mural mostra ${cards.length} de ${ids.length} cartazes`);
       ok(cv && cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.some((v, i) => i % 4 === 3 && v > 0), 'o retrato do procurado está vazio');

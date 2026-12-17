@@ -29,7 +29,7 @@ module.exports = async () => {
       const id = MERC_CO[0].id; Mercs.hire(id); ok(Mercs.co(id).emp === 'player', 'não contratou');
       const a1 = War.armyOf(1); ok(a1.mercs > 0, 'os mercenários não entraram no exército');
       P.gold = 0; for (const k of G.civs) if (k.ruler === 'player') k.treasury = 0; Mercs.monthTick(); Mercs.monthTick(); ok(Mercs.co(id).emp !== 'player', 'sem pagamento a companhia não trocou de lado');
-      P.gold = 50000; UI.showMercs(); ok(html().includes('Companhias livres'), 'janela dos mercenários');
+      P.gold = 50000; UI.act('mercs'); ok(UI.panel.querySelectorAll('.svc-co').length === MERC_CO.length, 'a página dos mercenários');
       // Jogos
       const S = Games.S(); S.year = 0; Games.start(); ok(S.on && S.host >= 0, 'os Jogos não começaram');
       S.me.archery = 99; G.day++; Games.resolve(); ok(!S.on && S.history.length && S.history[0].ev.archery[0].who === 'player', 'o jogador com 99 pontos não ganhou o ouro no arco');

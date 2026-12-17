@@ -1,83 +1,92 @@
 'use strict';
-// Serviços (Portfólio): as páginas de Fora da lei e de Mercenários redesenhadas (os botões e as ações são os mesmos).
-//  🗡️ Fora da lei: a faixa com os caminhos da vida de fora da lei (ou o painel do seu bando), o cartaz de PROCURADO com
-//     o perdão de cada reino, os bandos da região (os acampamentos perto de você, com os membros de verdade de cada um)
-//     e, para o chefe, os golpes: caravanas e vilas em cartões.
-//  ⚔️ Mercenários: o resumo do que você tem contratado, cada companhia como um estandarte (emblema, lema, capitão,
-//     barras de força e lealdade, faixa da situação) e as notícias numa linha do tempo.
-// Tudo cabe na janela, sem rolar: cada aba tem as suas páginas (no alto) e o que ainda não couber se divide em partes
-// (◀ 1/2 ▶), sem cortar nenhum quadro.
+// Serviços (Portfólio): três abas simples.
+//  ⚔️ Mercenários: as seis companhias. Contrate e dê a missão: defender um lugar, andar com você ou ir para a guerra.
+//  🗡️ Fora da lei: contrate um bandido para roubar ou assassinar alguém que você conhece (contratos.js).
+//  📜 Procurados: o mural de recompensas (procurados.js) e o cartaz com a sua cabeça, com o perdão de cada reino.
+// Services.subs (as abas de dentro de uma página) e Services.paginate também servem a outras janelas.
 const MERC_COLORS = { lobo: '#6a7480', lancas: '#3a3a4a', corvos: '#4a3a5a', leao: '#b8862a', pantano: '#4a6a3a', errantes: '#7a3a2a' };
+
+// a sua cabeça a prêmio: em que reinos, quanto e o perdão
+const Wanted = {
+  list() { return Object.entries(Crime.W()).filter(([ci]) => Crime.wanted(+ci)).map(([ci, w]) => ({ ci: +ci, w })); },
+  total() { return this.list().reduce((a, x) => a + x.w.bounty, 0); },
+  pardonCost(ci) { const w = Crime.W()[ci]; return w ? w.bounty * 2 + 300 : 0; },
+  pardon(ci) {
+    const c = this.pardonCost(ci); if (!c) return; if (P.gold < c) { UI.msg(`O perdão de ${CIV_DEFS[ci].short} custa ${c} 🪙.`, 'bad'); return; }
+    P.gold -= c; G.civs[ci].treasury += c; Crime.clear(ci); Game.addRelation(ci, 5);
+    UI.msg(`📜 ${G.civs[ci].rulerName} assinou o seu perdão: ${CIV_DEFS[ci].short} não procura mais você.`, 'gold', true);
+    Progress.diary(`📜 Comprou o perdão de ${CIV_DEFS[ci].name}.`);
+  },
+};
 
 const Services = {
   esc(s) { return UI.esc(s); },
-  bar(v, max, cls) { return `<i class="sv-bar ${cls || ''}"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></i>`; },
-  // o cartaz de procurado
+  plain(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); },
+  TABS: [['merc', '⚔️', 'Mercenários'], ['bando', '🗡️', 'Fora da lei'], ['procurados', '📜', 'Procurados']],
+  // o cartaz de procurado (a sua cabeça)
   poster() {
-    const W = OutLaw.wanted(), tb = OutLaw.totalBounty();
+    const W = Wanted.list(), tb = Wanted.total();
     if (!W.length) return `<div class="sv-poster calm"><div class="sv-ph">Ninguém procura você</div><div class="sv-pface">🕊️</div><small>O seu nome está limpo em todos os reinos. Um crime e a cabeça vai a prêmio.</small></div>`;
     return `<div class="sv-poster"><div class="sv-ph">PROCURADO</div><div class="sv-pname">${this.esc(G.name)}</div><div class="sv-preward">${tb.toLocaleString('pt-BR')} 🪙</div><small>pela sua cabeça${tb > 300 ? ' · caçadores de recompensa estão atrás de você' : ''}</small>
       <div class="sv-plist">${W.map(x => `<div class="sv-prow"><span>${Heraldry.armsSvg(x.ci, 18)}</span><span><b>${CIV_DEFS[x.ci].short}</b><small>paga ${x.w.bounty.toLocaleString('pt-BR')} 🪙</small></span>
-        <button data-act="ol" data-op="pardon" data-c="${x.ci}" ${P.gold >= OutLaw.pardonCost(x.ci) ? '' : 'disabled'}>📜 Perdão — ${OutLaw.pardonCost(x.ci)} 🪙</button></div>`).join('')}</div></div>`;
+        <button data-act="pardon" data-c="${x.ci}" ${P.gold >= Wanted.pardonCost(x.ci) ? '' : 'disabled'}>📜 Perdão — ${Wanted.pardonCost(x.ci)} 🪙</button></div>`).join('')}</div></div>`;
   },
-  // os acampamentos perto de você e quem está em cada bando
-  bands() {
-    const px = P.x / TILE, py = P.y / TILE;
-    const camps = World.camps.map((c, i) => ({ c, i, d: U.dist(px, py, c.x + 1.5, c.y + 1.5) })).filter(x => !x.c.cleared).sort((a, b) => a.d - b.d).slice(0, 4);
-    if (!camps.length) return '<div class="sv-none">⛺<small>Nenhum acampamento de bandidos de pé por perto.</small></div>';
-    return camps.map(({ c, i, d }) => {
-      const mem = typeof Bands !== 'undefined' ? Bands.members('camp' + i) : [], fam = mem.length ? mem[0].surname : null;
-      const angry = typeof Bands !== 'undefined' && Bands.angry(c), hide = G.outlaw && c.hideout;
-      const st = hide ? ['⛺', 'o seu esconderijo', 'mine'] : angry ? ['😠', 'bravos com você', 'bad'] : ['🤫', 'na deles: só atacam se atacados', ''];
-      return `<div class="sv-camp ${st[2]}"><div class="sv-ch"><b>⛺ ${fam ? `Bando dos ${this.esc(fam)}` : 'Acampamento de bandidos'}</b><small>${Math.round(d)} passos · ${c.left || 0} na guarda</small></div>
-        <div class="sv-cst">${st[0]} ${st[1]}</div>
-        <div class="sv-mem">${mem.length ? mem.slice(0, 5).map(p => `<span title="${this.esc((TRAITS[p.trait] || {}).name || '')}">${p.sex === 'f' ? '👩' : '🧔'} ${this.esc(p.name)} <small>${p.age} anos${p.bandFrom !== undefined && World.villages[p.bandFrom] ? ` · era de ${this.esc(World.villages[p.bandFrom].name)}` : ''}</small></span>`).join('') : '<small class="muted">Ninguém sabe quem são: chegue perto para ver.</small>'}</div></div>`;
-    }).join('');
+  page() {
+    const t = (this.TABS.find(x => x[0] === UI.sel.olTab) || this.TABS[0])[0];
+    const tabs = `<div class="tabs subtabs sv-sub svc-tabs">${this.TABS.map(([k, ic, l]) => `<button class="tab ${k === t ? 'on' : ''}" data-act="oltab" data-t="${k}">${ic} ${l}${k === 'procurados' && Wanted.list().length ? ' <i class="svc-dot">!</i>' : ''}</button>`).join('')}</div>`;
+    return `<div class="sv-root svc svc-${t}">${tabs}<div class="sv-pg svc-body">${t === 'merc' ? this.mercs() : t === 'bando' ? this.crime() : Bounty.page()}</div></div>`;
   },
-  outlaw() {
-    const O = OutLaw.O(), esc = this.esc.bind(this);
-    if (!O) {
-      const e = OutLaw.canStart();
-      const ways = [['⛺', 'Esconderijo', 'Um acampamento vira a sua casa: descanse lá e os bandidos param de atacar você.'], ['🐫', 'Caravanas', 'Assalte as caravanas que passam pelas estradas.'],
-        ['🔥', 'Saques e proteção', 'Saqueie vilas ou cobre delas para não saquear.'], ['🎯', 'Cabeça a prêmio', 'Cada golpe sobe a recompensa: guardas e caçadores vêm atrás.']];
-      return this.subs('ol0', [['vida', '🏴', 'A vida de fora da lei', `<div class="sv-hero ol"><div class="sv-hic">🏴</div><div class="sv-htx"><small>A vida de fora da lei</small><h3>Chefe de bandidos</h3><p>Um bando, um esconderijo e a estrada inteira para assaltar — com a cabeça a prêmio em todos os reinos.</p>
-          <div class="sv-go"><button class="danger" data-act="ol" data-op="start" ${e ? 'disabled' : ''}>🗡️ Assumir o bando${OutLaw.totalBounty() < 150 ? ' (300 🪙)' : ''}</button>${e ? `<small>${esc(e)}</small>` : ''}</div></div>
-          <div class="sv-ways">${ways.map(w => `<div><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div></div>`],
-        ['procurado', '📜', 'Procurado', `<div class="sv-center">${this.poster()}</div>`], ['bandos', '⛺', 'Bandos da região', `<div class="sv-campgrid sv-pl">${this.bands()}</div>`]]);
-    }
-    const cars = OutLaw.caravans().slice(0, 6), vils = OutLaw.near(60).slice(0, 8);
-    const stat = (ic, v, l) => `<div class="sv-stat"><span>${ic}</span><b>${v}</b><small>${l}</small></div>`;
-    return this.subs('ol1', [['bando', '🏴', 'O seu bando', `<div class="sv-hero ol me"><div class="sv-hic">🏴</div><div class="sv-htx"><small>Fora da lei</small><h3>O bando de ${esc(G.name)}</h3>
-          <div class="sv-stats">${stat('👥', O.band, 'no esconderijo')}${stat('🗡️', Game.allies().length, 'capangas')}${stat('💀', O.fame, 'fama de fora da lei')}${stat('💰', O.loot.toLocaleString('pt-BR'), 'saque total 🪙')}${stat('⚔️', Math.round(OutLaw.power()), 'força do bando')}</div>
-          <div class="sv-go"><button data-act="ol" data-op="man">➕ Homem no esconderijo — 30 🪙</button><button data-act="ol" data-op="cap">🗡️ Bandido para seguir você — 60 🪙</button><button data-act="ol" data-op="home">⛺ Ir ao esconderijo</button></div></div></div>
-      <div class="sv-quit"><button data-act="ol" data-op="quit">🏳️ Largar a vida de fora da lei</button></div>`],
-      ['golpes', '🗡️', 'Golpes', `<div class="sv-cols">
-        <div class="card"><div class="sec">🐫 Caravanas nas estradas <span>${cars.length}</span></div>${cars.length ? `<div class="sv-cars">${cars.map(c => `<button class="sv-car" data-act="ol" data-op="car" data-i="${c.id}"><span>${Heraldry.armsSvg(c.from, 16)}</span><b>${CIV_DEFS[c.from].short} → ${CIV_DEFS[c.to].short}</b><em>🗡️ Assaltar</em></button>`).join('')}</div>` : '<div class="sv-none">🐫<small>Nenhuma caravana na estrada agora.</small></div>'}</div>
-        <div class="card"><div class="sec">🏘️ Vilas perto do esconderijo <span>${O.protect.length} pagam proteção</span></div>${vils.length ? '<div class="sv-pl">' + vils.map(x => `<div class="sv-vil ${O.protect.includes(x.i) ? 'paid' : ''}"><span>🏘️</span><span><b>${esc(x.v.name)}</b><small>${x.v.free ? 'vila livre' : CIV_DEFS[x.v.civ].short} · ${Math.round(U.dist(x.v.x, x.v.y, O.hx, O.hy))} passos${O.protect.includes(x.i) ? ' · 💰 paga proteção' : ''}</small></span>
-          <span class="sv-va"><button class="danger" data-act="ol" data-op="raid" data-v="${x.i}">🔥 Saquear</button>${O.protect.includes(x.i) ? '' : `<button data-act="ol" data-op="protect" data-v="${x.i}">💰 Proteção</button>`}</span></div>`).join('') + '</div>' : '<div class="sv-none">🏘️<small>Nenhuma vila por perto.</small></div>'}</div></div>`],
-      ['procurado', '📜', 'Procurado', `<div class="sv-center">${this.poster()}</div>`], ['bandos', '⛺', 'Bandos da região', `<div class="sv-campgrid sv-pl">${this.bands()}</div>`]]);
-  },
+  // ⚔️ as companhias
   mercs() {
-    const M = Mercs.M(), esc = this.esc.bind(this), mine = Mercs.mine();
-    const men = mine.reduce((a, d) => a + Mercs.co(d.id).size, 0), fee = mine.reduce((a, d) => a + Mercs.fee(d.id), 0);
-    const maxPow = Math.max(...MERC_CO.map(d => Mercs.power(d.id)), 1);
-    const cards = MERC_CO.map(d => {
-      const c = M.co[d.id], L = Mercs.leader(d.id), my = c.emp === 'player', free = c.emp === null, col = MERC_COLORS[d.id] || '#5a4a3a';
-      const rib = my ? ['⚔️ Luta por você', 'mine'] : free ? ['Livre para contratar', 'free'] : [`Serve a ${esc(Mercs.empName(c.emp))}`, 'taken'];
-      return `<div class="sv-co ${rib[1]}" style="--c:${col}"><div class="sv-flag"><span>${d.icon}</span></div><div class="sv-rib">${rib[0]}</div>
-        <b class="sv-cn">${esc(d.name)}</b><i class="sv-motto">"${esc(d.motto)}"</i><small class="sv-cap">${L.sex === 'f' ? 'Capitã' : 'Capitão'} <b>${esc(L.name)}</b></small>
-        <div class="sv-cs"><span>👥 Homens <b>${c.size}</b></span><span>⭐ Qualidade <b>${Math.round(d.q * 100)}%</b></span>
-          <span>⚔️ Força ${this.bar(Mercs.power(d.id), maxPow, 'pow')}<b>${Mercs.power(d.id)}</b></span><span>🤝 Lealdade ${this.bar(c.loyal, 100, c.loyal < 40 ? 'low' : 'loy')}<b class="${c.loyal < 40 ? 'bad' : ''}">${Math.round(c.loyal)}</b></span></div>
-        ${c.unpaid ? `<div class="sv-warn">⚠️ ${c.unpaid} ${c.unpaid === 1 ? 'mês' : 'meses'} sem soldo: com 2, trocam de lado</div>` : ''}
-        <div class="sv-fee">🪙 <b>${Mercs.fee(d.id)}</b> por mês</div>
-        <div class="sv-ca">${my ? `<button data-act="mercOut" data-k="${d.id}">Dispensar</button><button data-act="tk" data-op="open" data-id="${L.id}">💬 ${L.sex === 'f' ? 'A capitã' : 'O capitão'}</button>` : free ? `<button class="primary" data-act="mercHire" data-k="${d.id}" ${P.gold >= Mercs.fee(d.id) ? '' : 'disabled'}>Contratar — ${Mercs.fee(d.id)} 🪙</button>` : '<small class="muted">Contratada por outro senhor</small>'}</div></div>`;
+    const mine = Mercs.mine(), men = mine.reduce((a, d) => a + Mercs.co(d.id).size, 0), fee = mine.reduce((a, d) => a + Mercs.fee(d.id), 0);
+    const strip = `<div class="sv-strip"><span>🏳️ <b>${mine.length}</b> ${mine.length === 1 ? 'companhia sua' : 'companhias suas'}</span><span>👥 <b>${men}</b> homens</span><span>🪙 <b>${fee}</b> de soldo por mês</span>
+      <span class="muted">O soldo sai do seu bolso (ou do tesouro do seu reino). Dois meses sem pagar, a companhia troca de lado.</span></div>`;
+    return `${strip}<div class="svc-cos">${MERC_CO.map(d => this.coCard(d)).join('')}</div>`;
+  },
+  coCard(d) {
+    const esc = this.esc.bind(this), c = Mercs.co(d.id), L = Mercs.leader(d.id), my = c.emp === 'player', free = c.emp === null, fee = Mercs.fee(d.id);
+    const st = my ? ['mine', '⚔️ Sua'] : free ? ['free', 'Livre'] : ['taken', 'Serve a ' + esc(Mercs.empName(c.emp))];
+    let foot;
+    if (my) {
+      const o = Mercs.mission(d.id), post = MercJobs.post(d.id), J = MERC_JOBS[o];
+      foot = `<div class="svc-job"><small>Missão: <b>${J.icon} ${J.name}</b>${post ? ` · ${esc(Guards.name(post))}` : ''}</small>
+          <div class="svc-jobs">${Object.entries(MERC_JOBS).map(([k, j]) => `<button class="${k === o ? 'on' : ''}" data-act="mercJob" data-k="${d.id}" data-o="${k}" title="${esc(j.desc)}">${j.icon} ${j.short}</button>`).join('')}</div></div>
+        <div class="svc-ca"><button data-act="tk" data-op="open" data-id="${L.id}">💬 ${L.sex === 'f' ? 'A capitã' : 'O capitão'}</button><button data-act="mercOut" data-k="${d.id}">Dispensar</button></div>`;
+    } else foot = `<div class="svc-ca">${free ? `<button class="primary" data-act="mercHire" data-k="${d.id}" ${P.gold >= fee ? '' : 'disabled'}>Contratar · ${fee} 🪙 por mês</button>` : '<small class="muted">Não está livre agora.</small>'}</div>`;
+    return `<div class="svc-co ${st[0]}" style="--c:${MERC_COLORS[d.id] || '#5a4a3a'}">
+      <div class="svc-ch"><span class="svc-flag">${d.icon}</span><span class="svc-cn"><b>${esc(d.name)}</b><i>"${esc(d.motto)}"</i></span><em class="svc-st">${st[1]}</em></div>
+      <div class="svc-cs"><span>${L.sex === 'f' ? 'Capitã' : 'Capitão'} <b>${esc(L.name)}</b></span><span>👥 <b>${c.size}</b> homens</span><span>⚔️ força <b>${Mercs.power(d.id)}</b></span><span>🤝 lealdade <b class="${c.loyal < 40 ? 'bad' : ''}">${Math.round(c.loyal)}</b></span>${my || free ? '' : `<span>🪙 <b>${fee}</b> por mês</span>`}</div>
+      ${my && c.unpaid ? `<div class="svc-warn">⚠️ ${c.unpaid} ${c.unpaid === 1 ? 'mês' : 'meses'} sem soldo: com 2, trocam de lado</div>` : ''}${foot}</div>`;
+  },
+  // 🗡️ contratar um bandido
+  crime() {
+    const esc = this.esc.bind(this), S = Contracts.S(), sel = UI.sel, kind = CONTRACT_KINDS[sel.ctK] ? sel.ctK : 'rob';
+    const T = Contracts.targets(kind), A = Contracts.agents(), t = T.find(x => x.id === sel.ctT) || null, a = A.find(x => x.id === sel.ctA) || null;
+    const qq = this.plain(sel.ctQ || ''), icon = p => Contracts.isKing(p) ? '👑' : NOBLE_RANKS.includes(p.rank) ? '🎖️' : p.rank === 'knight' ? '🛡️' : Chiefdom.vilOf(p) >= 0 ? '🏘️' : p.sex === 'f' ? '👩' : '🧔';
+    let shown = 0;
+    const tRows = T.map(x => {
+      const n = this.plain(People.full(x)), on = !qq || n.includes(qq); if (on) shown++;
+      return `<button class="svc-row ${t === x ? 'on' : ''}" data-act="ct" data-op="t" data-i="${x.id}" data-n="${esc(n)}" ${on ? '' : 'hidden'}><span class="svc-ri">${icon(x)}</span>
+        <span><b>${esc(People.full(x))}</b><small>${esc(People.title(x))} · ${esc(People.homeName(x))}${kind === 'rob' ? ` · tem ${Contracts.loot(x).toLocaleString('pt-BR')} 🪙` : ''}</small></span><em>${Contracts.cost(kind, x).toLocaleString('pt-BR')} 🪙</em></button>`;
     }).join('');
-    const rules = [['⚔️', 'Nas guerras', 'somam ao seu exército'], ['👑', 'Num golpe', 'seguram a guarda real na porta do trono'], ['🪙', 'O soldo', 'sai do seu bolso (ou do tesouro do seu reino)'], ['⚠️', '2 meses sem pagar', 'trocam de lado ou viram saqueadores']];
-    const strip = `<div class="sv-strip"><span>🏳️ <b>${mine.length}</b> ${mine.length === 1 ? 'companhia sua' : 'companhias suas'}</span><span>👥 <b>${men}</b> homens</span><span>🪙 <b>${fee}</b> de soldo por mês</span><span class="muted">Dois meses sem pagar e a companhia troca de lado.</span></div>`;
-    return this.subs('mc', [['companhias', '⚔️', 'Companhias', `${strip}<div class="sv-cogrid sv-pl">${cards}</div>`], ['regras', '📊', 'Resumo e regras', `<div class="sv-hero mc"><div class="sv-hic">⚔️</div><div class="sv-htx"><small>Companhias livres</small><h3>Mercenários</h3><p>Lutam por quem paga — e só enquanto pagam.</p>
-          <div class="sv-stats">${[['🏳️', mine.length, mine.length === 1 ? 'companhia sua' : 'companhias suas'], ['👥', men, 'homens'], ['🪙', fee, 'soldo por mês']].map(([i, v, l]) => `<div class="sv-stat"><span>${i}</span><b>${v}</b><small>${l}</small></div>`).join('')}</div></div>
-        <div class="sv-ways">${rules.map(w => `<div><span>${w[0]}</span><b>${w[1]}</b><small>${w[2]}</small></div>`).join('')}</div></div>`],
-      ['noticias', '📒', 'Notícias', M.log.length ? `<div class="card sv-news"><div class="sec">📒 Notícias das companhias</div><div class="sv-tl sv-pl">${M.log.slice(0, 14).map(l => `<div><em>${Calendar.short(l.day)}</em><span>${esc(l.t)}</span></div>`).join('')}</div></div>` : '<div class="sv-none">📒<small>Nenhuma notícia das companhias ainda.</small></div>']]);
+    const aRows = A.map(x => `<button class="svc-row ${a === x ? 'on' : ''}" data-act="ct" data-op="a" data-i="${x.id}"><span class="svc-ri">${x.band ? '🏴' : '🗡️'}</span>
+      <span><b>${esc(People.full(x))}</b><small>${x.band ? 'bandido' : esc(People.title(x))} · ${t ? `chance ${Math.round(Contracts.chance(kind, t, x) * 100)}%` : `${x.age} anos`} · se for pego, ${Contracts.talkName(x)}</small></span></button>`).join('');
+    const go = t && a ? `<div class="svc-sum"><span>${CONTRACT_KINDS[kind].icon} ${CONTRACT_KINDS[kind].name} <b>${esc(People.full(t))}</b></span><span>Quem faz: <b>${esc(People.full(a))}</b></span>
+        <span>Chance <b>${Math.round(Contracts.chance(kind, t, a) * 100)}%</b> · custa <b>${Contracts.cost(kind, t).toLocaleString('pt-BR')} 🪙</b></span>
+        <button class="primary" data-act="ct" data-op="go" ${P.gold >= Contracts.cost(kind, t) ? '' : 'disabled'}>Contratar o serviço</button></div>`
+      : `<p class="muted svc-hint">${!t ? '1. Escolha o alvo na lista.' : '2. Escolha quem vai fazer o serviço.'}</p>`;
+    const run = S.list.map(c => { const x = Contracts.target(c), y = People.get(c.aid); return `<div class="svc-run"><span>${CONTRACT_KINDS[c.kind].icon}</span><span><b>${x ? esc(Contracts.tName(c, x)) : '?'}</b><small>${y ? esc(People.full(y)) : '?'} · fica pronto no mês que vem</small></span></div>`; }).join('');
+    return `<div class="svc-crime">
+      <div class="card svc-c"><div class="sec">1. O serviço e o alvo <span class="svc-qn">${qq ? `${shown} de ${T.length}` : T.length}</span></div>
+        <div class="svc-kind">${Object.entries(CONTRACT_KINDS).map(([k, d]) => `<button class="${k === kind ? 'on' : ''}" data-act="ct" data-op="k" data-k="${k}">${d.icon} ${d.name}</button>`).join('')}</div>
+        <input class="svc-q" type="search" maxlength="30" placeholder="🔍 Buscar pelo nome" value="${esc(sel.ctQ || '')}" aria-label="Buscar pelo nome">
+        <div class="svc-list kscroll">${tRows || `<p class="muted">${kind === 'kill' ? 'Converse com as pessoas para conhecê-las: só dá para mandar matar quem você conhece.' : 'Ninguém que você conhece tem o que roubar.'}</p>`}<p class="muted svc-qnone" ${qq && T.length && !shown ? '' : 'hidden'}>Ninguém com esse nome.</p></div></div>
+      <div class="card svc-c"><div class="sec">2. Quem faz <span>bandidos e matadores de aluguel</span></div>
+        <div class="svc-list kscroll">${aRows || '<p class="muted">Ninguém aceita agora. Chegue perto de um acampamento de bandidos ou volte no mês que vem.</p>'}</div></div>
+      <div class="card svc-c"><div class="sec">3. Contratar</div>${go}
+        <div class="sec svc-sub">Em andamento <span>${S.list.length}</span></div><div class="svc-list sm kscroll">${run || '<p class="muted">Nenhum serviço encomendado.</p>'}
+          ${S.log.slice(0, 6).map(l => `<div class="svc-log"><em>${Calendar.short(l.day)}</em> ${esc(l.t)}</div>`).join('')}</div>
+        <small class="muted">O serviço acontece no mês seguinte. Se der errado, o contratado é preso ou morto e pode contar quem pagou: a família da vítima vira sua inimiga e a sua cabeça vai a prêmio.</small></div></div>`;
   },
 };
 
@@ -96,17 +105,26 @@ Object.assign(Services, {
   },
 });
 
-OutLaw.page = function () { return Services.outlaw(); };
-Mercs.page = function () { return Services.mercs(); };
 {
-  const fit = () => { try { Services.paginate(); } catch (e) { console.error(e); } };
-  const sk0 = UI.showKingdom.bind(UI);
-  UI.showKingdom = function (...a) { const r = sk0(...a); if (this.sel.knav === 'x:outlaw') fit(); return r; };
-  if (UI.showMercs) { const sm0 = UI.showMercs.bind(UI); UI.showMercs = function (...a) { const r = sm0(...a); fit(); return r; }; }
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     if (a === 'svsub') { (this.sel.svSub || (this.sel.svSub = {}))[d.g] = d.t; this.refresh(); return; }
     if (a === 'svpg') { const P0 = this.sel.svPg || (this.sel.svPg = {}); P0[d.k] = Math.max(0, (P0[d.k] || 0) + +d.d); this.refresh(); return; }
+    if (a === 'pardon') { Wanted.pardon(+d.c); this.refresh(); return; }
     return a0(a, d);
   };
+  // o item Serviços no menu do Portfólio (o ! quando a sua cabeça está a prêmio)
+  const ni0 = Board.navItems.bind(Board);
+  Board.navItems = function () { const w = Wanted.list().length; return ni0().concat([['x:outlaw', '🗡️', 'Serviços', w ? '!' : '', w > 0]]); };
+  ACHIEVEMENTS.push({ id: 'pardoned', icon: '📜', name: 'Perdoado', desc: 'Compre o perdão de um rei.', t: () => (G.diary || []).some(d => /perdão de/.test(d.text)) });
 }
+
+// a busca do alvo (Serviços → Fora da lei): filtra na hora, sem redesenhar (o campo não perde o foco)
+document.addEventListener('input', e => {
+  const el = e.target; if (!el || !el.matches || !el.matches('.svc-q')) return;
+  UI.sel.ctQ = el.value; const qq = Services.plain(el.value), card = el.closest('.svc-c'); if (!card) return;
+  let n = 0; const rows = card.querySelectorAll('.svc-row[data-n]');
+  for (const r of rows) { const on = !qq || r.dataset.n.includes(qq); r.hidden = !on; if (on) n++; }
+  const c = card.querySelector('.svc-qn'); if (c) c.textContent = qq ? `${n} de ${rows.length}` : String(rows.length);
+  const none = card.querySelector('.svc-qnone'); if (none) none.hidden = !(qq && rows.length && !n);
+});

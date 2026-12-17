@@ -195,7 +195,7 @@ const UIP = {
     if (act === 'knav' && !groups.some(g => g[0] === 'Gestão')) {
       // o Reinado aparece sempre: rei, governador ou nenhum dos dois (aí só Títulos e corte); o número é o de alertas
       const n = UIP.alerts().length, rn = Reinado.badge();
-      const items = [...(typeof Board !== 'undefined' ? Board.navItems() : []), ['x:board', '📊', 'Negócios', Biz.list().length], ['x:merc', '⚔️', 'Mercenários', typeof Mercs !== 'undefined' ? Mercs.mine().length || '' : ''], ['x:games', '🏅', 'Olimpíadas', typeof Games !== 'undefined' && Games.S().on ? '!' : ''], ['x:reign', '👑', 'Reinado', rn || '', rn > 0]];
+      const items = [...(typeof Board !== 'undefined' ? Board.navItems() : []), ['x:board', '📊', 'Negócios', Biz.list().length], ['x:games', '🏅', 'Olimpíadas', typeof Games !== 'undefined' && Games.S().on ? '!' : ''], ['x:reign', '👑', 'Reinado', rn || '', rn > 0]];
       groups = [groups[0], ['Gestão', items], ...groups.slice(1)];
     }
     return nh0(groups, cur, act, body);
@@ -204,7 +204,6 @@ const UIP = {
   UI.kPage = function (nav) {
     if (nav === 'x:alerts') return UIP.alertsPage();
     if (nav === 'x:board') return UI.pageHead('📊', 'Negócios', 'Seus empreendimentos, encomendas, guildas e mercados') + UIP.capture(() => UIP._raw.board(UI.sel.bbTab));
-    if (nav === 'x:merc') return UI.pageHead('⚔️', 'Mercenários', 'Companhias livres para a guerra e para golpes') + Mercs.page();
     if (nav === 'x:games') return UI.pageHead('🏅', 'Olimpíadas dos Dez Reinos', 'Justa, arco e flecha e duelos entre os reinos') + Games.page();
     return kp0(nav);
   };

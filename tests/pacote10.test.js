@@ -52,9 +52,9 @@ module.exports = async () => {
       // 9. árvore nova
       UI.sel.knav = 'tree'; UI.sel.svSub = Object.assign(UI.sel.svSub || {}, { ln: 'arvore' }); UI.showKingdom();
       ok(UI.panel.querySelector('.av .av-card.hero') && UI.panel.querySelector('.av-side'), 'a Árvore da casa nova não apareceu');
-      // 10. serviços explicados
+      // 10. serviços: três abas simples
       UI.sel.knav = 'x:outlaw'; UI.sel.olTab = 'merc'; UI.showKingdom();
-      ok(!UI.panel.querySelector('.svx-band') && UI.panel.querySelector('.svx-area.merc.on') && !UI.panel.querySelector('[data-act="svhelp"]') && /Contratar soldados/.test(html()), 'os Serviços não explicam as páginas (ou ainda têm o botão de ajuda)');
+      ok(UI.panel.querySelectorAll('.svc-tabs .tab').length === 3 && UI.panel.querySelectorAll('.svc-co').length === MERC_CO.length, 'os Serviços não abriram nos Mercenários');
       // castelo, dinastia, sociedades (quem não é membro) e a conversa numa página
       UI.close(); UI.showCastle(G.civs.findIndex(c => c && !c.dead && c.ruler !== 'player'));
       ok(UI.panel.querySelector('.cs3-hero') && UI.panel.querySelectorAll('.cs3-act').length >= 3, 'o Castelo não foi redesenhado');

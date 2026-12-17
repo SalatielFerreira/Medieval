@@ -1,6 +1,7 @@
 'use strict';
-// Mercenários e companhias livres: grupos com nome, capitão e tamanho próprios. Quem paga leva a companhia para a guerra
-// (soma ao exército) ou para um golpe (segura a guarda real na porta da sala do trono). Pagamento atrasado dois
+// Mercenários e companhias livres: grupos com nome, capitão e tamanho próprios. Quem você contrata recebe uma missão
+// (Serviços → Mercenários): defender um lugar, andar com você ou ir para a guerra (soma ao exército e, num golpe, segura
+// a guarda real na porta da sala do trono). Pagamento atrasado dois
 // meses: a companhia troca de lado (vai lutar pelo inimigo, se junta à família que trama contra você ou vira bando de
 // saqueadores). Os reis guerreiros e as famílias golpistas também contratam.
 
@@ -15,7 +16,7 @@ const MERC_CO = [
 
 const Mercs = {
   M() {
-    const u = G.urban || (G.urban = {}); const m = u.merc || (u.merc = { co: {}, log: [] });
+    const u = G.urban || (G.urban = {}); const m = u.merc || (u.merc = { co: {} }); if (m.log) delete m.log; // (as notícias das companhias saíram)
     for (const d of MERC_CO) if (!m.co[d.id]) m.co[d.id] = { size: d.size, loyal: 60, emp: null, unpaid: 0, since: 0, wins: 0, leader: null };
     return m;
   },
@@ -27,7 +28,6 @@ const Mercs = {
     return p;
   },
   fee(id) { const d = this.def(id), c = this.co(id); return Math.round(d.fee + c.size * 3); },
-  log(t) { const L = this.M().log; L.unshift({ day: G.day, t }); if (L.length > 14) L.length = 14; },
   empName(e) { if (e === null) return 'livre'; if (e === 'player') return 'você'; if (typeof e === 'number') return G.civs[e] ? G.civs[e].rulerName : '?'; const f = Families.get(+String(e).slice(2)); return f ? Families.name(f) : '?'; },
   mine() { return MERC_CO.filter(d => this.co(d.id).emp === 'player'); },
   // força de uma companhia (em soldados equivalentes)
@@ -38,12 +38,15 @@ const Mercs = {
     if ((c.grudge || -99) > G.day - 6) { UI.msg(`${d.name} não esqueceu o calote: não aceita o seu ouro tão cedo.`, 'bad'); return; }
     if (P.gold < fee) { UI.msg(`O primeiro mês custa ${fee} 🪙.`, 'bad'); return; }
     P.gold -= fee; c.emp = 'player'; c.unpaid = 0; c.since = G.day; c.loyal = Math.max(c.loyal, 55);
-    const L = this.leader(id); this.log(`${d.icon} Você contratou ${d.name}.`);
+    const L = this.leader(id);
     UI.msg(`${d.icon} ${d.name} (${c.size} homens, ${L.sex === 'f' ? 'capitã' : 'capitão'} ${L.name}) agora luta por você: ${fee} 🪙 por mês. "${d.motto}"`, 'gold', true);
   },
-  dismiss(id) { const c = this.co(id), d = this.def(id); if (c.emp !== 'player') return; c.emp = null; this.log(`${d.icon} Você dispensou ${d.name}.`); UI.msg(`${d.icon} ${d.name} foi dispensada e procura outro patrão.`); },
+  dismiss(id) { const c = this.co(id), d = this.def(id); if (c.emp !== 'player') return; c.emp = null; UI.msg(`${d.icon} ${d.name} foi dispensada e procura outro patrão.`); },
   // soldados mercenários de quem luta (para as batalhas)
-  soldiersOf(emp) { return MERC_CO.filter(d => this.co(d.id).emp === emp).reduce((a, d) => a + this.power(d.id), 0); },
+  // (as suas: só as que estão na missão de guerra)
+  soldiersOf(emp) { return MERC_CO.filter(d => this.co(d.id).emp === emp && (emp !== 'player' || this.mission(d.id) === 'guerra')).reduce((a, d) => a + this.power(d.id), 0); },
+  // a missão de uma companhia sua: guerra (padrão), defesa (de um lugar) ou escolta (anda com você)
+  mission(id) { const o = this.co(id).order; return o === 'defesa' || o === 'escolta' ? o : 'guerra'; },
   coupBonus(fam) { return MERC_CO.some(d => this.co(d.id).emp === 'f:' + fam) ? 0.15 : 0; },
   // ---------------------------------------------------------------- todo mês
   monthTick() {
@@ -59,15 +62,15 @@ const Mercs = {
       } else if (typeof c.emp === 'number') {
         const ci = c.emp, k = G.civs[ci];
         if (!k || k.ruler === 'player' || k.anarchy || (!Diplo.warsOf(ci).length && Math.random() < 0.4)) { c.emp = null; continue; }
-        const fee = this.fee(d.id); if (k.treasury >= fee) k.treasury -= fee; else { c.emp = null; this.log(`${d.icon} ${d.name} largou ${k.rulerName}: sem pagamento.`); }
+        const fee = this.fee(d.id); if (k.treasury >= fee) k.treasury -= fee; else c.emp = null;
       } else if (c.emp && String(c.emp).startsWith('f:')) {
         const f = Families.get(+c.emp.slice(2)); if (!f || f.wealth < 60 || Math.random() < 0.2) c.emp = null; else f.wealth -= 60;
       } else {
         // livres: reis em guerra (sobretudo os guerreiros) e famílias golpistas contratam
         const want = G.civs.filter(k => k.ruler === 'npc' && !k.anarchy && Diplo.warsOf(k.id).length && k.treasury > this.fee(d.id) * 2 && Math.random() < 0.15 * (typeof Personas !== 'undefined' && Personas.of(k.id) ? Personas.of(k.id).merc : 1));
-        if (want[0]) { c.emp = want[0].id; c.since = G.day; this.log(`${d.icon} ${d.name} foi contratada por ${want[0].rulerName}.`); continue; }
+        if (want[0]) { c.emp = want[0].id; c.since = G.day; continue; }
         const pl = typeof Politics !== 'undefined' ? Politics.S().plots.find(x => Families.get(x.fam) && Families.get(x.fam).wealth > 300) : null;
-        if (pl && Math.random() < 0.2) { c.emp = 'f:' + pl.fam; c.since = G.day; if (pl.known) this.log(`${d.icon} ${d.name} foi contratada pela ${Families.name(Families.get(pl.fam))}.`); }
+        if (pl && Math.random() < 0.2) { c.emp = 'f:' + pl.fam; c.since = G.day; }
       }
     }
   },
@@ -84,24 +87,9 @@ const Mercs = {
       if (v && typeof Bank !== 'undefined') { const s = Bank.campSpot(v); if (s) { Bank.B().camps.push({ x: s.x, y: s.y, ci: -1 }); Bank.addCamp(s.x, s.y); World.chunks = new Map(); } v.raid = { by: v.civ, until: G.day + ECON_DAYS }; v.ruin = Math.min(3, (v.ruin || 0) + 1); }
       UI.banner(`${d.icon} ${d.name} virou bando!`); UI.msg(`${d.icon} Sem pagamento, ${d.name} virou bando de saqueadores${v ? ` e atacou ${v.name}` : ''}!`, 'bad', true);
     }
-    this.log(`💀 ${d.name} trocou de lado por falta de pagamento.`);
     Diplo.chronicle(`💀 ${d.name} abandonou ${G.name} ${G.surname || ''} por falta de pagamento.`, true);
   },
-  // ---------------------------------------------------------------- janela
-  page() {
-    const M = this.M(), esc = UI.esc.bind(UI);
-    const rows = MERC_CO.map(d => {
-      const c = M.co[d.id], L = this.leader(d.id), mine = c.emp === 'player';
-      return `<div class="card merc ${mine ? 'mine' : ''}"><div class="sec">${d.icon} ${esc(d.name)} <span>${mine ? '⚔️ luta por você' : c.emp === null ? 'livre' : 'serve a ' + esc(this.empName(c.emp))}</span></div>
-        <p class="dt-desc">"${esc(d.motto)}" · ${L.sex === 'f' ? 'capitã' : 'capitão'} <b>${esc(L.name)}</b></p>
-        <div class="merc-row"><span>👥 <b>${c.size}</b> homens</span><span>⭐ qualidade <b>${Math.round(d.q * 100)}%</b></span><span>⚔️ força <b>${this.power(d.id)}</b></span><span>🪙 <b>${this.fee(d.id)}</b>/mês</span><span>🤝 lealdade <b class="${c.loyal < 40 ? 'bad' : ''}">${Math.round(c.loyal)}</b></span>${c.unpaid ? `<span class="bad">⚠️ ${c.unpaid} mês sem soldo</span>` : ''}</div>
-        <div class="act-row">${mine ? `<button data-act="mercOut" data-k="${d.id}">Dispensar</button><button data-act="tk" data-op="open" data-id="${L.id}">💬 Falar com ${L.sex === 'f' ? 'a capitã' : 'o capitão'}</button>` : c.emp === null ? `<button class="primary" data-act="mercHire" data-k="${d.id}" ${P.gold >= this.fee(d.id) ? '' : 'disabled'}>Contratar (${this.fee(d.id)} 🪙)</button>` : ''}</div></div>`;
-    }).join('');
-    return `<div class="card"><div class="sec">⚔️ Companhias livres</div><p class="dt-desc">Mercenários lutam por quem paga: somam ao seu exército nas guerras e, num golpe, seguram a guarda real na porta da sala do trono. O soldo sai do seu bolso (ou do tesouro do seu reino). Dois meses sem pagar e a companhia troca de lado: vai para o inimigo, para quem trama contra você ou vira bando de saqueadores.</p></div>
-      <div class="merc-grid">${rows}</div>${M.log.length ? `<div class="card"><div class="sec">📒 Notícias das companhias</div>${M.log.slice(0, 8).map(l => `<div class="bank-log"><small>${Calendar.short(l.day)}</small> ${esc(l.t)}</div>`).join('')}</div>` : ''}`;
-  },
 };
-UI.showMercs = function () { this.open('⚔️ Mercenários', `<div class="mercw">${Mercs.page()}</div>`, 'showMercs', [], 'Companhias livres para a guerra e para golpes'); };
 
 {
   // nas guerras: as companhias de cada lado entram no exército
@@ -135,13 +123,13 @@ UI.showMercs = function () { this.open('⚔️ Mercenários', `<div class="mercw
   // na taverna: as companhias livres
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) {
-    if (fn === 'showTavern') { const free = MERC_CO.filter(d => Mercs.co(d.id).emp === null); if (free.length || Mercs.mine().length) body += `<div class="card"><div class="sec">⚔️ Companhias livres <span>${free.length} procurando patrão</span></div><p class="dt-desc">${free.map(d => `${d.icon} ${UI.esc(d.name)}`).join(' · ') || 'Nenhuma livre agora.'}</p><button data-act="mercs">Ver as companhias</button></div>`; }
+    if (fn === 'showTavern') { const free = MERC_CO.filter(d => Mercs.co(d.id).emp === null); if (free.length || Mercs.mine().length) body += `<div class="card"><div class="sec">⚔️ Companhias livres <span>${free.length} procurando patrão</span></div><p class="dt-desc">${free.map(d => `${d.icon} ${UI.esc(d.name)}`).join(' · ') || 'Nenhuma livre agora.'}</p><button data-act="mercs">⚔️ Contratar (Serviços)</button></div>`; }
     return op0(title, body, fn, args, sub);
   };
   Month.on('Mercs.monthTick', () => Mercs.monthTick());
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
-    if (a === 'mercs') { UI.showMercs(); return; }
+    if (a === 'mercs') { UI.sel.olTab = 'merc'; UI.sel.knav = 'x:outlaw'; UI.showKingdom(); return; }
     if (a === 'mercHire') { Mercs.hire(d.k); UI.refresh(); return; }
     if (a === 'mercOut') { Mercs.dismiss(d.k); UI.refresh(); return; }
     return a0(a, d);

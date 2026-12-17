@@ -19,7 +19,7 @@ const MONTH_ORDER = {
     'LawsPlus.monthTick', 'Pacts.monthTick', 'Envoy.warRel', 'Religion.monthTick', 'Secret.monthTick', 'Soc2.monthTick', 'Lodges.heads', 'KOrders.monthTick',
     'Mercs.monthTick', 'Contracts.monthTick', 'VillageDef.npcTick', 'RF.monthTick', 'Era.tick',
     // justiça
-    'Justice.monthTick', 'OutLaw.monthTick', 'Bounty.monthTick', 'Hitmen.monthTick',
+    'Justice.monthTick', 'Bounty.monthTick', 'Hitmen.monthTick',
     // registros e conferência (por último)
     'InvPlus.ringFame', 'Nick.check', 'Board.record', 'Caixa.snap', 'Integrity.monthTick',
   ],

@@ -46,7 +46,7 @@ const Hitmen = {
       best = People.create({ rank: kind === 'hunter' ? 'mercenary' : 'wanderer', civ: vi >= 0 ? Math.max(-1, World.villages[vi].civ) : -1, home: vi >= 0 ? { type: 'village', idx: vi } : { type: 'wild' }, age: U.rint(22, 44), trait: U.pick(['ganancioso', 'orgulhoso', 'rabugento']) });
       best.aff = -20;
     }
-    const tb = typeof OutLaw !== 'undefined' ? OutLaw.totalBounty() : 0;
+    const tb = typeof Wanted !== 'undefined' ? Wanted.total() : 0;
     best.hit = kind === 'assassin'
       ? { kind, by: f ? Families.name(f) : 'um inimigo da corte', fam: f ? f.id : null, why: f ? `pago pela ${Families.name(f)}, em guerra com a sua família` : 'pago por um conspirador da corte', since: G.day }
       : { kind, by: 'a recompensa pela sua cabeça', why: `atrás da recompensa de ${tb} 🪙`, since: G.day };
@@ -80,7 +80,7 @@ const Hitmen = {
   // o serviço acabou: quem não está mais sendo pago volta para a vida dele
   monthTick() {
     if (!this.paid() && (G.assassins > 0 || G.people.some(p => p.hit && p.hit.kind === 'assassin'))) this.callOff();
-    const pf = Families.ensurePlayer(), tb = typeof OutLaw !== 'undefined' ? OutLaw.totalBounty() : 0;
+    const pf = Families.ensurePlayer(), tb = typeof Wanted !== 'undefined' ? Wanted.total() : 0;
     for (const p of G.people) {
       if (!p.hit || !p.alive) continue;
       const e = G.spawned.get(p.id); if (e && !e.dead) continue;
@@ -115,14 +115,6 @@ const Hitmen = {
       return e;
     } catch (err) { console.error(err); return sp0(kind, x, y, o); } finally { Hitmen.busy = false; }
   };
-  // caçadores de recompensa (Fora da lei): cada um é uma pessoa, com o nome dela
-  if (typeof OutLaw !== 'undefined') {
-    const om0 = OutLaw.monthTick.bind(OutLaw);
-    OutLaw.monthTick = function (...a) {
-      Hitmen.mode = 'hunter';
-      try { return om0(...a); } finally { Hitmen.mode = null; for (const e of G.ents) if (!e.dead && e.npc && e.hitman === 'hunter') e.name = People.full(e.npc); }
-    };
-  }
   // ao entrar num imóvel, quem vinha atrás de você volta para a fila (mesmo que more ali e entre como freguês)
   const er0 = Places.enterRoom.bind(Places);
   Places.enterRoom = function (...a) {

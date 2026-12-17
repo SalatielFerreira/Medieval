@@ -8,7 +8,6 @@
 //  • Os atalhos antigos (Avisos, Grandes Casas, botões) abrem o lugar novo.
 const PF_GONE = { 'x:alerts': 'overview', family: 'tree', 'x:clima': 'overview', atlas: 'overview', 'x:merc': 'x:outlaw', 'x:horses': 'overview' };
 // Serviços: Fora da lei e Mercenários numa janela só, uma página para cada
-const OL_TABS = [['bando', '🗡️', 'Fora da lei', 'x:outlaw'], ['merc', '⚔️', 'Mercenários', 'x:merc']];
 
 const Portfolio = {
   // a página antiga, sem o cabeçalho dela, com um título de seção no lugar
@@ -30,12 +29,8 @@ const Portfolio = {
     const box = adv.closest('.card'), S = UI.sel;
     UI.pageList({ items: [...adv.querySelectorAll('.cr-adv-t')], over: () => box.scrollHeight > box.clientHeight + 1, key: 'adv', store: S.crPg = S.crPg || {}, act: 'crpg', host: adv.querySelector('.cr-next-h') });
   },
-  outlaw(kp0) {
-    const tab = OL_TABS.find(t => t[0] === UI.sel.olTab) || OL_TABS[0];
-    const tabs = `<div class="tabs subtabs ol-tabs">${OL_TABS.map(([k, ic, l]) => `<button class="tab ${tab[0] === k ? 'on' : ''}" data-act="oltab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
-    return UI.pageHead('🗡️', 'Serviços', 'O bando, os golpes e a recompensa pela sua cabeça · companhias livres para a guerra e para golpes')
-      + tabs + (kp0(tab[3]) || '').replace(/^\s*<div class="pg-head">[^]*?<\/div><\/div>/, '');
-  },
+  // Serviços: mercenários, bandidos de aluguel e os procurados (services.js)
+  outlaw() { return UI.pageHead('🗡️', 'Serviços', 'Mercenários para defender, andar com você ou ir à guerra · bandidos de aluguel · os procurados') + Services.page(); },
   target(nav) { return PF_GONE[nav]; },
 };
 
@@ -47,7 +42,6 @@ const Portfolio = {
     let h = nh0(groups, cur, act, body);
     if (act === 'knav') {
       for (const k of Object.keys(PF_GONE)) h = h.replace(new RegExp('<button class="snav-i[^"]*" data-act="knav" data-k="' + k + '">[^]*?</button>', 'g'), '');
-      h = h.replace(/(data-k="x:outlaw">[^]*?)Fora da lei</, '$1Serviços<');
     }
     return h;
   };
@@ -69,7 +63,7 @@ const Portfolio = {
   const kp0 = UI.kPage.bind(UI);
   UI.kPage = function (nav) {
     if (PF_GONE[nav]) nav = Portfolio.target(nav);
-    if (nav === 'x:outlaw') return Portfolio.outlaw(kp0);
+    if (nav === 'x:outlaw') return Portfolio.outlaw();
     const h = kp0(nav);
     if (nav === 'tree') return h + Portfolio.part(kp0, 'family', '👪', 'A sua Casa: membros e casamento dos filhos');
     return h;
