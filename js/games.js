@@ -352,7 +352,7 @@ UI.showPodium = function (rec) {
   if (typeof rec === 'number') rec = Games.S().history[rec];
   if (!rec) return;
   const esc = this.esc.bind(this), my = rec.mine || [0, 0, 0], star = rec.star;
-  const head = `<div class="og-ph" style="--c:${Game.civColor(rec.host)}">${Heraldry.armsSvg(rec.host, 34)}<div><b>Olimpíadas do ano ${rec.year}</b><small>na arena de ${esc(CIV_DEFS[rec.host].name)}</small></div>
+  const head = `<div class="og-ph" style="--c:${Game.civColor(rec.host)}">${Heraldry.armsSvg(rec.host, 34)}<div><b>Olimpíadas do ano ${rec.year}</b><small>na arena de ${esc(CIV_DEFS[rec.host].short)}</small></div>
     ${rec.champion !== undefined && CIV_DEFS[rec.champion] ? `<span class="og-champ">🏆 ${Heraldry.armsSvg(rec.champion, 16)} ${esc(CIV_DEFS[rec.champion].short)}, campeão do ano</span>` : ''}</div>`;
   const reinos = `<div class="og-row og-pr"><div class="card"><div class="sec">🏆 Pódio dos reinos <span>quem ganhou mais medalhas</span></div>${Games.kpodHtml(rec)}
       <small class="muted og-kpz">O tesouro do 1º lugar ganha ${GAMES_KPRIZE[0].toLocaleString('pt-BR')} 🪙 (2º ${GAMES_KPRIZE[1].toLocaleString('pt-BR')}, 3º ${GAMES_KPRIZE[2].toLocaleString('pt-BR')}) e o povo faz festa.</small></div>

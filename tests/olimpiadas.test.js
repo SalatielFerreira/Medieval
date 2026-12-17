@@ -99,6 +99,16 @@ module.exports = async () => {
       UI.close(); P.gold = 500; Games.play('duel'); ok(G.duel && G.duel.games === 'duel', 'o duelo de espadas não começou');
       G.duel.ent.dead = true; Arena.update(); ok(P.gold === 500, `o duelo das Olimpíadas pagou ${P.gold - 500} da arena`);
       await wait(1700); back('duel');
+      // a janela das Olimpíadas (Registros e medalhas): as 16 provas inteiras na tela, fora e dentro da época
+      const fits = tag => { const box = UI.panel.querySelector('.sv-pg'), bb = box.getBoundingClientRect(), pb = UI.panel.querySelector('.pb').getBoundingClientRect(), evs = [...box.querySelectorAll('.og-ev')];
+        ok(bb.bottom <= pb.bottom + 1 && evs.length === 16 && evs.every(e => e.offsetParent && e.getBoundingClientRect().bottom <= bb.bottom + 1), `${tag}: as 16 provas não cabem inteiras na janela das Olimpíadas (caixa ${Math.round(bb.bottom)}/${Math.round(pb.bottom)}, ${evs.length} provas, ${evs.filter(e => !e.offsetParent).length} escondidas, última em ${evs.length && Math.round(evs[evs.length - 1].getBoundingClientRect().bottom)}, ${UI.cur && UI.cur.fn})`); };
+      (UI.sel.svSub || (UI.sel.svSub = {})).og = 'provas'; UI.showGames(); fits('na época');
+      for (const ev of GAMES_ORDER) if (S.me[ev] === undefined) S.me[ev] = 90;
+      G.day++; const rec = Games.resolve(); UI.showGames(); fits('fora da época');
+      // os pódios das 16 provas: nenhum cartão cortado
+      UI.showPodium(rec); UI.act('svsub', { g: 'ogp', t: 'provas' }); await wait(900);
+      const pc = [...UI.panel.querySelectorAll('.pod-card')], pb2 = UI.panel.querySelector('.pb').getBoundingClientRect();
+      ok(pc.length === 16 && pc.every(c => c.scrollHeight <= c.clientHeight + 1 && c.getBoundingClientRect().bottom <= pb2.bottom + 1), `os pódios das 16 provas não cabem inteiros na janela (${pc.length} cartões, sobras ${pc.map(c => c.scrollHeight - c.clientHeight).join(',')}, janela ${Math.round(pb2.bottom)}, último ${pc.length && Math.round(pc[pc.length - 1].getBoundingClientRect().bottom)})`);
       return bad;
     });
     fails.push(...r);

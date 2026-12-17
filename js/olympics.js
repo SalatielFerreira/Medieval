@@ -47,16 +47,18 @@ const Olympics = {
     list.sort((a, b) => b.score - a.score);
     return { list, total: all.length + 1 };
   },
-  card(ev, canHere) {
+  // compact: na lista de todas as provas, para as 16 caberem numa tela (fora da época, o aviso de "sem competição" vai
+  // uma vez só, no alto; na época, a descrição fica no passar do mouse e a classificação mostra só os três primeiros)
+  card(ev, canHere, compact) {
     const S = Games.S(), esc = this.esc.bind(this), [ic, nm, desc] = GAMES_EVENTS[ev], me = S.me[ev], n = GAMES_ORDER.indexOf(ev) + 1;
     const lock = S.on && me === undefined && !Games.unlocked(ev), pv = Games.prevEv(ev);
-    if (!S.on) return `<div class="og-ev off"><div class="og-eh"><i class="og-n">${n}</i><span>${ic}</span><b>${nm}</b></div><small class="og-desc">${desc}</small><div class="og-empty">⏳ Sem competição agora.<br><small>Os atletas aparecem aqui quando as Olimpíadas começarem, em agosto.</small></div></div>`;
+    if (!S.on) return `<div class="og-ev off"><div class="og-eh"><i class="og-n">${n}</i><span>${ic}</span><b>${nm}</b></div><small class="og-desc">${desc}</small>${compact ? '</div>' : `<div class="og-empty">⏳ Sem competição agora.<br><small>Os atletas aparecem aqui quando as Olimpíadas começarem, em agosto.</small></div></div>`}`;
     const st = this.standings(ev), mx = Math.max(1, ...st.list.map(x => x.score)), pos = st.list.findIndex(x => x.who === 'player');
-    const top = st.list.slice(0, 3); if (pos >= 3) top.push(st.list[pos]);
-    return `<div class="og-ev ${me !== undefined ? 'done' : ''} ${lock ? 'lock' : ''}"><div class="og-eh"><i class="og-n">${lock ? '🔒' : n}</i><span>${ic}</span><b>${nm}</b>${me !== undefined ? `<em>${pos + 1}º · ${me} pts</em>` : ''}</div><small class="og-desc">${desc}</small>
-      <div class="og-live2"><small>🔴 Classificação ao vivo · ${st.list.length} de ${st.total} competiram</small>${top.length ? top.map(x => { const k = st.list.indexOf(x);
+    const top = st.list.slice(0, 3); if (pos >= 3) { if (compact) top[2] = st.list[pos]; else top.push(st.list[pos]); } // você sempre aparece
+    return `<div class="og-ev ${me !== undefined ? 'done' : ''} ${lock ? 'lock' : ''}" ${compact ? `title="${esc(desc)}"` : ''}><div class="og-eh"><i class="og-n">${lock ? '🔒' : n}</i><span>${ic}</span><b>${nm}</b>${me !== undefined ? `<em>${pos + 1}º · ${me} pts</em>` : ''}</div>${compact ? '' : `<small class="og-desc">${desc}</small>`}
+      <div class="og-live2"><small>${compact ? `🔴 Ao vivo · ${st.list.length} de ${st.total} competiram` : `🔴 Classificação ao vivo · ${st.list.length} de ${st.total} competiram`}</small>${top.length ? top.map(x => { const k = st.list.indexOf(x);
         return `<div class="${x.who === 'player' ? 'me' : ''}"><em>${k < 3 ? GAMES_MEDAL[k] : `${k + 1}º`}</em>${this.arms(x.ci, 14)}<span>${esc(x.name)}</span><i class="og-b"><i style="width:${x.score / mx * 100}%"></i></i><b>${x.score}</b></div>`; }).join('') : '<div class="og-wait2">Ninguém competiu ainda.</div>'}</div>
-      ${lock ? `<small class="og-wait og-lk">🔒 Liberada quando você fizer a ${n - 1}ª prova (${GAMES_EVENTS[pv][0]} ${GAMES_EVENTS[pv][1]})</small>`
+      ${lock ? `<small class="og-wait og-lk">${compact ? `🔒 Depois da ${n - 1}ª prova (${GAMES_EVENTS[pv][1]})` : `🔒 Liberada quando você fizer a ${n - 1}ª prova (${GAMES_EVENTS[pv][0]} ${GAMES_EVENTS[pv][1]})`}</small>`
         : canHere ? `<button class="${me === undefined ? 'primary' : ''}" data-act="gPlay" data-k="${ev}" ${Games.canPlay(ev) ? '' : 'disabled'}>${me !== undefined ? '✔ Você já competiu' : `${ic} Competir na ${n}ª prova`}</button>` : `<small class="muted og-wait">${me !== undefined ? '✔ Você já competiu' : `Compita na arena de ${esc(Games.hostName())}`}</small>`}</div>`;
   },
   html() {
@@ -79,7 +81,8 @@ const Olympics = {
           <div class="og-step"><span>🔓</span><b>${GAMES_ORDER.length} provas em ordem</b><small>cada prova feita libera a seguinte; a última é o Duelo dos Campeões</small></div><div class="og-step"><span>🎖️</span><b>Pódio em cada prova</b><small>ouro, prata e bronze, com prêmio e fama</small></div><div class="og-step"><span>🏆</span><b>Pódio dos reinos</b><small>o reino com mais medalhas do ano ganha prêmio no tesouro</small></div>
           <div class="og-next"><small>Próximos anfitriões:</small>${hosts.map(h => `<span>${this.arms(h, 14)} ${this.civName(h)}</span>`).join('')}</div></div></div>`;
     // ⚔️ as provas
-    const provas = `<div class="og-evs sv-pl">${evKeys.map(ev => this.card(ev, inArena)).join('')}</div>`;
+    const provas = (S.on ? '' : `<div class="og-note">⏳ Sem competição agora: os atletas e a classificação aparecem aqui quando as Olimpíadas começarem, em agosto do ano ${cd.month < GAMES_MONTH ? cd.year : cd.year + 1}, na arena de ${esc(CIV_DEFS[host].short)}.</div>`)
+      + `<div class="og-evs sv-pl compact">${evKeys.map(ev => this.card(ev, inArena, true)).join('')}</div>`;
     // 📜 registros: uma edição por quadro
     const regs = S.history.length ? `<div class="og-hist sv-pl">${S.history.map((h, i) => `<div class="og-ed" style="--c:${Game.civColor(h.host)}"><div class="og-edh">${this.arms(h.host, 34)}<div><b>Olimpíadas do ano ${h.year}</b><small>em ${esc(CIV_DEFS[h.host] ? CIV_DEFS[h.host].name : '?')}</small></div><span class="og-kmini">${Games.kingdoms(h).filter(x => x.ci >= 0).slice(0, 3).map((x, k) => `<span>${k ? GAMES_MEDAL[k] : '🏆'} ${this.arms(x.ci, 14)} <b>${this.civName(x.ci)}</b> <small>${x.t}</small></span>`).join('')}</span><button class="mini" data-act="gPodium" data-i="${i}">🏅 Pódios</button></div>
         <div class="og-edg">${GAMES_ORDER.concat(Object.keys(h.ev).filter(ev => !GAMES_ORDER.includes(ev))).filter(ev => h.ev[ev] && GAMES_EVENTS[ev]).map(ev => [ev, h.ev[ev]]).map(([ev, L]) => `<div class="og-er"><span class="og-ei">${GAMES_EVENTS[ev][0]} ${GAMES_EVENTS[ev][1]}</span>${[0, 1, 2].map(k => { const x = L[k]; return `<span class="og-m m${k} ${x && x.who === 'player' ? 'me' : ''}">${GAMES_MEDAL[k]} ${x ? `${this.arms(x.ci, 12)} ${esc(x.name)}` : '—'}</span>`; }).join('')}</div>`).join('')}</div></div>`).join('')}</div>`
