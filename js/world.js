@@ -792,6 +792,10 @@ const World = {
     if (typeof MapView !== 'undefined' && MapView.chunkCache) MapView.chunkCache.delete(Math.floor(x / CH) + ',' + Math.floor(y / CH));
   },
   // uma área mudou (árvores retiradas, obra nova): redesenha só os pedaços do chão dela, não o mapa inteiro
+  // esquece só o desenho guardado de um retângulo (o cômodo montado no mar reservado), sem mexer no minimapa
+  dropChunks(x, y, w, h) {
+    for (let cy = Math.floor((y - 1) / CH); cy <= Math.floor((y + h) / CH); cy++) for (let cx = Math.floor((x - 1) / CH); cx <= Math.floor((x + w) / CH); cx++) { const k = cx + ',' + cy; this.chunks.delete(k); this.chunkOld.delete(k); }
+  },
   touchArea(x, y, w, h) {
     if (this.chunks) for (let cy = Math.floor((y - 1) / CH); cy <= Math.floor((y + h) / CH); cy++) for (let cx = Math.floor((x - 1) / CH); cx <= Math.floor((x + w) / CH); cx++) this.chunks.delete(cx + ',' + cy);
     this.miniArea(x, y, w, h);
@@ -1085,10 +1089,11 @@ const World = {
   // precisaria ser repintada num quadro só (meio segundo parado). Por isso cada pedaço pintado também fica em chunkOld,
   // que ninguém apaga: durante o desenho do jogo (chunkLazy), passado o tempo do quadro (CHUNK_BUDGET ms), o pedaço
   // antigo aparece mais um quadro e o novo é pintado no seguinte. chunkOld só vale no mesmo mapa e lugar (ao entrar
-  // numa caverna ou num cômodo, ou ao gerar o mundo, ele é esquecido).
+  // numa caverna ou numa batalha, ou ao gerar o mundo, ele é esquecido; num cômodo, só o pedaço do cômodo).
   chunkOld: new Map(), chunkOldCtx: null, chunkLazy: false, chunkSpent: 0,
   chunkCtx() {
-    const pl = typeof G !== 'undefined' ? (G.place ? 'p' : '') + (G.dungeon ? 'd' : '') : '';
+    // (os cômodos ficam no mar reservado: o chão de fora continua valendo dentro deles)
+    const pl = typeof G !== 'undefined' ? (G.place && G.place.kind !== 'room' ? 'p' : '') + (G.dungeon ? 'd' : '') : '';
     if (this.chunkOldCtx && this.chunkOldCtx.tiles === this.tiles && this.chunkOldCtx.pl === pl) return;
     this.chunkOld = new Map(); this.chunkOldCtx = { tiles: this.tiles, pl };
   },

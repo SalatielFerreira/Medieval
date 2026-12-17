@@ -4214,6 +4214,8 @@ body.small .ph-t h2 { white-space: nowrap; overflow: hidden; text-overflow: elli
 .trans { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, #2a1c10 0%, #120c07 60%, #070504 100%); opacity: 1; }
 .trans.hidden { display: none; }
+/* imóveis: só um escurecer rápido, sem o cartão */
+.trans.quick { background: rgba(8, 6, 4, .72); } .trans.quick .tr-card { display: none; } .trans.quick.out { transition: opacity .18s ease-out; }
 .trans.on .tr-card { animation: trIn .28s cubic-bezier(.2, 1.4, .4, 1) both; }
 .trans.out { opacity: 0; transition: opacity .25s ease-out; }
 .tr-card { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

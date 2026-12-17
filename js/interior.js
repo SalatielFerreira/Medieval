@@ -236,7 +236,7 @@ const Places = {
   },
   uncarve(k) {
     for (let y = 0; y < k.h; y++) for (let x = 0; x < k.w; x++) { const i = World.idx(k.x0 + x, k.y0 + y); World.tiles[i] = k.tiles[y * k.w + x]; World.obj[i] = k.obj[y * k.w + x]; if (World.solid) World.solid[i] = 0; }
-    World.chunks.clear();
+    World.dropChunks(k.x0, k.y0, k.w, k.h);
   },
   setT(x, y, t) { if (World.inb(x, y)) { const i = World.idx(x, y); World.tiles[i] = t; World.obj[i] = 0; } },
 
@@ -259,7 +259,7 @@ const Places = {
     for (const [tt, x, y, w, h] of L.tiles || []) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.setT(fx0 + x + i, fy0 + y + j, tt);
     const door = { x: fx0 + ((L.doorX !== undefined ? L.doorX : L.w >> 1) | 0), y: fy0 + L.h };
     this.setT(door.x, door.y, floor);
-    World.chunks.clear();
+    World.dropChunks(keep.x0, keep.y0, keep.w, keep.h); // (só o pedaço do cômodo: o chão de fora fica desenhado para a volta)
     // móveis
     if (!World.solid || World.solid.length !== WORLD_W * WORLD_H) World.solid = new Uint8Array(WORLD_W * WORLD_H);
     this.furn = [];

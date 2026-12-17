@@ -1,5 +1,6 @@
-// Tela de passagem e cavalo: ao entrar num imóvel a cortina cobre a tela e some sozinha em menos de 1 s; quem entra
-// montado sai montado (e quem entra a pé sai a pé); no menu a cortina não aparece.
+// Tela de passagem e cavalo: ao entrar e sair de um imóvel a tela só escurece um instante (sem o cartão da cortina) e
+// clareia em menos de 0,4 s; o chão de fora continua desenhado enquanto você está lá dentro (a volta não repinta a tela);
+// quem entra montado sai montado (e quem entra a pé sai a pé); no menu a cortina não aparece.
 'use strict';
 const { open } = require('./harness');
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -14,17 +15,24 @@ module.exports = async () => {
       P.god = true; P.horse = { name: 'Trovão', color: '#7a4a26' }; P.mounted = true;
       const s = World.structs.find(x => x && !x.removed && x.type === 'tavern' && Places.def(x));
       P.x = (s.x + s.w / 2) * TILE; P.y = (s.y + s.h + 1) * TILE; window._s = s;
+      // o chão de fora já desenhado (os pedaços em volta do herói)
+      window._out = [...World.chunks.keys()];
       Places.enterRoom(s);
     });
-    if (!(await shown())) fails.push('a cortina não apareceu ao entrar no imóvel');
-    await wait(1000);
-    if (await shown()) fails.push('a cortina não sumiu depois de 1 s');
+    if (!(await shown())) fails.push('a tela não escureceu ao entrar no imóvel');
+    if (!(await page.evaluate(() => document.getElementById('trans').classList.contains('quick')))) fails.push('o imóvel ainda usa a cortina com o cartão (e não o escurecer rápido)');
+    await wait(400);
+    if (await shown()) fails.push('o escurecer não sumiu em 0,4 s');
+    const kept = await page.evaluate(() => _out.filter(k => World.chunks.has(k)).length / Math.max(1, _out.length));
+    if (kept < 0.9) fails.push(`entrar no imóvel apagou o chão de fora (${Math.round(kept * 100)}% guardado)`);
     const inside = await page.evaluate(() => ({ place: !!G.place, mounted: P.mounted }));
     if (!inside.place) fails.push('não entrou no imóvel');
     if (inside.mounted) fails.push('dentro do imóvel continua montado');
     await page.evaluate(() => Places.exit());
-    if (!(await shown())) fails.push('a cortina não apareceu ao sair');
-    await wait(1000);
+    if (!(await shown())) fails.push('a tela não escureceu ao sair');
+    await wait(400);
+    if (await shown()) fails.push('o escurecer da saída não sumiu em 0,4 s');
+    await wait(600);
     const out = await page.evaluate(() => ({ mounted: P.mounted }));
     if (!out.mounted) fails.push('entrou montado e saiu a pé');
     // a pé entra, a pé sai

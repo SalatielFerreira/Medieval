@@ -1,11 +1,12 @@
 'use strict';
-// Tela de passagem: ao entrar e sair de um imóvel, de uma caverna e de uma batalha, a tela fica coberta por um instante
-// com uma cena animada (uma porta que se abre, tochas, espadas cruzadas...) enquanto o lugar novo é montado e desenhado.
-// A troca acontece na hora, por baixo da cortina; ela segura pelo menos ~0,4 s e só some depois de o lugar novo ter sido
-// desenhado duas vezes — assim nada aparece pela metade. Rápida: menos de meio segundo no total.
+// Tela de passagem: ao entrar e sair de uma caverna e de uma batalha, a tela fica coberta por um instante com uma cena
+// animada (tochas, espadas cruzadas...) enquanto o lugar novo é montado e desenhado. A troca acontece na hora, por baixo
+// da cortina; ela segura pelo menos ~0,4 s e só some depois de o lugar novo ter sido desenhado duas vezes.
+// Nos imóveis (entrar e sair de uma loja, casa, taverna...) não há cortina: a tela só escurece um instante e clareia
+// (~0,2 s), porque o lugar já está pronto — o chão de fora continua desenhado (interior.js só esquece o pedaço do cômodo).
 const TRANS_KINDS = {
-  enter:  { ic: '🚪', anim: 'door',   txt: 'Entrando' },
-  exit:   { ic: '🌄', anim: 'door',   txt: 'Saindo' },
+  enter:  { ic: '🚪', anim: 'door',   txt: 'Entrando', quick: true },
+  exit:   { ic: '🌄', anim: 'door',   txt: 'Saindo', quick: true },
   battle: { ic: '⚔️', anim: 'swords', txt: 'Rumo ao campo de batalha' },
   back:   { ic: '🏳️', anim: 'swords', txt: 'Voltando do campo de batalha' },
   cave:   { ic: '🕯️', anim: 'torch',  txt: 'Descendo à caverna' },
@@ -22,14 +23,15 @@ const Trans = {
   show(kind, name) {
     if (typeof G === 'undefined' || G.state !== 'play') return;
     const k = TRANS_KINDS[kind] || TRANS_KINDS.enter, el = this.make();
-    el.className = `trans a-${k.anim}`; void el.offsetWidth; el.classList.add('on');
+    el.className = `trans a-${k.anim}${k.quick ? ' quick' : ''}`; void el.offsetWidth; el.classList.add('on');
     el.querySelector('.tr-ic').textContent = k.ic; el.querySelector('.tr-t').textContent = k.txt; el.querySelector('.tr-n').textContent = name || '';
     const id = ++this.busy, t0 = performance.now();
     queueMicrotask(() => { if (G.state !== 'play' && id === this.busy) { this.busy++; el.className = 'trans hidden'; } }); // indo para o menu: sem cortina
     clearTimeout(this.t);
     // espera dois quadros desenhados e o tempo mínimo; então abre a cortina
     let frames = 0;
-    const tick = () => { if (id !== this.busy) return; frames++; if (frames < 3 || performance.now() - t0 < 380) { requestAnimationFrame(tick); return; } el.classList.add('out'); this.t = setTimeout(() => { if (id === this.busy) el.className = 'trans hidden'; }, 260); };
+    const hold = k.quick ? 40 : 380, fade = k.quick ? 190 : 260;
+    const tick = () => { if (id !== this.busy) return; frames++; if (frames < (k.quick ? 2 : 3) || performance.now() - t0 < hold) { requestAnimationFrame(tick); return; } el.classList.add('out'); this.t = setTimeout(() => { if (id === this.busy) el.className = 'trans hidden'; }, fade); };
     requestAnimationFrame(tick);
   },
 };
