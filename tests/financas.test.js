@@ -29,10 +29,12 @@ module.exports = async () => {
       // a virada do mês guarda o valor investido
       Caixa.snap(); ok(S.v[G.day] === Caixa.invTotal(), 'a virada do mês não guardou o valor investido');
       // a página
+      // (uma aba de Empreendimentos; o atalho antigo leva até ela)
       UI.sel.knav = 'fin'; UI.showKingdom(); await new Promise(r => setTimeout(r, 60));
-      const pn = UI.panel, pg = pn.querySelector('.kpg');
-      ok(pg && pg.scrollHeight <= pg.clientHeight + 1, 'a página das Finanças não cabe');
-      ok(pn.querySelector('.snav-i[data-k="fin"], [data-act="knav"][data-k="fin"]'), 'Finanças não está no menu do Portfólio');
+      const pn = UI.panel, pg = pn.querySelector('.kpg'), b = pn.querySelector('.snav-body');
+      ok(UI.sel.knav === 'biz' && UI.sel.bzTab === 'financas' && pn.querySelector('.bzb-tabs .tab.on[data-t="financas"]') && pn.querySelector('.bzb-fin .cx-simple'), 'Finanças não abriu dentro de Empreendimentos');
+      ok(pg && pg.scrollHeight <= pg.clientHeight + 1 && b.scrollHeight <= b.clientHeight + 1, 'a página das Finanças não cabe');
+      ok(!pn.querySelector('[data-act="knav"][data-k="fin"]'), 'Finanças ainda está no menu do Portfólio');
       const rows = [...pn.querySelectorAll('.cx-box:first-child .cx-tr:not(.cx-th)')];
       ok(rows.length === 4 && /Este mês/.test(rows[0].textContent) && /3 meses/.test(rows[3].textContent), 'não mostra os 3 meses e o total');
       ok(/Investido/.test(pn.textContent) && /Contas no banco/.test(pn.textContent) && /Quanto rendeu/.test(pn.textContent), 'faltam os investimentos e o rendimento');

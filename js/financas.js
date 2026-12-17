@@ -1,5 +1,5 @@
 'use strict';
-// 💰 Finanças (Portfólio): uma página simples — o que entrou, o que saiu e o saldo dos últimos 3 meses, quanto você
+// 💰 Finanças (Portfólio → Empreendimentos → Finanças): uma página simples — o que entrou, o que saiu e o saldo dos últimos 3 meses, quanto você
 // tem agora (na bolsa, investido e o que deve) e quanto os investimentos renderam ou perderam em cada mês.
 //  • Cada mudança no seu ouro soma no mês, com a origem (a parte do jogo que mexeu no ouro). O banco e os
 //    investimentos entram na conta do rendimento: depositar e sacar não contam, juros, dividendos e perdas contam.
@@ -125,7 +125,7 @@ const Caixa = {
         ${ms.map(m => `<div class="cx-tr cx-g"><span>${name(m.d)}</span>${m.g === null ? '<b class="muted">—</b>' : this.sig(m.g)}</div>`).join('')}
         <div class="cx-tr cx-g cx-tt"><span>${gt >= 0 ? 'Ganhou' : 'Perdeu'} nos 3 meses</span>${gs.length ? this.sig(gt) : '<b class="muted">—</b>'}</div>
         <p class="cx-note">Juros, dividendos e lucros contam; perdas também. Pôr ou tirar dinheiro não conta como ganho.</p></section>`;
-    return UI.pageHead('💰', 'Finanças', 'O que entrou, o que saiu e o seu saldo nos últimos 3 meses') + `<div class="cx-simple">${top}<div class="cx-cols">${months}${invs}</div></div>`;
+    return `<div class="cx-simple">${top}<div class="cx-cols">${months}${invs}</div></div>`;
   },
 };
 
@@ -145,7 +145,14 @@ const Caixa = {
   UI.act = function (a, d) { const p = Caixa.act; Caixa.act = a; try { return a0(a, d); } finally { Caixa.act = p; } };
   // o valor investido no fim de cada mês
   Month.on('Caixa.snap', () => Caixa.snap());
-  // a página no Portfólio (Você → Finanças)
-  const kp0 = UI.kPage.bind(UI);
-  UI.kPage = function (nav) { return nav === 'fin' ? Caixa.html() : kp0(nav); };
+  // a página: a última aba de Empreendimentos (o atalho antigo do Portfólio, Você → Finanças, leva até ela)
+  BizBoard.TABS.push(['financas', '💰', 'Finanças']);
+  const bh0 = BizBoard.html.bind(BizBoard);
+  BizBoard.html = function () {
+    const h = bh0(); if (UI.sel.bzTab !== 'financas') return h;
+    const i = h.indexOf('<div class="bzb-page'); return i < 0 ? h : h.slice(0, i) + `<div class="bzb-page bzb-fin">${Caixa.html()}</div>`;
+  };
+  PF_GONE.fin = 'biz';
+  const sk0 = UI.showKingdom.bind(UI);
+  UI.showKingdom = function (...a) { if (this.sel.knav === 'fin') this.sel.bzTab = 'financas'; return sk0(...a); };
 }

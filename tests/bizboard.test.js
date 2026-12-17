@@ -27,7 +27,7 @@ module.exports = async () => {
       ok(/subindo|caindo|igual/.test(UI.panel.querySelector('.bzb-trend').textContent), 'o painel não diz se os ganhos sobem ou caem');
       ok(fits(), 'o Painel não cabe na janela');
       const tabs = [...UI.panel.querySelectorAll('.bzb-tabs .tab')].map(b => b.textContent);
-      ok(tabs.length === 5 && !tabs.some(t => /Contas|Concorrência|Ocorrências/.test(t)), 'as abas Contas, Concorrência ou Ocorrências ainda aparecem: ' + tabs.join(' | '));
+      ok(tabs.length === 6 && /Finanças/.test(tabs[5]) && !tabs.some(t => /Contas|Concorrência|Ocorrências/.test(t)), 'as abas de Empreendimentos não são as seis (com Finanças por último): ' + tabs.join(' | '));
       ok(typeof Rivalry === 'undefined' && !('log' in Commerce.st()) && typeof Commerce.log === 'undefined', 'a concorrência ou o registro de ocorrências continuam no jogo');
       for (const t of ['lista']) { UI.act('bzbtab', { t }); ok(UI.sel.bzTab === t, 'a aba ' + t + ' não abriu'); ok(fits(), 'a página ' + t + ' não cabe na janela'); }
       // onde fica cada negócio: o reino (ou terras livres) e a vila
