@@ -745,7 +745,6 @@ body.touchui #quick { display: none; }
 .fr-inf { font-size: 12.5px; color: #ffe9a8; white-space: nowrap; }
 .famrow .pbar { position: relative; height: 6px; background: rgba(0, 0, 0, .5); border-radius: 3px; overflow: hidden; }
 .famrow .pbar i { position: absolute; left: 0; top: 0; bottom: 0; }
-.famlist { display: flex; flex-direction: column; }
 .crow2 { padding: 4px 2px; border-bottom: 1px solid rgba(214, 174, 96, .1); font-size: 13px; }
 .atlas-head { display: flex; flex-direction: column; padding: 8px 12px; margin: 6px 0 10px; border-left: 4px solid; background: rgba(0, 0, 0, .25); border-radius: 8px; }
 .atlas-head b { font-family: 'Cinzel', Georgia, serif; font-size: 18px; } .atlas-head small { color: #c9b48a; }
@@ -2461,41 +2460,6 @@ body.small .ph { border-radius: 0 !important; } /* barra do título também sem 
     border: 2px solid #d9b45a; border-radius: 4px 4px 50% 50% / 4px 4px 40% 40%; }
   /* página 1: pódio e a sua casa */
   body.small .gc-top { flex-direction: row !important; gap: 10px; }
-  body.small .gc-podium { flex: 2.2; display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; align-items: end; }
-  body.small .gc-pod { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 4px; border-radius: 10px 10px 4px 4px; min-width: 0; text-align: center; }
-
-  body.small .gc-medal { font-size: 20px; line-height: 1; }
-  body.small .gc-pod b { font-size: 12.5px; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  body.small .gc-pod small { font-size: 10.5px; color: #c9b48a; }
-  body.small .gc-pod em { font-style: normal; font-size: 12px; font-weight: 700; color: #ffd54a; margin-top: auto; }
-  body.small .gc-side { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  body.small .gc-you { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px; border-radius: 10px; background: linear-gradient(160deg, rgba(201, 162, 74, .2), rgba(0, 0, 0, .35)); border: 1px solid rgba(201, 162, 74, .45); }
-  body.small .gc-you > div { display: flex; flex-direction: column; line-height: 1.15; }
-  body.small .gc-you b { font-family: 'Cinzel', Georgia, serif; font-size: 24px; color: var(--gold-hi); }
-  body.small .gc-you small { font-size: 10.5px; color: #c9b48a; }
-  body.small .gc-num { display: flex; flex-direction: column; gap: 4px; }
-  body.small .gc-num span { font-size: 11.5px; padding: 4px 8px; border-radius: 7px; background: rgba(0, 0, 0, .28); color: #d8c8a4; }
-  body.small .gc-num b { color: #f1e4c6; }
-  body.small .gc-num .bad b { color: #ff8a7a; }
-  /* páginas 2 e 3: linhas em duas colunas */
-  body.small .gc-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 5px; }
-  body.small .gc-rank .gc-grid { flex: 1; min-height: 0; }
-  body.small .gc-row { display: flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 8px; min-width: 0; text-align: left; }
-  body.small .gc-row.you { border-color: #d9b45a; background: rgba(201, 162, 74, .18); }
-  body.small .gc-row.revolt { border-color: #c0392b; background: rgba(160, 40, 30, .2); }
-  body.small .gc-n { font-family: 'Cinzel', Georgia, serif; font-size: 12px; color: var(--gold-hi); width: 24px; flex: none; }
-  body.small .gc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
-  body.small .gc-tx b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.small .gc-tx small { font-size: 10px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.small .gc-row em { flex: none; font-style: normal; font-size: 11.5px; font-weight: 700; color: #ffd54a; }
-  body.small .gc-loy { display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: rgba(0, 0, 0, .5); overflow: hidden; }
-  body.small .gc-loy i { display: block; height: 100%; }
-  body.small .gc-calm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
-  body.small .gc-calm span { font-size: 34px; }
-  body.small .gc-calm b { font-family: 'Cinzel', Georgia, serif; color: var(--gold-hi); }
-  body.small .gc-calm small { color: #c9b48a; }
-  body.small .gc-note { margin-top: auto; padding-top: 6px; font-size: 11px; }
 }
 
 /* ================================================================ Linhagens (telas pequenas) */
@@ -2721,40 +2685,7 @@ body:not(.small) .kpg.kdesk .gc-d { display: none; }
 body:not(.small) .kpg.kdesk .gc-m { display: contents; }
 body:not(.small) .kpg.kdesk .gc-crest { flex: none; width: var(--s); height: calc(var(--s) * 1.15); display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: calc(var(--s) * .5); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 45%, #000)); border: 2px solid #d9b45a; border-radius: 4px 4px 50% 50% / 4px 4px 40% 40%; }
 body:not(.small) .kpg.kdesk .gc-top { flex-direction: row !important; gap: 10px; }
-body:not(.small) .kpg.kdesk .gc-podium { flex: 2.2; display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 6px; align-items: end; }
-body:not(.small) .kpg.kdesk .gc-pod { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 4px; border-radius: 10px 10px 4px 4px; min-width: 0; text-align: center; }
 
-body:not(.small) .kpg.kdesk .gc-medal { font-size: 20px; line-height: 1; }
-body:not(.small) .kpg.kdesk .gc-pod b { font-size: 12.5px; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-body:not(.small) .kpg.kdesk .gc-pod small { font-size: 10.5px; color: #c9b48a; }
-body:not(.small) .kpg.kdesk .gc-pod em { font-style: normal; font-size: 12px; font-weight: 700; color: #ffd54a; margin-top: auto; }
-body:not(.small) .kpg.kdesk .gc-side { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-body:not(.small) .kpg.kdesk .gc-you { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px; border-radius: 10px; background: linear-gradient(160deg, rgba(201, 162, 74, .2), rgba(0, 0, 0, .35)); border: 1px solid rgba(201, 162, 74, .45); }
-body:not(.small) .kpg.kdesk .gc-you > div { display: flex; flex-direction: column; line-height: 1.15; }
-body:not(.small) .kpg.kdesk .gc-you b { font-family: 'Cinzel', Georgia, serif; font-size: 24px; color: var(--gold-hi); }
-body:not(.small) .kpg.kdesk .gc-you small { font-size: 10.5px; color: #c9b48a; }
-body:not(.small) .kpg.kdesk .gc-num { display: flex; flex-direction: column; gap: 4px; }
-body:not(.small) .kpg.kdesk .gc-num span { font-size: 11.5px; padding: 4px 8px; border-radius: 7px; background: rgba(0, 0, 0, .28); color: #d8c8a4; }
-body:not(.small) .kpg.kdesk .gc-num b { color: #f1e4c6; }
-body:not(.small) .kpg.kdesk .gc-num .bad b { color: #ff8a7a; }
-body:not(.small) .kpg.kdesk .gc-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 5px; }
-body:not(.small) .kpg.kdesk .gc-rank .gc-grid { flex: 1; min-height: 0; }
-body:not(.small) .kpg.kdesk .gc-row { display: flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 8px; min-width: 0; text-align: left; }
-body:not(.small) .kpg.kdesk .gc-row.you { border-color: #d9b45a; background: rgba(201, 162, 74, .18); }
-body:not(.small) .kpg.kdesk .gc-row.revolt { border-color: #c0392b; background: rgba(160, 40, 30, .2); }
-body:not(.small) .kpg.kdesk .gc-n { font-family: 'Cinzel', Georgia, serif; font-size: 12px; color: var(--gold-hi); width: 24px; flex: none; }
-body:not(.small) .kpg.kdesk .gc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
-body:not(.small) .kpg.kdesk .gc-tx b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body:not(.small) .kpg.kdesk .gc-tx small { font-size: 10px; color: #c9b48a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body:not(.small) .kpg.kdesk .gc-row em { flex: none; font-style: normal; font-size: 11.5px; font-weight: 700; color: #ffd54a; }
-body:not(.small) .kpg.kdesk .gc-loy { display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: rgba(0, 0, 0, .5); overflow: hidden; }
-body:not(.small) .kpg.kdesk .gc-loy i { display: block; height: 100%; }
-body:not(.small) .kpg.kdesk .gc-calm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
-body:not(.small) .kpg.kdesk .gc-calm span { font-size: 34px; }
-body:not(.small) .kpg.kdesk .gc-calm b { font-family: 'Cinzel', Georgia, serif; color: var(--gold-hi); }
-body:not(.small) .kpg.kdesk .gc-calm small { color: #c9b48a; }
-body:not(.small) .kpg.kdesk .gc-note { margin-top: auto; padding-top: 6px; font-size: 11px; }
 body:not(.small) .kpg.kdesk .ln-d { display: none; }
 body:not(.small) .kpg.kdesk .ln-m { display: contents; }
 body:not(.small) .kpg.kdesk .ln-gens { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 4px; position: relative; }
@@ -2977,7 +2908,6 @@ body:not(.small) .kpg.kdesk[data-nav="atlas"] .at-vgrid { grid-template-columns:
 /* Grandes Casas: pódio e sua casa em cima; ranking e casas inquietas embaixo */
 body:not(.small) .kpg.kdesk[data-nav="families"] { grid-template-columns: 1.3fr 1fr; grid-template-rows: auto minmax(0, 1.1fr) minmax(0, 1fr); }
 body:not(.small) .kpg.kdesk[data-nav="families"] .gc-top { grid-column: 1 / -1; }
-body:not(.small) .kpg.kdesk[data-nav="families"] .gc-risk .gc-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
 
 /* Linhagens: árvore e laços à esquerda, mapa à direita */
 body:not(.small) .kpg.kdesk[data-nav="tree"] { grid-template-columns: 1.15fr 1fr; }
@@ -3800,7 +3730,6 @@ body.small #panel:has(.rest) .pb { overflow-y: auto !important; }
 @media (orientation: landscape) { body.small #panel.wide .pb, body.small #panel .pb { overflow-y: auto !important; } }
 body.small #panel .kpg { overflow: visible; }
 /* pódio das Grandes Casas: nome inteiro (quebra a linha se precisar) e páginas do celular com rolagem */
-#panel .gc-pod b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2; height: auto !important; max-height: none !important; }
 #panel .kpages { overflow-y: auto !important; }
 /* ranking: os 3 colocados sempre visíveis (a página rola, os cartões não encolhem) */
 #panel .pb .card.rk-card, #panel .pb .card.rk-you { overflow: visible; }
@@ -4852,11 +4781,7 @@ body.small .ju-cells { grid-template-columns: repeat(2, 1fr); }
 .hs2-cr { display: grid; grid-template-columns: 16px 22px 1fr auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: 8px; background: rgba(0, 0, 0, .25); border: 0; text-align: left; font-size: 12px; }
 .hs2-cr em { font-style: normal; color: #e8c06a; font-weight: 800; } .hs2-cr small { color: #ffd54a; font-size: 11px; }
 .hs2-cr b i { font-style: normal; font-weight: 400; font-size: 11px; color: #a8946c; } /* a vila que desempata casas de mesmo sobrenome */
-.hs2-un { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-content: start; }
-.hs2-u { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(214, 174, 96, .15); text-align: left; }
-.hs2-u.rev { border-color: rgba(224, 72, 72, .6); background: rgba(120, 20, 10, .2); } .hs2-u > span { flex: 1; display: flex; flex-direction: column; gap: 3px; } .hs2-u b { font-size: 13px; } .hs2-u small { font-size: 11px; color: #a8987a; } .hs2-u em { font-style: normal; font-size: 12px; }
-.hs2-calm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; } .hs2-calm span { font-size: 54px; } .hs2-calm b { font-size: 18px; color: #f6e2a8; } .hs2-calm small { color: #a8987a; }
-body.small .nb-grid, body.small .nb-k2, body.small .nb-mk, body.small .hs2-top, body.small .hs2-un { grid-template-columns: 1fr; } body.small .hs2-civs { grid-template-columns: repeat(2, 1fr); }
+body.small .nb-grid, body.small .nb-k2, body.small .nb-mk, body.small .hs2-top { grid-template-columns: 1fr; } body.small .hs2-civs { grid-template-columns: repeat(2, 1fr); }
 .bzb-page.bzb-nb { display: flex; flex-direction: column; gap: 10px; } .bzb-nb .nb-k2 { flex: 1; min-height: 0; }
 /* Linhagens em páginas (js/portfolio2.js) */
 .ln2-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(214, 174, 96, .2); } .ln2-bar > span { flex: 1; color: #cdbb93; font-size: 13px; }
@@ -5458,8 +5383,6 @@ body:not(.small) .hs2-head { display: none; }
 body:not(.small) .hs2-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; align-content: start; }
 body:not(.small) .hs2-row { grid-template-columns: 34px minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, .9fr) 44px minmax(0, .8fr); gap: 6px; padding: 3px 8px; }
 body:not(.small) .hs2-row .hs2-nm b, body:not(.small) .hs2-row .hs2-nm small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body:not(.small) .hs2-un { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-body:not(.small) .hs2-u { padding: 5px 8px; }
 /* Jogos → Registros no computador: as provas de cada edição em duas colunas (três edições por página) */
 body:not(.small) .og-edg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; }
 body:not(.small) .og-er { padding: 2px 6px; } body:not(.small) .og-ed { padding: 7px 10px; } body:not(.small) .og-edh { margin-bottom: 4px; }
@@ -5488,8 +5411,6 @@ body.small .hs2-row { grid-template-columns: 26px minmax(0, 1fr) 54px 44px; gap:
 body.small .hs2-row > span:nth-child(4), body.small .hs2-row > span:nth-child(5) { display: none; }
 body.small .hs2-row .hs2-nm svg, body.small .hs2-row .hs2-nm canvas { display: none; }
 body.small .hs2-row .hs2-nm b, body.small .hs2-row .hs2-nm small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.small .hs2-un { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
-body.small .hs2-u { padding: 3px 7px; }
 body.small .hs2-row .gc-crest { display: none; }
 /* celular: Grandes Casas → Pódio mais baixo (degraus menores, a sua casa ao lado) */
 body.small .hs2-top { grid-template-columns: 1.3fr 1fr; gap: 8px; }

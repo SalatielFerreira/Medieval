@@ -1057,32 +1057,7 @@ const UI = {
           || '<p class="muted">Nenhum ainda. Construa uma Fazenda Comercial, Moinho, Serraria, Pedreira, Mina, Ferraria, Empório ou a sua Taverna, e contrate moradores das vilas próximas.</p>'}</div></div>`;
     }
     if (nav === 'atlas') return this.atlasHtml();
-    if (nav === 'families') {
-      const all = Families.ranking(), total = People.living().filter(p => p.alive).length;
-      // telas pequenas: 1) pódio e a sua posição · 2) ranking do 4º ao 11º · 3) casas inquietas (pouca lealdade ou em revolta)
-      const civOf = fm => fm.civ >= 0 ? CIV_DEFS[fm.civ].short : 'sem reino';
-      const crest = (fm, size) => `<span class="gc-crest sv" style="--s:${size}px">${Families.armsSvg(fm, size)}</span>`;
-      const mine = all.findIndex(x => x.f.player), me = all[mine];
-      const revolts = all.filter(x => Families.activeRevoltOf(x.f));
-      const podium = [1, 0, 2].map(i => all[i]).map((x, k) => x ? `<button class="gc-pod p${[2, 1, 3][k]}" data-act="${x.f.player ? 'knav' : 'famview'}" data-k="family" data-f="${x.f.id}">
-          <span class="gc-medal">${['🥈', '🥇', '🥉'][k]}</span>${crest(x.f, [36, 44, 34][k])}<b>${this.esc(Families.name(x.f))}</b><small>${civOf(x.f)}</small><em>⭐ ${x.inf}</em></button>` : '<span></span>').join('');
-      const uneasy = all.filter(x => !x.f.player && !x.f.noble && (Families.activeRevoltOf(x.f) || x.f.loyalty < 35)).sort((a, b) => (!!Families.activeRevoltOf(b.f) - !!Families.activeRevoltOf(a.f)) || a.f.loyalty - b.f.loyalty).slice(0, 6);
-      const mobile = `<div class="gc-m">
-        <div class="card gc-top kalone"><div class="gc-podium">${podium}</div>
-          <div class="gc-side"><div class="gc-you">${me ? crest(me.f, 30) : ''}<div><small>Sua casa</small><b>${mine >= 0 ? mine + 1 + 'º' : '—'}</b><small>de ${all.length} · ⭐ ${me ? me.inf : 0}</small></div></div>
-            <div class="gc-num"><span>🏛️ <b>${all.length}</b> casas</span><span>👥 <b>${total}</b> pessoas</span><span class="${revolts.length ? 'bad' : ''}">🔥 <b>${revolts.length}</b> em revolta</span></div></div></div>
-        <div class="card gc-rank kalone"><div class="sec">Ranking de influência <span>toque para ver</span></div><div class="gc-grid">
-          ${all.slice(3, 11).map((x, i) => `<button class="gc-row ${x.f.player ? 'you' : ''}" data-act="${x.f.player ? 'knav' : 'famview'}" data-k="family" data-f="${x.f.id}"><span class="gc-n">${i + 4}º</span>${crest(x.f, 24)}<span class="gc-tx"><b>${this.esc(Families.name(x.f))}${x.f.noble ? ' 👑' : ''}</b><small>${civOf(x.f)}</small></span><em>⭐ ${x.inf}</em></button>`).join('')}</div></div>
-        <div class="card gc-risk kalone"><div class="sec">⚠️ Casas inquietas <span>lealdade à coroa</span></div>
-          ${uneasy.length ? `<div class="gc-grid">${uneasy.map(x => { const rv = Families.activeRevoltOf(x.f), l = Math.round(x.f.loyalty);
-            return `<button class="gc-row ${rv ? 'revolt' : ''}" data-act="famview" data-f="${x.f.id}">${crest(x.f, 24)}<span class="gc-tx"><b>${this.esc(Families.name(x.f))}</b><small>${rv ? `🔥 em revolta · força ${rv.str}` : `${civOf(x.f)} · ${x.f.wealth} 🪙`}</small>
-              <i class="gc-loy"><i style="width:${l}%;background:${l < 25 ? '#c0392b' : '#d6ae60'}"></i></i></span><em>${l}</em></button>`; }).join('')}</div>`
-          : '<div class="gc-calm"><span>🕊️</span><b>Os reinos estão em paz</b><small>Nenhuma casa ameaça a coroa no momento.</small></div>'}
-          <small class="muted gc-note">Casas ricas e com pouca lealdade podem declarar guerra à coroa.</small></div></div>`;
-      return this.pageHead('🏛️', 'Grandes Casas', `${all.length} famílias e ${total} pessoas vivas no mundo`) + mobile
-        + `<div class="gc-d"><p class="muted">A influência soma riqueza, membros, empreendimentos, títulos e vilas. Famílias com pouca lealdade e muita riqueza podem declarar guerra à coroa.</p>
-        <div class="card famlist">${all.slice(0, 40).map((x, i) => this.famRow(x, i, true)).join('')}</div></div>`;
-    }
+    // (Grandes Casas: portfolio2.js)
     if (nav === 'tree') { S.treeFam = G.playerFam; S.treeInK = true; const f = Families.ensurePlayer();
       return this.pageHead('🌳', 'Linhagens', 'Sua árvore genealógica e as relações entre as casas') + this.lineageMobile(f) + `<div class="ln-d">${this.treeBody(f)}</div>`; }
     return '';

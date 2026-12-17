@@ -4,7 +4,7 @@
 //  📊 Negócios: 🏭 os negócios em cartões (lucro do mês, quanto já devolveu, estado, funcionários, seguro e
 //     sócio) · 📜 Encomendas (em andamento × pedidos abertos) · 🎪 Feiras e leilões.
 //  🏛️ Grandes Casas: 🏆 Pódio (a sua casa e as três maiores) · 📜 Ranking (todas, com influência, riqueza, gente e
-//     lealdade) · 🗺️ Por reino (as maiores casas de cada reino) · ⚠️ Inquietas (lealdade baixa e revoltas).
+//     lealdade) · 🗺️ Por reino (as maiores casas de cada reino).
 const NegBoard = {
   esc(s) { return UI.esc(s); },
   money(n) { return (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('pt-BR'); },
@@ -73,7 +73,7 @@ const Houses = {
   civ(f) { return f.civ >= 0 && CIV_DEFS[f.civ] ? CIV_DEFS[f.civ].short : 'sem reino'; },
   open(f) { return `data-act="${f.player ? 'knav' : 'famview'}" data-k="family" data-f="${f.id}"`; },
   html() {
-    const S = UI.sel, tabs = [['podio', '🏆', 'Pódio'], ['ranking', '📜', 'Ranking'], ['reinos', '🗺️', 'Por reino'], ['inquietas', '⚠️', 'Inquietas']];
+    const S = UI.sel, tabs = [['podio', '🏆', 'Pódio'], ['ranking', '📜', 'Ranking'], ['reinos', '🗺️', 'Por reino']];
     const all = Families.ranking(), total = People.living().filter(p => p.alive).length, esc = this.esc.bind(this);
     const mi = all.findIndex(x => x.f.player), me = all[mi], revolts = all.filter(x => Families.activeRevoltOf(x.f));
     const maxInf = Math.max(1, ...all.map(x => x.inf));
@@ -97,12 +97,6 @@ const Houses = {
           const dup = n => show.filter(([y]) => Families.name(y.f) === n).length > 1, vil = f => { const v = World.villages[f.seat]; return v ? ` <i>${esc(v.name)}</i>` : ''; };
           return show.map(([x, i]) => `<button class="hs2-cr ${x.f.player ? 'you' : ''}" ${this.open(x.f)}><em>${i + 1}</em>${this.crest(x.f, 20)}<b>${esc(Families.name(x.f))}${dup(Families.name(x.f)) ? vil(x.f) : ''}${x.f.noble ? ' 👑' : ''}</b><small>⭐ ${x.inf}</small></button>`).join(''); })() || '<small class="muted">Nenhuma casa.</small>'}</div>`; }).join('')}
       ${all.some(x => x.f.civ < 0) ? `<div class="hs2-civ" style="--c:#6a5a44"><div class="hs2-ch"><span>🏕️</span><b>Sem reino</b><small>${all.filter(x => x.f.civ < 0).length} casas</small></div>${all.filter(x => x.f.civ < 0).slice(0, 5).map((x, i) => `<button class="hs2-cr" ${this.open(x.f)}><em>${i + 1}</em>${this.crest(x.f, 20)}<b>${esc(Families.name(x.f))}</b><small>⭐ ${x.inf}</small></button>`).join('')}</div>` : ''}</div>`]);
-    // ⚠️ inquietas
-    const uneasy = all.filter(x => !x.f.player && !x.f.noble && (Families.activeRevoltOf(x.f) || (x.f.loyalty || 0) < 35)).sort((a, b) => (!!Families.activeRevoltOf(b.f) - !!Families.activeRevoltOf(a.f)) || a.f.loyalty - b.f.loyalty);
-    list.push(['inquietas', '⚠️', `Inquietas${uneasy.length ? ` (${uneasy.length})` : ''}`, uneasy.length ? `<div class="hs2-un sv-pl">${uneasy.map(x => { const rv = Families.activeRevoltOf(x.f), l = Math.round(x.f.loyalty || 0);
-      return `<button class="hs2-u ${rv ? 'rev' : ''}" ${this.open(x.f)}>${this.crest(x.f, 34)}<span><b>${esc(Families.name(x.f))}</b><small>${this.civ(x.f)} · 💰 ${Math.round(x.f.wealth || 0).toLocaleString('pt-BR')} · 👥 ${Families.members(x.f).length}</small>
-        ${rv ? `<em class="bad">🔥 em revolta · força ${rv.str}</em>` : `<span class="hs2-loy"><i style="width:${l}%;background:${l < 25 ? '#c0392b' : '#d6a040'}"></i><em>lealdade ${l}</em></span>`}</span></button>`; }).join('')}</div><small class="muted">Casas ricas e com pouca lealdade podem declarar guerra à coroa.</small>`
-      : '<div class="hs2-calm"><span>🕊️</span><b>Os reinos estão em paz</b><small>Nenhuma casa ameaça a coroa no momento.</small></div>']);
     if (!tabs.some(t => t[0] === (S.svSub || {}).gc)) (S.svSub || (S.svSub = {})).gc = 'podio';
     return Services.subs('gc', list);
   },
