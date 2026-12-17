@@ -38,7 +38,6 @@ const UI = {
     });
     this.panel.addEventListener('input', e => {
       const el = e.target;
-      if (el.id === 'betAmt') { this.sel.abet = +el.value; const v = this.panel.querySelector('.ar-betv'); if (v) v.innerHTML = (+el.value).toLocaleString('pt-BR') + ' <i class="ar-coin">🪙</i>'; }
       if (el.type === 'range' && el.dataset.set) { const l = el.parentNode.querySelector('.rv'); if (l) l.textContent = Math.round(el.value * 100) + '%'; }
     });
     this.panel.addEventListener('change', e => {
@@ -2194,42 +2193,35 @@ const UI = {
   },
 
   // ------------------------------------------------------------ arena e torneios
-  // arena: menu de ícones (Lutar, Apostar, Torneio); a aposta vai de 0 até tudo o que você tem e vale para tudo
+  // arena: menu de ícones (Lutar, Apostar, Torneio). Cada adversário paga um prêmio fixo; na luta do dia, três apostas
   showArena(ci) {
     const S = this.sel, tr = Arena.tourney(), card = Arena.fightCard(ci), horse = !!P.horse;
     const tab = ['lutar', 'apostar', 'torneio'].includes(S.atab) ? S.atab : 'lutar';
-    const max = Math.min(ARENA_MAX_BET, P.gold), bet = S.abet = U.clamp(Math.round(S.abet || 0), 0, max);
     const sal = n => `${n.toLocaleString('pt-BR')} <i class="ar-coin">🪙</i>`;
-    // a barra vai de 0 até tudo o que você tem na carteira (vale para a sua luta, a justa e a aposta no lutador)
-    const chips = [[0, 'Sem aposta'], [100, '100'], [1000, '1.000'], [10000, '10.000'], [100000, '100.000'], [Math.floor(P.gold / 4), '¼'], [Math.floor(P.gold / 2), '½'], [P.gold, 'Tudo']];
-    const onIdx = chips.length - 1 - [...chips].reverse().findIndex(([n], j) => n === bet && (chips.length - 1 - j < 5 || n > 0)); // (Tudo vence quando o valor bate com ele)
-    const betBox = `<div class="card ar-bet"><div class="sec">💰 Sua aposta <span>de 0 até tudo o que você tem · na carteira: ${P.gold.toLocaleString('pt-BR')} Salin</span></div>
-      <div class="ar-betrow"><b class="ar-betv">${sal(bet)}</b><input type="range" id="betAmt" min="0" max="${max}" step="1" value="${bet}" data-act-input="abet"></div>
-      <div class="ar-chips">${chips.map(([n, l], i) => `<button class="ar-chip ${i === onIdx ? 'on' : ''} ${i >= 5 ? 'ar-frac' : ''}" data-act="abetset" data-c="${ci}" data-n="${n}" ${n > P.gold || (i >= 5 && n <= 0) ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>`;
     let page = '';
     if (tab === 'lutar') {
-      page = this.pageHead('⚔️', 'Lutar na arena', 'Ninguém morre: quem cai primeiro perde')
-        + betBox + ARENA_TIERS.map((t, i) => { const ok = P.level >= t.lvl;
+      page = this.pageHead('⚔️', 'Lutar na arena', 'Ninguém morre: quem cai primeiro perde. Vencer paga o prêmio do adversário')
+        + ARENA_TIERS.map((t, i) => { const ok = P.level >= t.lvl;
           return `<div class="card ar-tier t${i}"><div class="ar-medal">${['🥉', '🥈', '🥇'][i]}</div><div class="ar-tt"><b>${t.name}</b>
             <small>${ok ? 'nível ' + t.lvl + '+' : '<span class="bad">recomendado nível ' + t.lvl + '+</span>'} · ❤️ ${t.hp} · ⚔️ ${t.dmg}</small>
-            <div class="ar-rew"><span>🏆 ${sal(t.prize)}</span><span>🌟 +${t.fame}</span><span>🎲 ${t.odds}×${bet ? ` → <b>${sal(Math.round(bet * t.odds))}</b>` : ''}</span></div></div>
+            <div class="ar-rew"><span>🏆 vitória: <b>${sal(t.prize)}</b></span><span>🌟 +${t.fame} de fama</span></div></div>
             <div class="ar-go"><button class="primary" data-act="duel" data-c="${ci}" data-t="${i}">⚔️ Duelo</button><button data-act="joust" data-c="${ci}" data-t="${i}" ${horse ? '' : 'disabled title="Precisa de cavalo"'}>🐎 Justa</button></div></div>`; }).join('')
-        + `<small class="muted ar-note">Justa: três passadas a cavalo; toque em "Golpear" quando a marca passar pelo centro dourado.${horse ? '' : ' (Você precisa de um cavalo.)'}</small>`;
+        + `<small class="muted ar-note">Duelo e justa pagam o mesmo prêmio. Justa: três passadas a cavalo; toque em "Golpear" (ou Espaço) quando a marca passar pelo centro dourado.${horse ? '' : ' (Você precisa de um cavalo.)'} Quando a luta acaba, esta janela volta sozinha.</small>`;
     } else if (tab === 'apostar') {
       const f = (x, side) => { const pct = Math.round(x.pow / (card.a.pow + card.b.pow) * 100);
-        return `<div class="ar-f"><div class="ar-fav">${side === 'a' ? '🛡️' : '⚔️'}</div><b>${this.esc(x.name)}</b><small>força ${x.pow} · chance ${pct}%</small><i class="ar-pow"><i style="width:${pct}%"></i></i>
-          <div class="ar-odds">paga <b>${x.odds}×</b>${bet ? ` · ganha ${sal(Math.round(bet * x.odds))}` : ''}</div>
-          <button class="primary" data-act="betfight" data-c="${ci}" data-s="${side}" ${card.done || !bet ? 'disabled' : ''}>Apostar ${bet ? sal(bet) : ''}</button></div>`; };
-      page = this.pageHead('🎲', 'Apostar na luta de hoje', 'Uma luta por dia em cada arena')
-        + betBox + (card.done ? '<div class="card ar-vs"><div class="ar-done">🏁 A luta de hoje já aconteceu. Volte no próximo dia.</div></div>'
+        return `<div class="ar-f"><div class="ar-fav">${side === 'a' ? '🛡️' : '⚔️'}</div><b>${this.esc(x.name)}</b><small>força ${x.pow} · chance ${pct}% · paga ${String(x.odds).replace('.', ',')}×</small><i class="ar-pow"><i style="width:${pct}%"></i></i>
+          <div class="ar-bets">${ARENA_BETS.map(n => `<button data-act="betfight" data-c="${ci}" data-s="${side}" data-n="${n}" ${card.done || n > P.gold ? 'disabled' : ''}><b>${sal(n)}</b><small>ganha ${Math.round(n * x.odds)}</small></button>`).join('')}</div></div>`; };
+      page = this.pageHead('🎲', 'Apostar na luta de hoje', `Uma luta por dia em cada arena · aposte ${ARENA_BETS[0]}, ${ARENA_BETS[1]} ou ${ARENA_BETS[2]} Salin no lutador · na carteira: ${P.gold.toLocaleString('pt-BR')} Salin`)
+        + (card.done ? '<div class="card ar-vs"><div class="ar-done">🏁 A luta de hoje já aconteceu. Volte no próximo dia.</div></div>'
           : `<div class="card ar-vs">${f(card.a, 'a')}<div class="ar-x">VS</div>${f(card.b, 'b')}</div>`);
     } else {
-      const here = tr && tr.ci === ci;
-      page = this.pageHead('🏆', 'Grande Torneio', 'Três lutas seguidas; o campeão leva o ouro e a glória')
-        + `<div class="card ar-tour">${tr ? `<div class="ar-trophy">🏆</div><b>Grande Torneio em ${CIV_DEFS[tr.ci].short}</b><small>até ${Calendar.text(tr.until)}</small>
-          <p>${here ? (tr.won ? 'Você é o campeão deste ano!' : tr.out ? 'Você já foi eliminado. Tente no próximo torneio.' : 'Inscrição: 50 Salin. Vença as três lutas para ser campeão.') : 'O torneio deste ano é em outra arena. Viaje até lá para se inscrever.'}</p>
+      const here = tr && tr.ci === ci, place = here ? tr.place || (tr.won ? 1 : 0) : 0;
+      const pod = `<div class="ar-tpod">${[1, 0, 2].map(k => `<div class="p${k + 1} ${place === k + 1 ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][k]} ${k + 1}º lugar</b><span>${sal(ARENA_TOURNEY[k])}</span><small>${['vence a final', 'cai na final', 'cai na semifinal'][k]}</small></div>`).join('')}</div>`;
+      page = this.pageHead('🏆', 'Grande Torneio', `Três lutas seguidas: ${ARENA_ROUNDS[0]}, ${ARENA_ROUNDS[1]} e ${ARENA_ROUNDS[2]}`)
+        + `<div class="card ar-tour">${tr ? `<div class="ar-trophy">🏆</div><b>Grande Torneio em ${CIV_DEFS[tr.ci].short}</b><small>até ${Calendar.text(tr.until)}</small>${pod}
+          <p>${here ? (place ? `Você ficou em <b>${place}º lugar</b> neste torneio (+${ARENA_TOURNEY[place - 1]} Salin).` : tr.out ? 'Você caiu na 1ª luta: sem prêmio. Tente no próximo torneio.' : 'Inscrição: 50 Salin. Quanto mais longe você for, maior o prêmio.') : 'O torneio deste ano é em outra arena. Viaje até lá para se inscrever.'}</p>
           ${here && !tr.won && !tr.out ? `<button class="primary" data-act="tourney" data-c="${ci}" ${P.gold >= 50 ? '' : 'disabled'}>🏆 Inscrever-se — 50 Salin</button>` : ''}`
-          : '<div class="ar-trophy dim">🏆</div><b>Nenhum torneio agora</b><small>Os reinos anunciam o Grande Torneio uma vez por ano.</small>'}</div>`;
+          : `<div class="ar-trophy dim">🏆</div><b>Nenhum torneio agora</b><small>Os reinos anunciam o Grande Torneio uma vez por ano, em junho.</small>${pod}`}</div>`;
     }
     const groups = [[null, [['lutar', '⚔️', 'Lutar'], ['apostar', '🎲', 'Apostar', card.done ? '' : '!'], ['torneio', '🏆', 'Torneio', tr && tr.ci === ci && !tr.won && !tr.out ? '!' : '']]]];
     this.open('Arena', `<div class="iconnav ar">${this.navHtml(groups, tab, 'anav', `<div class="kpg">${page}</div>`)}</div>`, 'showArena', [ci],
@@ -2243,7 +2235,7 @@ const UI = {
     const h = `<p>Justa contra <b>${this.esc(j.foeName)}</b> (${t.name}). Placar: você <b>${j.me}</b> × <b>${j.foe}</b> ${this.esc(j.foeName.split(' ')[0])} · passada ${Math.min(3, j.pass + 1)}/3</p>
       <div class="joust"><div class="jbar"><i class="jzone"></i><i class="jzone2"></i><i class="jmark" id="jMark"></i></div></div>
       <div class="list">${j.log.map(l => `<div class="crow2">${this.esc(l)}</div>`).join('')}</div>
-      ${j.over ? `<div class="alert ${j.result.startsWith('🏆') ? 'gold' : ''}">${this.esc(j.result)}</div><div class="act-row"><button class="primary" data-act="close">Sair</button><button onclick="UI.showArena(${j.ci})">Voltar à arena</button></div>`
+      ${j.over ? `<div class="alert ${j.result.startsWith('🏆') ? 'gold' : ''}">${this.esc(j.result)}</div><div class="act-row">${j.games ? '<button class="primary" data-act="gBack">🏅 Voltar às Olimpíadas</button>' : `<button class="primary" data-act="arenaOpen" data-c="${j.ci}">⚔️ Voltar à arena</button><button data-act="close">Sair</button>`}</div>`
         : `<div class="act-row"><button class="primary big" data-act="jstrike">🐎 Golpear! (Espaço)</button></div>`}`;
     this.open('🐎 Justa', h, 'showJoust', []);
     const loop = () => {
@@ -2499,12 +2491,12 @@ const UI = {
       case 'portbuy': Ports.buy(+d.s, d.k, +d.p); break;
       case 'cemsel': this.sel.grave = +d.k; break;
       case 'cemflower': Graves.flowers(+d.i); break;
-      case 'abetset': this.sel.abet = Math.min(+d.n, P.gold, ARENA_MAX_BET); this.refresh(); return;
-      case 'duel': Arena.startDuel(+d.c, +d.t, Math.min(this.sel.abet || 0, P.gold, ARENA_MAX_BET)); return;
+      case 'duel': Arena.startDuel(+d.c, +d.t); return;
       case 'tourney': Arena.enterTourney(+d.c); return;
-      case 'joust': Arena.joustStart(+d.c, +d.t, Math.min(this.sel.abet || 0, P.gold, ARENA_MAX_BET)); return;
+      case 'joust': Arena.joustStart(+d.c, +d.t); return;
       case 'jstrike': Arena.joustStrike(); this.showJoust(); return;
-      case 'betfight': Arena.bet(+d.c, d.s, Math.min(this.sel.abet || 0, P.gold, ARENA_MAX_BET)); break;
+      case 'betfight': Arena.bet(+d.c, d.s, +d.n); break;
+      case 'arenaOpen': this.showArena(+d.c); return;
       case 'cvdest': this.sel.cv.to = +d.c; break;
       case 'cvadd': { const cv = this.sel.cv, n = d.n === 'all' ? Inv.count(d.k) : Math.min(Inv.count(d.k), (cv.cargo[d.k] || 0) + +d.n); cv.cargo[d.k] = Math.max(0, n); break; }
       case 'cvguard': this.sel.cv.guards = U.clamp(this.sel.cv.guards + +d.n, 0, 4); break;

@@ -28,8 +28,8 @@ module.exports = async () => {
     });
     fails.push(...r);
     await page.evaluate(() => Game.load(3)); await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });
-    const r2 = await page.evaluate(() => { const me = Olympics.legends().find(x => x.who === 'player'); return me ? me.m[0] : -1; });
-    if (r2 !== 150) fails.push(`depois de carregar, as lendas mudaram (${r2} ouros)`);
+    const r2 = await page.evaluate(() => { const me = Olympics.legends().find(x => x.who === 'player'); return [me ? me.m[0] : -1, 15 * GAMES_ORDER.length]; });
+    if (r2[0] !== r2[1]) fails.push(`depois de carregar, as lendas mudaram (${r2[0]} ouros, eram ${r2[1]})`);
   } finally { await close(); }
   return fails.concat(errors.map(e => 'erro no jogo: ' + e));
 };

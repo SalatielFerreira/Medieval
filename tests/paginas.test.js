@@ -18,7 +18,7 @@ const LIMITES = [
   ['x:reign | v:', [3, 10]], ['x:reign | t/titulos', [1, 6]], ['x:reign | t', [1, 4]],
   ['families | ranking', [1, 24]], ['families | reinos', [1, 12]], // (dez reinos: mais famílias) ['families | inquietas', [1, 8]],
   ['biz | painel', [1, 7]], ['biz | nb_biz', [1, 7]], ['biz | nb_contracts', [1, 6]], ['biz', [1, 5]],
-  ['fin', [1, 6]], ['x:painel | meses', [1, 6]], ['x:painel', [1, 4]], ['x:ordens | sociedades', [1, 5]], ['x:games', [1, 4]],
+  ['fin', [1, 6]], ['x:painel | meses', [1, 6]], ['x:painel', [1, 4]], ['x:ordens | sociedades', [1, 5]], ['x:games', [1, 6]],
   ['*', [1, 4]],
 ];
 const limit = (label, cel) => (LIMITES.find(([k]) => k === '*' || label.startsWith(k)) || LIMITES[LIMITES.length - 1])[1][cel ? 1 : 0];

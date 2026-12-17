@@ -119,6 +119,9 @@ const Sound = {
       case 'roar': this.noise(t, 1.1, { type: 'lowpass', freq: 500, to: 150, gain: 0.35, att: 0.08 }); this.tone(t, 90, 1.0, { to: 45, type: 'sawtooth', gain: 0.18, lp: 400, att: 0.08 }); break;
       case 'crackle': this.noise(t, 0.025, { type: 'highpass', freq: 2500 + Math.random() * 2000, gain: 0.05 * v, bus: this.ambBus }); break;
       case 'block': this.tone(t, 620, 0.18, { type: 'square', gain: 0.07, lp: 2600 }); this.tone(t, 930, 0.14, { type: 'triangle', gain: 0.08 }); this.noise(t, 0.06, { type: 'highpass', freq: 2200, gain: 0.12 }); break;
+      // o sino das Olimpíadas (Reflexo do sino) e o leitão agarrado (Pega do leitão)
+      case 'bell': [[880, 1.4, 0.13], [1320, 1.0, 0.07], [2210, 0.6, 0.04]].forEach(([f, d, g]) => this.tone(t, f, d, { type: 'sine', gain: g * v })); break;
+      case 'pig': this.tone(t, 620, 0.16, { to: 1150, type: 'sawtooth', gain: 0.05 * v, lp: 2200 }); this.tone(t + 0.14, 900, 0.1, { to: 520, type: 'sawtooth', gain: 0.04 * v, lp: 2000 }); break;
       case 'neigh': this.tone(t, 700, 0.5, { to: 420, type: 'sawtooth', gain: 0.05, lp: 1800 }); break;
     }
   },

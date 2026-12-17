@@ -1,10 +1,10 @@
 'use strict';
 // Viajantes: os moradores frequentam outras vilas e outros reinos. Saem para comprar o que falta na vila deles, visitar
-// parentes e amigos, ver os Jogos, ir à feira, procurar trabalho ou só passear; andam pelas estradas (você os vê no
+// parentes e amigos, ver as Olimpíadas, ir à feira, procurar trabalho ou só passear; andam pelas estradas (você os vê no
 // caminho quando está perto) e voltam com compras, amigos novos, às vezes um amor (e se mudam), às vezes famosos no
 // lugar que visitaram.
 
-const TRAVEL_WHY = { compras: ['🛒', 'fazer compras'], visita: ['👋', 'visitar parentes e amigos'], jogos: ['🏅', 'assistir aos Jogos'], feira: ['🎪', 'ir à feira'], trabalho: ['🔨', 'procurar trabalho'], passeio: ['🧳', 'passear'] };
+const TRAVEL_WHY = { compras: ['🛒', 'fazer compras'], visita: ['👋', 'visitar parentes e amigos'], jogos: ['🏅', 'assistir às Olimpíadas'], feira: ['🎪', 'ir à feira'], trabalho: ['🔨', 'procurar trabalho'], passeio: ['🧳', 'passear'] };
 const TRAVEL_GOODS = ['um tecido fino', 'especiarias', 'uma faca nova', 'sementes boas', 'um chapéu da moda', 'vinho do sul', 'um livro', 'mel', 'botas de couro', 'um colar de contas'];
 
 const Travel = {

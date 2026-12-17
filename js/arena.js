@@ -1,12 +1,15 @@
 'use strict';
 // Arenas nas capitais: duelos, justas a cavalo, o Grande Torneio anual e apostas.
 
+// o prêmio de cada adversário é fixo (duelo ou justa): 10, 25 e 50 Salin
 const ARENA_TIERS = [
-  { name: 'Lutador',  hp: 90,  dmg: 8,  prize: 40,  odds: 1.6, fame: 3,  lvl: 1 },
-  { name: 'Veterano', hp: 150, dmg: 12, prize: 110, odds: 2.2, fame: 6,  lvl: 4 },
-  { name: 'Campeão',  hp: 240, dmg: 17, prize: 260, odds: 3.5, fame: 12, lvl: 8 },
+  { name: 'Lutador',  hp: 90,  dmg: 8,  prize: 10, fame: 3,  lvl: 1 },
+  { name: 'Veterano', hp: 150, dmg: 12, prize: 25, fame: 6,  lvl: 4 },
+  { name: 'Campeão',  hp: 240, dmg: 17, prize: 50, fame: 12, lvl: 8 },
 ];
-const ARENA_MAX_BET = Infinity; // a aposta vai até tudo o que você tem na carteira
+const ARENA_BETS = [10, 25, 50]; // as três apostas na luta do dia
+// Grande Torneio: três lutas (1ª luta, semifinal e final); 1º lugar vence a final, 2º cai na final, 3º cai na semifinal
+const ARENA_ROUNDS = ['1ª luta', 'semifinal', 'final'], ARENA_TOURNEY = [500, 250, 100], ARENA_TOURNEY_FAME = [25, 12, 6];
 const EPITHETS = ['o Touro', 'a Raposa', 'Mão de Ferro', 'o Lobo', 'Coração Bravo', 'o Gigante', 'a Víbora', 'o Martelo', 'Olho de Falcão', 'o Implacável'];
 
 const Arena = {
@@ -75,10 +78,8 @@ const Arena = {
     for (const e of G.ents) if (!e.dead && e !== (G.duel && G.duel.ent) && this.zoneAt(e.x, e.y) === s) out(e);
     if (!keepPlayer && this.zoneAt(P.x, P.y) === s) out(P);
   },
-  startDuel(ci, tier, bet, round) {
+  startDuel(ci, tier, round) {
     if (G.duel) return;
-    if (bet > P.gold) bet = P.gold;
-    P.gold -= bet;
     const t = ARENA_TIERS[tier], c = this.center(ci);
     P.x = c.x - 40; P.y = c.y; P.mounted = false; // os dois lutadores começam dentro da arena
     for (const a of Game.allies()) { const s = freeSpotNear(c.x - 160, c.y + 60, 60); a.x = s.x; a.y = s.y; }
@@ -86,36 +87,48 @@ const Arena = {
     const mult = 1 + (P.level - 1) * 0.06;
     e.hp = e.maxHp = Math.round(t.hp * mult); e.dmg = Math.round(t.dmg * mult); e.home = { x: c.x, y: c.y }; e.leash = 6 * TILE;
     e.duelName = this.fighterName(ci, tier); e.aggroOv = 20; e.target = P;
-    G.duel = { ci, tier, bet, ent: e, round: round || 0, tourney: round !== undefined };
+    G.duel = { ci, tier, ent: e, round: round || 0, tourney: round !== undefined };
     this.clear(this.arenaOf(ci), true); // a plateia sai da areia
     UI.close();
     UI.banner(`⚔️ ${e.duelName} (${t.name})`);
-    UI.msg(`Duelo na arena de ${CIV_DEFS[ci].short}! A luta só acaba quando a vida de um dos dois zerar. Ninguém morre de verdade: quem cair perde e não leva o prêmio.${bet ? ` Aposta: ${bet} 🪙 (paga ${t.odds}×).` : ''}`, 'gold');
+    UI.msg(round !== undefined ? `🏆 Grande Torneio, ${ARENA_ROUNDS[round]}: a luta só acaba quando a vida de um dos dois zerar.` : `Duelo na arena de ${CIV_DEFS[ci].short}! A luta só acaba quando a vida de um dos dois zerar. Ninguém morre de verdade: quem cair perde e não leva o prêmio (${t.prize} 🪙).`, 'gold');
   },
-  // o campeão foi derrotado
+  // o adversário foi derrotado. O prêmio fixo é só da luta avulsa: no torneio vale o lugar, nas Olimpíadas o pódio
   win() {
-    const ar = G.duel ? this.arenaOf(G.duel.ci) : null;
     const d = G.duel; if (!d) return;
+    const ar = this.arenaOf(d.ci);
     G.duel = null;
-    const t = ARENA_TIERS[d.tier], won = Math.round(d.bet * t.odds);
-    P.gold += t.prize + won; Court.addFame(t.fame); Court.addService(d.ci, 2); Game.gainXp(20 + d.tier * 20);
+    const t = ARENA_TIERS[d.tier], prize = d.tourney || d.games ? 0 : t.prize;
+    P.gold += prize; Court.addFame(t.fame); Court.addService(d.ci, 2); Game.gainXp(20 + d.tier * 20);
     Progress.add('duelsWon');
     P.hp = Math.max(P.hp, P.maxHp * 0.5);
-    UI.msg(`🏆 Vitória na arena! Prêmio ${t.prize} 🪙${won ? ` + aposta ${won} 🪙` : ''} · +${t.fame} de fama.`, 'gold', true);
+    UI.msg(`🏆 Vitória na arena!${prize ? ` Prêmio ${prize} 🪙 ·` : ''} +${t.fame} de fama.`, 'gold', true);
     Sound.play('levelup');
-    if (d.tourney && d.round < 2) this.tourneyNext(d.ci, d.round);
-    else { if (d.tourney) this.tourneyNext(d.ci, d.round); this.clear(ar); } // luta acabou: o herói sai da areia
+    if (d.tourney && d.round < 2) { this.tourneyNext(d.ci, d.round); return; } // o torneio continua: o herói fica na areia
+    if (d.tourney) this.tourneyEnd(d.ci, 1);
+    this.clear(ar); // luta acabou: o herói sai da areia
+    if (!d.games) this.back(d.ci, d.tourney ? 'torneio' : null);
   },
   lose(reason) {
-    const ar = G.duel ? this.arenaOf(G.duel.ci) : null;
     const d = G.duel; if (!d) return;
+    const ar = this.arenaOf(d.ci);
     G.duel = null;
     if (d.ent && !d.ent.dead) d.ent.dead = true;
     P.hp = Math.max(P.hp, P.maxHp * 0.3); P.hurt = 0;
     UI.banner('😵 Derrota na arena');
-    UI.msg(`Você ${reason || 'caiu na areia'}.${d.bet ? ` Perdeu a aposta de ${d.bet} 🪙.` : ''}${d.tourney ? ' Sua participação no torneio terminou.' : ''}`, 'bad');
-    if (d.tourney) { const tr = this.tourney(); if (tr) tr.out = true; }
+    UI.msg(`Você ${reason || 'caiu na areia'}.${d.tourney ? ` Você caiu na ${ARENA_ROUNDS[d.round]} do torneio.` : ''}`, 'bad');
+    if (d.tourney) this.tourneyEnd(d.ci, [0, 3, 2][d.round] || 0); // caiu na semifinal: 3º; na final: 2º
     this.clear(ar);
+    if (!d.games) this.back(d.ci, d.tourney ? 'torneio' : null);
+  },
+  // a luta acabou: a janela da arena volta sozinha, para lutar de novo sem ir até o balcão
+  back(ci, tab) {
+    setTimeout(() => {
+      if (G.state !== 'play' || P.dead || G.duel || G.joust || this.show || !this.inColiseum(ci)) return;
+      if (UI.cur && UI.cur.fn !== 'showArena') return; // outra janela aberta: não atrapalha
+      if (tab) UI.sel.atab = tab;
+      UI.showArena(ci);
+    }, 1500);
   },
   update() {
     this.watchUpdate(1 / 60);
@@ -140,7 +153,7 @@ const Arena = {
     if (cd.month === 5 && !this.tourney()) {
       const ci = U.rint(0, CIV_DEFS.length - 1);
       G.tourney = { ci, until: G.day, round: 0, out: false, won: false };
-      Diplo.chronicle(`🏟️ O Grande Torneio acontece em ${Diplo.name(ci)} durante todo o mês de ${Calendar.text(G.day)}! Prêmio: 500 🪙 e muita fama.`, true);
+      Diplo.chronicle(`🏟️ O Grande Torneio acontece em ${Diplo.name(ci)} durante todo o mês de ${Calendar.text(G.day)}! Prêmios: ${ARENA_TOURNEY.map((n, k) => `${k + 1}º lugar ${n} 🪙`).join(', ')}.`, true);
     }
   },
   enterTourney(ci) {
@@ -148,20 +161,27 @@ const Arena = {
     if (!t || t.ci !== ci || t.out || t.won) return;
     if (P.gold < 50) { UI.msg('A inscrição custa 50 🪙.', 'bad'); return; }
     P.gold -= 50; t.entered = true; if (G.civs[t.ci]) G.civs[t.ci].treasury += 50; // a inscrição vai para o reino do torneio
-    UI.msg('Você se inscreveu no Grande Torneio! Três lutas seguidas: vença todas para levar o prêmio.', 'gold');
-    this.startDuel(ci, 0, 0, 0);
+    UI.msg(`Você se inscreveu no Grande Torneio! Três lutas: 1ª luta, semifinal e final. Cair na semifinal vale o 3º lugar (${ARENA_TOURNEY[2]} 🪙), cair na final o 2º (${ARENA_TOURNEY[1]} 🪙) e vencer a final, o 1º (${ARENA_TOURNEY[0]} 🪙).`, 'gold');
+    this.startDuel(ci, 0, 0);
   },
   tourneyNext(ci, round) {
+    UI.msg(`Você venceu a ${ARENA_ROUNDS[round]}! A ${ARENA_ROUNDS[round + 1]} começa em instantes...`, 'gold');
+    setTimeout(() => { if (G.state === 'play' && !P.dead && !G.duel) { P.hp = Math.max(P.hp, P.maxHp * 0.7); this.startDuel(ci, round + 1, round + 1); } }, 1800);
+  },
+  // o fim do torneio para você: 1º (venceu a final), 2º (caiu na final), 3º (caiu na semifinal) ou sem lugar (caiu na 1ª luta)
+  tourneyEnd(ci, place) {
     const t = this.tourney(); if (!t) return;
-    if (round >= 2) {
-      t.won = true; P.gold += 500; Court.addFame(25); Court.addService(ci, 10); Game.addRelation(ci, 10);
-      Progress.add('tourneys'); Progress.diary(`🏟️ Venceu o Grande Torneio de ${CIV_DEFS[ci].short}!`);
+    t.place = place; t.won = place === 1; t.out = !t.won;
+    if (!place) return;
+    const k = place - 1, prize = ARENA_TOURNEY[k], medal = ['🥇', '🥈', '🥉'][k];
+    P.gold += prize; Court.addFame(ARENA_TOURNEY_FAME[k]); Court.addService(ci, [10, 5, 3][k]);
+    Progress.diary(`🏟️ ${place}º lugar no Grande Torneio de ${CIV_DEFS[ci].short} (+${prize} 🪙).`);
+    if (place === 1) {
+      Game.addRelation(ci, 10); Progress.add('tourneys');
       Diplo.chronicle(`🏆 ${G.name} ${G.surname} venceu o Grande Torneio de ${Diplo.name(ci)}!`, true);
       UI.banner('🏆 Campeão do Grande Torneio!');
-      return;
-    }
-    UI.msg(`Próxima luta do torneio (${round + 2}ª de 3) em instantes...`, 'gold');
-    setTimeout(() => { if (G.state === 'play' && !P.dead) { P.hp = Math.max(P.hp, P.maxHp * 0.7); this.startDuel(ci, round + 1, 0, round + 1); } }, 1800);
+    } else UI.banner(`${medal} ${place}º lugar no Grande Torneio`);
+    UI.msg(`${medal} ${place}º lugar no Grande Torneio: +${prize} 🪙 e +${ARENA_TOURNEY_FAME[k]} de fama.`, 'gold', true);
   },
 
   // ------------------------------------------------------------ apostas em lutas de outros
@@ -177,7 +197,7 @@ const Arena = {
   },
   bet(ci, side, amount) {
     const card = this.fightCard(ci);
-    if (card.done || amount <= 0 || amount > P.gold) return;
+    if (card.done || !ARENA_BETS.includes(amount) || amount > P.gold) return;
     if (this.inColiseum(ci) && !this.show && !G.duel) { P.gold -= amount; card.done = true; this.watch(ci, card, side, amount); return; }
     P.gold -= amount; card.done = true;
     const f = card[side], other = card[side === 'a' ? 'b' : 'a'];
@@ -218,15 +238,14 @@ const Arena = {
     if (winner === f) { const g = Math.round(w.amount * f.odds); P.gold += g; UI.banner(`🎉 ${f.name} venceu!`); UI.msg(`🎉 ${f.name} venceu! Você ganhou ${g} 🪙.`, 'gold'); Sound.play('coin'); }
     else { UI.banner(`😩 ${winner.name} venceu`); UI.msg(`😩 ${winner.name} venceu. Você perdeu ${w.amount} 🪙.`, 'bad'); }
     Sound.play('roar', { vol: 0.3 });
+    this.back(w.ci, 'apostar');
   },
 
   // ------------------------------------------------------------ justa a cavalo (minijogo de pontaria)
-  joustStart(ci, tier, bet) {
+  joustStart(ci, tier) {
     if (!P.horse) { UI.msg('Você precisa de um cavalo para a justa.', 'bad'); return; }
     if (!Ride.here()) { UI.msg(`${P.horse.name} está esperando no estábulo. Vá buscá-lo para a justa.`, 'bad'); return; }
-    if (bet > P.gold) bet = P.gold;
-    P.gold -= bet;
-    G.joust = { ci, tier, bet, pass: 0, me: 0, foe: 0, foeName: this.fighterName(), t0: performance.now(), log: [], over: false };
+    G.joust = { ci, tier, pass: 0, me: 0, foe: 0, foeName: this.fighterName(), t0: performance.now(), log: [], over: false };
     UI.showJoust();
   },
   // posição da marca (0..1, vai e volta) no tempo atual
@@ -249,12 +268,12 @@ const Arena = {
   },
   joustEnd(win) {
     const j = G.joust; j.over = true;
-    const t = ARENA_TIERS[j.tier];
-    if (win === null) { P.gold += j.bet; j.result = 'Empate! A aposta foi devolvida.'; }
-    else if (win) { const won = Math.round(j.bet * t.odds); P.gold += t.prize + won; Court.addFame(t.fame + 2); Court.addService(j.ci, 2); Progress.add('joustsWon'); j.result = `🏆 Vitória! Prêmio ${t.prize} 🪙${won ? ' + aposta ' + won + ' 🪙' : ''}.`; Sound.play('levelup'); }
-    else j.result = `😵 ${j.foeName} venceu a justa.${j.bet ? ' Você perdeu a aposta.' : ''}`;
+    const t = ARENA_TIERS[j.tier], prize = j.games ? 0 : t.prize; // nas Olimpíadas, o prêmio é o do pódio
+    if (win === null) j.result = 'Empate! Ninguém leva o prêmio.';
+    else if (win) { P.gold += prize; Court.addFame(t.fame + 2); Court.addService(j.ci, 2); Progress.add('joustsWon'); j.result = `🏆 Vitória!${prize ? ` Prêmio ${prize} 🪙.` : ''}`; Sound.play('levelup'); }
+    else j.result = `😵 ${j.foeName} venceu a justa.`;
     // a justa acabou: sai de cena (o resultado continua na janela). Antes ela ficava "em andamento" para sempre e
-    // travava o que espera não haver justa — nos Jogos, as provas depois da justa e a cerimônia dos pódios
+    // travava o que espera não haver justa — nas Olimpíadas, as provas depois da justa e a cerimônia dos pódios
     G.lastJoust = j; G.joust = null;
   },
 };

@@ -1,10 +1,10 @@
 'use strict';
-// Os Jogos e a cidadania, e a arena em festa:
-//  • Você compete pelo reino da sua cidadania. Sem cidadania, a página dos Jogos oferece escolher um reino para
+// As Olimpíadas e a cidadania, e a arena em festa:
+//  • Você compete pelo reino da sua cidadania. Sem cidadania, a página das Olimpíadas oferece escolher um reino para
 //    representar (e ele vira a sua cidadania).
 //  • Medalhas trazem fama e o reconhecimento do seu reino: relação com o reino, amizade do rei e serviços prestados
 //    (sendo rei, o povo comemora).
-//  • No ano dos Jogos, a arena do anfitrião fica em festa: no lugar das arquibancadas de cima, um palanque para cada
+//  • No ano das Olimpíadas, a arena do anfitrião fica em festa: no lugar das arquibancadas de cima, um palanque para cada
 //    reino convidado, com o brasão e as cores dele e o rei sentado lá; o camarote do anfitrião no meio; mastros com as
 //    bandeiras dos reinos, bandeirolas sobre a areia e, no chão, o brasão do anfitrião cercado pelos dos convidados.
 //    Por fora, a arena ganha mastros com as bandeiras e bandeirolas coloridas.
@@ -13,7 +13,7 @@ const OLY_REC = [[4, 5, 4], [2, 3, 3], [1, 2, 2]]; // por medalha (ouro, prata, 
 
 const Oly = {
   on(ci) { if (typeof Games === 'undefined') return false; const S = Games.S(); return !!S.on && S.host === ci; },
-  // todos os reinos dos Jogos (o anfitrião e os convidados)
+  // todos os reinos das Olimpíadas (o anfitrião e os convidados)
   every(host) { return G.civs.filter(c => c && !c.dead && !c.anarchy && c.id !== host).map(c => c.id); },
   // os convidados de honra, com palanque (6): primeiro os do mesmo continente do anfitrião (dez reinos não cabem todos)
   guests(host) { const il = World.civIsle ? World.civIsle(host) : 0; return this.every(host).sort((a, b) => (World.civIsle && World.civIsle(a) === il ? 0 : 1) - (World.civIsle && World.civIsle(b) === il ? 0 : 1) || a - b).slice(0, OLY_BOX.length); },
@@ -43,7 +43,7 @@ const Oly = {
     const gs = Oly.guests(host), all = [host, ...gs], every = [host, ...gs, ...Oly.every(host).filter(c => !gs.includes(c))];
     L.items = L.items.filter(it => !(it[0] === 'stands' && it[2] === 0) && it[0] !== 'banner' && it[0] !== 'emblem');
     gs.forEach((ci, k) => L.items.push(['olybox', OLY_BOX[k], 0, 3, 3, { civ: ci }]));
-    // (as bandeiras de todos os reinos dos Jogos: 4 mastros e 7 bandeiras pequenas; quem não tem palanque tem bandeira)
+    // (as bandeiras de todos os reinos das Olimpíadas: 4 mastros e 7 bandeiras pequenas; quem não tem palanque tem bandeira)
     [3, 7, 18, 22].forEach((x, k) => L.items.push(['olymast', x, 0, 1, 3, { civ: every[k % every.length] }]));
     [1, 5, 9, 12, 16, 20, 24].forEach((x, k) => L.items.push(['olyflag', x, -1, 1, 1, { civ: every[(k + 4) % every.length] }]));
     L.items.push(['bunting', 4, 4, 18, 1, { civs: every }]);
@@ -86,7 +86,7 @@ const Oly = {
         }
       }
     },
-    // no chão: os anéis dos Jogos, o brasão do anfitrião no meio e os dos convidados em volta
+    // no chão: os anéis das Olimpíadas, o brasão do anfitrião no meio e os dos convidados em volta
     olyemblem(ctx, f, X, Y, time, { ell }) {
       const w = f.w * TILE, h = f.h * TILE, cx = X + w / 2, cy = Y + h / 2;
       ell(w / 2, h / 2, w / 2 + 14, h / 2 + 6, 'rgba(120,80,40,0.16)');

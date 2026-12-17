@@ -1,5 +1,5 @@
 // Novidades de outubro: vilas em quarteirões (estrada em volta de cada imóvel), fundar vila custa 100.000 para todos,
-// aposta até 100.000, peças de leilão com forma própria no herói, Jogos dos Sete Reinos com sete provas e pódios,
+// peças de leilão com forma própria no herói, Olimpíadas dos Dez Reinos com dezesseis provas e pódios,
 // poderes dos títulos de nobreza, deixar o poder e as aplicações novas do banco.
 'use strict';
 const { open } = require('./harness');
@@ -24,12 +24,7 @@ module.exports = async () => {
       ok(FOUND_COST.gold === 100000, 'o preço de fundar vila não é 100.000');
       const f = Object.values(Families.F()).find(x => !x.player && !x.noble && x.seat !== null && x.seat !== 'castle');
       if (f) { f.founded = null; f.wealth = 5000; ok(!Families.canFound(f), 'família com 5.000 conseguiria fundar uma vila'); }
-      // 3. aposta de 0 até tudo o que você tem na carteira (na sua luta e na aposta no lutador)
-      P.gold = 345678; UI.sel.atab = 'lutar'; UI.showArena(0); const rg = document.querySelector('#betAmt');
-      ok(!!document.querySelector('.ar-chip[data-n="100000"]') && rg && +rg.max === 345678, 'a barra de aposta não vai até tudo o que você tem');
-      UI.act('abetset', { c: 0, n: 345678 }); ok(UI.sel.abet === 345678 && document.querySelector('.ar-chip.on') && document.querySelector('.ar-chip.on').textContent === 'Tudo', 'a ficha Tudo não apostou a carteira inteira');
-      UI.sel.atab = 'apostar'; UI.showArena(0); ok(+document.querySelector('#betAmt').max === 345678, 'a aposta no lutador não vai até tudo o que você tem');
-      UI.sel.abet = 0; UI.sel.atab = 'lutar';
+      // 3. (a arena, com prêmios fixos e as três apostas, fica em tests/olimpiadas.test.js)
       // 4. peças de leilão: a coroa de cristal é coroa (não elmo) e brilha
       Inv.add('crystal_crown', 1); P.equip.head = 'crystal_crown';
       const lk = playerLook(); ok(lk.regalia === 'crystal_crown' && !lk.helmet, 'a coroa de cristal não aparece como coroa');
@@ -56,7 +51,7 @@ module.exports = async () => {
       return out;
     });
     fails.push(...r);
-    // 7. Jogos dos Sete Reinos: dez provas em ordem; terminando todas, a cerimônia dos pódios (o dos reinos e o de cada prova)
+    // 7. Olimpíadas dos Dez Reinos: dezesseis provas em ordem; terminando todas, a cerimônia dos pódios (o dos reinos e o de cada prova)
     await page.evaluate(() => {
       const S = Games.S(); S.year = 0; Games.start(); Places.enterRoom(Arena.arenaOf(S.host));
       window._n = Object.keys(GAMES_EVENTS).length;
@@ -67,12 +62,12 @@ module.exports = async () => {
     await new Promise(res => setTimeout(res, 2600));
     const g = await page.evaluate(() => { const h = Games.S().history[0], kp = document.querySelectorAll('.kp-s').length; UI.act('svsub', { g: 'ogp', t: 'provas' });
       return { n: _n, lock: _lock, brawl: _brawl, on: Games.S().on, hist: Games.S().history.length, kp, kpod: h && h.kpod && h.kpod.length, champ: h && h.champion === (h.kpod || [])[0], pod: !!document.querySelector('.podium'), steps: document.querySelectorAll('.pod-s').length }; });
-    if (g.n !== 10) fails.push(`os Jogos têm ${g.n} provas (eram para ser 10)`);
-    if (!g.lock) fails.push('o duelo de espadas (6ª prova) começou sem a 5ª');
+    if (g.n !== 16) fails.push(`as Olimpíadas têm ${g.n} provas (eram para ser 16)`);
+    if (!g.lock) fails.push('o duelo de espadas começou sem a luta sem armas antes');
     if (g.kp !== 3 || g.kpod !== 3 || !g.champ) fails.push(`a cerimônia não mostrou o pódio dos reinos (${g.kp} lugares, ${g.kpod} no registro)`);
     if (!g.brawl) fails.push('a luta sem armas não começou');
-    if (g.on || !g.hist) fails.push('terminadas todas as provas, os Jogos não se encerraram');
-    if (!g.pod || g.steps < 30) fails.push(`a janela dos pódios não mostrou os pódios das 10 provas (${g.steps})`);
+    if (g.on || !g.hist) fails.push('terminadas todas as provas, as Olimpíadas não se encerraram');
+    if (!g.pod || g.steps < 48) fails.push(`a janela dos pódios não mostrou os pódios das 16 provas (${g.steps})`);
   } finally { await close(); }
   return fails.concat(errors.map(e => 'erro no jogo: ' + e));
 };
