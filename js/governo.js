@@ -322,7 +322,7 @@ const Gov = {
     const last = L && (L.inc.length || L.exp.length) ? `<div class="kv gv-last">${L.inc.map(x => line(x, 'ok')).join('')}${L.exp.map(x => line(x, 'bad')).join('')}</div>` : '<p class="muted">O primeiro mês ainda não fechou.</p>';
     const sal = GOV_SAL.map(([ic, n, hint], k) => `<button class="${lv === k ? 'primary' : ''}" data-act="gvSal" data-v="${vi}" data-k="${k}" title="${hint || `${this.rate(vi)} 🪙 por morador (4 se você for Duque ou mais do reino)`}">${ic} ${n}${k ? ` · ${this.salary(vi, k)} 🪙` : ''}</button>`).join('');
     return `<div class="card gv-fund"><div class="sec">🏦 Caixa de ${esc(v.name)} <span>${fund.toLocaleString('pt-BR')} 🪙 · a renda da vila junta até ${NpcWorks.fundMax(v).toLocaleString('pt-BR')}</span></div>
-      <p class="dt-desc">Entram: renda da vila, aluguéis das obras, pedágio, ${v.free ? '' : 'verba do reino, '}doações e festas. Saem: o que o armazém da vila não tem para as obras (📦 Produção), a ampliação das produções, a defesa e o seu salário.</p>
+      <p class="dt-desc">Entram: renda da vila, aluguéis das obras, pedágio, ${v.free ? '' : 'verba do reino, '}doações e festas. Saem: a ampliação das produções (📦 Produção), a defesa e o seu salário. As obras gastam só o armazém da vila.</p>
       <div class="sec va-sub">👤 Seu salário de governador <span>por mês, do caixa</span></div><div class="act-row gv-sal">${sal}</div>
       <div class="sec va-sub">📒 O mês passado</div>${last}</div>`;
   },
@@ -391,13 +391,13 @@ const Gov = {
   // os soldados do rei na vila defendem o portão
   const so0 = VillageDef.soldiers.bind(VillageDef);
   VillageDef.soldiers = function (vi) { const r = Gov.S().v[vi]; return so0(vi) + ((r && r.troops) || 0); };
-  // obras na vila que você governa: primeiro o armazém da vila, o que faltar o caixa compra e, sem caixa, os seus materiais (vilaprod.js)
+  // obras na vila que você governa: só o armazém da vila paga (vilaprod.js); sem o material lá, a obra não começa
   const in0 = Urban.info.bind(Urban);
   Urban.info = function (k) {
     const r = in0(k);
     if (r && typeof k === 'string' && k.startsWith('c:') && CIVIC[k.slice(2)] && !OP_KEEP.includes(k.slice(2))) {
       const vi = Gov.hereVi();
-      if (vi >= 0) { const pl = VilaProd.plan(vi, CIVIC[k.slice(2)].cost); r.sub += ` · ${VilaProd.planTxt(pl)}`; if (pl.ok && !r.can && !Inv.has(r.cost || {})) r.can = true; }
+      if (vi >= 0) { const pl = VilaProd.plan(vi, CIVIC[k.slice(2)].cost); r.sub += ` · ${VilaProd.planTxt(pl)}`; r.can = pl.ok; }
     }
     return r;
   };
@@ -407,8 +407,9 @@ const Gov = {
     if (!type || !CIVIC[type] || OP_KEEP.includes(type)) return ck0();
     const d = CIVIC[type], p = this.ghost(d.w, d.h), vi = this.villageNear(Math.floor(p.x + d.w / 2), Math.floor(p.y + d.h / 2), VILLAGE_R + 2);
     if (vi < 0 || !Gov.govFund(vi) || ObrasPlus.home(p.x, p.y, d.w, d.h).mine) return ck0();
-    const pl = VilaProd.plan(vi, d.cost); if (!pl.ok) return ck0(); // nem o armazém, nem o caixa, nem você: a obra avisa o que falta
-    // a vila paga (armazém e caixa) e, se for preciso, os seus materiais completam
+    const pl = VilaProd.plan(vi, d.cost);
+    if (!pl.ok) { UI.msg(`📦 O armazém de ${World.villages[vi].name} não tem o material: falta ${VilaProd.list(pl.miss)}. Amplie a produção ou ponha da sua mochila (Reinado → a vila → 📦 Produção).`, 'bad'); return; }
+    // o armazém da vila paga a obra inteira
     const h0 = Inv.has, p0 = Inv.pay, n0 = World.structs.length;
     Inv.has = function (c) { return c === d.cost ? true : h0.call(Inv, c); };
     Inv.pay = function (c) { if (c !== d.cost) return p0.call(Inv, c); };

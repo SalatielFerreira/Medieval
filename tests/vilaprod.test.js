@@ -41,18 +41,16 @@ module.exports = async () => {
       s.st.stone = 50; Inv.add('stone', 30 - Inv.count('stone'));
       UI.act('vpMove', { v: vi, k: 'stone', n: 10 }); ok(s.st.stone === 60 && Inv.count('stone') === 20, 'pôr 10 no armazém não funcionou');
       UI.act('vpMove', { v: vi, k: 'stone', n: -10 }); ok(s.st.stone === 50 && Inv.count('stone') === 30, 'tirar 10 do armazém não funcionou');
-      // as obras: o armazém primeiro
+      // as obras: só o armazém da vila
       s.st.wood = 100; s.st.stone = 100;
-      let pl = VilaProd.plan(vi, { wood: 30, stone: 20 }); ok(pl.ok && pl.st.wood === 30 && pl.st.stone === 20 && !pl.gold && !Object.keys(pl.mine).length, 'com o armazém cheio, a obra não usou só o armazém');
+      let pl = VilaProd.plan(vi, { wood: 30, stone: 20 }); ok(pl.ok && pl.st.wood === 30 && pl.st.stone === 20 && !Object.keys(pl.miss).length, 'com o armazém cheio, a obra não usou só o armazém');
       VilaProd.pay(vi, pl); ok(s.st.wood === 70 && s.st.stone === 80 && s.used.wood === 30, 'pagar a obra não tirou do armazém');
-      // o que falta, o caixa compra
-      s.st.wood = 10; pl = VilaProd.plan(vi, { wood: 30 }); ok(pl.ok && pl.st.wood === 10 && pl.gold > 0, 'o caixa não comprou o que faltou');
-      const f3 = NpcWorks.fundOf(vi); VilaProd.pay(vi, pl); ok(NpcWorks.fundOf(vi) === f3 - pl.gold && s.st.wood === 0, 'o caixa não pagou o resto');
-      // sem caixa: os seus materiais
-      NpcWorks.addFund(vi, -NpcWorks.fundOf(vi)); Inv.add('wood', 50 - Inv.count('wood'));
-      pl = VilaProd.plan(vi, { wood: 30 }); ok(pl.ok && pl.mine.wood === 30 && !pl.gold, 'sem caixa, a obra não usou os seus materiais');
-      VilaProd.pay(vi, pl); ok(Inv.count('wood') === 20, 'os seus materiais não foram gastos');
-      Inv.add('wood', -Inv.count('wood')); pl = VilaProd.plan(vi, { wood: 30 }); ok(!pl.ok && pl.miss.wood === 30, 'sem nada, a obra não avisou o que falta');
+      // falta no armazém: a obra não começa, mesmo com caixa cheio e com o material na sua mochila
+      NpcWorks.addFund(vi, 5000); Inv.add('wood', 50 - Inv.count('wood'));
+      s.st.wood = 10; pl = VilaProd.plan(vi, { wood: 30 }); ok(!pl.ok && pl.miss.wood === 20 && /falta no armazém/.test(VilaProd.planTxt(pl)), 'faltando no armazém, a obra não avisou o que falta');
+      const f3 = NpcWorks.fundOf(vi); VilaProd.pay(vi, pl); ok(NpcWorks.fundOf(vi) === f3 && Inv.count('wood') === 50, 'a obra gastou o caixa ou os seus materiais');
+      s.st.wood = 0; const k0 = Object.keys(CIVIC).find(t => !OP_KEEP.includes(t) && CIVIC[t].cost && CIVIC[t].cost.wood);
+      { const vv = World.villages[vi]; P.x = vv.x * TILE; P.y = vv.y * TILE; } const i0 = Urban.info('c:' + k0); ok(i0 && !i0.can && /falta no armazém/.test(i0.sub), 'o cartão da obra deixa construir sem o material no armazém');
       // o cartão da obra mostra quem paga
       s.st.wood = 999; s.st.stone = 999; const k = Object.keys(CIVIC).find(t => !OP_KEEP.includes(t) && CIVIC[t].cost && Object.keys(CIVIC[t].cost).every(x => x === 'wood' || x === 'stone'));
       const vv = World.villages[vi]; P.x = vv.x * TILE; P.y = vv.y * TILE;

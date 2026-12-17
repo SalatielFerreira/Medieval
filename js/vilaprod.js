@@ -3,8 +3,8 @@
 // materiais que as obras da vila pedem (a lista sai das próprias obras: um material novo numa obra ganha produção
 // sozinho). Os comuns saem aos montes; os raros (vidro, mármore, ferro, ouro...) devagar, alguns um a cada vários meses.
 //  • Cada produção tem nível 1 a 5: o nível multiplica o que ela produz e aumenta o armazém dela (paga com o caixa).
-//  • As obras da vila gastam primeiro o armazém da vila; o que faltar, o caixa compra pelo preço do mercado; e só o que
-//    o caixa não cobrir sai dos seus materiais (governo.js: Urban.click).
+//  • As obras da vila gastam só o armazém da vila: sem o material lá, a obra não começa e avisa o que falta (amplie a
+//    produção ou ponha da sua mochila, +10). O caixa não compra e os seus materiais não entram (governo.js: Urban.click).
 //  • O que passa do limite do armazém é vendido pela metade do preço e o dinheiro vai para o caixa.
 //  • Você pode pôr e tirar material do armazém (±10), como nos armazéns do reino.
 // A página: Reinado → a vila → 📦 Produção.
@@ -78,31 +78,22 @@ const VilaProd = {
     if (n > 0) { n = Math.min(n, Inv.count(k), this.cap(vi, k) - (s.st[k] || 0)); if (n <= 0) return; Inv.add(k, -n); s.st[k] = (s.st[k] || 0) + n; }
     else { n = Math.min(-n, s.st[k] || 0); if (n <= 0) return; s.st[k] -= n; Inv.add(k, n); }
   },
-  // como uma obra será paga: { st: do armazém, gold: o caixa compra, mine: dos seus materiais, ok, miss: o que falta }
+  // como uma obra será paga: { st: do armazém, ok: o armazém tem tudo, miss: o que falta no armazém }
   plan(vi, cost) {
-    const st = {}, rest = {}, s = this.S(vi);
-    for (const [k, n] of Object.entries(cost || {})) { const a = Math.min(n, s.st[k] || 0); if (a) st[k] = a; if (n - a > 0) rest[k] = n - a; }
-    const val = Object.keys(rest).length ? Math.max(1, Math.round(Order.costValue(rest))) : 0;
-    if (!val) return { st, gold: 0, mine: {}, ok: true };
-    if (NpcWorks.fundOf(vi) >= val) return { st, gold: val, mine: {}, ok: true };
-    if (Inv.has(rest)) return { st, gold: 0, mine: rest, ok: true };
-    const miss = {}; for (const [k, n] of Object.entries(rest)) if (Inv.count(k) < n) miss[k] = n - Inv.count(k);
-    return { st, gold: 0, mine: rest, ok: false, miss, val };
+    const st = {}, miss = {}, s = this.S(vi);
+    for (const [k, n] of Object.entries(cost || {})) { const a = Math.min(n, s.st[k] || 0); if (a) st[k] = a; if (n - a > 0) miss[k] = n - a; }
+    return { st, miss, ok: !Object.keys(miss).length };
   },
   pay(vi, pl) {
     const s = this.S(vi);
     for (const [k, n] of Object.entries(pl.st)) { s.st[k] -= n; s.used[k] = (s.used[k] || 0) + n; }
-    if (pl.gold) { NpcWorks.addFund(vi, -pl.gold); Gov.spent(vi, '🏗️ Obras', pl.gold); }
-    if (Object.keys(pl.mine).length) Inv.pay(pl.mine);
   },
   list(o) { return Object.entries(o).map(([k, n]) => `${n} ${ITEMS[k] ? ITEMS[k].name : k}`).join(', '); },
   // o texto curto de quem paga (no cartão da obra)
   planTxt(pl) {
     const a = [];
-    if (Object.keys(pl.st).length) a.push(`📦 armazém: ${this.list(pl.st)}`);
-    if (pl.gold) a.push(`🏦 caixa compra o resto: ${pl.gold} 🪙`);
-    if (Object.keys(pl.mine).length) a.push(`${pl.ok ? '🎒 seus materiais' : '❌ faltam'}: ${this.list(pl.ok ? pl.mine : pl.miss)}`);
-    return a.join(' · ') || 'sem custo';
+    if (pl.ok) return Object.keys(pl.st).length ? `📦 do armazém: ${this.list(pl.st)}` : 'sem custo';
+    return `❌ falta no armazém: ${this.list(pl.miss)}`;
   },
 
   // ---------------------------------------------------------------- a página 📦 Produção
@@ -124,7 +115,7 @@ const VilaProd = {
     const card = (cls, title, sub, list, foot) => `<div class="vj-col"><div class="card vp-card vj-fill ${cls}"><div class="sec">${title} <span>${sub}</span></div><div class="vp-list kscroll">${list.map(d => this.row(vi, d)).join('')}</div>${foot || ''}</div></div>`;
     // (as duas colunas numa página só, como a Infraestrutura: .vj não se divide em páginas)
     return '<div class="vj vp-page">' + card('vp-com', `📦 Armazém de ${esc(v.name)}`, `materiais comuns · 🏦 caixa ${fund.toLocaleString('pt-BR')} 🪙 paga a ampliação`, L.filter(d => !d.rare),
-        `<div class="vp-foot">🏗️ As obras gastam: <b>📦 o armazém</b> → <b>🏦 o caixa compra o que faltar</b> → <b>🎒 os seus materiais</b>.</div>`)
+        `<div class="vp-foot">🏗️ As obras gastam <b>só o armazém da vila</b>. Falta material? Amplie a produção ou ponha da sua mochila (+10).</div>`)
       + card('vp-rar', '💎 Materiais raros', 'saem devagar; ampliar acelera', L.filter(d => d.rare),
         `<div class="vp-foot"><span>Mês passado: <b>${esc(made)}</b></span><span>Gasto em obras: <b>${esc(used)}</b>${s.sold ? ` · sobra vendida <b class="ok">+${s.sold} 🪙</b>` : ''}</span></div>`) + '</div>';
   },
