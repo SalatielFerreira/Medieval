@@ -26,18 +26,21 @@ const Arvore = {
   html(btns) {
     const esc = this.esc.bind(this), f = Families.ensurePlayer(), dyn = G.dynasty || [];
     const sp = G.family && G.family.spouse !== null ? People.get(G.family.spouse) : null;
-    const kids = G.people.filter(k => (k.parents || []).includes('player') || k.kin === 'child').sort((a, b) => b.age - a.age);
-    const kidIds = new Set(kids.map(k => k.id)), grand = G.people.filter(g => (g.parents || []).some(id => kidIds.has(id))).sort((a, b) => b.age - a.age);
-    const heir = this.heir(), alive = 1 + (sp && sp.alive ? 1 : 0) + kids.filter(k => k.alive).length + grand.filter(g => g.alive).length;
-    const anc = dyn.slice(-4), ancMore = dyn.length - anc.length;
+    // a família do herói da vez (Parentes): depois de assumir a vida de um filho, os irmãos dele não contam como filhos
+    const kids = Parentes.kids(), grand = Parentes.childrenOf(kids), sibs = Parentes.sibs(), nephews = Parentes.childrenOf(sibs), par = Parentes.parents();
+    const heir = this.heir(), live = L => L.filter(q => q.alive).length;
+    const alive = 1 + (sp && sp.alive ? 1 : 0) + live(kids) + live(grand) + live(sibs) + live(nephews) + (par.other && par.other.alive ? 1 : 0);
+    // os antepassados: as gerações antes dos seus pais
+    const old = dyn.slice(0, -1), anc = old.slice(-4), ancMore = old.length - anc.length;
     const tier = (lab, inner, cls) => `<div class="av-tier ${cls || ''}"><span class="av-lab">${lab}</span><div class="av-row">${inner}</div></div>`;
-    const ancHtml = dyn.length ? this.more(ancMore) + anc.map((h, i) => this.card({ name: h.name, sex: h.sex, alive: false }, { sub: `${dyn.length - anc.length + i + 1}ª geração · viveu ${h.age} anos`, cls: 'anc' })).join('')
-      : '<div class="av-empty">🌱 Você é a primeira geração da Casa: a árvore começa aqui.</div>';
+    const ancHtml = this.more(ancMore) + anc.map((h, i) => this.card({ name: h.name, sex: h.sex, alive: false }, { sub: `${old.length - anc.length + i + 1}ª geração · viveu ${h.age} anos`, cls: 'anc' })).join('');
+    const parHtml = par.hero ? this.card({ name: `${par.hero.name} ${G.surname || ''}`.trim(), sex: par.hero.sex, alive: false }, { sub: `${dyn.length}ª geração · viveu ${par.hero.age} anos`, cls: 'anc' })
+      + (par.other ? this.card(par.other, { cls: 'anc', sub: par.other.alive ? `${par.other.age} anos` : '✝' }) : '') : '';
+    const list = (L, n) => L.map(q => this.card(q, { sub: `${q.age} anos${q.alive ? '' : ' · ✝'}`, cls: L.length > n ? 'small' : '' })).join('');
     const me = { name: `${G.name} ${G.surname || ''}`.trim(), sex: P.sex, age: P.age };
     const trunk = this.card(me, { cls: 'hero', sub: `${P.age} anos · ${dyn.length + 1}ª geração` }) + `<span class="av-ring">${sp ? '💍' : '·'}</span>` + (sp ? this.card(sp, { cls: 'spouse', sub: `${sp.age} anos${sp.alive === false ? ' · ✝' : ''}` }) : '<div class="av-ghost">💍 sem cônjuge</div>');
     // todos os filhos e todos os netos (muitos: cartões mais compactos, e a árvore rola dentro do quadro)
     const kidsHtml = kids.length ? kids.map(k => this.card(k, { heir: heir && heir.id === k.id, sub: `${k.age} anos${k.alive ? '' : ' · ✝'}`, cls: kids.length > 8 ? 'small' : '' })).join('') : '<div class="av-ghost">👶 ainda sem filhos</div>';
-    const grandHtml = grand.length ? grand.map(g => this.card(g, { sub: `${g.age} anos`, cls: 'small' })).join('') : '';
     // casas ligadas pelo casamento (as dos cônjuges)
     const inlaws = [...new Set([sp, ...kids.map(k => k.spouse !== undefined && k.spouse !== null && k.spouse !== 'player' ? People.get(k.spouse) : null)].filter(Boolean).map(q => Families.of(q)).filter(x => x && !x.player))];
     const crest = `<button class="av-crest sv" data-act="armsEdit" title="Mudar o brasão da casa">${Families.armsSvg(f, 64)}</button>`;
@@ -47,7 +50,9 @@ const Arvore = {
         <div class="sec">💍 Casas ligadas pelo casamento</div><div class="av-houses">${inlaws.length ? inlaws.map(x => `<button class="ln-house" data-act="famview" data-f="${x.id}"><i style="background:${x.color}"></i>${esc(Families.name(x))}</button>`).join('') : '<small class="muted">Nenhuma ainda.</small>'}</div>
         ${btns ? `<div class="av-btns">${btns}</div>` : ''}</div>`;
     const tree = `<div class="card av-tree"><div class="sec">🌳 Árvore da Casa ${esc(G.surname || '')} <span>clique numa pessoa para conversar</span></div><div class="av-trunk">
-        ${tier('Antepassados', ancHtml, 'anc')}${tier('Você', trunk, 'me')}${tier(`Filhos <i>${kids.length}</i>`, kidsHtml, 'kids')}${grand.length ? tier(`Netos <i>${grand.length}</i>`, grandHtml, 'grand') : ''}</div></div>`;
+        ${dyn.length ? '' : tier('Antepassados', '<div class="av-empty">🌱 Você é a primeira geração da Casa: a árvore começa aqui.</div>', 'anc')}${anc.length ? tier('Antepassados', ancHtml, 'anc') : ''}
+        ${par.hero ? tier('Pais', parHtml, 'anc') : ''}${tier('Você', trunk, 'me')}${sibs.length ? tier(`Irmãos <i>${sibs.length}</i>`, list(sibs, 8), 'sibs') : ''}
+        ${tier(`Filhos <i>${kids.length}</i>`, kidsHtml, 'kids')}${nephews.length ? tier(`Sobrinhos <i>${nephews.length}</i>`, list(nephews, 0), 'grand') : ''}${grand.length ? tier(`Netos <i>${grand.length}</i>`, list(grand, 0), 'grand') : ''}</div></div>`;
     return `<div class="av">${tree}${side}</div>`;
   },
 };

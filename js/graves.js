@@ -62,7 +62,7 @@ const Graves = {
     if (G.usurper && Object.keys(G.usurper).length) lines.push('Tomou uma coroa como usurpador.');
     const titles = Object.keys(G.civilTitles || {}); if (titles.length) lines.push(`Títulos: ${titles.length}.`);
     const sp = G.family && G.family.spouse !== null ? this.nameOf(G.family.spouse) : null; if (sp) lines.push(`Casad${P.sex === 'f' ? 'a' : 'o'} com ${sp}.`);
-    const kids = G.people.filter(q => q.parents && q.parents.includes('player')).length; if (kids) lines.push(`Teve ${kids} ${kids === 1 ? 'filho' : 'filhos'}.`);
+    const kids = G.people.filter(q => q.parents && q.parents.includes('player') && (q.heroGen === undefined || q.heroGen === (G.dynasty || []).length)).length; if (kids) lines.push(`Teve ${kids} ${kids === 1 ? 'filho' : 'filhos'}.`);
     if (kills) lines.push(`Venceu ${kills} combates.`);
     const ach = Object.keys(G.ach || {}).length; if (ach) lines.push(`${ach} conquistas.`);
     lines.push(`Morreu ${cause || 'em combate'}, em ${Calendar.full(G.day)}.`);

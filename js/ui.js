@@ -2282,14 +2282,13 @@ const UI = {
     const ghost = txt => `<div class="ln-node ghost"><span class="ln-face">＋</span><span class="ln-tx"><small>${txt}</small></span></div>`;
     const more = (list, max, fn) => list.slice(0, max).map(fn).join('') + (list.length > max ? `<div class="ln-more">+${list.length - max}</div>` : '');
     const sp = G.family.spouse !== null ? People.get(G.family.spouse) : null;
-    const kids = G.people.filter(k => k.parents.includes('player') || k.kin === 'child');
-    const kidIds = new Set(kids.map(k => k.id));
-    const grand = G.people.filter(g => g.parents.some(id => kidIds.has(id)));
+    const kids = Parentes.kids(), grand = Parentes.childrenOf(kids), sibs = Parentes.sibs();
     const dyn = G.dynasty || [];
     const row = (label, inner) => `<div class="ln-gen"><span class="ln-lab">${label}</span><div class="ln-row">${inner}</div></div>`;
     const tree = `<div class="card ln-tree kalone"><div class="sec">🌳 Árvore da Casa ${this.esc(G.surname)} <span>${dyn.length + 1}ª geração</span></div><div class="ln-gens">
       ${row('Antes', dyn.length ? more(dyn.slice().reverse(), 4, (h, i) => node({ name: h.name, sex: h.sex, alive: false }, 'dead', `${dyn.length - i}ª geração · aos ${h.age}`)) : '<div class="ln-first">Você é a primeira geração da casa.</div>')}
       ${row('Você', node({ name: G.name + ' ' + G.surname, sex: P.sex }, 'hero', `${P.age} anos`) + '<span class="ln-ring">💍</span>' + (sp ? node(sp, '', `${sp.age} anos`) : ghost('Sem cônjuge')))}
+      ${sibs.length ? row('Irmãos', more(sibs, 4, k => node(k, '', `${k.age} anos${k.alive ? '' : ' · ✝'}`))) : ''}
       ${row('Filhos', kids.length ? more(kids, 4, k => node(k, '', `${k.age} anos${k.alive ? '' : ' · ✝'}`)) : ghost('Ainda sem filhos'))}
       ${grand.length ? row('Netos', more(grand, 4, g => node(g, '', `${g.age} anos`))) : ''}</div></div>`;
     const rel = Court.relationsOf(f);
@@ -2314,7 +2313,7 @@ const UI = {
     if (f.player) {
       // a dinastia do jogador: heróis anteriores, o herói atual e os descendentes
       const heroes = (G.dynasty || []).map((h, i) => `<span class="tnode dead ${h.sex}"><b>${this.esc(h.name)}</b><small>${i + 1}ª geração · ✝ aos ${h.age}</small></span>`).join('<span class="tarrow">→</span>');
-      const kids = G.people.filter(k => k.parents.includes('player') || k.kin === 'child' || k.kin === 'sibling');
+      const kids = Parentes.kids();
       const sp = G.family.spouse !== null ? People.get(G.family.spouse) : null;
       return `${heroes ? `<div class="tline">${heroes}<span class="tarrow">→</span></div>` : ''}<ul class="troot"><li><div class="tcouple"><span class="tnode hero"><b>${this.esc(G.name)} ${this.esc(G.surname)}</b><small>você · ${P.age} anos</small></span>${sp ? '<span class="tring">💍</span><span class="tnode"><b>' + this.esc(sp.name) + '</b><small>' + sp.age + ' anos</small></span>' : ''}</div>
         ${kids.length ? `<ul>${kids.map(k => node(k, 1)).join('')}</ul>` : ''}</li></ul>`;

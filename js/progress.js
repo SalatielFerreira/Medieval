@@ -153,7 +153,7 @@ const Ranking = {
   },
   // o herói nas mesmas escalas
   hero() {
-    const kids = People.living().filter(q => q.alive && (q.kin === 'child' || (q.parents || []).includes('player'))).length;
+    const kids = Parentes.kids().filter(q => q.alive).length;
     return { you: true, name: `${G.name} ${G.surname || ''}`.trim(), sub: 'Você',
       wealth: P.gold, popularity: Math.round(Court.fame() + G.civs.filter(c => c.ruler === 'player').length * 90 + Court.titledCivs().length * 25 + kids * 3),
       kills: Court.kills(G.stats || {}), children: kids, str: Math.round(U.clamp(18 + P.level * 3 + Game.pDmg() * 0.8, 1, 99)),

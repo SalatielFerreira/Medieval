@@ -93,7 +93,7 @@ const Heranca = {
     // os filhos dele viram os seus
     for (const q of was.kids) {
       if (!q.alive) continue;
-      q.kin = 'child'; q.parents = (q.parents || []).map(id => id === c.id ? 'player' : id); q.aff = Math.max(q.aff || 0, 80); q.met = true;
+      q.kin = 'child'; q.parents = (q.parents || []).map(id => id === c.id ? 'player' : id); q.heroGen = Parentes.gen(); q.aff = Math.max(q.aff || 0, 80); q.met = true;
       if (q.age >= Grown.AGE) q.grown = true; else if (q.home && q.home.type !== 'castle') q.home = { type: 'player' };
     }
     // o trono dele
@@ -103,6 +103,40 @@ const Heranca = {
     }
     Families.refresh();
   },
+  // a sociedade secreta do filho: você continua nela (e não na do herói que morreu), no grau que ele já tinha
+  takeSociety(k, g) {
+    const d = SECRET_SOC[k], K = KOrders.S(); if (!d || K.key === k) return;
+    if (K.key) KOrders.leave(`${G.name} não herdou a sociedade de quem morreu: segue a ${d.name}`);
+    const S = Secret.S(); S.joinOk = k;
+    try { KOrders.join(k); } finally { S.joinOk = null; }
+    if (K.key !== k) return;
+    S.invites = {}; if (typeof Commerce !== 'undefined' && !Commerce.st().myGuild) Commerce.st().member = k;
+    const r = U.clamp(g | 0, 0, KO_RANKS.length - 1); K.pts = Math.max(K.pts || 0, KO_RANKS[r][1]);
+    if (KOrders.rank() > 0) UI.msg(`${d.icon} ${G.name} já era ${KOrders.rankName()} da ${d.name}: continua no mesmo grau.`, 'gold');
+  },
+};
+
+// 🌳 A família do herói da vez. Os filhos de cada geração têm 'player' entre os pais e a geração anotada (heroGen):
+// depois que você assume a vida de um filho, os irmãos dele (os filhos da geração anterior) deixam de contar como seus.
+// Os pais são o herói anterior e o outro pai ou mãe da pessoa que você era; os sobrinhos, os filhos dos irmãos.
+const Parentes = {
+  gen() { return (G.dynasty || []).length; },
+  byAge(L) { return L.sort((a, b) => b.age - a.age); },
+  // um filho seu: marcado como filho, ou com você entre os pais nesta geração (os bastardos também)
+  kid(p) { return !!p && !p.becamePlayer && (p.kin === 'child' || ((p.parents || []).includes('player') && p.kin !== 'sibling' && (p.heroGen === undefined || p.heroGen === this.gen()))); },
+  kids() { return this.byAge(G.people.filter(p => this.kid(p))); },
+  // a pessoa que você era antes de virar herói (o filho que assumiu a vida)
+  self() { if (!this.gen()) return null; let me = null; for (const p of G.people) if (p.becamePlayer && (!me || p.id > me.id)) me = p; return me; },
+  // os pais: o herói anterior (já morto) e o outro pai ou mãe
+  parents() {
+    const dyn = G.dynasty || []; if (!dyn.length) return { hero: null, other: null };
+    const me = this.self(), o = me && typeof me.parents[1] === 'number' ? G.people[me.parents[1]] : null;
+    return { hero: dyn[dyn.length - 1], other: o || G.people.find(p => p.kin === 'parent') || null };
+  },
+  sibs() { const me = this.self(), g = this.gen() - 1; return this.byAge(G.people.filter(p => p !== me && !p.becamePlayer && (p.kin === 'sibling' || (g >= 0 && (p.parents || []).includes('player') && p.heroGen === g)))); },
+  childrenOf(L) { const ids = new Set(L.map(p => p.id)); return ids.size ? this.byAge(G.people.filter(q => (q.parents || []).some(id => ids.has(id)))) : []; },
+  // anota a geração de quem tem você entre os pais e ainda não tem (antes de passar a vez)
+  mark(g) { for (const p of G.people) if (p.heroGen === undefined && !p.becamePlayer && (p.parents || []).includes('player')) p.heroGen = g; },
 };
 
 {
@@ -110,6 +144,9 @@ const Heranca = {
   Game.continueAs = function (id) {
     const c = People.get(id); if (!c) return ca0(id);
     const kids = this.heirs(), oldName = G.name, mute = typeof Caixa !== 'undefined';
+    // os filhos desta geração ficam anotados como dela (viram os seus irmãos); a sociedade secreta do filho, se tiver
+    Parentes.mark(Parentes.gen());
+    const soc = typeof Secret !== 'undefined' ? Secret.socOf(c) : null, socG = soc && c.socRankK === soc ? c.socRank || 0 : 0;
     // a vida dele, antes que a troca a apague
     const kng = Grown.king(c), was = {
       rank: c.rank, civ: Families.civOf(c), nt: c.nt >= 0 ? c.nt : -1, ntCiv: c.ntCiv, seat: Heranca.seat(c), vi: Chiefdom.vilOf(c),
@@ -125,6 +162,9 @@ const Heranca = {
     try {
       Heranca.endOldLife();
       Heranca.takeLife(c, was);
+      // os outros filhos de quem morreu (também os bastardos) são os seus irmãos
+      for (const p of G.people) if (p !== c && !p.becamePlayer && p.heroGen === Parentes.gen() - 1 && (p.parents || []).includes('player') && p.kin !== 'sibling') p.kin = 'sibling';
+      if (soc && soc !== 'own') Heranca.takeSociety(soc, socG);
       // o nível dele (e a vida cheia)
       P.level = Math.max(1, was.level); P.xp = 0; P.maxHp = 100 + (P.level - 1) * 10; P.hp = P.maxHp; P.statPts = 0;
       // o dinheiro que ele já tinha continua dele
@@ -174,5 +214,16 @@ People.posts = function (p) {
   People.title = function (p) {
     if (p && p.alive && !p.hero && !(p.jail > G.day)) { const ps = People.posts(p); if (ps.length) return ps[0][1]; }
     return tt(p);
+  };
+}
+{
+  // jogos salvos antes desta regra: quem tinha um herói anterior entre os pais ganha a geração (Lineage.genOf deduz)
+  const ld0 = Game.load.bind(Game);
+  Game.load = async function (...a) {
+    const r = await ld0(...a);
+    try {
+      if (G.state === 'play' && Parentes.gen()) { const hp = Lineage.heroPeople(); for (const p of G.people) if (p.heroGen === undefined && !p.becamePlayer && p.kin !== 'child' && (p.parents || []).includes('player')) p.heroGen = Lineage.genOf(p, hp); }
+    } catch (e) { console.error(e); }
+    return r;
   };
 }
