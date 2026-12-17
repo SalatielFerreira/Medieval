@@ -22,7 +22,8 @@ module.exports = async () => {
       ok(Soc2.appoint('recrutador', rec.id) && Soc2.appoint('esmoler', esm.id), 'não deu os cargos novos');
       const n0 = Secret.brothers('own').length, f0 = G.fame, k0 = Soc2.S().karma || 0;
       const r1 = Math.random; Math.random = () => 0.001; try { Soc2.monthTick(); } finally { Math.random = r1; }
-      ok(Secret.brothers('own').length === n0 + 1, 'o Recrutador não trouxe ninguém: ' + n0 + ' → ' + Secret.brothers('own').length);
+      // (os irmãos também convidam: o número sobe mais; quem o Recrutador trouxe fica marcado como da loja)
+      ok(G.people.some(p => p.socBy === 'lodge' && p.socDay === G.day && Secret.socOf(p) === 'own') && Secret.brothers('own').length > n0, 'o Recrutador não trouxe ninguém: ' + n0 + ' → ' + Secret.brothers('own').length);
       ok(G.fame > f0 && (Soc2.S().karma || 0) > k0, 'o Esmoler não deu fama nem bondade');
       // a lista de cargos no quadro: todos aparecem, rolando por dentro; a página não rola
       UI.close(); Soc2.show('rede');

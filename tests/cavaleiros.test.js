@@ -32,6 +32,19 @@ module.exports = async () => {
       UI.act('tp', { op: 'kfree', k: String(k.id) });
       ok(!k.korder && !k.capanga && JSON.stringify(k.equip) === eq0, 'dispensar não devolveu o cavaleiro à vida dele');
       ok(!Secret.secret && !('secretario' in SOC2_POSTS), 'as cartas com segredos ainda existem');
+      // quantos cavaleiros quiser: 12 irmãos cavaleiros seguem você juntos, sem tirar a vaga dos capangas
+      const base = Game.followerCap(), v0 = World.villages.findIndex(v => v && !v.ruin);
+      for (let i = 0; i < 12; i++) { const q = People.create({ name: 'Sir ' + i, sex: 'm', age: 30, rank: 'knight', civ: 1, home: { type: 'village', idx: v0 } }); q.ssoc = 'own'; q.socRoll = true; }
+      for (const q of Soc2.knightCands()) UI.act('tp', { op: 'khire', k: String(q.id) });
+      const KN = KOrders.knights();
+      ok(KN.length >= 12 && KN.every(q => q.capanga && !q.korderWait), `nem todos os cavaleiros seguem você (${KN.length}, esperando ${KN.filter(q => q.korderWait).length})`);
+      ok(Game.followerCap() - KN.length === base, 'os cavaleiros tomaram a vaga dos capangas');
+      for (const q of KOrders.knights()) KOrders.release(q);
+      // os irmãos também convidam: um parente ou um vizinho sem sociedade entra (trazido por um irmão)
+      const rnd = Math.random; Math.random = () => 0.01;
+      let got = [];
+      try { got = Soc2.broInviteTick(); } finally { Math.random = rnd; }
+      ok(got.length >= 1 && got.every(q => Secret.socOf(q) === 'own' && q.socBy === 'bro' && G.people[q.socInv] && Secret.socOf(G.people[q.socInv]) === 'own'), 'os irmãos não trouxeram ninguém para a sociedade');
       // Sociedade: só Reputação, Amigos e Política; amigos 45+, todos
       const L = People.living().filter(p => !p.kin && !p.capanga && p.spouse !== 'player' && !p.dating && !p.engaged).slice(0, 60);
       L.forEach((p, i) => { p.met = true; p.aff = i < 40 ? 50 + (i % 40) : 30; });

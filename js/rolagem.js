@@ -4,6 +4,11 @@
 // aba, devolve cada uma ao lugar. Fica por último na lista de carregamento para envolver todos os outros embrulhos
 // de UI.act e UI.open (inclusive os que remontam a janela em colunas e páginas depois de abrir).
 const Rolagem = {
+  // só as áreas que de fato rolaram (anotadas pelo evento de rolagem): olhar a janela inteira obrigava o navegador a
+  // calcular cada linha das listas compridas (as que só se desenham quando aparecem) e travava a troca de abas
+  seen: new Set(),
+  // e as áreas que rolam de costume (poucas: ler a rolagem delas é barato), para quando a rolagem muda por código
+  BOXES: '.pb, .scroll, .kscroll, .list, .tp-clist, .tp-plist, .sv-pl, .bk3-list, .bk3-body, .snav-body, [data-scroll]',
   // a "vista": a janela, os argumentos e a aba escolhida (trocar de aba começa do topo)
   sig() {
     const c = UI.cur; if (!c) return '';
@@ -16,7 +21,8 @@ const Rolagem = {
   sel(k) { return k.replace(/\.([^.]+)/g, (m, c) => '.' + CSS.escape(c)); },
   snap() {
     const out = []; if (!UI.cur || UI.panel.classList.contains('hidden')) return out;
-    for (const el of UI.panel.querySelectorAll('*')) {
+    for (const el of this.seen) if (!el.isConnected || !UI.panel.contains(el)) this.seen.delete(el);
+    for (const el of new Set([...this.seen, ...UI.panel.querySelectorAll(this.BOXES)])) {
       if (!el.scrollTop && !el.scrollLeft) continue;
       const k = this.key(el);
       out.push([k, [...UI.panel.querySelectorAll(this.sel(k))].indexOf(el), el.scrollTop, el.scrollLeft]);
@@ -43,6 +49,7 @@ const Rolagem = {
   },
 };
 {
+  document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && UI.panel && UI.panel.contains(t)) Rolagem.seen.add(t); }, { capture: true, passive: true });
   const act0 = UI.act.bind(UI);
   UI.act = function (a, d) { return Rolagem.keep(() => act0(a, d)); };
   const open0 = UI.open.bind(UI);

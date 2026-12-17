@@ -103,7 +103,9 @@ const BankView = {
     if (document.body.classList.contains('small')) el.classList.add('tight'); // no celular já começa compacto
     const over = () => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
     const ROW = '.crow, .bank-log, .bank-it, .bx-row, .nb-card';
-    for (const c of el.children) if (c.classList.contains('card')) { c.classList.toggle('narrow', c.clientWidth < 560); c.style.maxHeight = el.clientHeight + 'px'; c.classList.add('bk3-capped'); } // nenhum cartão passa da altura da página (rola por dentro)
+    // (primeiro mede todos, depois muda: medir e mudar alternados recalculava a janela a cada cartão)
+    const cs0 = [...el.children].filter(c => c.classList.contains('card')), ws = cs0.map(c => c.clientWidth), H0 = el.clientHeight;
+    cs0.forEach((c, i) => { c.classList.toggle('narrow', ws[i] < 560); c.style.maxHeight = H0 + 'px'; c.classList.add('bk3-capped'); }); // nenhum cartão passa da altura da página (rola por dentro)
     // as linhas de cada cartão ficam numa caixa que pode rolar
     const lists = [];
     for (const card of el.querySelectorAll(':scope > .card')) {

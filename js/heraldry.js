@@ -96,6 +96,12 @@ const Heraldry = {
     const x = this.get(ci, o);
     return Arms.svg({ field: x.color, metal: x.metal, division: x.division, charge: x.charge, chargeCol: x.chargeCol }, size);
   },
+  // o brasão como uma imagem só (um elemento): nas listas compridas o SVG inteiro em cada linha deixava a janela pesada
+  armsImg(ci, sz) {
+    const svg = this.armsSvg(ci, 40), m = this.uris || (this.uris = new Map());
+    let u = m.get(svg); if (!u) { u = 'data:image/svg+xml,' + encodeURIComponent(svg); m.set(svg, u); if (m.size > 200) m.delete(m.keys().next().value); }
+    return `<img class="harms" src="${u}" width="${sz}" height="${Math.round(sz * 1.2)}" alt="">`;
+  },
   // imagem (do SVG) para desenhar no mapa, guardada para não refazer a cada quadro
   img(ci, kind) {
     const svg = kind === 'flag' ? this.flagSvg(ci, 60, 40) : this.armsSvg(ci, 40);

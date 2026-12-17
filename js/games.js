@@ -324,7 +324,7 @@ const Games = {
   // os pódios de cada prova (na ordem das provas)
   podiumHtml(rec) {
     const esc = UI.esc.bind(UI);
-    const step = (x, k) => x ? `<div class="pod-s p${k}"><span class="pod-who ${x.who === 'player' ? 'me' : ''}">${x.ci >= 0 ? Heraldry.armsSvg(x.ci, 14) : ''} ${esc(x.name)}</span><small>${x.score !== undefined ? x.score + ' pts' : ''}</small><div class="pod-b">${GAMES_MEDAL[k]}<i>${k + 1}º</i></div></div>` : `<div class="pod-s p${k}"><div class="pod-b">—</div></div>`;
+    const step = (x, k) => x ? `<div class="pod-s p${k}"><span class="pod-who ${x.who === 'player' ? 'me' : ''}">${x.ci >= 0 ? Heraldry.armsImg(x.ci, 14) : ''} ${esc(x.name)}</span><small>${x.score !== undefined ? x.score + ' pts' : ''}</small><div class="pod-b">${GAMES_MEDAL[k]}<i>${k + 1}º</i></div></div>` : `<div class="pod-s p${k}"><div class="pod-b">—</div></div>`;
     const keys = GAMES_ORDER.filter(ev => rec.ev[ev]).concat(Object.keys(rec.ev).filter(ev => GAMES_EVENTS[ev] && !GAMES_ORDER.includes(ev)));
     return keys.map(ev => { const L = rec.ev[ev], n = GAMES_ORDER.indexOf(ev) + 1; return `<div class="card pod-card"><div class="sec">${n ? `<em class="pod-n">${n}</em>` : ''}${GAMES_EVENTS[ev][0]} ${GAMES_EVENTS[ev][1]}</div>
       <div class="podium">${step(L[1], 1)}${step(L[0], 0)}${step(L[2], 2)}</div></div>`; }).join('');
@@ -340,7 +340,7 @@ const Games = {
   // o quadro de medalhas de uma edição (todos os reinos, e você se competiu sem reino)
   ktableHtml(rec) {
     const K = this.kingdoms(rec), mx = Math.max(1, ...K.map(x => x.t)), R = K.filter(x => x.ci >= 0).concat(K.filter(x => x.ci < 0)); // quem competiu sem reino fica no fim, sem lugar
-    return R.map((x, i) => `<div class="kt-r ${i < 3 && x.ci >= 0 ? 'top' : ''} ${x.ci < 0 ? 'nr' : ''}"><em>${x.ci < 0 ? '—' : i + 1 + 'º'}</em>${x.ci >= 0 ? Heraldry.armsSvg(x.ci, 16) : '🏳️'}<span>${x.ci >= 0 ? UI.esc(CIV_DEFS[x.ci].short) : 'sem reino'}</span>${x.m.map(n => `<b>${n}</b>`).join('')}<i class="og-b"><i style="width:${x.t / mx * 100}%"></i></i><strong>${x.t}</strong></div>`).join('');
+    return R.map((x, i) => `<div class="kt-r ${i < 3 && x.ci >= 0 ? 'top' : ''} ${x.ci < 0 ? 'nr' : ''}"><em>${x.ci < 0 ? '—' : i + 1 + 'º'}</em>${x.ci >= 0 ? Heraldry.armsImg(x.ci, 16) : '🏳️'}<span>${x.ci >= 0 ? UI.esc(CIV_DEFS[x.ci].short) : 'sem reino'}</span>${x.m.map(n => `<b>${n}</b>`).join('')}<i class="og-b"><i style="width:${x.t / mx * 100}%"></i></i><strong>${x.t}</strong></div>`).join('');
   },
 };
 for (const f of ['showGames', 'showPodium']) if (!WIDE_PANELS.includes(f)) WIDE_PANELS.push(f); // janelas principais: tela cheia no PC

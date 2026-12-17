@@ -331,7 +331,7 @@ const Soc2 = {
     this.knightPay();
     S.infl += Math.round(6 * this.postPow('orador'));
     if ((G.assassins || 0) > 0 && Math.random() < this.postPow('guarda')) G.assassins--;
-    this.recruiterTick(); this.almonerTick();
+    this.recruiterTick(); this.broInviteTick(); this.almonerTick();
     if (dues || gain) Game.note(`🏛️ Loja: mensalidades ${paid} 🪙 (${n + (me ? 1 : 0)} irmãos)${don ? `, doações ${don} 🪙 (${dn})` : ''}${gain ? `, investimentos ${gain >= 0 ? '+' : ''}${gain} 🪙` : ''}.`);
   },
   // o Recrutador traz um morador sem sociedade (os de mais peso primeiro, com um pouco de sorte)
@@ -339,10 +339,34 @@ const Soc2 = {
     const k = this.key(), h = this.holder('recrutador'); if (!k || !h || Math.random() >= 0.6 * this.postPow('recrutador')) return null;
     const c = People.living().filter(p => p.alive && p.age >= 18 && !p.capanga && !p.socOut && p !== h && !Secret.socOf(p)).sort((a, b) => this.weight(b) - this.weight(a) || Math.random() - 0.5).slice(0, 12);
     const p = c[Math.floor(Math.random() * c.length)]; if (!p) return null;
-    p.ssoc = k; p.socRoll = true; p.socMiss = 0; p.socBy = 'lodge'; p.socDay = G.day; this.S().infl += NOBLE_RANKS.includes(p.rank) ? 4 : 2;
-    if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
+    this.enlist(p, k, 'lodge', NOBLE_RANKS.includes(p.rank) ? 4 : 2);
     const t = `🕯️ ${People.full(h)} (${SOC2_POSTS.recrutador.name}) trouxe ${People.full(p)} para a ${Secret.socName(k)}.`; this.log(t); UI.msg(t, 'gold', true); this.check();
     return p;
+  },
+  // alguém entra para a loja (trazido pelo Recrutador, 'lodge', ou por um irmão, 'bro')
+  enlist(p, k, by, infl) {
+    p.ssoc = k; p.socRoll = true; p.socMiss = 0; p.socBy = by; p.socDay = G.day; this.S().infl += infl;
+    if (k === 'own' && typeof Commerce !== 'undefined' && Commerce.st().myGuild && p.guild !== 'player') { p.guild = 'player'; Commerce.st().myGuild.members.push(p.id); }
+  },
+  // os irmãos também convidam: todo mês alguns trazem um parente, um vizinho ou um conhecido que não é de sociedade nenhuma
+  broInviteTick() {
+    const k = this.key(); if (!k) return [];
+    const bros = Secret.brothers(k).filter(p => p.alive && p.age >= 18 && !p.capanga); if (!bros.length) return [];
+    const free = p => !!p && p.alive && p.age >= 18 && !p.capanga && !p.socOut && !p.kin && p.spouse !== 'player' && !Secret.socOf(p);
+    const tries = Math.min(4, 1 + Math.floor(bros.length / 12)), out = [];
+    for (let i = 0; i < tries; i++) {
+      if (Math.random() >= 0.3) continue;
+      const b = bros[Math.floor(Math.random() * bros.length)];
+      const kin = [...(b.parents || []), ...(b.children || []), ...(typeof b.spouse === 'number' ? [b.spouse] : [])].map(id => G.people[id]).filter(free);
+      // os vizinhos da vila dele; quem mora num castelo (ou fora das vilas) traz um conhecido do mesmo reino
+      const nb = b.home && b.home.type === 'village' ? People.residents(b.home.idx).filter(free) : People.living().filter(p => p.civ === b.civ && free(p));
+      const L = kin.length && (Math.random() < 0.5 || !nb.length) ? kin : nb, p = L[Math.floor(Math.random() * L.length)];
+      if (!p || out.includes(p)) continue;
+      this.enlist(p, k, 'bro', NOBLE_RANKS.includes(p.rank) ? 3 : 1); p.socInv = b.id;
+      this.log(`🕯️ ${People.full(b)} trouxe ${People.full(p)} para a ${Secret.socName(k)}.`); out.push(p);
+    }
+    if (out.length) Game.note(`🕯️ Os irmãos trouxeram ${out.length === 1 ? People.full(out[0]) : out.length + ' pessoas'} para a ${Secret.socName(k)}.`);
+    return out;
   },
   // o Esmoler: fama para você e bondade para a irmandade
   almonerTick() {
@@ -352,14 +376,13 @@ const Soc2 = {
   },
   // ---------------------------------------------------------------- cavaleiros irmãos que seguem você
   // só cavaleiros que já são irmãos da sociedade (nada de cavaleiro inventado): vestem o kit e ganham soldo
-  KNIGHT_MAX: 6, KNIGHT_PAY: 20,
+  KNIGHT_PAY: 20,
   knightCands() {
     const k = this.key(); if (!k) return [];
     return Secret.brothers(k).filter(p => p.alive && p.rank === 'knight' && !p.korder && !p.capanga).sort((a, b) => (this.knightWhy(a) ? 1 : 0) - (this.knightWhy(b) ? 1 : 0) || (b.aff || 0) - (a.aff || 0));
   },
   knightWhy(p) {
     if (this.rank() < 1) return `só a partir de ${this.gradeNames()[1] || SOC2_TITLES[1]}`;
-    if (KOrders.knights().length >= this.KNIGHT_MAX) return `já são ${this.KNIGHT_MAX} cavaleiros`;
     return null;
   },
   knightHire(pid) {
@@ -560,7 +583,7 @@ const Soc2 = {
     } else if (tab === 'cav') {
       const kn = KOrders.knights(), C = this.knightCands(), N = this.gradeNames();
       const row = (p, btn, info) => UI.pickRow(p, { sub: `${esc(People.title(p))} · ${esc(People.homeName(p))}`, info, btn });
-      body = `<div class="card"><div class="sec">🛡️ Seguem você <span>${kn.length}/${this.KNIGHT_MAX} · soldo ${this.KNIGHT_PAY} 🪙/mês cada</span></div><p class="dt-desc">Só cavaleiros que são irmãos da ${esc(d.name)} seguem você: vestem o kit da sociedade e lutam ao seu lado. O soldo sai do seu bolso (se faltar, do cofre da loja).</p>
+      body = `<div class="card"><div class="sec">🛡️ Seguem você <span>${kn.length} · soldo ${this.KNIGHT_PAY} 🪙/mês cada</span></div><p class="dt-desc">Só cavaleiros que são irmãos da ${esc(d.name)} seguem você: vestem o kit da sociedade e lutam ao seu lado. O soldo sai do seu bolso (se faltar, do cofre da loja).</p>
           <div class="tp-clist kscroll">${kn.length ? kn.map(p => row(p, B('kfree', p.id, 'Dispensar', true), p.korderWait ? 'esperando vaga no grupo' : '🛡️ com você')).join('') : '<p class="muted">Nenhum cavaleiro segue você ainda.</p>'}</div></div>
         <div class="card bk3-wide tp-rec"><div class="sec">⚔️ Cavaleiros irmãos <span class="tp-qn">${C.length} ${C.length === 1 ? 'disponível' : 'disponíveis'}</span></div><p class="dt-desc">Os cavaleiros e as damas cavaleiras que já são da sociedade: qualquer um aceita seguir você, sem precisar de amizade${r < 1 ? `; você recruta a partir de ${esc(N[1] || SOC2_TITLES[1])}` : ''}. Para ter mais, convide cavaleiros do reino para a sociedade (Rede e cargos).</p>
           <div class="tp-clist kscroll">${C.length ? C.map(p => { const why = this.knightWhy(p); return row(p, B('khire', p.id, why ? esc(why) : '🛡️ Recrutar', !why), p.met ? `💛 ${Math.round(p.aff || 0)}` : 'não se conhecem'); }).join('') : '<p class="muted">Nenhum cavaleiro na sociedade além dos que já seguem você.</p>'}</div></div>`;
@@ -770,4 +793,9 @@ if (!WIDE_PANELS.includes('showSocFound')) WIDE_PANELS.push('showSocFound');
     if (G.urban && G.urban.secret) delete G.urban.secret.secrets;
     return r;
   };
+}
+{
+  // os cavaleiros irmãos que seguem você não tomam a vaga dos capangas: cada um abre a própria vaga no grupo (quantos quiser)
+  const fc0 = Game.followerCap.bind(Game);
+  Game.followerCap = function () { return fc0() + KOrders.knights().length; };
 }

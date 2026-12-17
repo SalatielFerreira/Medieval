@@ -9,7 +9,7 @@
 // As provas, os prêmios e o histórico são os de games.js.
 const Olympics = {
   esc(s) { return UI.esc(s); },
-  arms(ci, sz) { return ci >= 0 && CIV_DEFS[ci] ? Heraldry.armsSvg(ci, sz) : '<span class="og-noarms">🏳️</span>'; },
+  arms(ci, sz) { return ci >= 0 && CIV_DEFS[ci] ? Heraldry.armsImg(ci, sz) : '<span class="og-noarms">🏳️</span>'; },
   civName(ci) { return ci >= 0 && CIV_DEFS[ci] ? CIV_DEFS[ci].short : 'sem reino'; },
   // quantos meses até agosto
   monthsLeft() { const m = Calendar.of(G.day).month; return m < GAMES_MONTH ? GAMES_MONTH - m : 12 - m + GAMES_MONTH; },

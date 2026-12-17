@@ -178,7 +178,7 @@ const KOrders = {
     if (d) {
       const r = this.rank(), next = KO_RANKS[r + 1], m = S.mission, M = m && KO_MISSIONS[m.k];
       const prog = m && M.stat ? `${Math.min(this.progress(), M.need)}/${M.need}` : '';
-      return `<div class="card ko-me" style="--ko:${d.col};--kx:${d.cross}"><div class="ko-banner"><span>${Emblem.svg(Secret.embKey(d), d.cross, 28)}</span></div><div><h3>${esc(d.name)}</h3><small>${this.rankName()}${S.key !== 'own' ? ` · ${S.pts} missões${next ? ` · ${next[0]} com ${next[1]}${r + 1 === 3 ? ' e 120 de fama' : ''}` : ''}` : ` · fundada por você · ${this.knights().length}/6 cavaleiros`}</small>
+      return `<div class="card ko-me" style="--ko:${d.col};--kx:${d.cross}"><div class="ko-banner"><span>${Emblem.svg(Secret.embKey(d), d.cross, 28)}</span></div><div><h3>${esc(d.name)}</h3><small>${this.rankName()}${S.key !== 'own' ? ` · ${S.pts} missões${next ? ` · ${next[0]} com ${next[1]}${r + 1 === 3 ? ' e 120 de fama' : ''}` : ''}` : ` · fundada por você · ${this.knights().length} cavaleiros`}</small>
           <p class="dt-desc">⚖️ Juramento: ${esc(d.oath)}${S.key !== 'own' ? ` · quebras: ${S.viol}/3` : ''}</p></div></div>
         ${S.key !== 'own' ? `<div class="card"><div class="sec">📜 Missão do mês</div>${m ? `<div class="ko-mis"><span>${M.icon}</span><div><b>${M.text}</b><small>${prog ? `progresso ${prog} · ` : ''}até ${Calendar.short(m.until)}</small></div>${m.k === 'donate' ? `<button class="primary" data-act="ko" data-op="donate" ${P.gold >= 250 ? '' : 'disabled'}>Doar 250 🪙</button>` : ''}</div>` : '<p class="muted">Nenhuma missão agora.</p>'}</div>` : ''}
         <div class="act-row"><button class="danger" data-act="ko" data-op="leave">🏳️ Deixar a ordem</button></div>`;
