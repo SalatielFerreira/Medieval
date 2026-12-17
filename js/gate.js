@@ -257,7 +257,7 @@ function drawGateTower(ctx, s, X, Y, time) {
   const k = typeof Work === 'undefined' || ((s._kpT || 0) > G.realTime - 2 && s._kp === undefined) ? null : Work.keeperFast(s);
   if (k) {
     const lk = People.look(k), dir = d && d.alarm > G.realTime ? (P.x < X + G.cam.x ? -1 : 1) : (Math.sin(time * 0.4 + s.id) > 0 ? 1 : -1);
-    drawHuman(ctx, X + tx, Y + top - 4, Object.assign(lk, { dir, scale: 0.85, helmet: lk.helmet || '#9aa0a8', weapon: lk.weapon || '#cfd6dd', wlen: lk.wlen || 16 }));
+    drawHuman(ctx, X + tx, Y + top - 4, Object.assign(lk, { dir, scale: 0.85, helmet: lk.helmet || Armor.look(k.civ).helmet, astyle: lk.astyle || Armor.of(k.civ), weapon: lk.weapon || '#cfd6dd', wlen: lk.wlen || 16 }));
   }
   if (d && d.alarm > G.realTime && Math.sin(time * 10) > 0) { ctx.fillStyle = 'rgba(255,60,40,0.85)'; ctx.font = '12px sans-serif'; ctx.fillText('⚠️', X + tx - 6, Y + top - 40); }
 }

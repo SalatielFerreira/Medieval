@@ -90,7 +90,8 @@ const Work = {
     const lk = People.look(k), w = s.w * TILE;
     const t = Content2.towerAim && Content2.towerAim[s.id], aiming = t && t.until > G.realTime;
     const dir = aiming ? t.dir : Math.sin(time * 0.35 + s.id) > 0 ? 1 : -1;
-    drawHuman(ctx, X + w / 2, Y - 29, Object.assign(lk, { helmet: '#9aa0a8', armor: '#8d949c', weapon: '#8b5a2b', wlen: 10, dir, aim: aiming ? t.a : undefined, scale: 0.92 }));
+    const al = Armor.look(k.civ);
+    drawHuman(ctx, X + w / 2, Y - 29, Object.assign(lk, { helmet: lk.helmet || al.helmet, armor: lk.armor || al.armor, astyle: al.astyle, weapon: '#8b5a2b', wlen: 10, dir, aim: aiming ? t.a : undefined, scale: 0.92 }));
   },
 };
 

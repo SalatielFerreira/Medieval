@@ -195,12 +195,15 @@ const People = {
     const child = p.age < 14;
     const torso = it('torso'), head = it('head');
     const royal = p.rank === 'ruler' || p.rank === 'consort';
+    // armadura e elmo na forma da cultura do reino (js/armaduras.js); o cavaleiro sem peça própria veste as cores dela
+    const knight = p.rank === 'knight', A = (torso && torso.def >= 3) || (head && head.def >= 2) || knight ? Armor.look(p.civ) : null;
     return {
       scale: child ? 0.55 + p.age * 0.03 : 1,
       body: torso ? torso.color : (p.sex === 'f' && p.rank === 'peasant' ? '#9a5a6a' : RANK_LOOK[p.rank] || '#8a6d4a'),
-      armor: torso && torso.def >= 3 ? torso.color : (p.rank === 'knight' ? '#8d949c' : null), crest: torso && torso.def >= 3 && torso.crest || null, hcrest: head && head.def >= 2 && head.crest || null,
+      astyle: A ? A.astyle : null,
+      armor: torso && torso.def >= 3 ? torso.color : (knight ? A.armor : null), crest: torso && torso.def >= 3 && torso.crest || null, hcrest: head && head.def >= 2 && head.crest || null,
       legs: it('legs') ? it('legs').color : '#4a3a2a', boots: it('feet') ? it('feet').color : null,
-      helmet: head && head.def >= 2 ? head.color : (p.rank === 'knight' ? '#9aa0a8' : null),
+      helmet: head && head.def >= 2 ? head.color : (knight ? A.helmet : null),
       cap: head && head.def < 2 ? head.color : (p.rank === 'hunter' ? '#3a4a20' : p.rank === 'peasant' && !child && p.id % 4 === 0 ? '#d8c070' : null),
       hood: p.rank === 'beggar' ? '#5a4a38' : null,
       hair: this.hairAt(p.hair, p.age), skin: p.skin, hairStyle: p.hairStyle || (p.sex === 'f' ? 'long' : 'short'),

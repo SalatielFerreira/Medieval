@@ -317,11 +317,11 @@ class Creature {
       case 'guard': {
         const col = Game.civColor(this.civ);
         // cavaleiro montado (campo de batalha)
-        if (this.mounted) { drawHorse(ctx, x, y, this.dir, this.anim, this.moving, '#5a3a22', false); drawHuman(ctx, x - this.dir * 2, y - 17, { body: col, legs: '#3a3a40', helmet: '#c8ccd2', armor: '#aab0b8', weapon: '#cfd6dd', wlen: 24, shield: col, seated: true, aim: this.aim, swing: this.swing, dir: this.dir, moving: false, anim: this.anim, hurt }); break; }
-        const u = this.unit, base = { body: col, legs: '#3a3a40', helmet: '#9aa0a8', armor: '#8d949c', weapon: '#cfd6dd', wlen: 20, shield: col, skin: this.npc ? this.npc.skin : undefined, fem: this.npc && this.npc.sex === 'f', aim: this.aim, swing: this.swing, dir: this.dir, moving: this.moving, anim: this.anim, hurt };
+        if (this.mounted) { drawHorse(ctx, x, y, this.dir, this.anim, this.moving, '#5a3a22', false); drawHuman(ctx, x - this.dir * 2, y - 17, { body: col, legs: '#3a3a40', ...Armor.look(this.civ, 0.12), weapon: '#cfd6dd', wlen: 24, shield: col, seated: true, aim: this.aim, swing: this.swing, dir: this.dir, moving: false, anim: this.anim, hurt }); break; }
+        const u = this.unit, base = { body: col, legs: '#3a3a40', ...Armor.look(this.civ), weapon: '#cfd6dd', wlen: 20, shield: col, skin: this.npc ? this.npc.skin : undefined, fem: this.npc && this.npc.sex === 'f', aim: this.aim, swing: this.swing, dir: this.dir, moving: this.moving, anim: this.anim, hurt };
         // lanceiro: lança comprida, sem escudo; escudeiro: escudo grande à frente do corpo
-        if (u === 'spear') Object.assign(base, { weapon: '#b8bcc4', wlen: 36, shield: undefined, helmet: '#7a8088' });
-        if (u === 'shield') Object.assign(base, { wlen: 14, helmet: '#b8bcc4', armor: '#a8aeb6' });
+        if (u === 'spear') Object.assign(base, { weapon: '#b8bcc4', wlen: 36, shield: undefined, helmet: shd(base.helmet, -0.14) });
+        if (u === 'shield') Object.assign(base, { wlen: 14, helmet: shd(base.helmet, 0.14), armor: shd(base.armor, 0.1) });
         drawHuman(ctx, x, y, base);
         if (u === 'shield') {
           const sx = x + this.dir * 8 - 6, sy = y - 27;
@@ -529,7 +529,9 @@ function humanBody(ctx, o, dir, t) {
     rr(ctx, -6.4, -12.4, 3, 3.6, 0.9, C('#6a4428')); ctx.fillStyle = C('#4a2e16'); ctx.fillRect(-6.4, -12.4, 3, 0.9);
     ctx.fillStyle = C('#d8b25a'); ctx.fillRect(2.2, -13.2, 2.2, 2.6); ctx.fillStyle = C('#8a6a2a'); ctx.fillRect(2.8, -12.6, 1, 1.4);
   }
-  if (o.armor) {
+  if (o.armor && Armor.torso(ctx, o, C, S)) {   // a armadura da cultura (js/armaduras.js)
+    if (o.crest) { ctx.fillStyle = S(o.crest, -0.35); ctx.fillRect(-1.3, -22.4, 3, 8.6); ctx.fillRect(-3.8, -20.2, 8, 2.8); ctx.fillStyle = C(o.crest); ctx.fillRect(-0.9, -22, 2.2, 7.8); ctx.fillRect(-3.4, -19.8, 7.2, 2); }
+  } else if (o.armor) {
     const a = o.armor;
     // cota de malha por baixo, aparecendo na cintura
     rr(ctx, -6.8, -13.4, 13.6, 4.8, 1.4, S(a, -0.18));
@@ -917,6 +919,8 @@ function humanBody(ctx, o, dir, t) {
     rr(ctx, -5.6, -36.6, 11, 4.6, 2.6, C(o.cap)); rr(ctx, -5.6, -36.6, 3.4, 4.6, 2, S(o.cap, -0.2));
     rr(ctx, 2.6, -33.2, 4.2, 1.3, 0.6, S(o.cap, -0.25)); rr(ctx, -2, -36.2, 4.2, 1, 0.5, S(o.cap, 0.2));
     limb(ctx, -1, -36.4, 1.6, -32.6, 0.45, S(o.cap, -0.3));
+  } else if (o.helmet && Armor.head(ctx, o, C, S)) {   // o elmo da cultura (js/armaduras.js)
+    if (o.hcrest) limb(ctx, -3.6, -37.4, 3.8, -37.6, 1.6, C(o.hcrest));
   } else if (o.helmet) {
     const hm = o.helmet;
     rr(ctx, -5.8, -31.6, 2.8, 6, 1, S(hm, -0.3));
@@ -1018,7 +1022,7 @@ function drawHuman(ctx, x, y, o) {
   const tf = ctx.getTransform(), res = Math.max(1, Math.min(10, Math.round(Math.hypot(tf.a, tf.b) * s * 2) / 2));
   // a figura é a mesma para as duas direções (a da esquerda é o espelho): metade das figuras na memória
   const look = [res, o.body, o.legs, o.skin, o.hair, o.hairStyle, o.beardStyle, o.beard, o.makeup, o.armor, o.helmet, o.cap, o.hood, o.crown, o.cape, o.outfit,
-    o.skirt, o.fem, o.boots, o.shield, o.shieldUp, o.seated, o.hurt, o.regalia, !!(o.weapon || o.swing > 0 || o.rod), o.crest, o.hcrest].join('|'), key = fr.key + '|' + look;
+    o.skirt, o.fem, o.boots, o.shield, o.shieldUp, o.seated, o.hurt, o.regalia, !!(o.weapon || o.swing > 0 || o.rod), o.crest, o.hcrest, o.astyle].join('|'), key = fr.key + '|' + look;
   let cv = HUMAN_CACHE.get(key);
   if (cv) { HUMAN_CACHE.delete(key); HUMAN_CACHE.set(key, cv); } // a mais usada fica (as esquecidas saem primeiro)
   if (!cv) {
