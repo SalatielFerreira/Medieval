@@ -108,10 +108,10 @@ const UI = {
     if (!document.getElementById('miniSlot')) {
       const sl = document.createElement('div'); sl.id = 'miniSlot'; sl.title = 'Abrir o mapa (M)'; clock.after(sl);
       // a moldura dourada, a rosa dos ventos e a plaquinha ficam por cima do desenho do mapa
-      sl.innerHTML = '<i class="mm-ring"></i><svg class="mm-n" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#1c1209" stroke="#d6b264" stroke-width="1.4"/><circle cx="13" cy="13" r="9.8" fill="none" stroke="#d6b264" stroke-opacity=".35" stroke-width=".6"/>' +
-        '<path d="M13 8.6L14.1 11.9L17.4 13L14.1 14.1L13 17.4L11.9 14.1L8.6 13L11.9 11.9Z" transform="rotate(45 13 13)" fill="#8a6128"/>' +
-        '<path d="M13 3.2L14.6 11.4L22.8 13L14.6 14.6L13 22.8L11.4 14.6L3.2 13L11.4 11.4Z" fill="#ead7a2" stroke="#2a1806" stroke-width=".5" stroke-linejoin="round"/>' +
-        '<path d="M13 3.2L14.6 11.4L13 13L11.4 11.4Z" fill="#c8362a" stroke="#2a1806" stroke-width=".5" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.4" fill="#2a1806"/></svg><b class="mm-lbl">Mapa · M</b>';
+      sl.innerHTML = '<i class="mm-ring"></i><svg class="mm-n" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#14100c" stroke="#c9a764" stroke-width="1.1"/><circle cx="13" cy="13" r="9.8" fill="none" stroke="#c9a764" stroke-opacity=".3" stroke-width=".6"/>' +
+        '<path d="M13 8.6L14.1 11.9L17.4 13L14.1 14.1L13 17.4L11.9 14.1L8.6 13L11.9 11.9Z" transform="rotate(45 13 13)" fill="#6e5226"/>' +
+        '<path d="M13 3.2L14.6 11.4L22.8 13L14.6 14.6L13 22.8L11.4 14.6L3.2 13L11.4 11.4Z" fill="#a8894c" stroke="#120d08" stroke-width=".5" stroke-linejoin="round"/>' +
+        '<path d="M13 3.2L14.6 11.4L13 13L11.4 11.4Z" fill="#ead6a0" stroke="#120d08" stroke-width=".5" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.4" fill="#2a1806"/></svg><b class="mm-lbl">Mapa · M</b>';
       // clicar no minimapa abre o mapa grande (o espaço fica por cima do desenho e recebe o clique)
       sl.addEventListener('mousedown', e => { if (e.button !== 0 || G.state !== 'play' || G.paused || !G.settings.minimap || G.place) return; e.preventDefault(); e.stopPropagation(); UI.toggle('showMap'); });
     }
@@ -297,7 +297,7 @@ const UI = {
     const ck = document.getElementById('clock'), ct = `${Calendar.full(G.day)} · ${Season.cur().name}`;
     if (ck.title !== ct) ck.title = ct;
     const se = Season.cur();
-    txt('clkPhase', `${se.icon} ${se.name} · Ano ${cdt.year}`);
+    txt('clkPhase', `${se.name} · Ano ${cdt.year}`);   // sem o emoji: o relógio fica nos tons de ferro e ouro
     // a pizza: de dia se enche em 5 minutos; à noite mostra quanto falta para amanhecer
     const pie = $('clkPie'), fill = night ? G.time / NIGHT_LEN : Game.dayFill();
     pie.classList.toggle('night', night);

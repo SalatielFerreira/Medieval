@@ -2,7 +2,7 @@
 // Redesenho do miolo das janelas principais (computador), no estilo e nas cores do jogo:
 //  🎒 Mochila em três colunas — o herói (boneco, equipamento ao redor e os números), a mochila (com o ouro e a barra de
 //     carga no alto) e o item escolhido numa ficha grande (ícone, categoria, números em selos, valor e as ações).
-//  🏗️ Construção em cartões (uma vitrine com ícone grande, nome, custo e a faixa da situação) e a ficha ao lado.
+//  🏗️ Construção: a lista com o ícone, o nome e o custo (css "Construção em lista") e a ficha ao lado.
 //  🗺️ Mapa, 💬 Conversa, 🏦 Banco, Portfólio e as outras janelas: o mesmo painel escuro com o fio dourado e as cores de
 //     cada janela (css "Miolo das janelas").
 {
