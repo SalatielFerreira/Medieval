@@ -277,7 +277,7 @@ const Court = {
     const top = Families.ranking().filter(x => !x.f.player).slice(0, 30).map(x => x.f);
     for (const f of top) {
       if (f.rival && Families.get(f.rival)) continue;
-      const cands = top.filter(o => o !== f && o.civ === f.civ && !o.rival && !(f.allies || []).includes(o.id) && !this.linked(f, o));
+      const kin = this.kinOf(f), cands = top.filter(o => o !== f && o.civ === f.civ && !o.rival && !(f.allies || []).includes(o.id) && !kin.has(o.id));
       if (cands.length && Math.random() < 0.25) {
         const o = U.pick(cands); f.rival = o.id; o.rival = f.id;
         Diplo.chronicle(`😠 A ${Families.name(f)} e a ${Families.name(o)} se tornaram rivais em ${Diplo.name(f.civ)}.`);
@@ -394,16 +394,21 @@ const Court = {
   },
 
   // famílias ligadas por casamento (alguém nasceu numa e vive na outra)
-  linked(a, b) {
-    return People.living().some(p => p.alive && p.maidenFam !== undefined && ((p.fam === a.id && p.maidenFam === b.id) || (p.fam === b.id && p.maidenFam === a.id)));
+  linked(a, b) { return this.kinOf(a).has(b.id); },
+  // as casas ligadas a uma casa por casamento, numa passada só pelos vivos (antes, uma passada por par de casas: o mapa
+  // de laços, com dezenas de casas, chegava a 100 ms)
+  kinOf(f) {
+    const out = new Set();
+    for (const p of People.living()) { if (!p.alive || p.maidenFam === undefined) continue; if (p.fam === f.id) out.add(p.maidenFam); else if (p.maidenFam === f.id) out.add(p.fam); }
+    return out;
   },
   relationsOf(f) {
-    const out = [];
+    const out = [], kin = this.kinOf(f);
     for (const o of Object.values(G.fams)) {
       if (o === f || !Families.members(o).length && !o.player) continue;
       let kind = null;
       if (f.rival === o.id || o.rival === f.id || (f.enemies || []).includes(o.id) || (o.enemies || []).includes(f.id)) kind = 'rival';
-      else if (this.linked(f, o)) kind = 'kin';
+      else if (kin.has(o.id)) kind = 'kin';
       else if ((f.allies || []).includes(o.id) || (o.allies || []).includes(f.id)) kind = 'ally';
       if (kind) out.push({ f: o, kind });
     }

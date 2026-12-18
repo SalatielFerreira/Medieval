@@ -8261,3 +8261,19 @@ body.small .cdk .cd-of > button { font-size: 10.5px; padding: 2px 6px !important
 body.small .cdk .cd-chips { gap: 4px; } body.small .cdk .cd-chips span { padding: 3px 7px; } body.small .cdk .cd-chips small { font-size: 8.5px; letter-spacing: .04em; } body.small .cdk .cd-chips b { font-size: 12px; }
 /* risco fino e escuro dentro dos desenhos pintados (veio da madeira, junta do tijolo, letra) */
 .ico .gd2 { fill: none; stroke: color-mix(in srgb, var(--gc, #e3b94f) 38%, #0d0703); stroke-width: 1.1px; }
+/* listas compridas (Ranking das casas, recrutar e irmãos do Templo, amigos, heróis do Diário, lista da Construção): da
+   25ª linha em diante, o que está fora da parte visível da lista não tem o estilo, o layout e a pintura calculados até
+   chegar perto da vista (o Ranking, com 265 casas, abria em ~325 ms; agora em ~60 ms). As listas curtas ficam como
+   sempre: nelas isso só acrescentaria uma passada a mais. */
+.hs2-rows > .hs2-row:nth-child(n+25) { content-visibility: auto; contain-intrinsic-size: auto 30px; }
+.tp-clist > .tp-cand:nth-child(n+25), .soc-fl > .item:nth-child(n+25) { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+.dz-scroll > .dz-row:nth-child(n+25) { content-visibility: auto; contain-intrinsic-size: auto 52px; }
+#panel .scroll > .rrow:nth-child(n+25) { content-visibility: auto; contain-intrinsic-size: auto 58px; }
+/* Reinado no computador: enquanto UI.fitReino mede as páginas no trilho, cada página tem a altura do conteúdo */
+.kpages.kmeasure { align-items: flex-start; } .kpages.kmeasure > .kpage { height: auto !important; }
+/* Reinado no computador: a fileira das abas fica sempre numa linha só (os quadros de Leis e do Conselho contam com isso
+   para a altura deles). As abas ficam um pouco mais justas; se ainda faltar espaço (com vários números de aviso), elas
+   encolhem um pouco em vez de pular para uma segunda linha */
+body:not(.small) .rn-tabs { flex-wrap: nowrap; gap: 3px; }
+body:not(.small) .rn-tabs .tab { flex: 0 1 auto; min-width: 0; padding: 5px 8px; font-size: 12px; white-space: nowrap; overflow: hidden; }
+body:not(.small) .rn-tabs .tab .tgl { flex: none; }

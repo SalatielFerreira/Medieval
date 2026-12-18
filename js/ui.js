@@ -203,6 +203,9 @@ const UI = {
     const back = this.hist.length ? this.hist[this.hist.length - 1] : { title: 'Jogo' };
     this.panel.innerHTML = `<div class="ph"><button class="ph-back" data-act="wback" title="Voltar para ${this.esc(back.title === 'Jogo' ? 'o jogo' : back.title || 'a janela anterior')}">◀<small>${this.esc((back.title || 'Voltar').slice(0, 18))}</small></button><div class="ph-ic">${icon(ic)}</div><div class="ph-t"><h2>${clean}</h2>${sub ? `<small>${sub}</small>` : ''}</div>
       ${this.winNavHtml(fn)}<button class="x" data-act="close" title="Fechar (Esc)">${icon('x')}</button></div><div class="pb">${body}</div>`;
+    // os desenhos das abas entram já (antes de as páginas serem medidas): pintados depois, pelo observador do painel,
+    // obrigavam o navegador a recalcular a janela inteira no quadro seguinte
+    NavIcons.paint(this.panel);
     this.panel.classList.remove('hidden');
     if (this.down && this.down.size) { this.tapLock = true; clearTimeout(this.tapLockT); }
     document.body.classList.add('win-open'); // os controles de toque somem enquanto a janela está aberta
@@ -772,6 +775,8 @@ const UI = {
     }
     // telas pequenas: páginas inteiras lado a lado, trocadas arrastando
     // (o rodapé com os pontinhos — no computador, com as setas; e a folga de baixo que as páginas do celular ganham na trilha)
+    // (o conteúdo no formato de antes não é desenhado: só o tamanho da área importa, e ele não depende do conteúdo)
+    box.style.display = 'none';
     const W = body.clientWidth, H = body.clientHeight - (desk2 ? 32 : 14) - (two ? 0 : 12);
     const pages = [];
     let cur;
@@ -781,7 +786,10 @@ const UI = {
     const gap = small ? 3 : 8, span = el => { el.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((el.getBoundingClientRect().height + gap) / 2)); };
     // (mede todos os quadros primeiro e só depois escreve: o navegador refaz a página uma vez, não uma vez por quadro)
     const spanAll = list => { const L = [...list], hs = L.map(c => c.getBoundingClientRect().height); L.forEach((c, i) => { c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((hs[i] + gap) / 2)); }); };
-    const fresh = () => { cur = document.createElement('div'); cur.className = 'kpg kpage' + (two ? ' kd2' : '') + (mas ? ' kmas' : ''); cur.style.width = W + 'px'; cur.style.boxSizing = 'border-box'; cur.style.paddingRight = '6px'; cur.dataset.nav = nav; for (const h of head) cur.appendChild(h.cloneNode(true)); body.innerHTML = ''; body.appendChild(cur); };
+    // no computador, as páginas são montadas e medidas já no trilho (.kpages): no fim não precisam mudar de lugar — mudar
+    // de lugar fazia o navegador recalcular a página inteira de novo. (kmeasure: a página com a altura do conteúdo enquanto é medida)
+    const inTrack = desk2; let track = null, dots = null;
+    const fresh = () => { const prev = cur; cur = document.createElement('div'); cur.className = 'kpg kpage' + (two ? ' kd2' : '') + (mas ? ' kmas' : ''); cur.style.width = W + 'px'; cur.style.boxSizing = 'border-box'; cur.style.paddingRight = '6px'; cur.dataset.nav = nav; for (const h of head) cur.appendChild(h.cloneNode(true)); if (inTrack) { if (prev && !pages.includes(prev)) prev.remove(); track.appendChild(cur); } else { body.innerHTML = ''; body.appendChild(cur); } };
     const fits = () => { if (mas) spanAll(cur.children); return cur.scrollHeight <= H + 1; };
     const hasContent = () => cur.children.length > head.length;
     const push = () => { if (mas) spanAll(cur.children); pages.push(cur); fresh(); };
@@ -846,33 +854,98 @@ const UI = {
       if (hasContent()) push();
       flow(u); return true;
     };
+    if (inTrack) { track = document.createElement('div'); track.className = 'kpages kmeasure'; body.innerHTML = ''; body.appendChild(track); }
     fresh();
-    const queue = units.slice();
-    // atalho: no Reinado, se tudo cabe numa página só (o caso comum), monta de uma vez em vez de conferir quadro a quadro
-    if (desk2 && !units.some(u => u.matches('.kalone'))) { for (const u of units) cur.appendChild(u); if (fits()) queue.length = 0; else { for (const u of units) u.remove(); fresh(); } }
-    while (queue.length) {
-      const u = queue.shift();
-      // um quadro marcado com .kalone fica sozinho na página dele
-      const alone = u.matches('.kalone');
-      if (alone && hasContent()) push();
-      if (place(u)) { if (alone && hasContent()) push(); continue; }
-      // não coube: no Reinado, um quadro menor que vem depois pode ocupar o espaço que sobrou (sem página meio vazia)
-      if (two) for (let j = 0; j < Math.min(queue.length, 8); j++) {
-        const v = queue[j]; if (v.matches('.kalone')) continue;
-        cur.appendChild(v); if (fits()) { queue.splice(j, 1); j--; continue; } v.remove();
+    let queue = units.slice(), planned = false;
+    // o mosaico pela conta: a grade de 2 colunas com linhas de 2px ("dense") põe cada quadro na primeira linha (e na
+    // primeira coluna) em que ele cabe; o de largura toda pede as duas colunas livres. it = [linhas, largura toda?, altura]
+    const meas = new Map(); let headM = null, padT = 0, padB = 0;
+    const mosaic = items => {
+      const occ = [[], []], free = (c, r, n) => occ[c].every(([a, b]) => r + n <= a || r >= b);
+      let R = 0, usedH = 0;
+      for (const it of items) {
+        let r = -1, c = 0;
+        if (it[1]) { const cs = [0, ...occ[0].map(x => x[1]), ...occ[1].map(x => x[1])].sort((a, b) => a - b); for (const x of cs) if (free(0, x, it[0]) && free(1, x, it[0])) { r = x; break; } occ[0].push([r, r + it[0]]); occ[1].push([r, r + it[0]]); }
+        else { for (const cc of [0, 1]) { const cs = [0, ...occ[cc].map(x => x[1])].sort((a, b) => a - b); for (const x of cs) if (free(cc, x, it[0])) { if (r < 0 || x < r) { r = x; c = cc; } break; } } occ[c].push([r, r + it[0]]); }
+        R = Math.max(R, r + it[0]); usedH = Math.max(usedH, padT + r * 2 + it[2]);
       }
-      push(); queue.unshift(u);
+      return { h: padT + R * 2 + padB, used: usedH };
+    };
+    // as páginas pela conta, com as mesmas regras do laço de baixo (null quando algum quadro teria de ser dividido)
+    // (o espaço do cabeçalho é contado como no laço: 8px por peça — ali o cabeçalho original já saiu da página)
+    const plan = () => {
+      const out = [], q = units.slice(), room = H - head.length * 8, its = list => headM.concat(list.map(u => meas.get(u))), ok = list => mosaic(its(list)).h <= H + 1;
+      let pg = [];
+      const next = () => { out.push(pg); pg = []; };
+      while (q.length) {
+        const u = q.shift(), alone = u.matches('.kalone');
+        if (alone && pg.length) next();
+        let placed = false;
+        pg.push(u);
+        if (ok(pg)) placed = true;
+        else {
+          pg.pop();
+          if (u.matches(keep)) { if (pg.length) next(); pg.push(u); placed = true; }
+          else if (!pg.length || meas.get(u)[2] > room || (meas.get(u)[2] > room * 0.66 && H - mosaic(its(pg)).used > room * 0.3)) return null;
+        }
+        if (placed) { if (alone && pg.length) next(); continue; }
+        for (let j = 0; j < Math.min(q.length, 8); j++) { const v = q[j]; if (v.matches('.kalone')) continue; pg.push(v); if (ok(pg)) { q.splice(j, 1); j--; continue; } pg.pop(); }
+        next(); q.unshift(u);
+      }
+      if (pg.length || !out.length) out.push(pg);
+      return out;
+    };
+    // atalho: no Reinado, se tudo cabe numa página só (o caso comum), monta de uma vez em vez de conferir quadro a quadro.
+    // Se não couber, a altura de cada quadro já está medida: as páginas saem da conta do mosaico (se a conta reproduzir a
+    // página medida), sem montar e medir a página a cada quadro — cada medida refazia a janela inteira
+    if (desk2 && !units.some(u => u.matches('.kalone'))) {
+      for (const u of units) cur.appendChild(u);
+      const kids = [...cur.children], hs = kids.map(c => c.getBoundingClientRect().height), full = kids.map(c => { const cs = getComputedStyle(c); return cs.gridColumnEnd === '-1' || /span 2/.test(cs.gridColumnStart + cs.gridColumnEnd); });
+      const ps = getComputedStyle(cur); padT = parseFloat(ps.paddingTop) || 0; padB = parseFloat(ps.paddingBottom) || 0;
+      kids.forEach((c, i) => { const n = Math.max(1, Math.ceil((hs[i] + gap) / 2)); c.style.gridRowEnd = 'span ' + n; meas.set(c, [n, full[i], hs[i]]); });
+      headM = kids.slice(0, kids.length - units.length).map(c => meas.get(c));
+      const real = cur.scrollHeight;
+      if (real <= H + 1) queue.length = 0;
+      else {
+        for (const u of units) u.remove(); fresh();
+        const P = Math.abs(mosaic(kids.map(c => meas.get(c))).h - real) <= 1 ? plan() : null;
+        if (P) { for (const list of P) { fresh(); [...cur.children].forEach((c, i) => { if (headM[i]) c.style.gridRowEnd = 'span ' + headM[i][0]; }); for (const u of list) cur.appendChild(u); pages.push(cur); } fresh(); queue.length = 0; planned = true; }
+      }
     }
-    if (mas) spanAll(cur.children);
-    if (hasContent() || !pages.length) pages.push(cur);
-    body.innerHTML = '';
-    const track = document.createElement('div'); track.className = 'kpages';
-    for (const p of pages) track.appendChild(p);
-    const dots = document.createElement('div'); dots.className = 'kdots';
-    dots.innerHTML = pages.length > 1 ? (desk2 ? '<button class="kd-arr" data-d="-1" title="Página anterior">‹</button>' : '') + pages.map((_, i) => `<i data-i="${i}"></i>`).join('') + (desk2 ? `<span class="kd-n"></span><button class="kd-arr" data-d="1" title="Próxima página">›</button>` : '') : '';
-    if (desk2) body.classList.add('kd2b');
-    body.appendChild(track); body.appendChild(dots);
-    if (mas) { const all = []; for (const p of pages) all.push(...p.children); spanAll(all); } // (a altura de cada quadro já na página de verdade)
+    const loop = () => {
+      while (queue.length) {
+        const u = queue.shift();
+        // um quadro marcado com .kalone fica sozinho na página dele
+        const alone = u.matches('.kalone');
+        if (alone && hasContent()) push();
+        if (place(u)) { if (alone && hasContent()) push(); continue; }
+        // não coube: no Reinado, um quadro menor que vem depois pode ocupar o espaço que sobrou (sem página meio vazia)
+        if (two) for (let j = 0; j < Math.min(queue.length, 8); j++) {
+          const v = queue[j]; if (v.matches('.kalone')) continue;
+          cur.appendChild(v); if (fits()) { queue.splice(j, 1); j--; continue; } v.remove();
+        }
+        push(); queue.unshift(u);
+      }
+      if (mas) spanAll(cur.children);
+      if (hasContent() || !pages.length) pages.push(cur);
+    };
+    if (!planned) loop();
+    const mount = () => {
+      if (inTrack) { for (const c of [...track.children]) if (!pages.includes(c)) c.remove(); track.classList.remove('kmeasure'); if (dots) dots.remove(); }
+      else { body.innerHTML = ''; track = document.createElement('div'); track.className = 'kpages'; for (const p of pages) track.appendChild(p); }
+      dots = document.createElement('div'); dots.className = 'kdots';
+      dots.innerHTML = pages.length > 1 ? (desk2 ? '<button class="kd-arr" data-d="-1" title="Página anterior">‹</button>' : '') + pages.map((_, i) => `<i data-i="${i}"></i>`).join('') + (desk2 ? `<span class="kd-n"></span><button class="kd-arr" data-d="1" title="Próxima página">›</button>` : '') : '';
+      if (desk2) body.classList.add('kd2b');
+      if (!inTrack) body.appendChild(track);
+      body.appendChild(dots);
+      if (mas) { const all = []; for (const p of pages) all.push(...p.children); spanAll(all); } // (a altura de cada quadro já na página de verdade)
+    };
+    mount();
+    // páginas feitas pela conta: confere na página de verdade; se alguma passar do fundo, refaz quadro a quadro
+    if (planned && pages.some(p => { if (p.children.length <= head.length + 1) return false; const t = p.getBoundingClientRect().top; let b = 0; for (const c of p.children) b = Math.max(b, c.getBoundingClientRect().bottom - t); return b + padB > H + 1; })) {
+      if (inTrack) { track.textContent = ''; track.classList.add('kmeasure'); }
+      for (const u of units) u.remove(); pages.length = 0; cur = null; fresh(); queue = units.slice(); loop(); mount();
+    }
     // textos cortados (uma ou duas linhas): o texto inteiro fica na dica
     for (const p of pages) for (const el of p.querySelectorAll('small:not([title]), .rn-t b:not([title]), .sec > span:not([title]), .law > b:not([title]), .dt-desc:not([title])')) if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) el.title = el.textContent.trim();
     // quadros dois a dois: o que ficar sozinho na linha ocupa a largura toda (sem meia linha vazia)
@@ -897,11 +970,23 @@ const UI = {
   // pageAdv, Services.paginate, BizBoard.paginate, o Painel do reino (meses) e os Avisos.
   pageList({ items, over, key, host, store, act }) {
     if (document.body.classList.contains('small') || !host || !over() || items.length < 2) return 0;
+    // cada parte: mostra tudo a partir do começo dela, vê pela posição dos itens até onde cabe e confere (duas ou três
+    // medidas por parte; antes era uma medida por item, e cada uma montava a janela inteira de novo)
     const pages = []; let start = 0;
+    const show = end => items.forEach((c, i) => { c.hidden = i < start || i >= end; });
+    const box = (() => { for (let el = items[0].parentElement; el && el !== document.body; el = el.parentElement) { if (el.scrollHeight > el.clientHeight + 1) return el; if (el === this.panel) break; } return null; })();
     while (start < items.length) {
-      items.forEach(c => { c.hidden = true; });
-      let end = start;
-      for (let i = start; i < items.length; i++) { items[i].hidden = false; if (over() && i > start) { items[i].hidden = true; break; } end = i + 1; }
+      show(items.length);
+      let end;
+      if (!over()) end = items.length;
+      else {
+        const excess = box ? box.scrollHeight - box.clientHeight : 0, bot = items.map((c, i) => i < start ? 0 : c.getBoundingClientRect().bottom);
+        const limit = Math.max(...bot) - excess;
+        end = start + 1; for (let i = start + 1; i < items.length; i++) if (bot[i] <= limit) end = i + 1; else break;
+        show(end);
+        if (over()) { let lo = start + 1, hi = end; while (hi - lo > 1) { const mid = (lo + hi) >> 1; show(mid); if (over()) hi = mid; else lo = mid; } end = lo; show(end); } // (o primeiro item da parte sempre entra)
+        else while (end < items.length) { show(end + 1); if (over()) { show(end); break; } end++; }
+      }
       pages.push([start, end]); start = end;
     }
     const n = pages.length, k = Math.min(store[key] || 0, n - 1);

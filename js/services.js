@@ -95,7 +95,7 @@ Object.assign(Services, {
   subs(g, list) {
     const S = UI.sel.svSub || (UI.sel.svSub = {}), cur = list.find(x => x[0] === S[g]) || list[0];
     return `<div class="sv-root" data-g="${g}" data-t="${cur[0]}"><div class="tabs subtabs sv-sub">${list.map(([k, ic, l]) => `<button class="tab ${k === cur[0] ? 'on' : ''}" data-act="svsub" data-g="${g}" data-t="${k}">${ic} ${l}</button>`).join('')}</div>
-      <div class="sv-pg">${cur[3]}</div></div>`;
+      <div class="sv-pg">${typeof cur[3] === 'function' ? cur[3]() : cur[3]}</div></div>`; // (a página pode vir como função: só a aberta é montada)
   },
   // o que não cabe na página vira partes (◀ 1/2 ▶), sem cortar nenhum quadro
   paginate() {

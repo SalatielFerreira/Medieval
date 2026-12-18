@@ -52,20 +52,8 @@ const NegBoard = {
   html(tab) { const x = this.parts(tab); return this.root(tab, x.tabs, x.body); },
 };
 
-// 🌳 Linhagens em duas páginas: a árvore da casa (com a árvore da dinastia e o placar) e os laços com o mapa de relações
-// (antes vinham todos juntos e não cabiam).
-const Lines = {
-  html(h) {
-    const t = document.createElement('template'); t.innerHTML = h;
-    const pick = sel => { const e = t.content.querySelector(sel); return e ? e.outerHTML : ''; };
-    const btns = t.content.querySelector('.lg-open');
-    const list = [
-      ['arvore', '🌳', 'Árvore da casa', `${btns ? `<div class="ln2-bar"><span>A sua dinastia, geração por geração.</span>${btns.innerHTML}</div>` : ''}<div class="ln2-one">${pick('.ln-tree')}</div>`],
-      ['lacos', '🤝', 'Laços e relações', `<div class="ln2-two">${pick('.ln-ties')}${pick('.ln-map')}</div>`],
-    ];
-    return UI.pageHead('🌳', 'Linhagens', 'A sua dinastia e os laços entre as casas') + Services.subs('ln', list);
-  },
-};
+// 🌳 Linhagens em duas páginas: a árvore da casa e os laços com o mapa de relações (a página é montada em arvore.js)
+const Lines = {};
 
 const Houses = {
   esc(s) { return UI.esc(s); },
@@ -84,13 +72,13 @@ const Houses = {
       <div class="hs2-me">${me ? `${this.crest(me.f, 56)}<div><small>A sua casa</small><h3>${esc(Families.name(me.f))}</h3><b>${mi + 1}º <span>de ${all.length}</span></b><div class="hs2-chips"><span>⭐ ${me.inf} de influência</span><span>👥 ${Families.members(me.f).length} membros</span><span>💰 ${Math.round(me.f.wealth || 0).toLocaleString('pt-BR')} 🪙</span></div></div>` : '<div><h3>Sem casa</h3></div>'}</div></div>
       <div class="hs2-stats"><div><span>🏛️</span><b>${all.length}</b><small>casas</small></div><div><span>👥</span><b>${total}</b><small>pessoas vivas</small></div><div><span>👑</span><b>${all.filter(x => x.f.noble).length}</b><small>casas nobres</small></div><div class="${revolts.length ? 'bad' : ''}"><span>🔥</span><b>${revolts.length}</b><small>em revolta</small></div></div>`]);
     // 📜 ranking
-    list.push(['ranking', '📜', 'Ranking', `<div class="hs2-head"><span>#</span><span>Casa</span><span>Influência</span><span>Riqueza</span><span>Gente</span><span>Lealdade</span></div><div class="hs2-rows sv-pl">${all.map((x, i) => { const l = Math.round(x.f.loyalty || 0);
+    list.push(['ranking', '📜', 'Ranking', () => `<div class="hs2-head"><span>#</span><span>Casa</span><span>Influência</span><span>Riqueza</span><span>Gente</span><span>Lealdade</span></div><div class="hs2-rows sv-pl">${all.map((x, i) => { const l = Math.round(x.f.loyalty || 0);
       return `<button class="hs2-row ${x.f.player ? 'you' : ''} ${Families.activeRevoltOf(x.f) ? 'rev' : ''}" ${this.open(x.f)}><span class="hs2-n">${i + 1}º</span><span class="hs2-nm">${this.crest(x.f, 24)}<span><b>${esc(Families.name(x.f))}${x.f.noble ? ' 👑' : ''}</b><small>${this.civ(x.f)}</small></span></span>
         <span class="hs2-inf"><i style="width:${x.inf / maxInf * 100}%"></i><em>⭐ ${x.inf}</em></span><span>💰 ${Math.round(x.f.wealth || 0).toLocaleString('pt-BR')}</span><span>👥 ${Families.members(x.f).length}</span>
         <span class="hs2-loy"><i style="width:${x.f.player ? 100 : l}%;background:${l < 25 ? '#c0392b' : l < 45 ? '#d6a040' : '#6a9a4a'}"></i><em>💛 ${x.f.player ? '—' : l}</em></span></button>`; }).join('')}</div>`]);
     // 🗺️ por reino
     const civs = G.civs.filter(c => !c.dead);
-    list.push(['reinos', '🗺️', 'Por reino', `<div class="hs2-civs sv-pl">${civs.map(c => { const fs = all.filter(x => x.f.civ === c.id);
+    list.push(['reinos', '🗺️', 'Por reino', () => `<div class="hs2-civs sv-pl">${civs.map(c => { const fs = all.filter(x => x.f.civ === c.id);
       return `<div class="hs2-civ" style="--c:${Game.civColor(c.id)}"><div class="hs2-ch">${Heraldry.armsSvg(c.id, 26)}<b>${CIV_DEFS[c.id].short}</b><small>${fs.length} ${fs.length === 1 ? 'casa' : 'casas'}</small></div>
         ${(() => { const N = 5, pi = fs.findIndex(x => x.f.player), show = fs.slice(0, pi >= N ? N - 1 : N).map((x, i) => [x, i]); if (pi >= N) show.push([fs[pi], pi]); // (a sua casa sempre aparece no seu reino)
           // duas casas com o mesmo sobrenome no reino: o nome da vila delas desempata

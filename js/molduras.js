@@ -78,12 +78,21 @@ const RX = {
     const list = items[0].parentElement;
     if (!list || list.tagName === 'TBODY' || list.tagName === 'TABLE' || !items.every(c => c.parentElement === list)) return pl0(o);
     const h = Math.ceil(list.getBoundingClientRect().height);
-    list.classList.add('kscroll', 'pl-scroll'); list.style.maxHeight = '90px';
-    if (over()) { list.classList.remove('kscroll', 'pl-scroll'); list.style.maxHeight = ''; return pl0(o); }
-    // a maior altura que ainda cabe (medida em poucos passos)
-    let lo = 90, hi = h;
-    while (hi - lo > 6) { const mid = (lo + hi) >> 1; list.style.maxHeight = mid + 'px'; if (over()) hi = mid; else lo = mid; }
-    list.style.maxHeight = lo + 'px';
+    // quanto o conteúdo passa do fundo: a lista encolhe exatamente isso (uma medida, em vez de procurar a altura aos
+    // poucos — cada tentativa fazia o navegador montar a janela inteira de novo)
+    let excess = 0;
+    for (let el = list.parentElement; el && el !== document.body; el = el.parentElement) { const e = el.scrollHeight - el.clientHeight; if (e > 1) { excess = e; break; } if (el === UI.panel) break; }
+    list.classList.add('kscroll', 'pl-scroll');
+    let m = Math.max(90, h - excess - 2);
+    list.style.maxHeight = m + 'px';
+    if (!excess || over()) {
+      // (não deu pela conta: procura em poucos passos, como antes)
+      list.style.maxHeight = '90px';
+      if (over()) { list.classList.remove('kscroll', 'pl-scroll'); list.style.maxHeight = ''; return pl0(o); }
+      let lo = 90, hi = Math.min(h, m);
+      while (hi - lo > 6) { const mid = (lo + hi) >> 1; list.style.maxHeight = mid + 'px'; if (over()) hi = mid; else lo = mid; }
+      m = lo; list.style.maxHeight = m + 'px';
+    }
     return 1;
   };
 }

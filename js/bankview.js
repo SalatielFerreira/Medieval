@@ -176,7 +176,10 @@ const BankView = {
     if (html) {
       const sel = UI.panel.querySelector('.bk3-amtsel');
       if (sel) sel.addEventListener('click', ev => { const b = ev.target.closest('button[data-amt]'); if (!b) return; ev.stopPropagation(); BankView.amt = +b.dataset.amt; for (const x of sel.querySelectorAll('button')) x.classList.toggle('on', x === b); BankView.applyAmt(UI.panel); });
-      BankView.fit(t); requestAnimationFrame(() => { if (UI.cur && UI.cur.fn === 'showBank') BankView.fit(t); }); }
+      // (no quadro seguinte confere de novo, mas só refaz se a página mudou de tamanho nesse meio-tempo — os ícones
+      // desenhados entram depois e podem mexer na altura)
+      BankView.fit(t); const sig = () => { const el = UI.panel.querySelector('.bk3-body'); return el ? [el.clientWidth, el.clientHeight, el.scrollWidth, el.scrollHeight].join() : ''; }, s0 = sig();
+      requestAnimationFrame(() => { if (UI.cur && UI.cur.fn === 'showBank' && sig() !== s0) BankView.fit(t); }); }
   };
   // a janela muda de tamanho: refaz as páginas
   let rt = 0;
