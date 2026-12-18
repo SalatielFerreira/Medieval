@@ -6161,7 +6161,7 @@ body.small .og-evs.sv-pl { grid-template-columns: repeat(3, 1fr); gap: 6px; } bo
 .cd-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .cd-pick { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .cd-pick small { font-size: 11px; color: #a8987a; margin-right: 4px; } .cd-pick button { padding: 3px 5px !important; min-height: 0 !important; line-height: 0; } .cd-pick button.on { outline: 2px solid #ffd54a; }
 .cd-king { display: flex; flex-direction: column; gap: 6px; border-top: 3px solid var(--c) !important; }
-.cd-kingh { display: flex; gap: 10px; align-items: center; } .cd-kingh small { font-size: 11px; color: #cdbb93; display: block; } .cd-kingh b { display: block; font-size: 15px; color: #f6e2a8; } .cd-kingh span { font-size: 11.5px; color: #e8dcc0; display: inline-flex; gap: 4px; align-items: center; }
+.cd-kingh { display: flex; gap: 10px; align-items: center; } .cd-kingh small { font-size: 11px; color: #cdbb93; display: block; } .cd-kingh b { display: block; font-size: 15px; color: #f6e2a8; } .cd-kingh > div > span { font-size: 11.5px; color: #e8dcc0; display: inline-flex; gap: 4px; align-items: center; }
 .cd-king .cd-kr { grid-template-columns: 130px 1fr 34px; }
 .cd-st { font-size: 12.5px; padding: 6px 9px; border-radius: 8px; background: rgba(0, 0, 0, .25); color: #e8dcc0; } .cd-st.ok { color: #9be37a; } .cd-st.gold { color: #ffd54a; }
 .cd-king .act-row, .cd-of .act-row { margin: 0; }
@@ -8188,7 +8188,7 @@ body.small #toolbar.tb2 .tb-ic .ico { width: 19px; height: 19px; } body.small #t
 .cdk .cd-king { gap: 8px; border-top: 1px solid rgba(201, 167, 100, .3) !important; }
 .cdk .cd-kingh { gap: 12px; } .cdk .cd-kingh .cdk-arms { width: 58px; height: 58px; } .cdk .cd-kingh .cdk-arms svg { width: 32px; }
 .cdk .cd-kingh small { font: 700 10.5px var(--ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--fe-dim); }
-.cdk .cd-kingh b { font-size: 17px; color: var(--fe-gold-hi); } .cdk .cd-kingh span { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--fe-text); }
+.cdk .cd-kingh b { font-size: 17px; color: var(--fe-gold-hi); } .cdk .cd-kingh > div > span { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--fe-text); }
 .cdk .cd-st { font-size: 12.5px; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(201, 167, 100, .16); color: var(--fe-text); }
 .cdk .cd-st.ok { color: #9fd17d; } .cdk .cd-st.gold { color: var(--fe-gold-hi); border-color: rgba(201, 167, 100, .5); }
 .cdk .cd-forces { gap: 6px; } .cdk .cd-fr { gap: 10px; padding: 7px 9px; border-radius: 8px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(201, 167, 100, .14); }
@@ -8247,7 +8247,7 @@ body.small .cdk .cd-kr { grid-template-columns: minmax(0, 1fr) auto; grid-templa
 body.small .cdk .cd-k > button, body.small .cdk .cd-k > .cd-tag { font-size: 10.5px; padding: 2px 4px !important; }
 body.small .cdk .cd-court { gap: 5px; } body.small .cdk .cd-col { gap: 5px; } body.small .cdk .cd-pick button { width: 22px; height: 22px; } body.small .cdk .cd-pick button svg { width: 12px; }
 body.small .cdk .cd-king { gap: 3px; padding: 5px 8px !important; } body.small .cdk .cd-kingh { gap: 8px; } body.small .cdk .cd-kingh .cdk-arms { width: 30px; height: 30px; } body.small .cdk .cd-kingh .cdk-arms svg { width: 16px; }
-body.small .cdk .cd-kingh small { display: none; } body.small .cdk .cd-kingh b { font-size: 13px; } body.small .cdk .cd-kingh span { font-size: 10.5px; }
+body.small .cdk .cd-kingh small { display: none; } body.small .cdk .cd-kingh b { font-size: 13px; } body.small .cdk .cd-kingh > div > span { font-size: 10.5px; }
 body.small .cdk .cd-king .cd-kr { grid-template-columns: 90px minmax(0, 1fr) 28px; grid-template-areas: "l b v"; } body.small .cdk .cd-king .cd-kr > span { display: block; }
 body.small .cdk .cd-st { font-size: 10.5px; padding: 3px 7px; } body.small .cdk .cd-king button { font-size: 10.5px; padding: 2px 8px !important; min-height: 0 !important; }
 body.small .cdk .cd-forces { padding: 5px 8px !important; gap: 3px; } body.small .cdk .cd-forces .cd-note, body.small .cdk .cd-forces .cd-hint { display: none; } body.small .cdk .cd-fr { padding: 3px 6px; }
