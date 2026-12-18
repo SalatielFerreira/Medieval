@@ -15,7 +15,7 @@ const GAB_FEST = 200, GAB_RECRUIT = 6;
 
 const Gab = {
   esc(s) { return UI.esc(s); },
-  arms(ci, sz) { return ci >= 0 && CIV_DEFS[ci] ? Heraldry.armsSvg(ci, sz) : `<span class="cd-free" style="font-size:${Math.round(sz * 0.7)}px">🏳️</span>`; },
+  arms(ci, sz) { return ci >= 0 && CIV_DEFS[ci] ? Heraldry.armsSvg(ci, sz) : `<span class="cd-free"><svg width="${sz}" height="${Math.round(sz * 1.2)}" viewBox="0 0 40 48"><path d="M4 4 H36 V22 C36 34 28 41 20 44.5 C12 41 4 34 4 22 Z" fill="rgba(201,167,100,.08)" stroke="#c9a764" stroke-width="2" stroke-dasharray="4 3"/></svg></span>`; },
   cur() { const c = RoyalCourt.C(); return c && G.civs[c.civ] && G.civs[c.civ].ruler !== 'player' ? c : null; },
   // o reino em que você é general (ou null)
   genOf() { const c = this.cur(); return c && c.office === 'general' && G.civs[c.civ].ruler === 'npc' && !Cid.ruled().length ? c.civ : null; },
@@ -158,25 +158,31 @@ if (typeof Politics !== 'undefined') {
 Object.assign(Gab, {
   bar(v, max, cls) { return `<i class="cd-bar ${cls || ''}"><i style="width:${U.clamp(v / Math.max(1, max) * 100, 0, 100)}%"></i></i>`; },
   emb(k, sz) { const d = SECRET_SOC[k]; return d && Secret.emblem ? Secret.emblem(d, sz || 16) : ''; },
-  // 🪪 cidadania
+  // um medidor: nome, barra e valor
+  meter(lab, v, max, cls, shown) { return `<div class="cd-kr"><span>${lab}</span><b>${shown === undefined ? v : shown}</b>${this.bar(v, max, cls)}</div>`; },
+  // o povo e a fé de um reino ("Midgardianos · Cristianismo")
+  folk(ci) { const cu = CULTURES[Religion.cultureIdx(ci)], r = RELIGIONS[Religion.of(ci)]; return [cu && cu.people, r && r.name].filter(Boolean).join(' · '); },
+  // 🪪 cidadania: quem você é (e as regras) e os reinos, cada um com a relação, a amizade do rei e o botão
   cidPage() {
     const esc = this.esc.bind(this), me = Cid.get(), king = Cid.ruled().length > 0, cur = RoyalCourt.C();
-    const hero = `<div class="cd-hero" style="--c:${me >= 0 ? Game.civColor(me) : '#8a7a5a'}"><div class="cd-harms">${this.arms(me, 52)}</div>
-      <div class="cd-htx"><small>Sua cidadania</small><h3>${king ? `Rei de ${esc(Cid.name(me))}` : me >= 0 ? `Cidadão de ${esc(CIV_DEFS[me].name)}` : 'Livre, sem reino'}</h3>
-        <p>${king ? 'Você é rei: a sua cidadania é o seu reino e, nele, quem manda em tudo é você.' : me >= 0 ? `Desde ${Calendar.short(Math.max(0, Cid.S().since))}. Cargo na corte e título de nobreza, só aqui.` : 'Escolha um reino para ser seu (sem cargo) ou ganhe a cidadania ao assumir um cargo ou um título.'}</p></div>
-      <div class="cd-rules"><span>🪪 Cargo e título só no reino da cidadania</span><span>🔁 Trocar de cidadania = perder cargo e título</span><span>🏠 Casa e empreendimento: em qualquer reino (taxa por mês)</span><span>🔨 Oficina, criação e baú: terra livre e o seu reino</span>
-        ${me >= 0 && !king ? '<button class="mini danger" data-act="cidSet" data-c="-1">🏳️ Renunciar</button>' : ''}</div></div>`;
+    const hero = `<div class="card cdk-hero" style="--c:${me >= 0 ? Game.civColor(me) : '#8a7a5a'}"><div class="cdk-arms">${this.arms(me, 46)}</div>
+      <div class="cdk-htx"><small>Sua cidadania</small><h3>${king ? `Rei de ${esc(Cid.name(me))}` : me >= 0 ? `${P.sex === 'f' ? 'Cidadã' : 'Cidadão'} de ${esc(CIV_DEFS[me].short)}` : 'Livre, sem reino'}</h3>
+        <p>${king ? 'Você é rei: a sua cidadania é o seu reino e, nele, quem manda em tudo é você.' : me >= 0 ? `Desde ${Calendar.short(Math.max(0, Cid.S().since))}. Cargo na corte e título de nobreza, só aqui.` : 'Escolha um reino para ser seu (sem cargo) ou ganhe a cidadania ao assumir um cargo ou um título.'}</p>
+        ${me >= 0 && !king ? '<button class="danger" data-act="cidSet" data-c="-1">Renunciar à cidadania</button>' : ''}</div>
+      <div class="cdk-rules"><b>Como funciona</b><span>Cargo na corte e título de nobreza, só no reino da cidadania</span><span>Trocar de cidadania faz perder o cargo e o título</span><span>Casa e empreendimento: em qualquer reino, com taxa por mês</span><span>Oficina, criação e baú: na terra livre e no seu reino</span></div></div>`;
     const bill = typeof Taxes !== 'undefined' ? Object.fromEntries(Taxes.mine().map(b => [b.ci, b])) : {};
     const cards = G.civs.filter(c => c && !c.dead).map(c => {
       const ci = c.id, mine = ci === me, own = c.ruler === 'player', aff = Cid.kingAff(ci), rel = Math.round(c.relation || 0), lv = Court.levelIn(ci);
-      const btn = own ? '<span class="cd-tag ok">👑 Seu reino</span>' : mine ? '<span class="cd-tag ok">✔ Sua cidadania</span>' : king ? '' : c.atWar ? '<span class="cd-tag bad">⚔️ Em guerra com você</span>'
-        : `<button class="${me < 0 ? 'primary' : ''}" data-act="cidSet" data-c="${ci}">🪪 ${me < 0 ? 'Tornar-me cidadão' : 'Mudar para cá'}</button>`;
-      return `<div class="cd-k ${mine ? 'on' : ''}" style="--c:${Game.civColor(ci)}"><div class="cd-kh">${this.arms(ci, 30)}<div><b>${esc(CIV_DEFS[ci].short)}</b><small>${own ? 'você' : esc(c.rulerName)}</small></div></div>
-        ${own ? '<div class="cd-kr"><span>👑 o rei é você</span></div>' : `<div class="cd-kr"><span>🤝 Reino</span>${this.bar(rel + 100, 200, rel >= COURT_REL ? 'ok' : '')}<b>${rel}</b></div>
-        <div class="cd-kr"><span>👑 Rei</span>${this.bar(aff + 100, 200, aff >= COURT_NEED.advisor.aff ? 'ok' : '')}<b>${aff}</b></div>`}
-        <div class="cd-kx">${bill[ci] ? `<em title="Taxa mensal dos seus imóveis neste reino">🏛️ ${bill[ci].houses} ${bill[ci].houses === 1 ? 'imóvel' : 'imóveis'} · ${bill[ci].n} 🪙/mês</em>` : ''}${lv >= 0 ? `<em>${NOBLE_TITLES[lv].icon} ${esc(P.sex === 'f' ? NOBLE_TITLES[lv].f : NOBLE_TITLES[lv].m)}</em>` : ''}${cur && cur.civ === ci ? `<em>${COURT_OFFICES[cur.office].icon} ${esc(RoyalCourt.officeName(cur.office))}</em>` : ''}</div>${btn}</div>`;
+      const btn = own ? '<span class="cd-tag ok">O seu reino</span>' : mine ? '<span class="cd-tag ok">✔ Sua cidadania</span>' : king ? '' : c.atWar ? '<span class="cd-tag bad">Em guerra com você</span>'
+        : `<button class="cdk-go" data-act="cidSet" data-c="${ci}">${me < 0 ? 'Tornar-me cidadão' : 'Mudar para cá'}</button>`;
+      const chips = [bill[ci] ? `<em title="Taxa mensal dos seus imóveis neste reino">${bill[ci].houses} ${bill[ci].houses === 1 ? 'imóvel' : 'imóveis'} · ${bill[ci].n} 🪙/mês</em>` : '',
+        lv >= 0 ? `<em>${esc(P.sex === 'f' ? NOBLE_TITLES[lv].f : NOBLE_TITLES[lv].m)}</em>` : '', cur && cur.civ === ci ? `<em>${esc(RoyalCourt.officeName(cur.office))}</em>` : ''].join('');
+      return `<div class="cd-k ${mine || own ? 'on' : ''}" style="--c:${Game.civColor(ci)}"><div class="cd-kh"><span class="cdk-ka">${this.arms(ci, 30)}</span><div><b>${esc(CIV_DEFS[ci].short)}</b><small>${own ? 'o rei é você' : esc(c.rulerName)}</small></div></div>
+        <small class="cdk-folk">${esc(this.folk(ci))}</small>
+        ${own ? '' : this.meter('Relação com o reino', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel) + this.meter('Amizade do rei', aff + 100, 200, aff >= COURT_NEED.advisor.aff ? 'ok' : '', aff)}
+        <div class="cd-kx">${chips}</div>${btn}</div>`;
     }).join('');
-    return `<div class="cd-pg">${hero}<div class="cd-kgrid">${cards}</div></div>`;
+    return `<div class="cd-pg cdk-cid">${hero}<div class="card cdk-realms"><div class="sec">Os reinos <span>escolha onde ser cidadão</span></div><div class="cd-kgrid">${cards}</div></div></div>`;
   },
   // o reino da página da corte: o da cidadania; livre, o escolhido (ou o mais perto de convidar)
   courtCiv() {
@@ -186,43 +192,40 @@ Object.assign(Gab, {
     L.sort((a, b) => (Math.min(b.relation, 40) + Math.min(Cid.kingAff(b.id), 25)) - (Math.min(a.relation, 40) + Math.min(Cid.kingAff(a.id), 25)));
     return L.length ? L[0].id : -1;
   },
-  // 🏛️ a corte
+  // 🏛️ a corte: o rei (e o que você é dele), as sociedades na corte e os quatro cargos com as exigências
   courtPage() {
     const esc = this.esc.bind(this), ci = this.courtCiv(), me = Cid.get();
-    if (ci < 0 || Cid.ruled().length) return `<div class="sv-none">👑<small>${Cid.ruled().length ? 'Você é rei: no seu reino você comanda tudo (Portfólio → Reinado). Não serve à corte de outro rei.' : 'Nenhum rei para servir agora.'}</small></div>`;
+    if (ci < 0 || Cid.ruled().length) return `<div class="cd-pg"><div class="sv-none">👑<small>${Cid.ruled().length ? 'Você é rei: no seu reino você comanda tudo (Portfólio → Reinado). Não serve à corte de outro rei.' : 'Nenhum rei para servir agora.'}</small></div></div>`;
     const c = G.civs[ci], king = Cid.king(ci), cur = RoyalCourt.C(), member = RoyalCourt.isMember(ci), inv = G.courtInvite && G.courtInvite.civ === ci;
-    const P0 = typeof Personas !== 'undefined' ? Personas.of(ci) : null, ks = king ? Cid.socOf(king) : null, aff = Cid.kingAff(ci);
-    const pick = me < 0 ? `<div class="cd-pick"><small>Ver a corte de:</small>${G.civs.filter(x => x && !x.dead && x.ruler !== 'player').map(x => `<button class="${x.id === ci ? 'on' : ''}" data-act="cdCiv" data-c="${x.id}" title="${esc(CIV_DEFS[x.id].short)}">${this.arms(x.id, 18)}</button>`).join('')}</div>` : '';
-    const status = member ? `<div class="cd-st ok">${COURT_OFFICES[cur.office].icon} Você é <b>${esc(RoyalCourt.officeName(cur.office))}</b> desde ${Calendar.short(cur.since2 || cur.since)}.</div>
-        <div class="act-row"><button data-act="caudience" ${G.day - cur.audience >= COURT_AUDIENCE_DAYS ? '' : 'disabled'}>📜 Audiência com o rei</button><button class="danger" data-act="cleave">🚪 Deixar a corte</button></div>`
-      : inv ? `<div class="cd-st gold">👑 ${esc(c.rulerName)} convidou você para a corte!</div><div class="act-row"><button class="primary" data-act="cjoin" data-c="${ci}">✔ Aceitar</button><button data-act="cdecline" data-c="${ci}">Recusar</button></div>`
+    const P0 = typeof Personas !== 'undefined' ? Personas.of(ci) : null, ks = king ? Cid.socOf(king) : null, aff = Cid.kingAff(ci), rel = Math.round(c.relation || 0), rn = RoyalCourt.renown(ci);
+    const pick = me < 0 ? `<div class="cd-pick"><small>Ver a corte de</small>${G.civs.filter(x => x && !x.dead && x.ruler !== 'player').map(x => `<button class="${x.id === ci ? 'on' : ''}" data-act="cdCiv" data-c="${x.id}" title="${esc(CIV_DEFS[x.id].short)}">${this.arms(x.id, 18)}</button>`).join('')}</div>` : '';
+    const status = member ? `<div class="cd-st ok">Você é <b>${esc(RoyalCourt.officeName(cur.office))}</b> desde ${Calendar.short(cur.since2 || cur.since)}.</div>
+        <div class="act-row"><button data-act="caudience" ${G.day - cur.audience >= COURT_AUDIENCE_DAYS ? '' : 'disabled'}>Audiência com o rei</button><button class="danger" data-act="cleave">Deixar a corte</button></div>`
+      : inv ? `<div class="cd-st gold">${esc(c.rulerName)} convidou você para a corte!</div><div class="act-row"><button class="primary" data-act="cjoin" data-c="${ci}">✔ Aceitar</button><button data-act="cdecline" data-c="${ci}">Recusar</button></div>`
       : `<div class="cd-st">${Cid.allows(ci) ? 'Você ainda não serve a esta corte.' : esc(Cid.why(ci))}</div>
-        <div class="act-row"><button class="primary" data-act="cdAsk" data-c="${ci}" ${Cid.canHold(ci, 'advisor') ? '' : 'disabled'}>🏛️ Pedir um lugar na corte</button></div>`;
-    const kingCard = `<div class="card cd-king" style="--c:${Game.civColor(ci)}"><div class="cd-kingh">${this.arms(ci, 40)}<div><small>${esc(CIV_DEFS[ci].name)}</small><b>${esc(c.rulerName)}</b>
-        <span>${P0 ? `${P0.icon} ${P0.name}` : ''}${ks ? ` · ${this.emb(ks, 14)} ${esc(SECRET_SOC[ks].name)}` : ''}</span></div></div>
-      <div class="cd-kr"><span>👑 Amizade do rei</span>${this.bar(aff + 100, 200, aff >= 0 ? 'ok' : 'bad')}<b>${aff}</b></div>
-      <div class="cd-kr"><span>🤝 Relação com o reino</span>${this.bar((c.relation || 0) + 100, 200, (c.relation || 0) >= COURT_REL ? 'ok' : '')}<b>${Math.round(c.relation || 0)}</b></div>
-      <div class="cd-kr"><span>⭐ Reconhecimento</span>${this.bar(RoyalCourt.renown(ci), 100, '')}<b>${RoyalCourt.renown(ci)}</b></div>${status}</div>`;
+        <div class="act-row"><button class="primary" data-act="cdAsk" data-c="${ci}" ${Cid.canHold(ci, 'advisor') ? '' : 'disabled'}>Pedir um lugar na corte</button></div>`;
+    const kingCard = `<div class="card cd-king" style="--c:${Game.civColor(ci)}"><div class="cd-kingh"><span class="cdk-arms">${this.arms(ci, 40)}</span><div><small>${esc(CIV_DEFS[ci].name)}</small><b>${esc(c.rulerName)}</b>
+        <span>${[P0 ? esc(P0.name) : '', ks ? `${this.emb(ks, 14)} ${esc(SECRET_SOC[ks].name)}` : ''].filter(Boolean).join(' · ')}</span></div></div>
+      ${this.meter('Amizade do rei', aff + 100, 200, aff >= 0 ? 'ok' : 'bad', aff)}${this.meter('Relação com o reino', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel)}${this.meter('Reconhecimento', rn, 100, '', rn)}${status}</div>`;
     const F = Cid.forces(ci), mine = Cid.mySoc(), notes = Cid.mods(ci).notes;
-    const forces = `<div class="card cd-forces"><div class="sec">🕯️ Sociedades na corte</div>${F.length ? F.map(f => `<div class="cd-fr ${f.k === mine ? 'mine' : ''}">${this.emb(f.k, 18)}<div><b>${esc(f.d.name)}${f.k === mine ? ' · a sua' : ''}</b><small>${f.who.map(w => `${esc(w.role)}: ${esc(w.p.name)}`).join(' · ')}</small></div></div>`).join('') : '<small class="muted">Ninguém da corte é de uma sociedade secreta.</small>'}
+    const forces = `<div class="card cd-forces"><div class="sec">Sociedades na corte</div>${F.length ? F.map(f => `<div class="cd-fr ${f.k === mine ? 'mine' : ''}">${this.emb(f.k, 18)}<div><b>${esc(f.d.name)}${f.k === mine ? ' · a sua' : ''}</b><small>${f.who.map(w => `${esc(w.role)}: ${esc(w.p.name)}`).join(' · ')}</small></div></div>`).join('') : '<small class="muted">Ninguém da corte é de uma sociedade secreta.</small>'}
       ${notes.map(([cl, t]) => `<div class="cd-note ${cl}">${t}</div>`).join('')}${mine ? '' : '<small class="muted cd-hint">Entrar para uma sociedade secreta (a do rei, de preferência) abre as portas da corte.</small>'}</div>`;
     const cc = typeof Politics !== 'undefined' ? Politics.circle(ci) : {};
     const offices = Object.entries(COURT_OFFICES).map(([k, o]) => {
       const ch = Cid.checks(ci, k).slice(0, 3), ok = Cid.canHold(ci, k), on = member && cur.office === k, hp = cc[k] !== undefined ? G.people[cc[k]] : null;
-      return `<div class="cd-of ${on ? 'on' : ''} ${ok ? 'can' : ''}"><div class="cd-ofh"><span>${o.icon}</span><div><b>${esc(RoyalCourt.officeName(k))}</b><small>${o.task}</small></div></div>
-        <small class="cd-hold ${on ? 'me' : ''}">${on ? '👤 Este cargo é seu' : hp && hp.alive ? `👤 Hoje: ${esc(People.full(hp))}${ok && member ? ' · você pode tomar o lugar' : ''}` : '👤 Vago'}</small>
+      return `<div class="cd-of ${on ? 'on' : ''} ${ok ? 'can' : ''}"><div class="cd-ofh"><span class="cdk-oi">${NavIcons.office(k) || o.icon}</span><div><b>${esc(RoyalCourt.officeName(k))}</b><small>${o.task}</small></div></div>
+        <small class="cd-hold ${on ? 'me' : ''}">${on ? 'Este cargo é seu' : hp && hp.alive ? `Hoje: <b>${esc(People.full(hp))}</b>${ok && member ? ' · você pode tomar o lugar' : ''}` : 'Vago'}</small>
         <small class="cd-ofd">${esc(o.desc)}</small>
-        ${ch.map(([lab, good, v, need]) => `<div class="cd-req ${good ? 'ok' : 'bad'}"><span>${good ? '✔' : '✖'} ${lab}</span><b>${v}/${need}</b></div>`).join('')}
-        ${on ? `<button class="primary" data-act="svsub" data-g="cd" data-t="cargo">${o.icon} Abrir a tarefa</button>` : member ? `<button data-act="coffice" data-k="${k}" ${ok ? '' : 'disabled'}>Assumir o cargo</button>` : '<small class="muted cd-wait">entre para a corte primeiro</small>'}</div>`;
+        <div class="cdk-reqs">${ch.map(([lab, good, v, need]) => `<div class="cd-req ${good ? 'ok' : 'bad'}"><span>${esc(String(lab).replace(/^[^\p{L}]+/u, ''))}</span>${this.bar(Math.max(0, v), need, good ? 'ok' : '')}<b>${v}/${need}</b></div>`).join('')}</div>
+        ${on ? `<button class="primary" data-act="cdnav" data-k="cargo">Abrir a tarefa</button>` : member ? `<button data-act="coffice" data-k="${k}" ${ok ? '' : 'disabled'}>Assumir o cargo</button>` : '<small class="muted cd-wait">entre para a corte primeiro</small>'}</div>`;
     }).join('');
-    return `<div class="cd-pg"><div class="cd-court"><div class="cd-col">${pick}${kingCard}${forces}</div><div class="cd-ofs">${offices}</div></div></div>`;
+    return `<div class="cd-pg"><div class="cd-court"><div class="cd-col">${pick}${kingCard}${forces}</div><div class="card cdk-offs"><div class="sec">Os cargos da corte <span>${member ? 'você serve a esta corte' : 'exigências de cada cargo'}</span></div><div class="cd-ofs">${offices}</div></div></div></div>`;
   },
   // a tarefa do cargo
   taskPage() {
     const cur = this.cur(); if (!cur) return '<div class="sv-none">🏛️<small>Sem cargo na corte.</small></div>';
     const ci = cur.civ, c = G.civs[ci], esc = this.esc.bind(this), o = COURT_OFFICES[cur.office];
-    const head = `<div class="cd-th" style="--c:${Game.civColor(ci)}"><span class="cd-thi">${o.icon}</span><div><b>${esc(RoyalCourt.officeName(cur.office))} de ${esc(CIV_DEFS[ci].short)}</b><small>${esc(o.desc)}</small></div>
-      <div class="cd-chips"><span>💰 <b>${Math.round(c.treasury).toLocaleString('pt-BR')}</b> tesouro</span><span>🛡️ <b>${c.garrison}</b> soldados</span><span>😊 <b>${Math.round(c.happy)}</b></span><span>👑 <b>${Cid.kingAff(ci)}</b> amizade</span></div></div>`;
+    const head = `<div class="cd-th" style="--c:${Game.civColor(ci)}"><div class="cd-chips"><span><small>Tesouro do reino</small><b>${Math.round(c.treasury).toLocaleString('pt-BR')} 🪙</b></span><span><small>Soldados</small><b>${c.garrison}</b></span><span><small>Felicidade do povo</small><b>${Math.round(c.happy)}</b></span><span><small>Amizade do rei</small><b>${Cid.kingAff(ci)}</b></span></div></div>`;
     const logC = `<div class="card cd-log"><div class="sec">📜 O que você fez</div>${(cur.log || []).slice(0, 6).map(l => `<div><em>${Calendar.short(l.day)}</em><span>${esc(l.t)}</span></div>`).join('') || '<small class="muted">Nada ainda.</small>'}</div>`;
     let body = '';
     if (cur.office === 'general') {
@@ -268,9 +271,16 @@ Object.assign(Gab, {
     return `<div class="cd-pg">${head}${body}</div>`;
   },
   html() {
-    const cur = this.cur(), list = [['cid', '🪪', 'Cidadania', this.cidPage()], ['corte', '🏛️', 'A corte', this.courtPage()]];
-    if (cur) list.push(['cargo', COURT_OFFICES[cur.office].icon, COURT_OFFICES[cur.office].task, this.taskPage()]);
-    return `<div class="cdw">${Services.subs('cd', list)}</div>`;
+    const cur = this.cur(), S = UI.sel.svSub || (UI.sel.svSub = {}), esc = this.esc.bind(this);
+    const items = [['cid', '🪪', 'Cidadania'], ['corte', '🏛️', 'A corte']];
+    if (cur) items.push(['cargo', COURT_OFFICES[cur.office].icon, COURT_OFFICES[cur.office].task]);
+    const tab = items.some(x => x[0] === S.cd) ? S.cd : 'cid'; S.cd = tab;
+    const me = Cid.get(), ci = this.courtCiv();
+    const head = tab === 'cid' ? UI.pageHead('🪪', 'Cidadania', me >= 0 ? `${P.sex === 'f' ? 'Cidadã' : 'Cidadão'} de ${esc(CIV_DEFS[me].short)}` : 'Escolha o reino em que você é cidadão')
+      : tab === 'corte' ? UI.pageHead('🏛️', ci >= 0 && !Cid.ruled().length ? `A corte de ${esc(CIV_DEFS[ci].short)}` : 'A corte', ci >= 0 && !Cid.ruled().length ? `${esc(G.civs[ci].rulerName)} e os cargos do reino` : 'O rei e os cargos do reino')
+      : UI.pageHead(COURT_OFFICES[cur.office].icon, `${esc(RoyalCourt.officeName(cur.office))} de ${esc(CIV_DEFS[cur.civ].short)}`, esc(COURT_OFFICES[cur.office].desc));
+    const page = tab === 'cid' ? this.cidPage() : tab === 'corte' ? this.courtPage() : this.taskPage();
+    return `<div class="iconnav cdw">${UI.navHtml([['', items]], tab, 'cdnav', `<div class="kpg cdk">${head}${page}</div>`)}</div>`;
   },
 });
 if (!WIDE_PANELS.includes('showCorte')) WIDE_PANELS.push('showCorte');
@@ -285,6 +295,7 @@ UI.showCorte = function (tab) {
   UI.act = function (a, d) {
     switch (a) {
       case 'corte': UI.showCorte(d.t); return;
+      case 'cdnav': (this.sel.svSub || (this.sel.svSub = {})).cd = d.k; this.refresh(); return;
       case 'cidSet': Cid.choose(+d.c); return;
       case 'cdCiv': this.sel.cdCiv = +d.c; this.refresh(); return;
       case 'cdAsk': Cid.ask(+d.c); this.refresh(); return;

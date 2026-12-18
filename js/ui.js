@@ -111,7 +111,7 @@ const UI = {
       sl.innerHTML = '<i class="mm-ring"></i><svg class="mm-n" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#14100c" stroke="#c9a764" stroke-width="1.1"/><circle cx="13" cy="13" r="9.8" fill="none" stroke="#c9a764" stroke-opacity=".3" stroke-width=".6"/>' +
         '<path d="M13 8.6L14.1 11.9L17.4 13L14.1 14.1L13 17.4L11.9 14.1L8.6 13L11.9 11.9Z" transform="rotate(45 13 13)" fill="#6e5226"/>' +
         '<path d="M13 3.2L14.6 11.4L22.8 13L14.6 14.6L13 22.8L11.4 14.6L3.2 13L11.4 11.4Z" fill="#a8894c" stroke="#120d08" stroke-width=".5" stroke-linejoin="round"/>' +
-        '<path d="M13 3.2L14.6 11.4L13 13L11.4 11.4Z" fill="#ead6a0" stroke="#120d08" stroke-width=".5" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.4" fill="#2a1806"/></svg><b class="mm-lbl">Mapa · M</b>';
+        '<path d="M13 3.2L14.6 11.4L13 13L11.4 11.4Z" fill="#ead6a0" stroke="#120d08" stroke-width=".5" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.4" fill="#2a1806"/></svg>';
       // clicar no minimapa abre o mapa grande (o espaço fica por cima do desenho e recebe o clique)
       sl.addEventListener('mousedown', e => { if (e.button !== 0 || G.state !== 'play' || G.paused || !G.settings.minimap || G.place) return; e.preventDefault(); e.stopPropagation(); UI.toggle('showMap'); });
     }
@@ -277,7 +277,9 @@ const UI = {
     const fam = Families.ensurePlayer(), fa = Families.arms(fam), ak = JSON.stringify(fa), arm = $('hudArms');
     if (arm._k !== ak) { arm._k = ak; arm.innerHTML = Arms.svg(fa, 30); arm.title = 'Brasão da casa'; }
     const title = Game.playerTitle();
-    html('hudTitle', (title.king ? icon('crown') : '') + this.esc(title.text));
+    // o título: o seu posto, um losango de ouro e o reino da cidadania com o brasão pequeno (só remonta quando muda)
+    const tEl = $('hudTitle'), tKey = title.text + '|' + title.civ + '|' + !!title.king;
+    if (tEl._tk !== tKey) { tEl._tk = tKey; tEl.innerHTML = title.rank !== undefined ? `<span class="ht-rank">${this.esc(title.rank)}</span><i class="ht-dia"></i><span class="ht-civ">${title.civ >= 0 ? Heraldry.armsSvg(title.civ, 10) : ''}${this.esc(title.civ >= 0 ? Cid.name(title.civ) : 'Sem reino')}</span>` : (title.king ? icon('crown') : '') + `<span class="ht-rank">${this.esc(title.text)}</span>`; tEl.title = 'Corte e cidadania'; }
     $('hudXp').style.width = U.clamp(P.xp / Game.xpNext() * 100, 0, 100) + '%';
     txt('hudXpT', `${P.xp} / ${Game.xpNext()} XP`);
     // números grandes ficam curtos (1,55 mi · 312 mil) e o valor inteiro vai para a dica

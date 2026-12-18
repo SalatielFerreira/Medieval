@@ -219,7 +219,7 @@ Object.assign(Cid, {
   const pt0 = Game.playerTitle.bind(Game);
   Game.playerTitle = function () {
     const r = pt0(); if (!r || r.king || Court.title()) return r; // (o título de nobreza já diz o reino)
-    const me = Cid.get(); return Object.assign({}, r, { text: `${r.text} · ${me >= 0 ? '🪪 ' + Cid.name(me) : '🏳️ sem reino'}` });
+    const me = Cid.get(); return Object.assign({}, r, { text: `${r.text} · ${me >= 0 ? Cid.name(me) : 'sem reino'}`, rank: r.text, civ: me }); // (rank e civ: o HUD monta a linha com o brasão)
   };
   document.addEventListener('click', e => { const t = e.target; if (t && t.closest && t.closest('#hudTitle') && G.state === 'play') UI.showCorte('cid'); });
   // construir no reino da cidadania

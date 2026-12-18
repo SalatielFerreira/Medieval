@@ -2300,7 +2300,7 @@ const Game = {
     if (this.miniTop == null) this.placeMini();
     const S = this.miniSizeNow || +G.settings.miniSize, x0 = cw - S - 19, y0 = this.miniTop || 18, k = S / WORLD_W;
     this.miniRect = { x: x0, y: y0, s: S };
-    // a moldura dourada, a rosa dos ventos e a plaquinha "Mapa · M" são do HTML (#miniSlot), por cima do desenho
+    // a moldura dourada, e a rosa dos ventos são do HTML (#miniSlot), por cima do desenho
     ctx.save();
     ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 2); ctx.clip();
     ctx.drawImage(World.mini, x0, y0, S, S);

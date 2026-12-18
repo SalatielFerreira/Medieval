@@ -4,10 +4,39 @@
 // gravado em ouro velho sobre um medalhão de ferro (css "Ícones desenhados dos menus"), como a barra do HUD.
 // Cada botão tem o seu desenho — nenhum se repete. Quem não está na lista continua com o emoji.
 {
-  // duas camadas: por baixo, o preenchimento suave na cor do desenho (só as formas fechadas: círculos, retângulos e
-  // caminhos terminados em z); por cima, o traço. A cor de cada desenho vem de GLYPH_COLOR (css "Ícones coloridos")
-  const solid = s => /<g /.test(s) ? '' : (s.match(/<(?:circle|ellipse|rect|path)\b[^>]*\/>/g) || []).filter(e => !/\bfill=/.test(e) && (!/^<path/.test(e) || /[zZ]\s*"/.test(e))).join('');
-  const g = s => `<g class="gd">${solid(s)}</g><g class="gs" stroke-width="1.6">${s}</g>`, dot = (x, y, r = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+  // pintados como os ícones das construções: cada forma fechada (círculo, retângulo, caminho terminado em z) é cheia na
+  // cor do desenho com o contorno escuro da mesma cor; cada traço aberto vira uma linha clara da cor com a borda escura
+  // (duas passadas: a borda larga e a linha fina por cima). A ordem dos traços é mantida, então o que vem depois fica por
+  // cima, com o seu contorno. A cor de cada desenho vem de GLYPH_COLOR (css "Ícones pintados")
+  // a área de um caminho aberto (cada trecho fechado por uma reta, os pontos de controle das curvas e a barriga dos arcos
+  // entram no polígono): traço que forma figura (telhado, parede, escudo) é pintado como forma; linha reta fica linha
+  const pathArea = d => {
+    const t = d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+)(?:e-?\d+)?/g) || []; let i = 0, cmd = 'M', x = 0, y = 0, sx = 0, sy = 0, pts = [], tot = 0;
+    const num = () => parseFloat(t[i++]), shut = () => { if (pts.length > 2) { let a = 0; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } tot += Math.abs(a) / 2; } pts = []; };
+    while (i < t.length) {
+      if (/[a-zA-Z]/.test(t[i])) cmd = t[i++];
+      const C = cmd.toUpperCase(), ox = cmd === C ? 0 : x, oy = cmd === C ? 0 : y;
+      if (C === 'Z') { shut(); x = sx; y = sy; continue; }
+      if (i >= t.length || /[a-zA-Z]/.test(t[i])) continue;
+      if (C === 'M') { shut(); x = ox + num(); y = oy + num(); sx = x; sy = y; pts.push([x, y]); cmd = cmd === C ? 'L' : 'l'; continue; }
+      if (C === 'L' || C === 'T') { x = ox + num(); y = oy + num(); }
+      else if (C === 'H') x = ox + num(); else if (C === 'V') y = oy + num();
+      else if (C === 'C') { pts.push([ox + num(), oy + num()], [ox + num(), oy + num()]); x = ox + num(); y = oy + num(); }
+      else if (C === 'S' || C === 'Q') { pts.push([ox + num(), oy + num()]); x = ox + num(); y = oy + num(); }
+      else if (C === 'A') { const r = Math.abs(num()); num(); num(); const big = num(), sw = num(), x1 = ox + num(), y1 = oy + num(), dx = x1 - x, dy = y1 - y, c = Math.hypot(dx, dy);
+        if (c > 0) { const h = Math.sqrt(Math.max(0, r * r - c * c / 4)), sg = big ? r + h : r - h, k = (sw ? 1 : -1) * sg / c; pts.push([x + dx / 2 + dy * k, y + dy / 2 - dx * k]); }
+        x = x1; y = y1; }
+      else { i++; continue; }
+      pts.push([x, y]);
+    }
+    shut(); return tot;
+  };
+  const EL = /<(path|circle|rect|ellipse|line|polyline|polygon)\b([^>]*?)\/>/g;
+  const g = s => s.replace(EL, (m, tag, at) => {
+    if (/\bfill="currentColor"/.test(at)) return `<${tag} class="gdot"${at}/>`;
+    const closed = !/\bfill=/.test(at) && (!/^(path|line|polyline)$/.test(tag) || /[zZ]\s*"/.test(at) || (tag === 'path' && pathArea((at.match(/\bd="([^"]*)"/) || [])[1] || '') >= 8));
+    return closed ? `<${tag} class="gf"${at}/>` : `<${tag} class="gk"${at}/><${tag} class="gl"${at}/>`;
+  }), dot = (x, y, r = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
   // estrela de cinco pontas e coração (caminhos), para os desenhos que os usam
   const star = (cx, cy, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; return (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); }).join('L') + 'z';
   const gear = (cx, cy, r1, r2, n) => 'M' + Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, d1 = Math.PI / n * 0.62, d2 = Math.PI / n * 0.4; return [[r2, a - d1], [r1, a - d2], [r1, a + d2], [r2, a + d1]].map(([r, t]) => (cx + r * Math.cos(t)).toFixed(2) + ' ' + (cy + r * Math.sin(t)).toFixed(2)).join('L'); }).join('L') + 'z';
@@ -49,7 +78,7 @@
     g_lance: g('<path d="M3 21 16 8"/><path d="M16 8l5-5-1.2 4.4z"/><path d="M4.6 16.4 7.6 19.4"/><path d="M14.2 9.8 12.4 4l5.4 1.7"/>'),
     // ---- Igreja
     g_pray: g('<path d="M12 21V8.5L10 4c-.9-1.4-2.5-.6-2.5.8V12l-3 4v5"/><path d="M12 21V8.5L14 4c.9-1.4 2.5-.6 2.5.8V12l3 4v5"/><path d="M4.5 21h15"/>'),
-    g_rings: g('<circle cx="9" cy="14.5" r="5"/><circle cx="15" cy="14.5" r="5"/><path d="M12 3.5l1.8 2-1.8 2-1.8-2z"/>'),
+    g_rings: g('<circle cx="9" cy="14.5" r="5" fill="none"/><circle cx="15" cy="14.5" r="5" fill="none"/><path d="M12 3.5l1.8 2-1.8 2-1.8-2z"/>'),
     g_alms: g('<path d="M2.5 14.5H6l3.5 2.5h5a1.8 1.8 0 0 0 0-3.5H11"/><path d="M6 14.5V21H2.5"/><path d="M15 16.5l4.2-3.1a1.6 1.6 0 0 1 2.3 2.2L16.5 20h-8"/><circle cx="14.5" cy="6.5" r="3.5"/><path d="M14.5 5v3"/>'),
     g_shell: g('<path d="M5.5 21V3"/><path d="M5.5 4.5c2.5-1 4 0 4 2.5"/><path d="M13 18 9.6 12a5.4 5.4 0 0 1 9.8 0L16 18z"/><path d="M14.5 18 13 11.2M14.5 18l1.5-6.8"/>'),
     // ---- Ajustes (quadros e botões)
@@ -129,7 +158,7 @@
     g_oak: g('<path d="M12 21v-6.5"/><path d="M12 15.5 9 13M12 16.5l2.8-2.4"/><path d="M8 14C5 14 3.2 12 3.6 9.8 4 7.8 5.8 7 6.6 7.1 6.6 4.6 9 3 11.5 3.5 13.2 2.5 16 3 17 5.2c2.2 0 3.8 1.9 3.4 4 1.2 1.6.4 4.1-2 4.6-.9.2-1.6.1-2.2 0"/><path d="M8 21h8"/>'),
     g_chain: g('<rect x="2" y="8.6" width="11.5" height="6.8" rx="3.4" transform="rotate(-35 7.75 12)"/><rect x="10.5" y="8.6" width="11.5" height="6.8" rx="3.4" transform="rotate(-35 16.25 12)"/>'),
     g_spyglass: g('<path d="M3 15.2l11.5-5.8 1.8 3.6-11.5 5.8z"/><path d="M15.5 8.6l3.8-1.9 1.6 3.2-3.8 1.9"/><path d="M9.2 16.2 7 21.5M9.2 16.2l3 5.3"/>'),
-    g_graph: g('<path d="M3.5 3.5v17h17"/><path d="M6.5 16l4-5 3.5 3 5.5-7.5"/><path d="M16.5 6.5h3v3"/>'),
+    g_graph: g('<path d="M3.5 3.5v17h17"/><path fill="none" d="M6.5 16l4-5 3.5 3 5.5-7.5"/><path d="M16.5 6.5h3v3"/>'),
     g_moons: g('<circle cx="4.8" cy="11" r="2.8"/><path d="M12.6 8.2a2.8 2.8 0 1 0 0 5.6 3.6 3.6 0 0 1 0-5.6z"/><path d="M19.2 8.2a2.8 2.8 0 0 1 0 5.6z"/><circle cx="19.2" cy="11" r="2.8"/><path d="M3 17.5h18"/>'),
     g_merc: g('<path d="M12 3l7.5 2.5v6c0 4.5-3.2 7.8-7.5 9.5-4.3-1.7-7.5-5-7.5-9.5v-6z"/><circle cx="12" cy="11.5" r="3.4"/><path d="M12 9.8v3.4"/>'),
     g_dagger: g('<path d="M20 4l-1 4.5-7.2 7.2-3-3L16 5.5z"/><path d="M7 11.5l5.5 5.5"/><path d="M9.8 14.2 5 19"/><circle cx="4.2" cy="19.8" r="1.2"/>'),
@@ -183,7 +212,7 @@
     g_sprout: g('<ellipse cx="12" cy="17" rx="6.5" ry="2"/><path d="M5.5 17v2.5c0 1.1 2.9 2 6.5 2s6.5-.9 6.5-2V17"/><path d="M12 15V9"/><path d="M12 11.2c-3 0-4.5-2-4.5-4.5 3 0 4.5 2 4.5 4.5zM12 9.5c0-2.5 1.5-4.5 4.5-4.5 0 2.5-1.5 4.5-4.5 4.5z"/>'),
     g_loan: g('<circle cx="15.5" cy="6.5" r="3.5"/><path d="M15.5 5v3"/><path d="M2.5 14.5h3.5l3.5 1.8h4a1.4 1.4 0 0 1 0 2.8H10"/><path d="M13.5 19.1l5.2-2.6a1.5 1.5 0 0 1 1.7 2.4l-4.4 3.1H8.5L6 21"/><path d="M2.5 13.5v8"/>'),
     g_lend: g('<circle cx="12" cy="12" r="3.8"/><path d="M4 12a8 8 0 0 1 13.6-5.7M20 12a8 8 0 0 1-13.6 5.7"/><path d="M17.8 2.6v3.8H14M6.2 21.4v-3.8H10"/>'),
-    g_growth: g('<path d="M3 20.5h18"/><path d="M5.5 17.5v3M10 15v5.5M14.5 16v4.5M19 11v9.5"/><path d="M4 12.5l5-4.5 4 3 6.5-6.5M15.5 4.5h4v4"/>'),
+    g_growth: g('<path d="M3 20.5h18"/><path d="M5.5 17.5v3M10 15v5.5M14.5 16v4.5M19 11v9.5"/><path fill="none" d="M4 12.5l5-4.5 4 3 6.5-6.5M15.5 4.5h4v4"/>'),
     g_exchange: g('<path d="M3.5 8h15.5l-3.5-3.5M20.5 16H5l3.5 3.5"/><path d="M8 11.5v1.5M12 10.5v3.5M16 11v2"/>'),
     g_hive: g('<path d="M4.5 20h15"/><path d="M6 20C5 15.5 5 9 12 3.8c7 5.2 7 11.7 6 16.2"/><path d="M6.3 15.8h11.4M6.8 11.6h10.4M8.8 7.6h6.4"/><path d="M10.5 20v-2a1.5 1.5 0 0 1 3 0v2"/>'),
     g_cog: g('<path d="M2.5 15.5h19l-2.6 4.8H5.1z"/><path d="M12 15.5V2.5"/><path d="M12 3.5c3.6 1 5.8 4.2 5.8 9.4H12"/><path d="M12 5.2c-3 1-4.7 3.6-4.7 7.7H12"/>'),
@@ -192,7 +221,7 @@
     g_shopsign: g('<path d="M5 21V3.5"/><path d="M5 5h13.5"/><path d="M9 5v2.5M16 5v2.5"/><rect x="7.5" y="7.5" width="10" height="7.5" rx="1"/><circle cx="12.5" cy="11.25" r="2"/><path d="M3 21h5"/>'),
     g_portcullis: g('<path d="M4 21V8l8-4.5L20 8v13"/><path d="M8 21v-8a4 4 0 0 1 8 0v8"/><path d="M10.7 9.4V21M13.3 9.4V21M8 15h8M8 18h8"/><path d="M2.5 21h19"/>'),
     g_lamp: g('<path d="M4 15c1.5 2.5 5 3.5 8.5 3.5s6-1.5 7.5-4L16 13H7z"/><path d="M20 14.5l1.8-1.6"/><path d="M8.5 18.5 7.5 21h10l-1-2.5"/><path d="M5 12.2c-1.2-1-1.2-2.6 0-4.5 1.2 1.9 1.2 3.5 0 4.5z"/><path d="M10 13V11h4v2"/>'),
-    g_anchor: g('<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M8 10h8"/><path d="M4 13.5c0 4.5 3.5 7.5 8 7.5s8-3 8-7.5M4 13.5l-1.5 2M4 13.5l2 1.3M20 13.5l1.5 2M20 13.5l-2 1.3"/>'),
+    g_anchor: g('<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M8 10h8"/><path fill="none" d="M4 13.5c0 4.5 3.5 7.5 8 7.5s8-3 8-7.5M4 13.5l-1.5 2M4 13.5l2 1.3M20 13.5l1.5 2M20 13.5l-2 1.3"/>'),
     g_wheat: g('<path d="M12 21.5V7.5"/><path d="M12 7.5c-1.6-1.2-1.9-3-1-5 1.8 1 2.1 3 1 5zM12 11.5c-2.2-.2-3.5-2-3.2-4.2 2.2.2 3.5 2 3.2 4.2zM12 11.5c2.2-.2 3.5-2 3.2-4.2-2.2.2-3.5 2-3.2 4.2zM12 15.5c-2.2-.2-3.5-2-3.2-4.2 2.2.2 3.5 2 3.2 4.2zM12 15.5c2.2-.2 3.5-2 3.2-4.2-2.2.2-3.5 2-3.2 4.2z"/>'),
     g_keyhouse: g('<path d="M3.5 20.5V10.5L12 3.5l8.5 7v10z"/><circle cx="12" cy="12.8" r="2"/><path d="M11 14.3l-.8 3.7h3.6l-.8-3.7"/><path d="M2 20.5h20"/>'),
     g_chimney: g('<path d="M4 20.5V11l8-6.5 8 6.5v9.5"/><path d="M15.5 7.3V4h2.5v5.4"/><path d="M17 2.6c-.9-.5-.9-1.3 0-1.8"/><path d="M10 20.5v-5h4v5"/><path d="M2.5 20.5h19"/>'),
@@ -203,6 +232,13 @@
     g_tbCrown: g('<path d="M4 16.5 3 7.5l4.6 3.6L12 5l4.4 6.1L21 7.5l-1 9z"/><path d="M4 16.5h16v3.5H4z"/><path d="M12 5V1.8M10.5 3.2h3"/>' + dot(8, 18.25, 0.9) + dot(12, 18.25, 0.9) + dot(16, 18.25, 0.9)),
     g_tbMap: g('<path d="M5.5 4.5h13v15h-13z"/><path d="M5.5 4.5a1.8 1.8 0 0 0-3.6 0v15a1.8 1.8 0 0 0 3.6 0M18.5 4.5a1.8 1.8 0 0 1 3.6 0v15a1.8 1.8 0 0 1-3.6 0"/><path d="M8 16c1-2 2.5-2.6 4-1.6s2.6.4 3.6-1.2" stroke-dasharray="1.6 1.4"/><path d="M13.8 7.4l2.6 2.6M16.4 7.4l-2.6 2.6"/>' + dot(8, 16, 1.1)),
     g_tbBook: g('<path d="M5 3h13.5v17.5H5z"/><path d="M8 3v17.5"/><path d="M13.2 7.6l2.6 3.4-2.6 3.4-2.6-3.4z"/><path d="M15.5 20.5v2.3l1.2-1 1.2 1v-2.3"/>'),
+    // ---- Corte e cidadania: a carta de cidadania, a sala do trono e os quatro cargos
+    g_passport: g('<path d="M5.5 3h10.5l3 3v15h-13.5z"/><path d="M16 3v3h3"/><path d="M9.5 8.5h6v3.5c0 2.2-1.4 3.6-3 4.3-1.6-.7-3-2.1-3-4.3z"/><path d="M8.5 19h8"/>'),
+    g_audience: g('<path d="M7.5 9.5 6.5 4l3 2.5L12 3l2.5 3.5 3-2.5-1 5.5z"/><path d="M8 12.5h8"/><path d="M6 16h12"/><path d="M4 19.5h16"/><path d="M8 12.5 6 16M16 12.5l2 3.5M6 16l-2 3.5M18 16l2 3.5"/>'),
+    g_owl: g('<path d="M6 4.5 8.5 7a6 6 0 0 1 7 0L18 4.5V14a6 6 0 0 1-12 0z"/><circle cx="9.5" cy="11" r="2"/><circle cx="14.5" cy="11" r="2"/><path d="M11.2 14.2 12 15.5l.8-1.3"/><path d="M4 21h16"/>'),
+    g_keyring: g('<circle cx="12" cy="6" r="3"/><path d="M10 8.3 6.5 13"/><circle cx="5.5" cy="14.5" r="2"/><path d="M5 16.5 4 21.5M4.5 19h2"/><path d="M14 8.3l3.5 4.7"/><circle cx="18.5" cy="14.5" r="2"/><path d="M19 16.5l1 5M19.5 19h-2"/>'),
+    g_baton: g('<path d="M5 19 17 7"/><path d="M15 5l4 4-1.5 1.5-4-4z"/><path d="M3.5 20.5 5 19l1 1-1.5 1.5z"/><path d="' + star(7.5, 6.5, 2.6) + '"/><path d="' + star(17.5, 17.5, 2.6) + '"/>'),
+    g_letter: g('<path d="M3 6.5h18v12H3z"/><path d="M3 6.5 12 13l9-6.5"/><circle cx="12" cy="13.5" r="2.4"/><path d="M11 16l-1 3.5M13 16l1 3.5"/>'),
     g_tbGear: g('<path d="' + gear(12, 12, 9.6, 7.4, 8) + '"/><circle cx="12" cy="12" r="3.2"/>'),
     // ---- Mochila
     g_bowl: g('<path d="M3 11.5h18a9 9 0 0 1-18 0z"/><path d="M8 3.5c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3M16 3.5c0 1.5 1 1.5 1 3"/><path d="M9 20.5h6"/>'),
@@ -217,12 +253,12 @@
   });
   // a cor de cada desenho, pelo que ele representa (quem não está aqui fica no ouro)
   const GLYPH_COLOR = {
-    '#e05f4e': 'mask swords flail skull lance halberd hood merc dagger wanted spears mace claws bell buckler tent tbBuild',
-    '#5d9ee6': 'window tongues lens chart rose wind panes mouse mouseL mouseR wheel esc arrows keys calendar spyglass graph moons anchor cog exchange peaks bust ranks list dove tbBook',
+    '#e05f4e': 'baton mask swords flail skull lance halberd hood merc dagger wanted spears mace claws bell buckler tent tbBuild',
+    '#5d9ee6': 'passport letter window tongues lens chart rose wind panes mouse mouseL mouseR wheel esc arrows keys calendar spyglass graph moons anchor cog exchange peaks bust ranks list dove tbBook',
     '#68bb5e': 'barn lineage oak sprout wheat sow village hamlet crowd growth clasp play feather steppyr alms tbMap',
-    '#a985e6': 'eye portico pray rings chapel lamp candle lodge robes web mirror masks stairs justice scales tbGear',
+    '#a985e6': 'audience owl eye portico pray rings chapel lamp candle lodge robes web mirror masks stairs justice scales tbGear',
     '#45c2b3': 'shell quill sliders lute lyre drum notes note handbell lull horn mute tally hourglass sealok ballot',
-    '#e38d46': 'cottage anvil stall chest crane workshop crate parcel gavel bricks bridge mill tower shopsign portcullis keyhouse chimney door export horseshoe spur boot wagon tools pick knocker road signpost table dunes torch bowl scroll tome tbBag',
+    '#e38d46': 'keyring cottage anvil stall chest crane workshop crate parcel gavel bricks bridge mill tower shopsign portcullis keyhouse chimney door export horseshoe spur boot wagon tools pick knocker road signpost table dunes torch bowl scroll tome tbBag',
     '#b9c5d2': 'helm cuirass knight key unequip split palm one pair speech tablets tomb padlock chain vault finish gauge flags3 blade dice',
     '#e47fae': 'kin hearts2 palette flask eyeopen',
   };
@@ -236,8 +272,10 @@ const NAV_ICON = {
   'stab:jogo': 'g_knight', 'stab:tela': 'g_window', 'stab:som': 'g_horn', 'stab:controles': 'g_key',
   'dnav:ach': 'g_goblet', 'dnav:rank': 'g_podium', 'dnav:heroes': 'g_helm',
   'anav:lutar': 'g_swords', 'anav:apostar': 'g_dice', 'anav:torneio': 'g_lance',
+  'cdnav:cid': 'g_passport', 'cdnav:corte': 'g_audience',
   'chnav:oracao': 'g_pray', 'chnav:sacr': 'g_rings', 'chnav:carid': 'g_alms', 'chnav:pereg': 'g_shell',
 };
+const OFFICE_ICON = { advisor: 'g_owl', treasurer: 'g_keyring', general: 'g_baton', diplomat: 'g_letter' };
 // os quadros, botões, chaves e cartões dos Ajustes (pelo nome; os cartões pela chave:valor)
 const AX_ICON = {
   'Partida': 'g_hourglass', 'Dificuldade': 'g_flail', 'Continuar jogando': 'g_play', 'Salvar agora': 'g_seal', 'Exportar arquivo': 'g_export', 'Sair para o menu': 'g_door',
@@ -298,7 +336,9 @@ const NavIcons = {
       if (n) { ti.innerHTML = icon(n); ti.classList.add('gl'); }
     }
   },
-  nav(act, k) { const n = NAV_ICON[act + ':' + k]; return n ? icon(n) : ''; },
+  nav(act, k) { const n = NAV_ICON[act + ':' + k] || (act === 'cdnav' && k === 'cargo' && typeof RoyalCourt !== 'undefined' && RoyalCourt.C() ? OFFICE_ICON[RoyalCourt.C().office] : null); return n ? icon(n) : ''; },
+  // os quatro cargos da corte do rei
+  office(k) { const n = OFFICE_ICON[k]; return n ? icon(n) : ''; },
   ax(name) { const n = name && AX_ICON[name]; return n ? icon(n) : ''; },
   inv(name) { return icon(INV_ICON[name] || INV_ICON['']); },
   // as categorias do mapa (O que mostrar)

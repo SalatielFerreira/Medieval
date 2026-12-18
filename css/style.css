@@ -8139,7 +8139,7 @@ body:not(.small) .og-pgrid > .card { min-height: min-content; overflow: hidden; 
   background: linear-gradient(#14100c, #14100c) padding-box; box-shadow: inset 0 0 0 1px var(--fe-line), inset 0 0 0 3px #14100c, inset 0 0 0 4px var(--fe-faint);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 #miniSlot .mm-n { position: absolute; left: 9px; top: 9px; width: 24px; height: 24px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .8)); }
-#miniSlot .mm-lbl { position: absolute; right: 9px; bottom: 9px; padding: 2px 7px 1px; border: 1px solid var(--fe-gold); border-radius: 2px; pointer-events: none;
+/* (a plaquinha "Mapa · M" saiu do minimapa) */
   font: 700 9px/1.2 'Cinzel', Georgia, serif; letter-spacing: .06em; color: var(--fe-gold-hi); background: linear-gradient(180deg, #221a13, #110d09); box-shadow: 0 0 0 1px var(--fe-edge), 0 2px 4px rgba(0, 0, 0, .7); }
 
 /* a barra das janelas: medalhões de ferro iguais, o ícone gravado em ouro; a janela aberta fica com o aro aceso e um losango */
@@ -8264,15 +8264,12 @@ body.small .bk3-pi.gl { width: 30px; height: 30px; } body.small .bk3-pi.gl .ico 
 /* Ajustes: "Continuar jogando" é a ação principal, em ouro como as outras ações principais (sem o verde) */
 #panel .ax-act.go { background: linear-gradient(180deg, rgba(201, 167, 100, .26), rgba(90, 66, 30, .22)) !important; border-color: rgba(226, 196, 130, .6) !important; }
 
-/* ---------- Ícones coloridos (js/navicons.js): por baixo o preenchimento suave na cor do desenho, por cima o traço claro
-   da mesma cor; e os medalhões maiores, com o aro de ouro firme (borda de verdade) ---------- */
-.ico .gd { fill: var(--gc, #e3b94f); fill-opacity: .3; stroke: none; }
-.ico .gs { stroke: color-mix(in srgb, var(--gc, #e3b94f) 64%, #fff3d6); }
-.ico .gs [fill="currentColor"] { fill: color-mix(in srgb, var(--gc, #e3b94f) 64%, #fff3d6); }
-/* sobre o ouro (a aba acesa e o botão principal) o desenho fica escuro, para não sumir */
-:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gs { stroke: currentColor; }
-:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gs [fill="currentColor"] { fill: currentColor; }
-:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gd { fill: currentColor; fill-opacity: .18; }
+/* ---------- Ícones pintados (js/navicons.js), como os das construções: a forma cheia na cor do desenho com o contorno
+   escuro da mesma cor; os traços em linha clara da cor com a borda escura; os medalhões com o aro de ouro firme ---------- */
+.ico .gf { fill: var(--gc, #e3b94f); stroke: color-mix(in srgb, var(--gc, #e3b94f) 26%, #0d0703); stroke-width: 2.3px; paint-order: stroke; stroke-linejoin: round; }
+.ico .gk { stroke: color-mix(in srgb, var(--gc, #e3b94f) 26%, #0d0703); stroke-width: 3.1px; }
+.ico .gl { stroke: color-mix(in srgb, var(--gc, #e3b94f) 55%, #fff4dc); stroke-width: 1.45px; }
+.ico .gdot { fill: color-mix(in srgb, var(--gc, #e3b94f) 55%, #fff4dc); stroke: color-mix(in srgb, var(--gc, #e3b94f) 26%, #0d0703); stroke-width: 1px; paint-order: stroke; }
 /* o medalhão */
 .snav-i .si.gl, body:not(.small) #panel .snav-i .si.gl, #panel .ax-ic.gl, .bk3-ti.gl, #panel .ov-card .ov-ic:has(.ico) {
   border: 2px solid rgba(201, 167, 100, .72) !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%) !important;
@@ -8316,3 +8313,121 @@ body.small #toolbar.tb2 .tb-ic .ico { width: 19px; height: 19px; } body.small #t
 .snav-i .si.gl, #panel .ax-ic.gl, .bk3-ti.gl, #panel .ov-card .ov-ic:has(.ico), .pg-ic.gl, .bk3-pi.gl, #toolbar.tb2 .tb-ic { box-sizing: border-box; }
 /* Olimpíadas: com 3 atletas em todos os cartões, as 4 fileiras das 16 provas ainda cabem */
 .og-evs.compact .og-ev:not(.off) { gap: 2px; } .og-evs.compact .og-ev button { padding: 2px 8px; }
+
+/* ===== Corte e cidadania: o menu lateral (Cidadania, A corte e a tarefa do cargo) e as páginas no ferro e ouro velho ===== */
+.cdw { height: 100%; } .cdw .snav-body { min-height: 0; }
+.cdk { height: 100%; min-height: 0; gap: 10px !important; }
+.cdk .cd-pg { gap: 10px; }
+.cdk .cd-bar { height: 5px; border-radius: 3px; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(201, 167, 100, .16); }
+.cdk .cd-bar > i { background: linear-gradient(90deg, #8a6a32, #d9b56a); } .cdk .cd-bar.ok > i { background: linear-gradient(90deg, #4f7a3a, #8fc46a); } .cdk .cd-bar.bad > i { background: linear-gradient(90deg, #7a3328, #c8604a); }
+.cdk-arms, .cdk-oi { flex: none; display: grid; place-items: center; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%); border: 2px solid rgba(201, 167, 100, .72); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .5); }
+.cdk-arms { width: 64px; height: 64px; } .cdk-arms svg { width: 36px; height: auto; display: block; }
+.cdk .cd-free { display: grid; place-items: center; } .cdk .cd-free svg { width: 32px; height: auto; }
+.cdk .sc-emb.sv { height: auto !important; } .cdk .sc-emb.sv svg { height: auto; }
+.cdk .cd-tag { font: 700 12px var(--ui-font); padding: 6px 8px; border-radius: 7px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(201, 167, 100, .25); }
+.cdk .cd-tag.ok { color: var(--fe-gold-hi); border-color: rgba(201, 167, 100, .6); } .cdk .cd-tag.bad { color: #e0846f; border-color: rgba(200, 96, 74, .45); }
+/* medidores: nome e número na linha de cima, a barra embaixo (no quadro do rei, tudo numa linha) */
+.cdk .cd-kr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l v" "b b"; gap: 3px 6px; align-items: center; font-size: 11.5px; color: var(--fe-dim); }
+.cdk .cd-kr > span { grid-area: l; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cdk .cd-kr > b { grid-area: v; text-align: right; color: var(--fe-text); font-size: 12px; } .cdk .cd-kr > .cd-bar { grid-area: b; }
+.cdk .cd-king .cd-kr { grid-template-columns: 150px minmax(0, 1fr) 38px; grid-template-areas: "l b v"; font-size: 12px; }
+/* Cidadania: quem você é e as regras */
+.cdk-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 18px !important; flex: none; }
+.cdk-htx small { display: block; font: 700 10.5px var(--ui-font); letter-spacing: .14em; text-transform: uppercase; color: var(--fe-dim); }
+.cdk-htx h3 { margin: 3px 0 5px !important; padding: 0 !important; border: 0 !important; font-size: 19px; color: var(--fe-gold-hi); text-transform: none; letter-spacing: .02em; }
+.cdk-htx h3::after, .cdk-htx h3::before { display: none !important; }
+.cdk-htx p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fe-text); } .cdk-htx button { margin-top: 8px; font-size: 12px; padding: 4px 12px !important; min-height: 0 !important; }
+.cdk-rules { display: flex; flex-direction: column; gap: 5px; padding: 4px 0 4px 18px; border-left: 1px solid rgba(201, 167, 100, .28); }
+.cdk-rules b { font: 700 10.5px var(--ui-font); letter-spacing: .14em; text-transform: uppercase; color: var(--fe-gold); margin-bottom: 2px; }
+.cdk-rules span { position: relative; padding-left: 15px; font-size: 12px; line-height: 1.35; color: var(--fe-text); }
+.cdk-rules span::before { content: ''; position: absolute; left: 2px; top: .42em; width: 5px; height: 5px; background: var(--fe-gold); transform: rotate(45deg); }
+/* Cidadania: os reinos */
+.cdk-realms { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.cdk .sec { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .cdk .sec > span { font: 400 11px var(--ui-font); letter-spacing: 0; text-transform: none; color: var(--fe-dim); }
+.cdk .cd-kgrid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; flex: 1; min-height: 0; }
+.cdk .cd-k { padding: 8px 10px; gap: 5px; border-radius: 10px; min-width: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(0, 0, 0, .2)); border: 1px solid rgba(201, 167, 100, .2); border-top: 2px solid color-mix(in srgb, var(--c) 50%, #4a3a24); box-shadow: none; }
+.cdk .cd-k.on { border-color: rgba(234, 214, 160, .7); background: linear-gradient(180deg, rgba(201, 167, 100, .16), rgba(0, 0, 0, .15)); }
+.cdk .cd-kh { gap: 8px; min-width: 0; } .cdk .cd-kh > div { min-width: 0; } .cdk-ka svg { width: 26px; height: auto; display: block; }
+.cdk .cd-kh b { font-size: 14px; color: var(--fe-gold-hi); } .cdk .cd-kh small { display: block; max-width: none; font-size: 11px; color: var(--fe-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cdk-folk { font-size: 11px; color: var(--fe-text); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 5px; border-bottom: 1px solid rgba(201, 167, 100, .14); }
+.cdk .cd-kx { min-height: 0; gap: 4px; } .cdk .cd-kx:empty { display: none; }
+.cdk .cd-kx em { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(201, 167, 100, .25); color: var(--fe-gold-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cdk .cd-k > button, .cdk .cd-k > .cd-tag { margin-top: auto; font-size: 12px; padding: 5px 8px !important; min-height: 0 !important; }
+/* A corte: o rei, as sociedades e os cargos */
+.cdk .cd-court { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 12px; }
+.cdk .cd-col { gap: 10px; }
+.cdk .cd-pick { gap: 5px; } .cdk .cd-pick small { font-size: 11.5px; color: var(--fe-dim); margin-right: 4px; }
+.cdk .cd-pick button { width: 32px; height: 32px; padding: 0 !important; min-height: 0 !important; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%) !important; border: 1px solid rgba(201, 167, 100, .35) !important; box-shadow: none !important; }
+.cdk .cd-pick button svg { width: 17px; height: auto; } .cdk .cd-pick button.on { border: 2px solid var(--fe-gold-hi) !important; box-shadow: 0 0 8px rgba(234, 214, 160, .35) !important; }
+.cdk .cd-king { gap: 8px; border-top: 1px solid rgba(201, 167, 100, .3) !important; }
+.cdk .cd-kingh { gap: 12px; } .cdk .cd-kingh .cdk-arms { width: 58px; height: 58px; } .cdk .cd-kingh .cdk-arms svg { width: 32px; }
+.cdk .cd-kingh small { font: 700 10.5px var(--ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--fe-dim); }
+.cdk .cd-kingh b { font-size: 17px; color: var(--fe-gold-hi); } .cdk .cd-kingh span { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--fe-text); }
+.cdk .cd-st { font-size: 12.5px; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(201, 167, 100, .16); color: var(--fe-text); }
+.cdk .cd-st.ok { color: #9fd17d; } .cdk .cd-st.gold { color: var(--fe-gold-hi); border-color: rgba(201, 167, 100, .5); }
+.cdk .cd-forces { gap: 6px; } .cdk .cd-fr { gap: 10px; padding: 7px 9px; border-radius: 8px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(201, 167, 100, .14); }
+.cdk .cd-fr.mine { border-color: rgba(201, 167, 100, .55); background: rgba(201, 167, 100, .1); }
+.cdk .cd-fr b { display: block; font-size: 13px; color: var(--fe-gold-hi); } .cdk .cd-fr small { font-size: 11px; color: var(--fe-dim); }
+.cdk .cd-note { border-left: 2px solid rgba(201, 167, 100, .5); background: rgba(0, 0, 0, .18); border-radius: 0 6px 6px 0; padding: 4px 9px; }
+.cdk-offs { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.cdk .cd-ofs { flex: 1; grid-auto-rows: 1fr; gap: 10px; }
+.cdk .cd-of { padding: 10px 12px; gap: 6px; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(0, 0, 0, .2)); border: 1px solid rgba(201, 167, 100, .2); }
+.cdk .cd-of.can { border-color: rgba(143, 196, 106, .45); } .cdk .cd-of.on { border-color: rgba(234, 214, 160, .75); background: linear-gradient(180deg, rgba(201, 167, 100, .16), rgba(0, 0, 0, .15)); }
+.cdk .cd-ofh { gap: 10px; } .cdk-oi { width: 40px; height: 40px; } .cdk-oi .ico { width: 23px; height: 23px; }
+.cdk .cd-ofh b { font-size: 14px; color: var(--fe-gold-hi); } .cdk .cd-ofh small { display: block; font: 700 10px var(--ui-font); letter-spacing: .14em; text-transform: uppercase; color: var(--fe-gold); }
+.cdk .cd-hold { font-size: 12px; color: var(--fe-dim); } .cdk .cd-hold b { color: var(--fe-text); } .cdk .cd-hold.me { color: #9fd17d; }
+.cdk .cd-ofd { font-size: 11.5px; line-height: 1.35; color: var(--fe-text); opacity: .85; }
+.cdk-reqs { display: flex; flex-direction: column; gap: 5px; padding-top: 7px; border-top: 1px solid rgba(201, 167, 100, .14); }
+.cdk .cd-req { display: grid; grid-template-columns: minmax(0, 1fr) 70px 42px; gap: 8px; align-items: center; padding: 0; background: none; font-size: 11.5px; }
+.cdk .cd-req span { color: var(--fe-text) !important; font-weight: 400; } .cdk .cd-req b { text-align: right; } .cdk .cd-req.ok b { color: #9fd17d; } .cdk .cd-req.bad b { color: #e0846f; }
+.cdk .cd-of > button, .cdk .cd-wait { margin-top: auto; } .cdk .cd-of > button { font-size: 12px; padding: 5px 10px !important; min-height: 0 !important; }
+.cdk .cd-wait { text-align: center; font-size: 11px; color: var(--fe-dim); font-style: italic; }
+/* a tarefa do cargo: o título já está no alto da página; fica só a linha dos números */
+.cdk .cd-th { justify-content: flex-end; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(201, 167, 100, .22); background: rgba(0, 0, 0, .22); }
+.cdk .cd-chips span { background: rgba(0, 0, 0, .3); border: 1px solid rgba(201, 167, 100, .25); color: var(--fe-gold-hi); }
+.cdk .cd-pick { flex-wrap: nowrap; gap: 4px; } .cdk .cd-pick button { width: 29px; height: 29px; } .cdk .cd-pick button svg { width: 15px; }
+.cdk .cd-fr { align-items: center; } .cdk .cd-fr > .sc-emb { align-self: center; flex: none; }
+.cdk .sc-emb.sv { padding: 0 !important; }
+.cdk .cd-th { display: block; padding: 0; border: 0; background: none; }
+.cdk .cd-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; justify-content: stretch; }
+.cdk .cd-chips span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: auto; height: auto; padding: 8px 14px; border-radius: 10px; background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(0, 0, 0, .22)); border: 1px solid rgba(201, 167, 100, .22); }
+.cdk .cd-chips small { font: 700 10.5px var(--ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--fe-dim); } .cdk .cd-chips b { font-size: 16px; color: var(--fe-gold-hi); }
+/* a linha do título no quadro do herói: o posto, um losango de ouro e o reino com o brasão */
+#hud.hud2 .h2-title { gap: 0; white-space: nowrap; overflow: hidden; }
+#hud.hud2 .h2-title .ht-rank { font: 600 10.5px/1.2 var(--ui-font); letter-spacing: .1em; text-transform: uppercase; color: var(--fe-text); overflow: hidden; text-overflow: ellipsis; }
+#hud.hud2 .h2-title .ico + .ht-rank { margin-left: 5px; }
+#hud.hud2 .h2-title .ht-dia { flex: none; width: 4px; height: 4px; margin: 0 7px; background: var(--fe-gold); transform: rotate(45deg); box-shadow: 0 0 3px rgba(201, 167, 100, .6); }
+#hud.hud2 .h2-title .ht-civ { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1.2 var(--ui-font); color: var(--fe-gold-hi); min-width: 0; }
+#hud.hud2 .h2-title .ht-civ svg { flex: none; width: 10px; height: auto; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+/* os desenhos pintados ocupam mais o medalhão, como os ícones das construções */
+.snav-i .si.gl .ico { width: 25px; height: 25px; }
+.pg-ic.gl .ico, .bk3-pi.gl .ico { width: 31px; height: 31px; }
+#panel .ax-ic.gl .ico { width: 22px; height: 22px; }
+#panel .ov-card .ov-ic .ico { width: 29px; height: 29px; }
+.bk3-ti.gl .ico { width: 25px; height: 25px; }
+.tgl .ico { width: 20px; height: 20px; } .tgl { margin-top: -6px !important; margin-bottom: -6px !important; }
+.rn-role > .tgl .ico, .rn-title > .tgl .ico { width: 21px; height: 21px; }
+#toolbar.tb2 .tb-ic .ico { width: 29px; height: 29px; }
+.cdk-oi .ico { width: 27px; height: 27px; }
+/* Corte e cidadania na tela pequena: sem o título repetido da página, sem as regras e as descrições longas, medidores curtos */
+body.small .cdk { gap: 5px !important; } body.small .cdk > .pg-head { display: none; } body.small .cdk .cd-pg { gap: 5px; }
+body.small .cdk-hero { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 5px 10px !important; } body.small .cdk-rules, body.small .cdk-htx p { display: none; }
+body.small .cdk-arms { width: 36px; height: 36px; } body.small .cdk-arms svg, body.small .cdk .cd-free svg { width: 20px; }
+body.small .cdk-htx h3 { font-size: 14px; margin: 0 !important; } body.small .cdk-htx small { font-size: 9px; } body.small .cdk-htx button { margin-top: 3px; font-size: 10.5px; padding: 2px 8px !important; }
+body.small .cdk-realms { gap: 4px; padding: 5px 7px !important; } body.small .cdk .sec { font-size: 11px; } body.small .cdk .sec > span { display: none; }
+body.small .cdk .cd-kgrid { gap: 4px; } body.small .cdk .cd-k { padding: 4px 6px; gap: 2px; } body.small .cdk-folk, body.small .cdk .cd-kh small, body.small .cdk .cd-kx { display: none; }
+body.small .cdk-ka svg { width: 16px; } body.small .cdk .cd-kh b { font-size: 11.5px; }
+body.small .cdk .cd-kr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "b v"; gap: 4px; font-size: 10px; } body.small .cdk .cd-kr > span { display: none; } body.small .cdk .cd-kr > b { font-size: 10px; }
+body.small .cdk .cd-k > button, body.small .cdk .cd-k > .cd-tag { font-size: 10.5px; padding: 2px 4px !important; }
+body.small .cdk .cd-court { gap: 5px; } body.small .cdk .cd-col { gap: 5px; } body.small .cdk .cd-pick button { width: 22px; height: 22px; } body.small .cdk .cd-pick button svg { width: 12px; }
+body.small .cdk .cd-king { gap: 3px; padding: 5px 8px !important; } body.small .cdk .cd-kingh { gap: 8px; } body.small .cdk .cd-kingh .cdk-arms { width: 30px; height: 30px; } body.small .cdk .cd-kingh .cdk-arms svg { width: 16px; }
+body.small .cdk .cd-kingh small { display: none; } body.small .cdk .cd-kingh b { font-size: 13px; } body.small .cdk .cd-kingh span { font-size: 10.5px; }
+body.small .cdk .cd-king .cd-kr { grid-template-columns: 90px minmax(0, 1fr) 28px; grid-template-areas: "l b v"; } body.small .cdk .cd-king .cd-kr > span { display: block; }
+body.small .cdk .cd-st { font-size: 10.5px; padding: 3px 7px; } body.small .cdk .cd-king button { font-size: 10.5px; padding: 2px 8px !important; min-height: 0 !important; }
+body.small .cdk .cd-forces { padding: 5px 8px !important; gap: 3px; } body.small .cdk .cd-forces .cd-note, body.small .cdk .cd-forces .cd-hint { display: none; } body.small .cdk .cd-fr { padding: 3px 6px; }
+body.small .cdk-offs { gap: 4px; padding: 5px 7px !important; } body.small .cdk .cd-ofs { gap: 4px; } body.small .cdk .cd-of { padding: 4px 7px; gap: 2px; }
+body.small .cdk .cd-ofd, body.small .cdk .cd-ofh small { display: none; } body.small .cdk-oi { width: 26px; height: 26px; } body.small .cdk-oi .ico { width: 17px; height: 17px; } body.small .cdk .cd-ofh b { font-size: 11.5px; }
+body.small .cdk .cd-hold { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.small .cdk-reqs { gap: 1px; padding-top: 2px; } body.small .cdk .cd-req { grid-template-columns: minmax(0, 1fr) 36px; font-size: 10px; gap: 4px; } body.small .cdk .cd-req > .cd-bar { display: none; }
+body.small .cdk .cd-req span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.small .cdk .cd-of > button { font-size: 10.5px; padding: 2px 6px !important; } body.small .cdk .cd-wait { font-size: 9.5px; }
+body.small .cdk .cd-chips { gap: 4px; } body.small .cdk .cd-chips span { padding: 3px 7px; } body.small .cdk .cd-chips small { font-size: 8.5px; letter-spacing: .04em; } body.small .cdk .cd-chips b { font-size: 12px; }
