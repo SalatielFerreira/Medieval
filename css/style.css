@@ -8431,3 +8431,5 @@ body.small .cdk-reqs { gap: 1px; padding-top: 2px; } body.small .cdk .cd-req { g
 body.small .cdk .cd-req span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.small .cdk .cd-of > button { font-size: 10.5px; padding: 2px 6px !important; } body.small .cdk .cd-wait { font-size: 9.5px; }
 body.small .cdk .cd-chips { gap: 4px; } body.small .cdk .cd-chips span { padding: 3px 7px; } body.small .cdk .cd-chips small { font-size: 8.5px; letter-spacing: .04em; } body.small .cdk .cd-chips b { font-size: 12px; }
+/* risco fino e escuro dentro dos desenhos pintados (veio da madeira, junta do tijolo, letra) */
+.ico .gd2 { fill: none; stroke: color-mix(in srgb, var(--gc, #e3b94f) 38%, #0d0703); stroke-width: 1.1px; }
