@@ -589,14 +589,14 @@ table.keys td { padding: 4px 12px 4px 0; border-bottom: 1px solid rgba(214, 174,
 @keyframes ld-breathe { 50% { transform: scale(1.06); opacity: .88; } }
 #loading .ld-t { margin: 0; font: 700 clamp(19px, 2.6vw, 25px)/1.25 'Cinzel', Georgia, serif; letter-spacing: .08em; color: var(--fe-gold-hi); text-shadow: 0 1px 0 #000, 0 0 14px rgba(226, 196, 130, .2); }
 #loading .ld-div { height: 9px; margin: 10px 46px 18px; background: var(--fe-dia) center / 9px 9px no-repeat, linear-gradient(90deg, transparent, var(--fe-line) 22%, var(--fe-line) 78%, transparent) center / 100% 1px no-repeat; }
-/* a barra: a canaleta de ferro do HUD, com dez marcas, e o ouro velho enchendo */
+/* a barra: a canaleta de ferro do HUD e o ouro velho enchendo, liso em esmalte, com o reflexo, a ponta acesa e um brilho que passa */
 #loading .ld-prog { display: flex; align-items: center; gap: 12px; }
-#loading .ld-bar { position: relative; flex: 1; height: 12px; margin: 0; overflow: hidden; border-radius: 1px; background: linear-gradient(180deg, #070504, #15100b);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .9), 0 0 0 1px var(--fe-edge), 0 0 0 2px rgba(196, 160, 92, .4); }
-#loading .ld-bar::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0, 0, 0, .4) calc(10% - 1px) 10%); }
+#loading .ld-bar { position: relative; flex: 1; height: 12px; margin: 0; overflow: hidden; border-radius: 2px; background: linear-gradient(180deg, #060403, #120d09 60%, #1a130d);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .95), 0 0 0 1px var(--fe-edge), 0 0 0 2px rgba(196, 160, 92, .4); }
 #loading .ld-bar i { position: relative; display: block; height: 100%; width: 32%; overflow: hidden; background: linear-gradient(90deg, transparent, #c9a764, transparent); animation: ld-indet 1.2s ease-in-out infinite; }
-#loading .ld-bar i.det { animation: none; transition: width .08s linear; background: linear-gradient(90deg, #6a4e1e, #b8954e 60%, #e6cf92); box-shadow: 0 0 10px rgba(226, 196, 130, .35); }
-#loading .ld-bar i.det::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 38%; background: rgba(255, 240, 210, .2); }
+#loading .ld-bar i.det { animation: none; transition: width .08s linear; border-radius: 2px; background: linear-gradient(180deg, #ecd597 0%, #c4a157 48%, #85652a 100%);
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35), 4px 0 10px -2px rgba(255, 226, 160, .55); }
+#loading .ld-bar i.det::before { content: ''; position: absolute; left: 1px; right: 1px; top: 1px; height: 42%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(255, 250, 232, .45), rgba(255, 250, 232, .05)); }
 #loading .ld-bar i.det::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 248, 225, .45) 50%, transparent 70%);
   transform: translateX(-100%); animation: ld-shine 1.8s ease-in-out infinite; }
 @keyframes ld-indet { from { transform: translateX(-110%); } to { transform: translateX(320%); } }
@@ -7918,21 +7918,22 @@ body:not(.small) .og-pgrid > .card { min-height: min-content; overflow: hidden; 
 #hud.hud2 .xpbar { height: 4px; border-radius: 0; background: #0a0806; box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px var(--fe-faint); }
 #hud.hud2 .xpbar i { border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #7a5c26, #d9bb74); }
 #hud.hud2 .xptext { color: var(--fe-dim); }
-/* vida, energia e fome: trilhos estreitos com filete de ouro, cores apagadas, o ícone gravado à esquerda */
+/* vida, energia e fome: trilhos estreitos de ferro com filete de ouro e o preenchimento liso em esmalte (claro em cima,
+   escuro embaixo), um reflexo fino no alto e uma ponta clara onde a barra termina; o ícone gravado à esquerda */
 #hud.hud2 .h2-bars { margin-top: 12px; gap: 7px; }
 #hud.hud2 .stat { gap: 8px; }
 #hud.hud2 .stat > .ico { width: 15px; height: 15px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 1px 0 #000); }
 #hud.hud2 .stat.hp > .ico { color: #c2675a; } #hud.hud2 .stat.st > .ico { color: #cfa955; } #hud.hud2 .stat.hu > .ico { color: #98ab66; }
-#hud.hud2 .track { height: 12px; border: 0; border-radius: 1px; background: linear-gradient(180deg, #070504, #15100b);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .9), 0 0 0 1px var(--fe-edge), 0 0 0 2px rgba(196, 160, 92, .34); }
-#hud.hud2 .track i, #hud.hud2 .track em { border-radius: 0; }
-#hud.hud2 .track i::after { border-radius: 0; height: 38%; background: rgba(255, 240, 210, .16); }
-#hud.hud2 .hp .track i { background: linear-gradient(90deg, #6e1d17, #a8392d); }
-#hud.hud2 .st .track i { background: linear-gradient(90deg, #7a5a18, #b89238); }
-#hud.hud2 .hu .track i { background: linear-gradient(90deg, #3e5622, #748a3e); }
-#hud.hud2 .track em { background: rgba(232, 214, 170, .28); }
-#hud.hud2 .track span { padding-right: 6px; font-size: 9.5px; font-weight: 700; color: #f1e6cc; letter-spacing: .04em;
-  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0, 0, 0, .28) calc(10% - 1px) 10%); text-shadow: 0 1px 1px #000; }
+#hud.hud2 .track { height: 12px; border: 0; border-radius: 2px; background: linear-gradient(180deg, #060403, #120d09 60%, #1a130d);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .95), 0 0 0 1px var(--fe-edge), 0 0 0 2px rgba(196, 160, 92, .34); }
+#hud.hud2 .track i, #hud.hud2 .track em { border-radius: 2px; }
+#hud.hud2 .track i::after { left: 1px; right: 1px; top: 1px; height: 42%; border-radius: 2px 2px 0 0; background: linear-gradient(180deg, rgba(255, 246, 226, .3), rgba(255, 246, 226, .04)); }
+#hud.hud2 .track i::before { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 2px; border-radius: 0 2px 2px 0; background: rgba(255, 238, 205, .5); box-shadow: 0 0 6px rgba(255, 230, 190, .45); }
+#hud.hud2 .hp .track i { background: linear-gradient(180deg, #c9583f 0%, #9e3022 48%, #6a1a12 100%); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); }
+#hud.hud2 .st .track i { background: linear-gradient(180deg, #e0be62 0%, #b38d2e 48%, #745614 100%); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); }
+#hud.hud2 .hu .track i { background: linear-gradient(180deg, #a3ba60 0%, #728d36 48%, #42591d 100%); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .35); }
+#hud.hud2 .track em { background: linear-gradient(180deg, rgba(240, 224, 186, .34), rgba(200, 180, 140, .18)); }
+#hud.hud2 .track span { padding-right: 6px; font-size: 9.5px; font-weight: 700; color: #f6ecd4; letter-spacing: .04em; background: none; text-shadow: 0 1px 1px #000, 0 0 3px rgba(0, 0, 0, .8); }
 /* a linha das riquezas: um filete com losango em cima e os cinco números separados por filetes, sem caixinhas */
 #hud.hud2 .h2-res { position: relative; margin-top: 12px; padding-top: 10px; border-top: 0; gap: 0;
   background: linear-gradient(90deg, transparent, var(--fe-line) 20%, var(--fe-line) 80%, transparent) center top / 100% 1px no-repeat; }
