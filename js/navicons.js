@@ -342,6 +342,8 @@ const NavIcons = {
   // os quatro cargos da corte do rei
   office(k) { const n = OFFICE_ICON[k]; return n ? icon(n) : ''; },
   ax(name) { const n = name && AX_ICON[name]; return n ? icon(n) : ''; },
+  // o desenho de uma aba pelo rótulo (ex.: o nome de um continente, no menu de começo)
+  tab(label) { const n = tabGlyph(label); return n ? icon(n) : ''; },
   inv(name) { return icon(INV_ICON[name] || INV_ICON['']); },
   // as categorias do mapa (O que mostrar)
   cat(k) { const n = { shop: 'g_shopsign', power: 'g_portcullis', faith: 'g_lamp', travel: 'g_anchor', biz: 'g_acctbook', farm: 'g_wheat', mine: 'g_keyhouse', home: 'g_chimney', danger: 'g_claws' }[k]; return n ? icon(n) : ''; },

@@ -25,12 +25,9 @@ const MENU_ICONS = {
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
-  dice: '<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   go: '<path d="m9 18 6-6-6-6"/>',
   crown: '<path d="m2.5 7 4.5 10h10l4.5-10-5.5 4L12 4l-4 7z"/><path d="M6.5 20.5h11"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  palette: '<circle cx="13.5" cy="6.5" r="1.2" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2c3 0 5.5-2.5 5.5-5.6C22 6 17.5 2 12 2z"/>',
   leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>',
   sword: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
   skull: '<circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><path d="M8 20v2h8v-2"/><path d="M16 20a2 2 0 0 0 1.6-3.2 8 8 0 1 0-11.2 0A2 2 0 0 0 8 20"/>',
@@ -158,9 +155,9 @@ const Menu = {
     clearTimeout(this.fitT); this.fitT = setTimeout(measure, 350);
     if (document.fonts && !this.fontHook) { this.fontHook = true; document.fonts.ready.then(() => this.fit()); }
   },
-  // cabeçalho de Novo jogo e Jogos salvos: medalhão ⚜, título dourado, subtítulo e, à direita, o que vier em `right`
-  head(title, sub, right) {
-    return `<div class="mx-head"><div class="mx-ht"><span class="mx-orn" aria-hidden="true">⚜</span><div><h2>${title}</h2><p>${sub}</p></div></div>${right ? `<div class="mx-hr">${right}</div>` : ''}</div>`;
+  // cabeçalho das telas de tela toda: o medalhão com o desenho pintado (`ic`), título dourado, subtítulo e, à direita, o que vier em `right`
+  head(title, sub, right, ic) {
+    return `<div class="mx-head"><div class="mx-ht"><span class="mx-orn" aria-hidden="true">${icon(ic || 'g_castle')}</span><div><h2>${title}</h2><p>${sub}</p></div></div>${right ? `<div class="mx-hr">${right}</div>` : ''}</div>`;
   },
   // as cores de cada parte do herói, com um nome curto para o seletor
   colorList(key) {
@@ -172,18 +169,18 @@ const Menu = {
   versionText() { const v = window.GAME_VERSION || 'local'; return v === 'local' ? 'versão local' : 'versão ' + v; },
 
   // ------------------------------------------------------------ cartões
-  // janela inicial: medalhão ⚜ preso na borda de cima, a frase e os três caminhos em cartões (o principal em ouro)
+  // janela inicial: o medalhão com o castelo preso na borda de cima, a frase e os três caminhos em cartões (o principal aceso)
   mainCard() {
     const info = Saves.list().filter(x => x && !x.old).sort((a, b) => b.savedAt - a.savedAt)[0] || null, used = Saves.list().filter(Boolean).length;
-    const opt = (m, ic, title, sub, cls, extra) => `<button class="mx-opt ${cls || ''}" data-m="${m}" ${extra || ''}><span class="mx-ic">${mxi(ic)}</span><span class="mx-tx"><b>${title}</b><small>${sub}</small></span><span class="mx-go">${mxi('go')}</span></button>`;
+    const opt = (m, ic, title, sub, cls, extra) => `<button class="mx-opt ${cls || ''}" data-m="${m}" ${extra || ''}><span class="mx-ic">${icon(ic)}</span><span class="mx-tx"><b>${title}</b><small>${sub}</small></span><span class="mx-go">${mxi('go')}</span></button>`;
     const cont = info ? `${UI.esc(info.name)}${info.age ? ` · ${info.age} anos` : ''} · ${Calendar.short(info.day)} · nível ${info.level || 1}` : '';
     this.setCard(`
-      <div class="mx-crest" aria-hidden="true"><span>⚜</span></div>
+      <div class="mx-crest" aria-hidden="true">${icon('g_castle')}</div>
       <div class="mx-lead"><h2>Sua história começa agora</h2><p>Explore e conquiste seu destino</p></div>
       <div class="mx-opts">
-        ${info ? opt('load', 'play', 'Continuar a jornada', cont, 'pri', `data-n="${info.slot}"`) : ''}
-        ${opt('create', 'swords', 'Novo jogo', 'Crie seu herói', info ? '' : 'pri')}
-        ${opt('slots', 'scroll', 'Jogos salvos', used ? `${used} de ${Saves.SLOTS} espaços em uso` : 'Carregar dados')}
+        ${info ? opt('load', 'g_play', 'Continuar a jornada', cont, 'pri', `data-n="${info.slot}"`) : ''}
+        ${opt('create', 'g_swords', 'Novo jogo', 'Crie seu herói', info ? '' : 'pri')}
+        ${opt('slots', 'g_scroll', 'Jogos salvos', used ? `${used} de ${Saves.SLOTS} espaços em uso` : 'Carregar dados')}
       </div>
       <div class="mc-foot mx-foot"><span>${this.versionText()}</span><button class="mc-install hidden" id="mcInstall" data-m="install">${icon('plus')}<span>Instalar o jogo</span></button></div>`, 'main');
     this.refreshInstall();
@@ -225,7 +222,7 @@ const Menu = {
         <div class="mx-sl-acts"><button class="mx-btn pri" data-m="load" data-n="${n}">${mxi('play')}Carregar</button>
           <div class="mx-sl-tools"><button class="mx-tool" data-m="export" data-n="${n}" title="Baixar o jogo num arquivo .json">${mxi('download')}<span>Exportar</span></button>${imp}<button class="mx-tool del" data-m="del" data-n="${n}" title="Apagar este jogo salvo" aria-label="Apagar">${mxi('trash')}<span>Apagar</span></button></div></div></div>`;
     }).join('');
-    this.setCard(`${this.head('Jogos salvos', 'Continue de onde parou', `<span class="mx-count">${mxi('save')}${used} de ${list.length} em uso</span>`)}
+    this.setCard(`${this.head('Jogos salvos', 'Continue de onde parou', `<span class="mx-count">${mxi('save')}${used} de ${list.length} em uso</span>`, 'g_chest')}
       <div class="mx-slots">${cards}</div>
       <div class="mx-bar"><button class="mx-btn" data-m="back">${mxi('back')}Voltar</button>
         <p class="mx-tip">${mxi('download')}Exportar baixa um arquivo .json para guardar ou levar a outro computador · ${mxi('upload')}Importar coloca o arquivo no espaço · Dormir em casa salva sozinho</p></div>`, 'slots');
@@ -251,17 +248,17 @@ const Menu = {
     const hairName = (this.colorList('hair').find(c => c[0] === h.hair) || ['', ''])[1];
     const slot = h.slot || Saves.firstFree() || 1, DIFF_IC = { easy: 'leaf', normal: 'sword', hard: 'skull' };
     this.setCard(`
-      ${this.head('Crie seu herói', 'Quem vai escrever esta história?', `<button class="mx-btn ghost" data-m="rlook" title="Sorteia cabelo, barba, pele, roupa e sobrenome">${mxi('dice')}Surpreenda-me</button>`)}
+      ${this.head('Crie seu herói', 'Quem vai escrever esta história?', `<button class="mx-btn ghost" data-m="rlook" title="Sorteia cabelo, barba, pele, roupa e sobrenome">${icon('g_dice')}Surpreenda-me</button>`, 'g_helm')}
       <div class="mx-cr">
         <div class="mx-stage">
           <div class="mx-stage-c"><canvas id="heroPrev" width="300" height="360"></canvas></div>
           <div class="mx-plate"><b id="heroTag"></b><small id="ageNote"></small></div>
         </div>
         <div class="mx-pan">
-          <div class="mx-ph">${mxi('user')}<span>Identidade</span></div>
+          <div class="mx-ph">${icon('g_bust')}<span>Identidade</span></div>
           <div class="mx-names">
             ${field('Nome', `<input class="mx-in" id="heroName" maxlength="18" placeholder="Nome" value="${UI.esc(h.name)}">`)}
-            ${field('Sobrenome da família', `<div class="mx-inb"><input class="mx-in" id="heroSurname" maxlength="16" placeholder="Sobrenome da família" value="${UI.esc(h.surname || '')}"><button class="mx-dice" data-m="rsur" title="Sortear um sobrenome" aria-label="Sortear um sobrenome">${mxi('dice')}</button></div>`)}
+            ${field('Sobrenome da família', `<div class="mx-inb"><input class="mx-in" id="heroSurname" maxlength="16" placeholder="Sobrenome da família" value="${UI.esc(h.surname || '')}"><button class="mx-dice" data-m="rsur" title="Sortear um sobrenome" aria-label="Sortear um sobrenome">${icon('g_dice')}</button></div>`)}
           </div>
           ${field('Sexo', `<div class="mx-seg"><button class="${female ? '' : 'on'}" data-m="set" data-k="sex" data-v="m"><i>♂</i>Masculino</button><button class="${female ? 'on' : ''}" data-m="set" data-k="sex" data-v="f"><i>♀</i>Feminino</button></div>`)}
           ${field('Idade', `<input class="mx-range" type="range" id="heroAge" min="16" max="80" value="${h.age}" style="--p:${((h.age - 16) / 64 * 100).toFixed(1)}%"><div class="mx-ticks"><span>16</span><span>30</span><span>45</span><span>60</span><span>80</span></div>`, `<b id="ageVal">${h.age} anos</b>`)}
@@ -269,7 +266,7 @@ const Menu = {
           ${field('Espaço de salvamento', `<div class="mx-seg slots">${Saves.list().map((inf, i) => `<button class="${slot === i + 1 ? 'on' : ''} ${inf ? 'occ' : ''}" data-m="set" data-k="slot" data-v="${i + 1}" title="${inf ? 'Ocupado: ' + UI.esc(inf.name) + ' (será substituído ao salvar)' : 'Vazio'}"><b>${i + 1}</b><small>${inf ? UI.esc(inf.name.split(' ')[0]) : 'livre'}</small></button>`).join('')}</div>`)}
         </div>
         <div class="mx-pan">
-          <div class="mx-ph">${mxi('palette')}<span>Aparência</span></div>
+          <div class="mx-ph">${icon('g_palette')}<span>Aparência</span></div>
           ${field('Cor do cabelo', sws('hair'), `<small id="cn_hair">${hairName}</small>`)}
           ${field('Penteado', cyc('hairStyle', HAIR_STYLES))}
           ${female ? field('Maquiagem', cyc('makeup', MAKEUP_STYLES), '', 'beardRow') : field('Barba', cyc('beardStyle', BEARD_STYLES), '', 'beardRow')}
@@ -296,13 +293,13 @@ const Menu = {
     const cards = ISLES.map(d => {
       const civs = CIV_DEFS.filter(c => c.isle === d.id);
       return `<button class="mx-cn ${d.id === cur ? 'on' : ''}" data-m="isle" data-v="${d.id}" aria-pressed="${d.id === cur}">
-        <div class="mx-cn-top">${this.isleMap(d.id)}<span class="mx-cn-ic">${d.icon}</span>${d.id === cur ? `<span class="mx-tag">${mxi('star')}Sua terra</span>` : ''}</div>
+        <div class="mx-cn-top">${this.isleMap(d.id)}<span class="mx-cn-ic">${NavIcons.tab(d.name)}</span>${d.id === cur ? `<span class="mx-tag">${mxi('star')}Sua terra</span>` : ''}</div>
         <div class="mx-cn-nm"><b>${UI.esc(d.name)}</b><i>${UI.esc(d.motto)}</i></div>
         <p class="mx-cn-ds">${UI.esc(d.desc)}</p>
         <div class="mx-cn-rl"><small>${civs.length} ${civs.length === 1 ? 'reino' : 'reinos'}</small>${civs.map(c => `<span style="--c:${c.color}"><i></i><b>${UI.esc(c.short)}</b><em>${UI.esc(c.ruler)}</em></span>`).join('')}</div>
       </button>`;
     }).join('');
-    this.setCard(`${this.head('Onde você nasce?', 'Três continentes no mar aberto. Entre eles só se passa de navio: escolha a terra da sua cabana')}
+    this.setCard(`${this.head('Onde você nasce?', 'Três continentes no mar aberto. Entre eles só se passa de navio: escolha a terra da sua cabana', '', 'g_tbMap')}
       <div class="mx-cns">${cards}</div>
       <div class="mx-bar"><button class="mx-btn" data-m="cnBack">${mxi('back')}Voltar ao herói</button><p class="mx-tip">Os outros continentes ficam do outro lado do mar: dá para chegar lá de navio, saindo dos portos.</p><button class="mx-btn pri big" data-m="cnGo">Escolher o brasão${mxi('go')}</button></div>`, 'cont');
   },
@@ -310,7 +307,7 @@ const Menu = {
   armsCard() {
     const h = this.hero;
     if (!h.arms || !h.arms.charge) h.arms = Arms.random(Math.floor(Math.random() * 1e6));
-    this.setCard(`${this.head('Brasão da família', 'O escudo da Casa ' + UI.esc(h.surname || h.name) + ': aparece na sua casa, na lista das famílias e na ficha dos seus parentes')}
+    this.setCard(`${this.head('Brasão da família', 'O escudo da Casa ' + UI.esc(h.surname || h.name) + ': aparece na sua casa, na lista das famílias e na ficha dos seus parentes', '', 'g_arms')}
       <div class="mx-arms aed" id="menuArms"></div>
       <div class="mx-bar"><button class="mx-btn" data-m="armsBack">${mxi('back')}Voltar ao continente</button><p class="mx-tip">Dá para mudar depois, em Portfólio → Família.</p><button class="mx-btn pri big" data-m="armsGo">Começar a jornada${mxi('go')}</button></div>`, 'arms');
     ArmsEdit.mount(document.getElementById('menuArms'), h.arms, null, 'Casa ' + (h.surname || h.name));

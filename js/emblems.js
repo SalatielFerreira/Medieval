@@ -314,7 +314,7 @@ const ArmsEdit = {
   full(a, title, opts) {
     const at = (k, v) => `data-ae="1" data-k="${k}" data-v="${v}"`;
     return `<div class="aed-prev"><div class="aed-big">${Arms.svg(a, 132)}</div><div class="aed-flag">${Arms.flag(a, 120, 80)}</div>${title ? `<b class="aed-t">${UI.esc(title)}</b>` : ''}
-        <button class="aed-rnd" data-ae="1" data-k="rnd" data-v="1">🎲 Sortear outro</button></div>
+        <button class="aed-rnd" data-ae="1" data-k="rnd" data-v="1">${icon('g_dice')}<span>Sortear outro</span></button></div>
       <div class="aed-opts"><div class="aed-sec">Partição do escudo</div>${this.parts(a, at, 34)}
         <div class="aed-sec">Cor do campo</div>${this.sw('field', ARMS_FIELD_COLS, a.field, at)}
         <div class="aed-sec">Segunda cor</div>${this.sw('metal', ARMS_METALS.concat(ARMS_TINCTURES.slice(0, 8)), a.metal, at)}

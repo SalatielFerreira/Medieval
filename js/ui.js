@@ -2554,12 +2554,13 @@ const UI = {
 
   showMainMenu() { const bell = document.getElementById('alertBell'); if (bell) bell.classList.add('hidden'); if (this.talkEl) this.talkEl.style.display = 'none'; Menu.show(); },
   // tela de carregamento enquanto o mundo é gerado (a geração leva alguns segundos)
-  // tela de carregamento: o título, a barra com a porcentagem, a etapa e uma dica do jogo que muda a cada poucos
-  // segundos; brasas sobem do horizonte (criadas uma vez) e, no fim, a tela some devagar
+  // tela de carregamento: o castelo pintado no medalhão, o título, a barra com a porcentagem, a etapa e uma dica do jogo
+  // que muda a cada poucos segundos; vaga-lumes sobem do vale (criados uma vez) e, no fim, a tela some devagar
   loading(text, fn) {
     const el = document.getElementById('loading'), bar = el.querySelector('.ld-bar i'), lab = el.querySelector('.ld-step'), pct = el.querySelector('.ld-pct'), tip = el.querySelector('.ld-tip');
     clearTimeout(this.ldHide); clearInterval(this.ldTips);
     el.querySelector('.ld-t').textContent = text;
+    const orn = el.querySelector('.ld-orn'); if (orn && !orn.firstChild) orn.innerHTML = icon('g_castle'); // o castelo pintado no medalhão
     bar.style.width = '0%'; pct.textContent = '0%';
     lab.textContent = 'Preparando...';
     const em = el.querySelector('.ld-embers');
