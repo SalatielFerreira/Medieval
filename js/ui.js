@@ -364,8 +364,8 @@ const UI = {
         <div class="ldi-sec grow"><span class="ldi-lab">Mochila</span><div class="ldi-grid" data-scroll="inv" data-drop="grid">${cells}</div></div>
         <div class="ldi-act">
           <div class="ldi-item">${it ? `<span class="ldi-iic">${UI.ii(it)}</span><span class="ldi-itx"><b>${this.esc(it.name)}</b><small>${cellN}${cellN !== Inv.count(k) ? ` de ${Inv.count(k)}` : ''} · ${this.esc(it.cat)}${this.itemDesc(it) ? ' · ' + this.itemDesc(it) : ''}</small></span>` : '<span class="muted">Toque num item para ver o que dá para fazer com ele</span>'}</div>
-          <div class="ldi-btns">${ab('iuse', '✋', use || 'Sem uso direto', !!use, 'primary')}
-            ${ab('isplit', '➗', 'Dividir', canSplit, '', `title="Divide a pilha em duas metades (${Math.ceil(cellN / 2)} e ${Math.floor(cellN / 2)})"`)}
+          <div class="ldi-btns">${ab('iuse', NavIcons.inv(use), use || 'Sem uso direto', !!use, 'primary')}
+            ${ab('isplit', NavIcons.inv('Dividir'), 'Dividir', canSplit, '', `title="Divide a pilha em duas metades (${Math.ceil(cellN / 2)} e ${Math.floor(cellN / 2)})"`)}
             <button class="ldi-a ldi-trash" data-act="itrash" ${it ? '' : 'disabled'} title="Descartar">${icon('trash')}<span>Descartar</span></button></div>
         </div>
       </div>
@@ -727,7 +727,10 @@ const UI = {
   // ============================================================ menu lateral (Reino, Ajustes e Construção)
   // groups: [[título do grupo, [[chave, ícone, nome, número, alerta]]]]
   navHtml(groups, cur, act, body) {
-    const item = ([k, ic, label, badge, warn]) => `<button class="snav-i ${cur === k ? 'on' : ''}" data-act="${act}" data-k="${k}"><span class="si">${ic}</span><span class="sl">${label}</span>${badge !== undefined && badge !== '' && badge !== 0 ? `<em class="${warn ? 'warn' : ''}">${badge}</em>` : ''}</button>`;
+    // o ícone desenhado do item (js/navicons.js) e o mesmo no título da página aberta; sem desenho fica o emoji
+    const gl = k => NavIcons.nav(act, k), pi = gl(cur);
+    if (pi) body = body.replace(/<span class="pg-ic">[^<]*<\/span>/, `<span class="pg-ic gl">${pi}</span>`);
+    const item = ([k, ic, label, badge, warn]) => `<button class="snav-i ${cur === k ? 'on' : ''}" data-act="${act}" data-k="${k}">${gl(k) ? `<span class="si gl">${gl(k)}</span>` : `<span class="si">${ic}</span>`}<span class="sl">${label}</span>${badge !== undefined && badge !== '' && badge !== 0 ? `<em class="${warn ? 'warn' : ''}">${badge}</em>` : ''}</button>`;
     return `<div class="navlay"><nav class="snav">${groups.map(([title, items]) => (title ? `<div class="snav-g">${title}</div>` : '') + items.map(item).join('')).join('')}</nav>
       <div class="snav-body" data-scroll="snav">${body}</div></div>`;
   },
@@ -966,8 +969,8 @@ const UI = {
     const S = this.sel, ruled = G.civs.filter(c => c.ruler === 'player');
     if (nav === 'overview') {
       const t = Game.playerTitle(), f = Families.ensurePlayer(), mine = Urban.myVillages();
-      const link = (k, label, val, ic, hue) => `<button class="stile link ov" style="--hue:${hue}" data-act="knav" data-k="${k}"><span class="ov-ic">${ic}</span><small>${label}</small><b>${val}</b></button>`;
-      const res = (label, val, ic, hue, sub) => `<div class="stile ov" style="--hue:${hue}"><span class="ov-ic">${ic}</span><small>${label}</small><b>${val}</b>${sub ? `<em class="ov-sub">${sub}</em>` : ''}</div>`;
+      const link = (k, label, val, ic, hue) => `<button class="stile link ov" style="--hue:${hue}" data-act="knav" data-k="${k}"><span class="ov-ic">${NavIcons.ax('ov:' + label) || ic}</span><small>${label}</small><b>${val}</b></button>`;
+      const res = (label, val, ic, hue, sub) => `<div class="stile ov" style="--hue:${hue}"><span class="ov-ic">${NavIcons.ax('ov:' + label) || ic}</span><small>${label}</small><b>${val}</b>${sub ? `<em class="ov-sub">${sub}</em>` : ''}</div>`;
       const alerts = this.kAlerts();
       return this.pageHead(t.king ? '👑' : '🛡️', `${this.esc(G.name)} ${this.esc(G.surname || '')}`, `${this.esc(t.text)} · nível ${P.level} · ${P.age} anos · ${Calendar.full(G.day)}`)
         // (o quadro de Atenção saiu da Visão geral)
@@ -976,9 +979,9 @@ const UI = {
           ${link('biz', 'Empreendimentos', Biz.list().length, '💼', 28)}${link(ruled.length ? 'k:' + ruled[0].id + '/exercito' : mine.length ? 'v:' + mine[0].i : 'villages', 'Guardas', Guards.all().length, '🛡️', 210)}
           ${link('family', 'Família', (Families.members(f).length + 1) + (Families.members(f).length ? ' pessoas' : ' pessoa'), '👪', 330)}${(() => { const h = Patente.held(); return link('crown', 'Título', h.length ? this.esc(Patente.label(h[0].ci)) + (h.length > 1 ? ` <small>+${h.length - 1}</small>` : '') : '—', h.length ? PATENTES[h[0].l].icon : '⚜️', 275); })()}</div></div>
         <div class="card ov-card"><div class="sec">Recursos pessoais</div><div class="tiles big">
-          ${res('Ouro', `${P.gold} <i class="ov-u">🪙</i>`, '💰', 45)}${res('Influência', `⭐ ${Families.influence(f)}`, '🏛️', 200)}
-          ${res('Capangas', `${Game.allies().length} / ${Game.followerCap()}`, '⚔️', 0, `<i class="ov-bar"><i style="width:${Math.round(Game.allies().length / Math.max(1, Game.followerCap()) * 100)}%"></i></i>`)}${res('Fama', `🌟 ${Court.fame()}`, '📣', 35)}
-          ${res('Devoção', `🙏 ${Faith.piety()}`, '⛪', 260)}${res('Caravanas na estrada', `🐫 ${Market.mine().length}`, '🐫', 90)}</div></div>
+          ${res('Ouro', `${P.gold}`, '💰', 45)}${res('Influência', `${Families.influence(f)}`, '🏛️', 200)}
+          ${res('Capangas', `${Game.allies().length} / ${Game.followerCap()}`, '⚔️', 0, `<i class="ov-bar"><i style="width:${Math.round(Game.allies().length / Math.max(1, Game.followerCap()) * 100)}%"></i></i>`)}${res('Fama', `${Court.fame()}`, '📣', 35)}
+          ${res('Devoção', `${Faith.piety()}`, '⛪', 260)}${res('Caravanas na estrada', `${Market.mine().length}`, '🐫', 90)}</div></div>
         `;
     }
     if (nav === 'family') {

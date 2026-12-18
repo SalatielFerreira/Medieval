@@ -68,7 +68,8 @@ const add = s => {
   if (/^(\{\d+\}\s*)+$/.test(k)) return;
   keys.set(k, (keys.get(k) || 0) + 1);
 };
-const files = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js') && f !== 'i18n.js' && !f.startsWith('lang_'));
+// navicons.js só tem desenhos e chaves internas (nenhuma frase para o jogador)
+const files = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js') && f !== 'i18n.js' && f !== 'navicons.js' && !f.startsWith('lang_'));
 for (const f of files) for (const s of strings(fs.readFileSync(path.join(root, 'js', f), 'utf8'))) for (const p of pieces(s.t, s.tpl)) add(p);
 // textos fixos do index.html
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');

@@ -71,7 +71,7 @@ const DiaryView = {
     const tab = ['ach', 'rank', 'heroes'].includes(this.sel.dtab) ? this.sel.dtab : 'ach', H = HEADS[tab];
     const t = document.createElement('template'); t.innerHTML = got[1];
     const body = t.content.querySelector('.snav-body');
-    if (body) body.innerHTML = `<div class="kpg">${this.pageHead(H[0], H[1], H[2]())}${DiaryView[tab]()}</div>`;
+    if (body) body.innerHTML = `<div class="kpg">${this.pageHead(H[0], H[1], H[2]()).replace('<span class="pg-ic">' + H[0], '<span class="pg-ic gl">' + (NavIcons.nav('dnav', tab) || H[0]))}${DiaryView[tab]()}</div>`;
     const r = this.open(got[0], t.innerHTML, got[2], got[3], got[4]);
     this.fitReino('d:' + tab, 'diary/' + tab);
     try { Services.paginate(); } catch (e) { console.error(e); }

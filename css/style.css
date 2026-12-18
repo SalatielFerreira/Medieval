@@ -7359,15 +7359,38 @@ body:not(.small) .bk3 .bank-big { border-radius: 16px !important; background: ra
 body:not(.small) .bk3 .bank-big b, body:not(.small) .bk3 .bank-big strong { font-family: 'Cinzel', Georgia, serif; text-shadow: 0 0 16px rgba(255, 210, 80, .35); }
 body:not(.small) .bk3-body button:not(.bk3-tab):not(:disabled) { border-radius: 11px !important; }
 
-/* ---- 🗺️ Mapa: a lateral ---- */
-body:not(.small) #mapView .mv-side { padding: 14px 16px !important; background: linear-gradient(180deg, rgba(30, 22, 13, .98), rgba(12, 9, 5, .98)) !important; }
-body:not(.small) #mapView .mv-side h4 { margin: 14px 0 8px !important; color: #b8f2b0 !important; } body:not(.small) #mapView .mv-side h4:first-child { margin-top: 0 !important; }
-body:not(.small) #mapView .mv-side button { border-radius: 999px !important; transition: transform .12s, box-shadow .15s; }
-body:not(.small) #mapView .mv-side button:hover { transform: translateY(-1px); box-shadow: 0 0 10px rgba(96, 222, 96, .2); }
-body:not(.small) #mapView .mv-head { background: linear-gradient(90deg, rgba(96, 222, 96, .1), rgba(20, 15, 9, .98) 40%) !important; }
-body:not(.small) #mapView .mv-tools > button, body:not(.small) #mapView .mv-zoom { border-radius: 12px !important; }
-body:not(.small) #mapView .mv-thint span, body:not(.small) #mapView .mv-hint { border-radius: 999px !important; background: rgba(14, 10, 6, .88) !important; border: 1px solid rgba(96, 222, 96, .35) !important; backdrop-filter: blur(4px); }
-body:not(.small) #mapView .mv-card { border-radius: 16px !important; border: 1px solid rgba(96, 222, 96, .45) !important; background: linear-gradient(160deg, rgba(36, 26, 15, .97), rgba(14, 10, 6, .96)) !important; box-shadow: 0 12px 30px rgba(0, 0, 0, .55) !important; }
+/* ---- Mapa: a mesma janela de ferro e ouro das outras (cabeçalho, moldura, quadros e botões; o ouro velho é o destaque) ---- */
+body:not(.small) #mapView { background: var(--fe-bg) !important; border: 1px solid rgba(214, 174, 96, .55) !important; }
+body:not(.small) #mapView .mv-head { background: linear-gradient(180deg, #211a13, #15110c) !important; border-bottom: 1px solid rgba(201, 167, 100, .4) !important; }
+body:not(.small) #mapView .ph h2 { color: var(--fe-gold-hi); letter-spacing: .04em; }
+body:not(.small) #mapView .ph small { color: var(--fe-dim); }
+body:not(.small) #mapView .ph-ic { border: 0 !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px var(--fe-gold), 0 0 0 3px var(--fe-edge), 0 3px 8px rgba(0, 0, 0, .5) !important; }
+body:not(.small) #mapView .ph-ic .ico { color: var(--fe-gold-hi) !important; filter: none; }
+body:not(.small) #mapView :is(.mv-tools button, .mv-tools .nav-arr, .ph-back, .mv-side button, .mv-card button) { border-radius: 3px !important; border: 1px solid rgba(201, 167, 100, .45) !important;
+  color: var(--fe-gold-hi) !important; background: linear-gradient(180deg, #241c14, #15100b) !important; box-shadow: 0 0 0 1px var(--fe-edge) !important; transform: none !important; }
+body:not(.small) #mapView :is(.mv-tools button, .mv-tools .nav-arr, .ph-back, .mv-side button, .mv-card button):hover:not(:disabled) { border-color: var(--fe-gold-hi) !important; background: linear-gradient(180deg, #2e2419, #19130d) !important; }
+body:not(.small) #mapView .mv-zoom { color: var(--fe-gold-hi); font-weight: 700; }
+body:not(.small) #mapView .mv-tools .sep { background: rgba(201, 167, 100, .3); }
+/* o mapa e a lateral em quadros, com o mesmo respiro das outras janelas */
+body:not(.small) #mapView .mv-body { padding: 14px 16px 16px; gap: 14px; }
+body:not(.small) #mapView .mv-canvas { border-radius: 4px; overflow: hidden; border: 1px solid rgba(201, 167, 100, .34); box-shadow: 0 0 0 1px var(--fe-edge), 0 10px 24px rgba(0, 0, 0, .4); }
+body:not(.small) #mapView .mv-side { border-radius: 4px !important; border-width: 1px !important; padding: 14px !important; }
+body:not(.small) #mapView .mv-side h4 { margin: 14px 0 8px !important; } body:not(.small) #mapView .mv-side .mv-sec:first-child h4 { margin-top: 0 !important; }
+#mapView .mv-side h4 .ico { width: 15px; height: 15px; color: var(--fe-gold); flex: none; }
+/* filtros: ferro com o desenho da categoria em ouro (sem as cores de cada categoria) */
+#mapView .mp-chip { border-radius: 3px !important; border: 1px solid rgba(201, 167, 100, .4) !important; background: linear-gradient(180deg, #241c14, #15100b) !important; color: var(--fe-text) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge) !important; padding: 4px 9px; }
+#mapView .mp-chip .ico { width: 14px; height: 14px; color: var(--fe-gold); }
+#mapView .mp-chip em { background: rgba(0, 0, 0, .4); color: var(--fe-dim); }
+#mapView .mp-chip.off { opacity: .45; filter: none; box-shadow: 0 0 0 1px var(--fe-edge) !important; }
+#mapView .mp-ic { background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important; border: 0 !important; box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px var(--c), 0 0 0 3px var(--fe-edge); }
+#mapView .mv-row:hover { background: rgba(201, 167, 100, .1); }
+/* as dicas e o cartão de cima do mapa */
+body:not(.small) #mapView :is(.mv-thint span, .mv-mhint span, .mv-hint) { border-radius: 3px !important; background: rgba(15, 12, 9, .9) !important; border: 1px solid rgba(201, 167, 100, .4) !important; color: var(--fe-text) !important; }
+#mapView .mv-mhint span { display: inline-flex; align-items: center; gap: 6px; }
+#mapView .mv-mhint .ico { width: 14px; height: 14px; color: var(--fe-gold); }
+body:not(.small) #mapView .mv-card { border-radius: 4px !important; border: 1px solid rgba(201, 167, 100, .45) !important; background: linear-gradient(180deg, rgba(36, 28, 20, .97), rgba(15, 12, 9, .96)) !important; box-shadow: 0 0 0 1px var(--fe-edge), 0 12px 30px rgba(0, 0, 0, .55) !important; }
 /* ---- todas as outras janelas: os quadros no painel do estilo novo ---- */
 body:not(.small) #panel .pb .card:not(.lj, .lj *, .vj *, .op *, .ax-box, .aj-box, .stile, .kpg .card, .tk2-g, .trd-col, .bk3-body > .card) {
   position: relative; border-radius: 16px !important; border: 1px solid rgba(214, 174, 96, .3) !important;
@@ -8196,3 +8219,47 @@ body:not(.small) #panel .snav-i { border-radius: 3px !important; }
 body:not(.small) #panel .snav-i.on { background: linear-gradient(90deg, rgba(var(--wc), .2), rgba(var(--wc), .03)) !important; border-color: rgba(var(--wc), .5) !important; box-shadow: none !important; }
 body:not(.small) #panel .snav-i.on .si { box-shadow: none; }
 body:not(.small) #panel .snav-g { color: var(--fe-gold) !important; }
+
+/* ---------- Ícones desenhados dos menus e botões (js/navicons.js): traço de ouro velho num medalhão de ferro ---------- */
+.snav-i .si.gl, body:not(.small) #panel .snav-i .si.gl { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; font-size: 0; color: var(--fe-gold);
+  border: 0 !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 1.5px rgba(201, 167, 100, .5), 0 0 0 2.5px var(--fe-edge) !important; }
+.snav-i .si.gl .ico { width: 16px; height: 16px; }
+body:not(.small) #panel .snav-i:hover .si.gl { color: var(--fe-gold-hi); }
+body:not(.small) #panel .snav-i.on .si.gl { color: var(--fe-gold-hi); box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 1.5px var(--fe-gold-hi), 0 0 0 2.5px var(--fe-edge), 0 0 8px rgba(226, 196, 130, .25) !important; }
+.pg-ic.gl { border: 0 !important; border-radius: 50% !important; color: var(--fe-gold-hi) !important; background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px var(--fe-gold), 0 0 0 3px var(--fe-edge), 0 3px 8px rgba(0, 0, 0, .5) !important; }
+.pg-ic.gl .ico { width: 22px; height: 22px; }
+body.small .kpg.kpage > .pg-head .pg-ic.gl .ico { width: 15px; height: 15px; }
+/* Ajustes: as cores de cada quadro e botão viram o ouro velho; os desenhos no medalhão */
+#panel :is(.ax-ic, .ax-act, .ax-card, .ax-preset, .ax-ch, .ax-box, .ax-fact) { --c: 201, 167, 100 !important; }
+#panel .ax-ic.gl { border: 0 !important; border-radius: 50% !important; color: var(--fe-gold); background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 1.5px rgba(201, 167, 100, .5), 0 0 0 2.5px var(--fe-edge) !important; }
+#panel .ax-ic.gl .ico { width: 16px; height: 16px; }
+#panel :is(.ax-ae, .ax-ce) .ico { width: 21px; height: 21px; color: var(--fe-gold-hi); }
+#panel .ax-preset .ax-ce .ico { width: 18px; height: 18px; }
+/* Mochila */
+.ldi-a .ldi-ai .ico { width: 16px; height: 16px; vertical-align: -3px; }
+.inv3-big .ico { width: 54px; height: 54px; color: var(--fe-gold); }
+/* Portfólio → Visão geral: cartões e estandarte no ouro velho, com os desenhos no medalhão */
+#panel .ov-card .stile.ov { --hue: 40 !important; }
+#panel .pf3-f { --c: 201, 167, 100 !important; }
+#panel .ov-card .ov-ic .ico { width: 21px; height: 21px; color: var(--fe-gold-hi); }
+#panel .ov-card .ov-ic:has(.ico) { background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%) !important; border: 0 !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px rgba(201, 167, 100, .55), 0 0 0 3px var(--fe-edge) !important; }
+#panel .pf3-f > span .ico { width: 19px; height: 19px; color: var(--fe-gold-hi); }
+/* as abas dentro das páginas: o desenho antes do rótulo (escuro na aba acesa, ouro nas outras) */
+.tgl { display: inline-grid; place-items: center; vertical-align: -3px; margin-right: 6px; line-height: 0; }
+.tgl .ico { width: 15px; height: 15px; }
+#panel :is(.tab, .tabs > button, .subtabs > button):not(.on) > .tgl { color: var(--fe-gold); }
+.rn-role > .tgl { margin-right: 0; vertical-align: 0; }
+.rn-role > .tgl .ico { width: 17px; height: 17px; }
+.rn-title > .tgl .ico { width: 17px; height: 17px; color: var(--fe-gold-hi); }
+.bk3-ti.gl { color: var(--fe-gold-hi); }
+.bk3-ti.gl .ico { width: 22px; height: 22px; }
+.bk3-pi.gl { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; filter: none; color: var(--fe-gold-hi); background: radial-gradient(circle at 50% 32%, #2b2219, #120e0a 74%);
+  box-shadow: 0 0 0 1px var(--fe-edge), 0 0 0 2px var(--fe-gold), 0 0 0 3px var(--fe-edge), 0 3px 8px rgba(0, 0, 0, .5); }
+.bk3-pi.gl .ico { width: 22px; height: 22px; }
+body.small .bk3-pi.gl { width: 30px; height: 30px; } body.small .bk3-pi.gl .ico { width: 16px; height: 16px; }
+/* Ajustes: "Continuar jogando" é a ação principal, em ouro como as outras ações principais (sem o verde) */
+#panel .ax-act.go { background: linear-gradient(180deg, rgba(201, 167, 100, .26), rgba(90, 66, 30, .22)) !important; border-color: rgba(226, 196, 130, .6) !important; }

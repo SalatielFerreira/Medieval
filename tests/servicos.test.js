@@ -76,8 +76,9 @@ module.exports = async () => {
         ok(vic2.alive && (ag.jail > G.day || !ag.alive), 'o contratado que falhou não foi preso');
         ok(Families.members(f2).every(p => (p.aff || 0) <= -40) && Contracts.S().log.some(l => /descobriu/.test(l.t)), 'a família da vítima não descobriu quem pagou');
         // jogo salvo antigo: o roubo de uma família inteira ainda se resolve
-        const fam = Object.values(G.fams).find(f => f && !f.player && (f.wealth || 0) > 200), fw = fam.wealth;
-        Contracts.S().list.push({ id: 99, kind: 'rob', tid: fam.id, aid: A[2].id, day: G.day, cost: 100, ch: 0.9 });
+        // (um bandido livre: o do passo anterior pode estar preso, e aí o dinheiro volta sem roubo)
+        const fam = Object.values(G.fams).find(f => f && !f.player && (f.wealth || 0) > 200), fw = fam.wealth, a3 = Contracts.agents()[0];
+        Contracts.S().list.push({ id: 99, kind: 'rob', tid: fam.id, aid: a3.id, day: G.day, cost: 100, ch: 0.9 });
         G.day++; seq([0, 0.9]); Contracts.monthTick(); Math.random = r0; ok(fam.wealth < fw, 'o roubo antigo (de uma família) não se resolveu');
 
         // Procurados: a sua cabeça a prêmio e o perdão

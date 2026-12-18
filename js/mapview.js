@@ -32,7 +32,7 @@ const MapView = {
           <div class="mv-tip" id="mvTip"></div>
           <div class="mv-hint">${icon('pin')} Clique para marcar um destino · Clique no pino para tirar · Arraste para mover · Roda do mouse ou clique duplo para zoom</div>
           <div class="mv-thint" id="mvTHint"><span>☝️ Toque para marcar</span><span>📍 Toque no pino para tirar</span><span>🤏 Dois dedos para zoom</span></div>
-          <div class="mv-thint mv-mhint" id="mvMHint"><span>🖱️ Clique para marcar</span><span>📍 Clique no pino para tirar</span><span>🔍 Roda do mouse ou clique duplo para zoom</span></div>
+          <div class="mv-thint mv-mhint" id="mvMHint"><span>${icon('g_mouseL')}Clique para marcar</span><span>${icon('pin')}Clique no pino para tirar</span><span>${icon('g_wheel')}Roda do mouse ou clique duplo para zoom</span></div>
           <div class="mv-card hidden" id="mvCard"></div>
         </div>
         <aside class="mv-side" id="mvSide"></aside>

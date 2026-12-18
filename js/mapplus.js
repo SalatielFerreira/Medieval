@@ -87,10 +87,10 @@ const MapPlus = {
   side() {
     const off = this.off(), px = P.x / TILE, py = P.y / TILE, fog = typeof Fog !== 'undefined' && Fog.on();
     const counts = {}; for (const it of this.list()) counts[it.cat] = (counts[it.cat] || 0) + 1;
-    const chips = Object.entries(MAP_CATS).map(([k, [ic, nm, col]]) => `<button class="mp-chip ${off[k] ? 'off' : ''}" data-mv="mpf:${k}" style="--c:${col}"><span>${ic}</span>${nm}<em>${counts[k] || 0}</em></button>`).join('');
+    const chips = Object.entries(MAP_CATS).map(([k, [ic, nm, col]]) => `<button class="mp-chip ${off[k] ? 'off' : ''}" data-mv="mpf:${k}" style="--c:${col}">${NavIcons.cat(k) || `<span>${ic}</span>`}${nm}<em>${counts[k] || 0}</em></button>`).join('');
     const near = this.list().filter(it => ['shop', 'faith', 'travel', 'power'].includes(it.cat) && (!fog || Fog.seen(it.x, it.y))).map(it => ({ it, d: U.dist(px, py, it.x, it.y) })).sort((a, b) => a.d - b.d).slice(0, 8);
-    return `<div class="mv-sec mp-sec"><h4>🗺️ O que mostrar</h4><div class="mp-chips">${chips}</div></div>
-      <div class="mv-sec"><h4>📍 Perto de você</h4>${near.map(({ it }) => `<div class="mv-row" data-goto="${it.x},${it.y}" data-name="${UI.esc(this.name(it.s))}"><span class="mp-ic" style="--c:${MAP_CATS[it.cat][2]}">${this.icon(it.s)}</span>
+    return `<div class="mv-sec mp-sec"><h4>${icon('g_chart')} O que mostrar</h4><div class="mp-chips">${chips}</div></div>
+      <div class="mv-sec"><h4>${icon('pin')} Perto de você</h4>${near.map(({ it }) => `<div class="mv-row" data-goto="${it.x},${it.y}" data-name="${UI.esc(this.name(it.s))}"><span class="mp-ic" style="--c:${MAP_CATS[it.cat][2]}">${this.icon(it.s)}</span>
         <div class="t"><b>${UI.esc(this.name(it.s))}</b><small>${MAP_CATS[it.cat][1]} · ${MapView.distText(it.x, it.y)}</small></div><button class="pinbtn" title="Marcar como destino">${icon('pin')}</button></div>`).join('') || '<small class="muted">Nada por perto.</small>'}</div>`;
   },
 };

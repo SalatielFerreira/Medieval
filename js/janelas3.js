@@ -28,7 +28,7 @@
         const price = it && it.price ? it.price : 0, n = it ? Inv.count(k) : 0;
         const head = it ? `<div class="inv3-card"><div class="inv3-big">${UI.ii(it)}</div><b class="inv3-name">${this.esc(it.name)}</b><span class="inv3-cat">${this.esc(it.cat || '')}</span>
           <div class="inv3-chips"><span>📦 ${n} na mochila</span>${price ? `<span>🪙 vale ~${price}</span>` : ''}${stats.map(s => `<span>${this.esc(s)}</span>`).join('')}</div></div>`
-          : `<div class="inv3-card empty"><div class="inv3-big">✋</div><b class="inv3-name">Nenhum item</b><span class="inv3-cat">Clique num item da mochila para ver o que dá para fazer com ele</span></div>`;
+          : `<div class="inv3-card empty"><div class="inv3-big">${NavIcons.inv('')}</div><b class="inv3-name">Nenhum item</b><span class="inv3-cat">Clique num item da mochila para ver o que dá para fazer com ele</span></div>`;
         act.innerHTML = head; if (btns) act.appendChild(btns);
       }
     } catch (e) { console.error(e); }
@@ -45,7 +45,7 @@
     try {
       const head = this.panel.querySelector('.kpg > .pg-head'); if (!head) return r;
       const t = Game.playerTitle(), xp = U.clamp(P.xp / Game.xpNext() * 100, 0, 100), cd = Calendar.of(G.day);
-      const fact = (e, c, v, l) => `<div class="pf3-f" style="--c:${c}"><span>${e}</span><b>${v}</b><small>${l}</small></div>`;
+      const fact = (e, c, v, l) => `<div class="pf3-f" style="--c:${c}"><span>${NavIcons.ax('pf3:' + l) || e}</span><b>${v}</b><small>${l}</small></div>`;
       head.outerHTML = `<div class="pf3-hero"><div class="pf3-bg"></div>
         <div class="pf3-por"><canvas class="pf3-pc" width="120" height="120"></canvas><span>${P.level}</span></div>
         <div class="pf3-id"><small>o seu portfólio</small><h3>${this.esc(G.name)} ${this.esc(G.surname || '')}</h3>${typeof Nick !== 'undefined' && Nick.get() ? `<span class="pf3-nick">🗣️ o povo te chama de <b>${this.esc(Nick.full())}</b></span>` : ''}<span class="pf3-title">${t.king ? '👑 ' : ''}${this.esc(t.text)}</span>
