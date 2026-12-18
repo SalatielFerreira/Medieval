@@ -4,9 +4,13 @@
 // gravado em ouro velho sobre um medalhão de ferro (css "Ícones desenhados dos menus"), como a barra do HUD.
 // Cada botão tem o seu desenho — nenhum se repete. Quem não está na lista continua com o emoji.
 {
-  const g = s => `<g stroke-width="1.6">${s}</g>`, dot = (x, y, r = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
+  // duas camadas: por baixo, o preenchimento suave na cor do desenho (só as formas fechadas: círculos, retângulos e
+  // caminhos terminados em z); por cima, o traço. A cor de cada desenho vem de GLYPH_COLOR (css "Ícones coloridos")
+  const solid = s => /<g /.test(s) ? '' : (s.match(/<(?:circle|ellipse|rect|path)\b[^>]*\/>/g) || []).filter(e => !/\bfill=/.test(e) && (!/^<path/.test(e) || /[zZ]\s*"/.test(e))).join('');
+  const g = s => `<g class="gd">${solid(s)}</g><g class="gs" stroke-width="1.6">${s}</g>`, dot = (x, y, r = 0.9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
   // estrela de cinco pontas e coração (caminhos), para os desenhos que os usam
   const star = (cx, cy, r) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; return (cx + q * Math.cos(a)).toFixed(2) + ' ' + (cy + q * Math.sin(a)).toFixed(2); }).join('L') + 'z';
+  const gear = (cx, cy, r1, r2, n) => 'M' + Array.from({ length: n }, (_, i) => { const a = i * 2 * Math.PI / n, d1 = Math.PI / n * 0.62, d2 = Math.PI / n * 0.4; return [[r2, a - d1], [r1, a - d2], [r1, a + d2], [r2, a + d1]].map(([r, t]) => (cx + r * Math.cos(t)).toFixed(2) + ' ' + (cy + r * Math.sin(t)).toFixed(2)).join('L'); }).join('L') + 'z';
   const heart = (cx, cy, s) => `M${cx} ${cy + s * 0.85}C${cx - s * 1.5} ${cy - s * 0.1} ${cx - s * 0.85} ${cy - s * 1.25} ${cx} ${cy - s * 0.45}C${cx + s * 0.85} ${cy - s * 1.25} ${cx + s * 1.5} ${cy - s * 0.1} ${cx} ${cy + s * 0.85}z`;
   Object.assign(ICON_PATHS, {
     // ---- Construção
@@ -166,7 +170,7 @@
     g_mill: g('<path d="M9 21.5l1.4-9.5h3.2L15 21.5z"/><path d="M11 21.5v-2.5h2v2.5"/><path d="M12 8.5 6 2.5M12 8.5l6-6M12 8.5l-6 6M12 8.5l6 6"/><path d="M6 2.5 4.6 3.9l2.9 2.9M18 2.5l1.4 1.4-2.9 2.9M6 14.5l-1.4-1.4 2.9-2.9M18 14.5l1.4-1.4-2.9-2.9"/>'),
     g_tower: g('<path d="M8 21l1-11h6l1 11"/><path d="M7 10h10V7.5h-2V9h-2V7.5h-2V9H9V7.5H7z"/><path d="M12 7.5V3l3 1-3 1"/><path d="M11 21v-3h2v3"/><path d="M5.5 21h13"/>'),
     g_lodge: g('<path d="M12 4.5 6.2 19M12 4.5 17.8 19"/><circle cx="12" cy="3.5" r="1.1"/><path d="M3.5 13.5 12 20l8.5-6.5"/><path d="M8.2 14h7.6"/>'),
-    g_robes: g('<path d="M8.5 4.5c-2.6 0-4.1 2.2-4.1 5 0 1.6-.5 4-1.6 6.5h11.4c-1.1-2.5-1.6-4.9-1.6-6.5 0-2.8-1.5-5-4.1-5z"/><path d="M6.8 10.4c0-1.1.8-2 1.7-2s1.7.9 1.7 2"/><path d="M14.6 6.8c.7-.8 1.6-1.3 2.6-1.3 2.4 0 3.8 2 3.8 4.7 0 1.5.4 3.6 1 5.8h-7"/><path d="M2.5 19.5h19"/>'),
+    g_robes: g('<path d="M15.2 5.6c.5-.4 1.1-.6 1.8-.6 2.3 0 3.8 2 3.8 4.6 0 1.1-.2 2.1-.7 2.9 1.6.8 2.7 2.3 2.7 4.2V20h-6.5"/><path d="M8.5 3.5c-2.6 0-4.3 2.3-4.3 5.2 0 1.3.3 2.4.8 3.3-1.8.9-3 2.6-3 4.7V20h13v-3.3c0-2.1-1.2-3.8-3-4.7.5-.9.8-2 .8-3.3 0-2.9-1.7-5.2-4.3-5.2z"/><ellipse cx="8.5" cy="9.2" rx="1.9" ry="2.4"/>'),
     g_web: g('<circle cx="12" cy="4.8" r="2.3"/><circle cx="4.8" cy="18.2" r="2.3"/><circle cx="19.2" cy="18.2" r="2.3"/><circle cx="12" cy="13" r="1.8"/><path d="M12 7.1v4.1M10.6 14.2 6.7 16.9M13.4 14.2l3.9 2.7M7.1 18.2h9.8"/>'),
     g_spur: g('<path d="M2.5 9.5c2.5 2.5 6 3.2 9.5 2.5"/><path d="M2.5 14.5c2.5-1.5 6-2 9.5-1.5"/><path d="M12 12.5h3"/><circle cx="17.8" cy="12.5" r="2.4"/><path d="M17.8 7.6v2.1M17.8 15.3v2.1M22.7 12.5h-2.1M21.3 9l-1.5 1.5M21.3 16l-1.5-1.5"/>'),
     g_mace: g('<path d="M4 20.5l8.6-8.6"/><circle cx="15.5" cy="8.5" r="3.5"/><path d="M15.5 3v2M21 8.5h-2M19.4 4.6 18 6M19.4 12.4 18 11M15.5 14v-2"/><path d="M3 19.5l1.5 1.5"/>'),
@@ -193,6 +197,13 @@
     g_keyhouse: g('<path d="M3.5 20.5V10.5L12 3.5l8.5 7v10z"/><circle cx="12" cy="12.8" r="2"/><path d="M11 14.3l-.8 3.7h3.6l-.8-3.7"/><path d="M2 20.5h20"/>'),
     g_chimney: g('<path d="M4 20.5V11l8-6.5 8 6.5v9.5"/><path d="M15.5 7.3V4h2.5v5.4"/><path d="M17 2.6c-.9-.5-.9-1.3 0-1.8"/><path d="M10 20.5v-5h4v5"/><path d="M2.5 20.5h19"/>'),
     g_claws: g('<path d="M4.5 18.5 12.5 3.5M9 20.5l7.5-14M13.5 21.5l7-12.5"/>'),
+    // ---- A barra de botões do HUD (Mochila, Construir, Portfólio, Mapa, Diário e Ajustes)
+    g_tbBag: g('<path d="M8.5 7V5.5A2.5 2.5 0 0 1 11 3h2a2.5 2.5 0 0 1 2.5 2.5V7"/><path d="M4.5 9.5A2.5 2.5 0 0 1 7 7h10a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 17 21H7a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M4.5 11.5c2.5 2 5 2.7 7.5 2.7s5-.7 7.5-2.7"/><rect x="10.2" y="12.6" width="3.6" height="3.2" rx=".6"/>'),
+    g_tbBuild: g('<path d="M2.5 21h19"/><path d="M4 21v-4.5h7.5V21zM11.5 21v-4.5H20V21z"/><path d="M7.5 16.5V12h8.5v4.5"/><path d="M11.2 3.6l3.4-1.6 3.8 3.8-1.6 3.4z"/><path d="M14.6 7.2 10.5 11.3"/>'),
+    g_tbCrown: g('<path d="M4 16.5 3 7.5l4.6 3.6L12 5l4.4 6.1L21 7.5l-1 9z"/><path d="M4 16.5h16v3.5H4z"/><path d="M12 5V1.8M10.5 3.2h3"/>' + dot(8, 18.25, 0.9) + dot(12, 18.25, 0.9) + dot(16, 18.25, 0.9)),
+    g_tbMap: g('<path d="M5.5 4.5h13v15h-13z"/><path d="M5.5 4.5a1.8 1.8 0 0 0-3.6 0v15a1.8 1.8 0 0 0 3.6 0M18.5 4.5a1.8 1.8 0 0 1 3.6 0v15a1.8 1.8 0 0 1-3.6 0"/><path d="M8 16c1-2 2.5-2.6 4-1.6s2.6.4 3.6-1.2" stroke-dasharray="1.6 1.4"/><path d="M13.8 7.4l2.6 2.6M16.4 7.4l-2.6 2.6"/>' + dot(8, 16, 1.1)),
+    g_tbBook: g('<path d="M5 3h13.5v17.5H5z"/><path d="M8 3v17.5"/><path d="M13.2 7.6l2.6 3.4-2.6 3.4-2.6-3.4z"/><path d="M15.5 20.5v2.3l1.2-1 1.2 1v-2.3"/>'),
+    g_tbGear: g('<path d="' + gear(12, 12, 9.6, 7.4, 8) + '"/><circle cx="12" cy="12" r="3.2"/>'),
     // ---- Mochila
     g_bowl: g('<path d="M3 11.5h18a9 9 0 0 1-18 0z"/><path d="M8 3.5c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3M16 3.5c0 1.5 1 1.5 1 3"/><path d="M9 20.5h6"/>'),
     g_flask: g('<path d="M9.5 3h5M10.5 3v5.5L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5.5-9.5V3"/><path d="M7.5 14h9"/>'),
@@ -204,6 +215,18 @@
     g_split: g('<path d="M12 3.5v17"/><path d="M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4"/>'),
     g_tome: g('<path d="M2.5 5h6A3.5 3.5 0 0 1 12 8.5v12A2.5 2.5 0 0 0 9.5 18h-7z"/><path d="M21.5 5h-6A3.5 3.5 0 0 0 12 8.5v12a2.5 2.5 0 0 1 2.5-2.5h7z"/>'),
   });
+  // a cor de cada desenho, pelo que ele representa (quem não está aqui fica no ouro)
+  const GLYPH_COLOR = {
+    '#e05f4e': 'mask swords flail skull lance halberd hood merc dagger wanted spears mace claws bell buckler tent tbBuild',
+    '#5d9ee6': 'window tongues lens chart rose wind panes mouse mouseL mouseR wheel esc arrows keys calendar spyglass graph moons anchor cog exchange peaks bust ranks list dove tbBook',
+    '#68bb5e': 'barn lineage oak sprout wheat sow village hamlet crowd growth clasp play feather steppyr alms tbMap',
+    '#a985e6': 'eye portico pray rings chapel lamp candle lodge robes web mirror masks stairs justice scales tbGear',
+    '#45c2b3': 'shell quill sliders lute lyre drum notes note handbell lull horn mute tally hourglass sealok ballot',
+    '#e38d46': 'cottage anvil stall chest crane workshop crate parcel gavel bricks bridge mill tower shopsign portcullis keyhouse chimney door export horseshoe spur boot wagon tools pick knocker road signpost table dunes torch bowl scroll tome tbBag',
+    '#b9c5d2': 'helm cuirass knight key unequip split palm one pair speech tablets tomb padlock chain vault finish gauge flags3 blade dice',
+    '#e47fae': 'kin hearts2 palette flask eyeopen',
+  };
+  for (const [c, names] of Object.entries(GLYPH_COLOR)) for (const n of names.split(' ')) if (ICON_PATHS['g_' + n]) ICON_PATHS['g_' + n] = `<g style="--gc:${c}">${ICON_PATHS['g_' + n]}</g>`;
 }
 // o menu lateral: chave = ação do menu + ':' + item
 const NAV_ICON = {

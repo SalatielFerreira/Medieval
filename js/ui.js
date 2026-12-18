@@ -133,9 +133,9 @@ const UI = {
     tb.classList.add('glass');
     tb.classList.add('tb2');
     const btn = (fn, ic, label, key, c) => `<button data-tb="${fn}" class="tb-${c}" title="${label} (${key})"><span class="tb-ic">${icon(ic)}</span><small>${label}</small></button>`;
-    tb.innerHTML = btn('showInventory', 'backpack', 'Mochila', 'I', 'bag') +
-      btn('showBuild', 'build', 'Construir', 'B', 'build') + btn('showKingdom', 'crown', 'Portfólio', 'K', 'crown') +
-      btn('showMap', 'map', 'Mapa', 'M', 'map') + btn('showDiary', 'book', 'Diário', 'J', 'book') + '<span class="sep"></span>' + btn('showSettings', 'gear', 'Ajustes', 'Esc', 'gear');
+    tb.innerHTML = btn('showInventory', 'g_tbBag', 'Mochila', 'I', 'bag') +
+      btn('showBuild', 'g_tbBuild', 'Construir', 'B', 'build') + btn('showKingdom', 'g_tbCrown', 'Portfólio', 'K', 'crown') +
+      btn('showMap', 'g_tbMap', 'Mapa', 'M', 'map') + btn('showDiary', 'g_tbBook', 'Diário', 'J', 'book') + '<span class="sep"></span>' + btn('showSettings', 'g_tbGear', 'Ajustes', 'Esc', 'gear');
     tb.addEventListener('click', e => {
       const b = e.target.closest('[data-tb]');
       if (!b || G.state !== 'play') return;

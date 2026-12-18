@@ -8263,3 +8263,56 @@ body.small .kpg.kpage > .pg-head .pg-ic.gl .ico { width: 15px; height: 15px; }
 body.small .bk3-pi.gl { width: 30px; height: 30px; } body.small .bk3-pi.gl .ico { width: 16px; height: 16px; }
 /* Ajustes: "Continuar jogando" é a ação principal, em ouro como as outras ações principais (sem o verde) */
 #panel .ax-act.go { background: linear-gradient(180deg, rgba(201, 167, 100, .26), rgba(90, 66, 30, .22)) !important; border-color: rgba(226, 196, 130, .6) !important; }
+
+/* ---------- Ícones coloridos (js/navicons.js): por baixo o preenchimento suave na cor do desenho, por cima o traço claro
+   da mesma cor; e os medalhões maiores, com o aro de ouro firme (borda de verdade) ---------- */
+.ico .gd { fill: var(--gc, #e3b94f); fill-opacity: .3; stroke: none; }
+.ico .gs { stroke: color-mix(in srgb, var(--gc, #e3b94f) 64%, #fff3d6); }
+.ico .gs [fill="currentColor"] { fill: color-mix(in srgb, var(--gc, #e3b94f) 64%, #fff3d6); }
+/* sobre o ouro (a aba acesa e o botão principal) o desenho fica escuro, para não sumir */
+:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gs { stroke: currentColor; }
+:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gs [fill="currentColor"] { fill: currentColor; }
+:is(.tab.on, .tabs > button.on, .subtabs > button.on, button.primary) .ico .gd { fill: currentColor; fill-opacity: .18; }
+/* o medalhão */
+.snav-i .si.gl, body:not(.small) #panel .snav-i .si.gl, #panel .ax-ic.gl, .bk3-ti.gl, #panel .ov-card .ov-ic:has(.ico) {
+  border: 2px solid rgba(201, 167, 100, .72) !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), inset 0 1px 0 rgba(255, 232, 186, .1), 0 2px 4px rgba(0, 0, 0, .5) !important; }
+.snav-i .si.gl, body:not(.small) #panel .snav-i .si.gl { width: 36px; height: 36px; }
+.snav-i .si.gl .ico { width: 21px; height: 21px; }
+body:not(.small) #panel .snav-i:hover .si.gl { border-color: var(--fe-gold-hi) !important; }
+body:not(.small) #panel .snav-i.on .si.gl { border-color: var(--fe-gold-hi) !important; box-shadow: 0 0 0 1px var(--fe-edge), 0 0 10px rgba(226, 196, 130, .38), inset 0 0 6px rgba(226, 196, 130, .16) !important; }
+.pg-ic.gl, .bk3-pi.gl { border: 2px solid var(--fe-gold) !important; box-shadow: 0 0 0 1px var(--fe-edge), inset 0 1px 0 rgba(255, 232, 186, .1), 0 3px 8px rgba(0, 0, 0, .5) !important;
+  background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%) !important; }
+.pg-ic.gl .ico, .bk3-pi.gl .ico { width: 27px; height: 27px; }
+#panel .ax-ic.gl { width: 32px; height: 32px; } #panel .ax-ic.gl .ico { width: 19px; height: 19px; }
+#panel :is(.ax-ae, .ax-ce) .ico { width: 25px; height: 25px; }
+#panel .ax-preset .ax-ce .ico { width: 22px; height: 22px; }
+#panel .ov-card .ov-ic .ico { width: 26px; height: 26px; }
+#panel .pf3-f > span .ico { width: 22px; height: 22px; }
+.bk3-ti.gl { display: grid; place-items: center; width: 36px; height: 36px; flex: none; } .bk3-ti.gl .ico { width: 21px; height: 21px; }
+.bk3-tab.on .bk3-ti.gl { border-color: var(--fe-gold-hi) !important; }
+.tgl .ico { width: 18px; height: 18px; } .tgl { vertical-align: -4px; }
+.rn-role > .tgl .ico, .rn-title > .tgl .ico { width: 19px; height: 19px; }
+#mapView .mp-chip .ico { width: 17px; height: 17px; } #mapView .mv-side h4 .ico { width: 17px; height: 17px; }
+.ldi-a .ldi-ai .ico { width: 19px; height: 19px; vertical-align: -4px; }
+.inv3-big .ico { width: 60px; height: 60px; }
+/* a barra de botões do HUD: medalhões maiores e o nome numa letra simples, clara e maior */
+#toolbar.tb2 { padding: 8px 12px 8px; gap: 4px; }
+#toolbar.tb2 button { width: 72px; height: 70px; gap: 6px; }
+#toolbar.tb2 .tb-ic { width: 42px; height: 42px; border: 2px solid rgba(201, 167, 100, .72) !important; background: radial-gradient(circle at 50% 30%, #33281c, #15100b 72%) !important;
+  box-shadow: 0 0 0 1px var(--fe-edge), inset 0 1px 0 rgba(255, 232, 186, .1), 0 3px 6px rgba(0, 0, 0, .6) !important; }
+#toolbar.tb2 .tb-ic .ico { width: 25px; height: 25px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .8)); }
+#toolbar.tb2 button:hover:not(:disabled) .tb-ic { border-color: var(--fe-gold-hi) !important; box-shadow: 0 0 0 1px var(--fe-edge), 0 0 8px rgba(226, 196, 130, .25), 0 4px 8px rgba(0, 0, 0, .6) !important; }
+#toolbar.tb2 button.on .tb-ic { border-color: var(--fe-gold-hi) !important; box-shadow: 0 0 0 1px var(--fe-edge), 0 0 12px rgba(226, 196, 130, .4), inset 0 0 8px rgba(226, 196, 130, .18) !important; }
+#toolbar.tb2 small { font: 700 12px/1.1 var(--ui-font); letter-spacing: .01em; color: #eadfc4; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
+#toolbar.tb2 button:hover:not(:disabled) small { color: #fff6de; }
+#toolbar.tb2 button.on small { color: var(--fe-gold-hi); }
+body.small #toolbar.tb2 button { width: 52px; height: 54px; gap: 3px; } body.small #toolbar.tb2 .tb-ic { width: 32px; height: 32px; }
+body.small #toolbar.tb2 .tb-ic .ico { width: 19px; height: 19px; } body.small #toolbar.tb2 small { font-size: 10px; }
+/* o desenho maior não aumenta a altura da aba (as páginas continuam cabendo) */
+.tgl { vertical-align: middle; margin: -5px 6px -5px 0; }
+.rn-role > .tgl { margin: -5px 0; }
+/* o aro conta dentro do tamanho do medalhão (nada cresce na página) */
+.snav-i .si.gl, #panel .ax-ic.gl, .bk3-ti.gl, #panel .ov-card .ov-ic:has(.ico), .pg-ic.gl, .bk3-pi.gl, #toolbar.tb2 .tb-ic { box-sizing: border-box; }
+/* Olimpíadas: com 3 atletas em todos os cartões, as 4 fileiras das 16 provas ainda cabem */
+.og-evs.compact .og-ev:not(.off) { gap: 2px; } .og-evs.compact .og-ev button { padding: 2px 8px; }
