@@ -666,12 +666,12 @@ const UI = {
   // Construir: lista agrupada e detalhes com custo (inclui estradas, reformas e as obras de governador e rei)
   binfo(k) {
     if (!BUILDINGS[k]) { const inf = Urban.info(k); inf.icon = buildArt(k) || inf.icon; return inf; }
-    const b = BUILDINGS[k], n = World.structs.filter(s => s.owner === 'player' && s.type === k && !s.removed).length;
+    const b = BUILDINGS[k], n = this._own ? this._own.get(k) || 0 : World.structs.filter(s => s.owner === 'player' && s.type === k && !s.removed).length;
     return { name: b.name, icon: buildArt(k) || Game.buildIcon(k), cost: b.cost, desc: b.desc, sub: `${b.w}×${b.h} · ${n ? `você tem ${n}` : 'nenhuma ainda'}`, can: Inv.has(b.cost),
       cat: `${b.w}×${b.h} espaços`, btn: '📍 Construir no mapa', owned: n, size: `${b.w}×${b.h}` };
   },
-  showBuild() {
-    const S = this.sel;
+  // as categorias da base (a janela Construção é montada em buildroles.js, que tira e junta algumas delas)
+  buildCatsBase() {
     // categorias no menu lateral: [chave, ícone, nome, itens]
     const cats = [['moradia', '🏠', 'Moradia', ['hut', 'cabin', 'house', 'lodge', 'manor', 'villa', 'pcastle']], ['producao', '🔨', 'Produção', ['campfire', 'workbench', 'carpentry', 'forge', 'oven', 'brewery', 'smokehouse', 'loom', 'kiln', 'tanrack', 'alchemy']],
       ['fazenda', '🐄', 'Fazenda e animais', ['farm', 'garden', 'orchard', 'flaxfield', 'herbgarden', 'mushroom', 'coop', 'pen', 'pigsty', 'dovecote', 'fishpond', 'beehive']], ['negocios', '💼', 'Empreendimentos', ['biz_farm', 'biz_mill', 'biz_lumber', 'biz_quarry', 'biz_mine', 'biz_smithy', 'biz_shop', 'ptavern',
@@ -684,49 +684,7 @@ const UI = {
     if (auth) cats.push(['obras', '🏗️', 'Obras nas vilas', Object.keys(CIVIC).filter(k => k !== 'vwall').map(k => 'c:' + k)]); // o muro é um só: Defesa e exército
     for (const c of cats) c[3] = Order.sortBuild(c[3]); // do mais fácil ao mais difícil
     this.buildCats = cats;
-    const catOf = k => (cats.find(c => c[3].includes(k)) || cats[0])[0];
-    if (S.build && S.build.startsWith('c:') && !auth) S.build = null;
-    if (!S.bcat || !cats.some(c => c[0] === S.bcat)) S.bcat = S.build ? catOf(S.build) : 'moradia';
-    const cat = cats.find(c => c[0] === S.bcat);
-    if (!S.build || !cat[3].includes(S.build)) S.build = cat[3][0];
-    // cada linha: nome, quantas você tem e o custo (verde se tem o material, vermelho se falta)
-    const costMini = cost => Object.entries(cost).map(([k, n]) => `<i class="${Inv.count(k) >= n ? 'ok' : 'bad'}">${UI.ii(k)}${n}</i>`).join('');
-    const rows = cat[3].map(k => {
-      const b = this.binfo(k), tool = !b.cost;
-      const sub = tool ? b.sub : `${b.owned !== undefined ? (b.owned ? `você tem ${b.owned} · ` : '') : ''}<span class="bcost">${costMini(b.cost)}</span>`;
-      return `<button class="rrow ${S.build === k ? 'on' : ''}" data-act="bsel" data-k="${k}"><span class="ri">${b.icon}</span>
-        <span><b>${b.name}</b><small>${sub}</small></span><span class="rs ${tool || b.can ? 'ok' : 'mat'}">${tool ? 'Grátis' : b.can ? (b.cost && !Object.keys(b.cost).length ? 'Grátis' : 'Disponível') : (b.cost && Inv.has(b.cost) ? (b.lock || 'Bloqueado') : 'Falta material')}</span></button>`;
-    }).join('');
-    const mine = Urban.myVillages(), kings = G.civs.filter(c => c.ruler === 'player');
-    // quem governa já sabe onde manda (a categoria das obras só aparece para ele): o aviso fica só para quem não governa
-    this.buildPower = kings.length || mine.length ? ''
-      : '<small class="muted">Para mexer nos imóveis e estradas das vilas, torne-se governador de uma vila (fundando, conquistando ou pedindo ao rei) ou rei.</small>';
-    this.buildCatKey = S.bcat;
-    const b = this.binfo(S.build);
-    const detail = `<div class="cdt-in">${this.buildDetailHtml(S.build)}</div>
-      <div class="act-row"><button class="primary" data-act="${BUILDINGS[S.build] ? 'build' : 'urban'}" data-k="${S.build}" ${b.can ? '' : 'disabled'}>${b.btn}</button></div>`;
-    const ready = c => c[3].filter(k => { const x = this.binfo(k); return x.cost && x.can; }).length;
-    const vil = c => c[0] === 'infra' || c[0] === 'obras';
-    const groups = [['Sua base', cats.filter(c => !vil(c)).map(c => [c[0], c[1], c[2], ready(c) ? '✓' + ready(c) : ''])], ['Estradas e vilas', cats.filter(vil).map(c => [c[0], c[1], c[2]])]];
-    this.open('Construção', `<div class="bld iconnav">${this.navHtml(groups, S.bcat, 'bcat', `<div class="split"><div class="col"><div class="scroll" data-scroll="build">${rows}</div></div><div class="card detail bld-dt">${detail}</div></div>`)}</div>`,
-      'showBuild', [], 'Erga sua base, abra estradas e reforme as vilas');
-    this.fitDetail('.bld-dt', cat[3], k => this.buildDetailHtml(k), S.bcat);
-  },
-  // detalhes de uma construção: o que é, informações em etiquetas e o custo
-  buildDetailHtml(k) {
-    const b = this.binfo(k), B = BUILDINGS[k];
-    const tags = B ? [`📐 ${b.size}`, `🏠 você tem ${b.owned}`] : [];
-    const req = b.cost ? Object.entries(b.cost).map(([c, n]) => {
-      const have = Inv.count(c);
-      return `<div class="req-row"><span>${UI.ii(c)}</span><span>${ITEMS[c].name}</span><b class="${have >= n ? 'ok' : 'bad'}">${have}/${n}</b></div>`;
-    }).join('') : '';
-    const cat = (this.buildCats || []).find(c => c[3].includes(k));
-    return `<div class="dt-head"><div class="dt-ic">${b.icon}</div><div><div class="dt-name">${b.name}</div><div class="dt-cat">${cat ? cat[2] : b.sub}</div></div></div>
-      <p class="dt-desc">${b.desc}</p>
-      ${tags.length ? `<div class="chips">${tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>` : ''}
-      ${req ? `<div><div class="sec">Custo</div><div class="req">${req}</div></div>` : ''}
-      ${B ? '<small class="muted">Depois de clicar, escolha o local perto de você. Pode construir em cima da estrada (e abrir estrada embaixo de uma construção); não dá sobre a água nem dentro das cidades dos outros.</small>' : ''}
-      ${['infra', 'obras'].includes(cat && cat[0]) ? this.buildPower : ''}`;
+    return cats;
   },
 
   // ============================================================ menu lateral (Reino, Ajustes e Construção)
@@ -854,7 +812,9 @@ const UI = {
       if (hasContent()) push();
       flow(u); return true;
     };
-    if (inTrack) { track = document.createElement('div'); track.className = 'kpages kmeasure'; body.innerHTML = ''; body.appendChild(track); }
+    // (os pontinhos das páginas já entram aqui, com a altura deles: se entrassem só no fim, a trilha encolhia e o navegador
+    // refazia todas as páginas de novo)
+    if (inTrack) { track = document.createElement('div'); track.className = 'kpages kmeasure'; body.innerHTML = ''; body.appendChild(track); body.classList.add('kd2b'); dots = document.createElement('div'); dots.className = 'kdots'; body.appendChild(dots); }
     fresh();
     let queue = units.slice(), planned = false;
     // o mosaico pela conta: a grade de 2 colunas com linhas de 2px ("dense") põe cada quadro na primeira linha (e na
@@ -931,13 +891,13 @@ const UI = {
     };
     if (!planned) loop();
     const mount = () => {
-      if (inTrack) { for (const c of [...track.children]) if (!pages.includes(c)) c.remove(); track.classList.remove('kmeasure'); if (dots) dots.remove(); }
+      if (inTrack) { for (const c of [...track.children]) if (!pages.includes(c)) c.remove(); track.classList.remove('kmeasure'); }
       else { body.innerHTML = ''; track = document.createElement('div'); track.className = 'kpages'; for (const p of pages) track.appendChild(p); }
-      dots = document.createElement('div'); dots.className = 'kdots';
+      if (!inTrack || !dots) { dots = document.createElement('div'); dots.className = 'kdots'; }
       dots.innerHTML = pages.length > 1 ? (desk2 ? '<button class="kd-arr" data-d="-1" title="Página anterior">‹</button>' : '') + pages.map((_, i) => `<i data-i="${i}"></i>`).join('') + (desk2 ? `<span class="kd-n"></span><button class="kd-arr" data-d="1" title="Próxima página">›</button>` : '') : '';
       if (desk2) body.classList.add('kd2b');
       if (!inTrack) body.appendChild(track);
-      body.appendChild(dots);
+      if (!dots.isConnected) body.appendChild(dots);
       if (mas) { const all = []; for (const p of pages) all.push(...p.children); spanAll(all); } // (a altura de cada quadro já na página de verdade)
     };
     mount();
@@ -968,6 +928,30 @@ const UI = {
   // items: as linhas; over(): o conteúdo passa da janela?; key: onde guardar a parte aberta (store[key]); host: onde vai o
   // ◀ 1/2 ▶; act: a ação dos botões (UI.act(act, { k, d }) soma d em store[k] e redesenha). Usado por Portfolio.paginate e
   // pageAdv, Services.paginate, BizBoard.paginate, o Painel do reino (meses) e os Avisos.
+  // Lista comprida no computador: monta as primeiras linhas e as seguintes quando a rolagem chega perto do fim (o
+  // Ranking das casas criava 10 mil elementos de uma vez para mostrar umas 30 linhas). A lista leva data-lz="chave".
+  // Quantas já foram mostradas fica guardado: quando a janela é redesenhada, a rolagem volta ao mesmo lugar.
+  lazyRows(key, n, row, first = 40) {
+    const L = this.sel.lazyN || (this.sel.lazyN = {}), all = document.body.classList.contains('small') || n <= first;
+    const shown = all ? n : Math.min(n, Math.max(first, L[key] || 0)); let h = '';
+    for (let i = 0; i < shown; i++) h += row(i);
+    (this._lazy || (this._lazy = {}))[key] = { n, row, shown };
+    if (shown < n) {
+      if (!this._lzOn) { this._lzOn = true; document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && t.dataset.lz) this.lazyMore(t); }, { capture: true, passive: true }); }
+      // (as seguintes só depois que a janela aparece: no mesmo quadro, entravam no tempo de abrir)
+      requestAnimationFrame(() => setTimeout(() => { const el = this.panel && this.panel.querySelector(`[data-lz="${key}"]`); if (el) this.lazyMore(el); }, 0));
+    }
+    return h;
+  },
+  // mais linhas quando falta pouco para o fim (e todas de uma vez se a lista não rola por dentro)
+  lazyMore(el) {
+    const k = el.dataset.lz, z = this._lazy && this._lazy[k]; if (!z || z.shown >= z.n) return;
+    const rolls = el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY);
+    if (rolls && el.scrollHeight - el.scrollTop - el.clientHeight > 500) return;
+    const to = rolls ? Math.min(z.n, z.shown + 80) : z.n; let h = '';
+    for (let i = z.shown; i < to; i++) h += z.row(i);
+    el.insertAdjacentHTML('beforeend', h); z.shown = to; this.sel.lazyN[k] = to;
+  },
   pageList({ items, over, key, host, store, act }) {
     if (document.body.classList.contains('small') || !host || !over() || items.length < 2) return 0;
     // cada parte: mostra tudo a partir do começo dela, vê pela posição dos itens até onde cabe e confere (duas ou três

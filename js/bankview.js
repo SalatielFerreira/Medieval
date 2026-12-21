@@ -103,10 +103,8 @@ const BankView = {
     if (document.body.classList.contains('small')) el.classList.add('tight'); // no celular já começa compacto
     const over = () => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2;
     const ROW = '.crow, .bank-log, .bank-it, .bx-row, .nb-card';
-    // (primeiro mede todos, depois muda: medir e mudar alternados recalculava a janela a cada cartão)
-    const cs0 = [...el.children].filter(c => c.classList.contains('card')), ws = cs0.map(c => c.clientWidth), H0 = el.clientHeight;
-    cs0.forEach((c, i) => { c.classList.toggle('narrow', ws[i] < 560); c.style.maxHeight = H0 + 'px'; c.classList.add('bk3-capped'); }); // nenhum cartão passa da altura da página (rola por dentro)
-    // as linhas de cada cartão ficam numa caixa que pode rolar
+    // as linhas de cada cartão ficam numa caixa que pode rolar. Isso vem antes de medir: mudar a página depois de medida
+    // fazia o navegador montar a janela inteira de novo (e o cartão estreito é decidido pela largura dele, no CSS)
     const lists = [];
     for (const card of el.querySelectorAll(':scope > .card')) {
       const groups = new Map();
@@ -119,6 +117,9 @@ const BankView = {
         box.addEventListener('scroll', () => { this.scr[key] = box.scrollTop; }, { passive: true });
       }
     }
+    // uma medida: só o cartão mais alto que a página ganha o limite e rola por dentro
+    const cs0 = [...el.children].filter(c => c.classList.contains('card')), H0 = el.clientHeight, hs = cs0.map(c => c.offsetHeight);
+    cs0.forEach((c, i) => { if (hs[i] > H0) { c.style.maxHeight = H0 + 'px'; c.classList.add('bk3-capped'); } });
     // poucos cartões (cabem numa fileira): viram colunas da altura da página
     const cols = getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length;
     const span = c => { const cs = getComputedStyle(c); if (cs.gridColumnEnd === '-1') return cols; return /span 2/.test(cs.gridColumnStart + cs.gridColumnEnd) ? Math.min(2, cols) : 1; };

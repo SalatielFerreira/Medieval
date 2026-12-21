@@ -5481,8 +5481,12 @@ body.small .bk3-chip { font-size: 11px; padding: 2px 8px; }
 body.small .bk3-body { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 6px; }
 body.small .bk3-body .card { padding: 7px 9px; }
 /* banco: num cartão estreito (marcado pelo BankView.fit), os botões de cada linha descem para baixo do nome */
-.bk3-body > .card.narrow .crow:has(> .act-row > :nth-child(3)) { grid-template-columns: 30px 1fr; row-gap: 4px; }
-.bk3-body > .card.narrow .crow:has(> .act-row > :nth-child(3)) > .act-row { grid-column: 2 / -1; justify-content: flex-start; }
+/* cartão estreito (menos de 560px com o espaçamento): pela largura do próprio cartão, sem medir no código */
+.bk3-body > .card { container-type: inline-size; }
+@container (width < 536px) {
+  .bk3-body > .card .crow:has(> .act-row > :nth-child(3)) { grid-template-columns: 30px 1fr; row-gap: 4px; }
+  .bk3-body > .card .crow:has(> .act-row > :nth-child(3)) > .act-row { grid-column: 2 / -1; justify-content: flex-start; }
+}
 .crow b.bx-own, .crow small b, .crow small em { display: inline; }
 body.small .bk3-top { display: none; }
 body.small .bk3-body .bank-big { padding: 6px; }
@@ -5529,8 +5533,7 @@ body.small .bk3-body .card.bk3-wide { grid-column: 1 / -1; }
 .ex-risk, .ex-prog { display: block; height: 4px; margin-top: 4px; border-radius: 3px; background: rgba(0, 0, 0, .4); overflow: hidden; max-width: 220px; }
 .ex-risk > i { display: block; height: 100%; background: linear-gradient(90deg, #d8b04a, #d0503a); }
 .ex-prog > i { display: block; height: 100%; background: linear-gradient(90deg, #6aa0d8, #9fdc7c); }
-.card.narrow .bp-act { grid-column: 2 / -1; align-items: flex-start; }
-.card.narrow .bp-row { grid-template-columns: 30px 1fr; }
+@container (width < 536px) { .bk3-body > .card .bp-act { grid-column: 2 / -1; align-items: flex-start; } .bk3-body > .card .bp-row { grid-template-columns: 30px 1fr; } }
 .bk3-body > .card.bk3-capped { overflow-y: auto; }
 /* banco: o valor da página (um botão por linha usa esse valor) */
 .bk3-amtsel { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, .4); border: 1px solid rgba(214, 174, 96, .45); flex: none; }

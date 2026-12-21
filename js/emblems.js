@@ -253,6 +253,13 @@ const Arms = {
   },
   // a cor do emblema: a escolhida ou a que mais contrasta com o campo
   chargeCol(a) { if (a.chargeCol) return a.chargeCol; const m = EmbCol.hex(a.metal || '#f2c45a'); return m === '#1e1e24' && EmbCol.lum(a.field || '#2f6fd6') < 0.35 ? '#f2c45a' : m; },
+  // o escudo como uma imagem só (um elemento, em vez das ~25 peças do desenho), guardada pelo texto do desenho (o mesmo
+  // escudo serve em qualquer tamanho). Pintar a imagem custa mais na primeira vez: só para poucos escudos repetidos.
+  img(a, size = 40, cls = 'harms') {
+    const svg = this.svg(a, 40), m = this.uris || (this.uris = new Map());
+    let u = m.get(svg); if (!u) { u = 'data:image/svg+xml,' + encodeURIComponent(svg); m.set(svg, u); if (m.size > 800) m.delete(m.keys().next().value); }
+    return `<img class="${cls}" src="${u}" width="${size}" height="${Math.round(size * 1.2)}" alt="">`;
+  },
   svg(a, size = 40, cls = 'harms') {
     a = a || {}; const f = EmbCol.hex(a.field || '#2f6fd6'), m = EmbCol.hex(a.metal || '#f2c45a'), ch = Emblem.key(a.charge), cc = this.chargeCol(a), id = ['ar', a.division || 'plain', ch, f.slice(1), m.slice(1), EmbCol.hex(cc).slice(1)].join('_'); // fixo: a imagem fica guardada
     const sh = 'M3 3 H37 V22 C37 35 28 42 20 45.5 C12 42 3 35 3 22 Z', h = Math.round(size * 1.2);

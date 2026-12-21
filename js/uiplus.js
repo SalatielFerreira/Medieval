@@ -128,23 +128,6 @@ const UIP = {
     const net = Math.round(gross - wages), val = B ? Order.costValue(B.cost) : 0;
     return { wages, net, months: net > 0 ? Math.max(1, Math.ceil(val / net)) : null };
   },
-  buildYield(k) {
-    const B = BUILDINGS[k]; if (!B) return '';
-    const val = Order.costValue(B.cost), rows = [];
-    const ex = typeof EXPB !== 'undefined' && EXPB[k] ? EXPB[k].fn : null;
-    if (BIZ_TYPES[k]) {
-      const d = BIZ_TYPES[k], out = d.out || {}, { wages, net } = this.bizProfit(k);
-      rows.push(['📦', 'Produz', Object.entries(out).map(([i, n]) => `${n * 2} ${ITEMS[i] ? ITEMS[i].name : i}`).join(', ') + (d.gold ? `${Object.keys(out).length ? ' · ' : ''}~${Math.round(d.gold * 2.6)} 🪙 de serviço` : '') + ' por mês (2 funcionários)']);
-      rows.push(['👷', 'Salários', `${wages} 🪙 por mês`]);
-      rows.push([net > 0 ? '📈' : '📉', 'Lucro estimado', `${net} 🪙 por mês${net > 0 ? ` · se paga em ~${Math.max(1, Math.ceil(val / net))} meses` : ''}`]);
-    } else if (ex && ex.farm) { const v = Object.entries(ex.farm).reduce((a, [i, n]) => a + (ITEMS[i] ? ITEMS[i].price * n : 0), 0); rows.push(['🐄', 'Produz', Object.entries(ex.farm).map(([i, n]) => `${n} ${ITEMS[i] ? ITEMS[i].name : i}`).join(', ') + ` por mês (~${Math.round(v)} 🪙)${ex.season ? ' · parado no inverno' : ''}`]); if (v > 0) rows.push(['📈', 'Se paga em', `~${Math.max(1, Math.ceil(val / v))} meses`]); }
-    else if (ex && ex.home !== undefined) { rows.push(['🏠', 'Moradia', `+${ex.home} seguidores · aluguel ${ex.rent} 🪙/mês se alugar${ex.fame ? ` · +${ex.fame} de fama` : ''}`]); }
-    else if (ex && ex.station) { const rs = RECIPES.filter(r => r.station === ex.station); rows.push(['🔨', 'Oficina', `${rs.length} receitas: ${rs.slice(0, 6).map(r => ITEMS[r.out].name).join(', ')}${rs.length > 6 ? '…' : ''}`]); }
-    else if (ex && (ex.deco || ex.infra || ex.power)) { const d = ex.deco || {}; rows.push(['🏛️', 'Efeito', [d.power || ex.power ? `+${d.power || ex.power} de poder econômico na vila próxima` : '', d.happy || ex.happy ? `+${d.happy || ex.happy} de felicidade do reino/mês` : '', d.fame ? `+${d.fame} de fama` : ''].filter(Boolean).join(' · ') || BUILDINGS[k].desc]); }
-    else if (STATIONS && Object.values(STATIONS).some(s => s.types.includes(k))) { const st = Object.keys(STATIONS).find(s => STATIONS[s].types.includes(k)); const rs = RECIPES.filter(r => r.station === st); rows.push(['🔨', 'Oficina', `${rs.length} receitas`]); }
-    rows.unshift(['💎', 'Valor de mercado do custo', `${Math.round(val)} 🪙`]);
-    return `<div class="sec">📊 O que rende</div><div class="ii-mini">${rows.map(([ic, l, v]) => `<div class="ii-row"><span>${ic}</span><span><b>${l}:</b> ${UI.esc(v)}</span></div>`).join('')}</div>`;
-  },
   // ---------------------------------------------------------------- 6. conversa organizada
   talkExtras(p) {
     if (!p || p.kin === 'child' && p.age < 10) return '';
@@ -239,9 +222,6 @@ const UIP = {
   };
   // a origem dos itens fica completa (natureza, monstros, criações, negócios, oficinas e lojas)
   UI.whereToGet = function (k) { if (k === 'fish') return 'pesca (vara de pesca na água)'; const s = UIP.sources(k); return s.length ? s.map(([, l, v]) => `${l.toLowerCase()}: ${v}`).join(' · ') : 'comércio e recompensas'; };
-  // 5. construção: o que rende; o número do menu lateral mostra quantas dá para erguer agora
-  const bd0 = UI.buildDetailHtml.bind(UI);
-  UI.buildDetailHtml = function (k) { return bd0(k) + (BUILDINGS[k] ? UIP.buildYield(k) : ''); };
   // 6. conversa: barra de amizade, o que a pessoa quer e as etiquetas organizadas
   const tk0 = UI.showTalk.bind(UI);
   UI.showTalk = function (id, res) {

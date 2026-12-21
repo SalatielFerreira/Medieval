@@ -295,14 +295,10 @@ UI.showFarmBld = function (sid) {
     return a0(a, d);
   };
   // ---------------------------------------------------------------- menu Construção
-  const sb0 = UI.showBuild.bind(UI);
   UI.showBuild = function () {
-    // a janela original só monta as categorias (sem abrir); depois: sai a Defesa do seu menu e a infraestrutura
-    // retirada, e a Defesa entra nas Obras (onde você governa)
-    const o1 = this.open, f1 = this.fitDetail, keep = [this.sel.bcat, this.sel.build]; let out = null;
-    this.open = function (title, body, fn, args, sub) { out = [title, body, fn, args, sub]; }; this.fitDetail = () => {};
-    try { sb0(); } finally { this.open = o1; this.fitDetail = f1; [this.sel.bcat, this.sel.build] = keep; }
-    let cats = this.buildCats;
+    // as categorias da base (ui.js); depois: sai a Defesa do seu menu e a infraestrutura retirada, e a Defesa entra
+    // nas Obras (onde você governa)
+    let cats = this.buildCatsBase();
     const auth = Urban.hasAny();
     // Praça e decoração e Cultura, fé e treino também são obras da vila: saem da sua base e entram nas Obras
     const obras = cats.find(c => c[0] === 'obras');
@@ -328,7 +324,10 @@ UI.showFarmBld = function (sid) {
     // a categoria escolhida saiu do menu (Defesa, Praça, Cultura ou Obras antigas): vai para onde a construção está agora
     const S = this.sel;
     if (!cats.some(c => c[0] === S.bcat)) { const w = cats.find(c => c[3].includes(S.build)); S.bcat = w ? w[0] : 'moradia'; }
-    return BuildRoles.renderBuild(out);
+    // quantas de cada tipo são suas: uma passada pelo mundo (antes, cada linha da lista percorria todas as construções)
+    const own = new Map(); for (const s of World.structs) if (s.owner === 'player' && !s.removed) own.set(s.type, (own.get(s.type) || 0) + 1);
+    this._own = own;
+    try { return BuildRoles.renderBuild(); } finally { this._own = null; }
   };
   // ficha da construção (igual em todas as janelas): cabeçalho, tamanho/tipo/quantas você tem, custo e os produtos
   // ligados ao imóvel. Sem o texto de descrição; o tamanho da letra é sempre o mesmo e só a lista de produtos rola.
@@ -344,7 +343,7 @@ UI.showFarmBld = function (sid) {
 }
 
 // a janela de construção refeita com as categorias novas (a original monta as categorias e abre a janela)
-BuildRoles.renderBuild = function (first) {
+BuildRoles.renderBuild = function () {
   const S = UI.sel, cats = UI.buildCats;
   const catOf = k => (cats.find(c => c[3].includes(k)) || cats[0])[0];
   if (!S.bcat || !cats.some(c => c[0] === S.bcat)) S.bcat = S.build ? catOf(S.build) : 'moradia';
@@ -369,7 +368,7 @@ BuildRoles.renderBuild = function (first) {
   const vil = c => c[0] === 'infra' || c[0] === 'obras';
   const groups = [['Sua base', cats.filter(c => !vil(c)).map(c => [c[0], c[1], c[2], ready(c) ? '✓' + ready(c) : ''])], ['Estradas e vilas', cats.filter(vil).map(c => [c[0], c[1], c[2]])]];
   UI.open('Construção', `<div class="bld iconnav">${UI.navHtml(groups, S.bcat, 'bcat', `<div class="split"><div class="col"><div class="scroll" data-scroll="build">${rows}</div></div><div class="card detail bld-dt">${detail}</div></div>`)}</div>`,
-    'showBuild', [], (first && first[4]) || 'Erga sua base, abra estradas e reforme as vilas');
+    'showBuild', [], 'Erga sua base, abra estradas e reforme as vilas');
   { const box = document.querySelector('#panel .bld-dt .cdt-in'); if (box) box.style.zoom = ''; } // a ficha tem tamanho fixo (sem medir cada construção)
 };
 
