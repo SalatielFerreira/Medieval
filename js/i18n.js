@@ -152,7 +152,9 @@ const I18N = {
     const wrapSet = (proto, prop, fn) => {
       const d = Object.getOwnPropertyDescriptor(proto, prop); if (!d || !d.set) return;
       if (prop === 'innerHTML') this.rawHTML = (el, h) => d.set.call(el, h);
-      Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, self.dict ? fn(v, this) : v); } });
+      // post: o que entra como HTML ainda passa, já traduzido, pelos acabamentos (os emojis das janelas viram desenhos)
+      const post = prop === 'innerHTML';
+      Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { const h = self.dict ? fn(v, this) : v; d.set.call(this, post && self.post ? self.post(h, this) : h); } });
     };
     const skip = el => el && (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'TEXTAREA' || (el.closest && el.closest('[data-noi18n]')));
     wrapSet(Element.prototype, 'innerHTML', (v, el) => skip(el) ? v : self.html(v));
@@ -164,7 +166,7 @@ const I18N = {
     wrapSet(HTMLInputElement.prototype, 'placeholder', v => self.t(v));
     wrapSet(HTMLElement.prototype, 'title', v => self.t(v));
     const iah = Element.prototype.insertAdjacentHTML;
-    Element.prototype.insertAdjacentHTML = function (p, h) { return iah.call(this, p, self.html(h)); };
+    Element.prototype.insertAdjacentHTML = function (p, h) { const x = self.html(h); return iah.call(this, p, self.post ? self.post(x, p === 'beforeend' || p === 'afterbegin' ? this : this.parentElement) : x); };
     const ctn = Document.prototype.createTextNode;
     Document.prototype.createTextNode = function (s) { return ctn.call(this, self.t(s)); };
     const sa = Element.prototype.setAttribute;

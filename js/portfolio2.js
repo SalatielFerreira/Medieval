@@ -16,7 +16,7 @@ const NegBoard = {
     const esc = this.esc.bind(this), m = this.money.bind(this);
     const e = Biz.earn(s), val = Commerce.value(s), roi = val ? Math.round((e.paid || 0) / val * 100) : 0, ws = Biz.workers(s), cond = Commerce.cond(s), d = BIZ_TYPES[s.type];
     const last = e.last ? e.last.rev - e.last.wages : 0, p = s.partner && G.people[s.partner.pid], strike = s.strike > G.day;
-    return `<div class="nb-card ${strike ? 'strike' : ''} ${last < 0 ? 'loss' : ''}"><div class="nb-ch"><span class="nb-ic">${Game.buildIcon(s.type)}</span><b>${esc(BUILDINGS[s.type].name)}</b><em class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${m(last)} 🪙/mês</em></div>
+    return `<div class="nb-card ${strike ? 'strike' : ''} ${last < 0 ? 'loss' : ''}"><div class="nb-ch"><span class="nb-ic">${Game.buildPic(s.type)}</span><b>${esc(BUILDINGS[s.type].name)}</b><em class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${m(last)} 🪙/mês</em></div>
       ${(w => `<div class="nb-loc" title="Onde fica o negócio">📍 <b>${esc(w.realm)}</b>${w.village ? ` · ${w.near ? 'em' : 'perto de'} ${esc(w.village)}` : ''}</div>`)(Commerce.where(s))}
       ${strike ? '<div class="nb-warn">✊ Em greve: negocie com os grevistas</div>' : ''}
       <div class="nb-st"><span>💰 Devolveu <b>${roi}%</b>${this.bar(roi, 'roi')}</span><span>🏚️ Estado <b class="${cond < 60 ? 'bad' : ''}">${cond}%</b>${this.bar(cond, cond < 60 ? 'low' : 'cond')}</span>

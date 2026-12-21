@@ -537,6 +537,8 @@ const Game = {
     if (c.ruler === 'player') return;
     c.relation = U.clamp(c.relation + n, -100, 100);
   },
+  // o desenho da construção (o mesmo do menu Construir) e, se não houver, o emoji
+  buildPic(k) { return (typeof buildArt === 'function' && buildArt(k)) || this.buildIcon(k); },
   buildIcon(k) { return { pcastle: '🏰', biz_farm: '🌾', biz_mill: '🌬️', biz_lumber: '🪚', biz_quarry: '🪨', biz_mine: '⛏️', biz_smithy: '⚒️', biz_shop: '🏪', cabin: '🛖', campfire: '🔥', workbench: '🪚', forge: '⚒️', house: '🏠', manor: '🏛️', farm: '🌾', barracks: '🛡️', wall_wood: '🪵', wall_stone: '🧱', chest: '📦', stable: '🐴',
     oven: '🥖', brewery: '🍺', coop: '🐔', pen: '🐄', beehive: '🐝', ptavern: '🍻',
     biz_bakery: '🥐', biz_brewery: '🍻', biz_tannery: '🦬', biz_weaver: '🧶', biz_fishery: '🐟', biz_winery: '🍇', biz_ranch: '🐂', biz_inn: '🛏️', biz_jeweler: '💍', biz_apothecary: '🧪',

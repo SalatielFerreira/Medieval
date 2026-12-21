@@ -8260,3 +8260,7 @@ body:not(.small) .rn-tabs .tab .tgl { flex: none; }
   padding: 6px 9px; border-radius: 3px; border: 1px solid var(--fe-faint); background: var(--fe-well); color: var(--fe-text); font: inherit; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .6); }
 :where(#panel, #mapView, #dialog) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], textarea):focus { outline: none; border-color: var(--fe-line); }
 :where(#panel, #mapView, #dialog) :where(input, textarea)::placeholder { color: #7d705b; }
+/* ---------- os emojis dos textos das janelas desenhados (js/navicons.js, NavIcons.emo): o emoji fica no lugar, invisível,
+   e o desenho do mesmo estilo dos ícones aparece por baixo, sem medalhão; a linha não muda de tamanho */
+e-g { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: no-repeat center / 1.26em 1.26em; font-style: normal; }
+e-g::selection { color: transparent; }

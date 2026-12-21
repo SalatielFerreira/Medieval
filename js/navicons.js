@@ -265,6 +265,90 @@
     g_split: g('<rect k="gold" x="1.8" y="16.8" width="8" height="2.9" rx="1.45"/><rect k="gold" x="2.4" y="13.9" width="8" height="2.9" rx="1.45"/><rect k="gold" x="1.8" y="11" width="8" height="2.9" rx="1.45"/><rect k="gold" x="14.2" y="16.8" width="8" height="2.9" rx="1.45"/><rect k="gold" x="13.6" y="13.9" width="8" height="2.9" rx="1.45"/><path k="red" fill="none" d="M12 3v18.4"/><path k="steel" d="M9.6 6h-3V4.2L3 7l3.6 2.8V8h3zM14.4 6h3V4.2L21 7l-3.6 2.8V8h-3z"/>'),
     g_tome: g('<path k="paper" d="M4 2.4h16v19.2H4z"/><path k="wood2" d="M4 2.4h16v2.4H4z"/><rect k="gold" x="6" y="6.4" width="5.6" height="6.2" rx=".6"/><circle k="skin" cx="8.8" cy="8.8" r="1.45"/><path k="blue" d="M6.6 12.6a2.2 1.7 0 0 1 4.4 0z"/><path k="-dark" d="M13.2 7.6h4.8M13.2 9.9h4.8M13.2 12.2h3.4M6 15.6h12M6 18.2h9"/>'),
   });
+  // ---- ícones do conteúdo das janelas (no lugar dos emojis dos textos, sem o medalhão): NavIcons.emo
+  const spark = (cx, cy, r) => 'M' + [[0, -r], [0.22 * r, -0.22 * r], [r, 0], [0.22 * r, 0.22 * r], [0, r], [-0.22 * r, 0.22 * r], [-r, 0], [-0.22 * r, -0.22 * r]].map(([x, y]) => (cx + x).toFixed(2) + ' ' + (cy + y).toFixed(2)).join('L') + 'z';
+  const BUST = c => `<path k="${c}" d="M4.4 21.6c.4-3.9 3.4-6 7.6-6s7.2 2.1 7.6 6z"/>`;
+  const CLOUD = (k, dx = 0, dy = 0) => `<path k="${k}" d="M${7.2 + dx} ${17.8 + dy}a3.5 3.5 0 0 1-.3-7 5 5 0 0 1 9.5-1.5 4.3 4.3 0 0 1 2.5 8.5z"/>`;
+  const MEDAL = (o, i, dig) => `<path k="red" d="M6.4 2.2h4.2l2.6 6.4-2.6 1.4z"/><path k="blue" d="M17.6 2.2h-4.2l-2.6 6.4 2.6 1.4z"/><circle k="${o}" cx="12" cy="15" r="6.6"/><circle k="${i}" cx="12" cy="15" r="4.6"/><path k="-${o}" d="${dig}"/>`;
+  Object.assign(ICON_PATHS, {
+    c_star: g(`<path k="gold" d="${star(12, 12.9, 9.8)}"/><path k="glow" d="${star(12, 12.9, 4.6)}"/><path k="white" fill="none" d="M9.4 9.4l1.2-2.5"/>`),
+    c_heart: g(`<path k="gold" d="${heart(12, 12.6, 7.6)}"/><path k="glow" d="${heart(12, 12, 3.6)}"/><path k="white" fill="none" d="M6.6 10.4a3.4 3.4 0 0 1 2.2-3"/>`),
+    c_pin: g('<ellipse k="stone" cx="12" cy="21" rx="4.4" ry="1.3"/><path k="red" d="M12 21C8.4 16.6 5.6 13.4 5.6 9.4a6.4 6.4 0 0 1 12.8 0c0 4-2.8 7.2-6.4 11.6z"/><circle k="white" cx="12" cy="9.4" r="2.5"/><path k="white" fill="none" d="M7.8 7.2a4.8 4.8 0 0 1 2.2-2.2"/>'),
+    c_worker: g(BUST('blue') + '<circle k="skin" cx="12" cy="10.8" r="3.6"/><path k="thatch" d="M7.8 9.6c0-3 1.9-4.9 4.2-4.9s4.2 1.9 4.2 4.9z"/><path k="thatch" d="M5.6 9.2h12.8v1.6H5.6z"/><path k="-skin" d="M10.6 11.4h.2M13.2 11.4h.2M11.2 13.4q.8.5 1.6 0"/><path k="wood" d="M17 21.6l3.2-7.4 1.4.6-3.2 7.4z"/><path k="iron" d="M18.6 12.4l3.6 1.6-.9 2-3.6-1.6z"/>'),
+    c_ruin: g('<path k="stone" d="M4.6 11.4h14.8v9.2H4.6z"/><path k="-stone" d="M4.6 15h4.4M12.8 17.8h6.6M8.4 11.4V15M15.6 17.8v2.8M7.2 12.6l1 1.8-1 1.6"/><path k="roof" d="M2.6 12.4 12 4.2l3.4 3-1.6 2.2 2.6 1.2 1.4-1.2 2.6 3z"/><path k="dark" d="M10.4 20.6v-3.8a1.6 1.6 0 0 1 3.2 0v3.8z"/><path k="dark" d="M14.8 13.2h3v2.8h-3z"/><path k="wood" d="M14.2 15.4l3.9-2.9.6.8-3.9 2.9z"/>'),
+    c_woman: g(BUST('purple') + '<path k="brown" d="M6.4 16.2C5.6 10.4 7.4 4.6 12 4.6s6.4 5.8 5.6 11.6c-1.2.6-2.4.6-3.4.2H9.8c-1 .4-2.2.4-3.4-.2z"/><ellipse k="skin" cx="12" cy="11" rx="3.3" ry="3.8"/><path k="brown" d="M8.6 10c.4-2.6 1.8-3.9 3.4-3.9s3 1.3 3.4 3.9c-1.4-.4-2.8-1.4-3.4-2.4-.6 1-2 2-3.4 2.4z"/><path k="-skin" d="M10.6 11.3h.2M13.2 11.3h.2M11.2 13.4q.8.5 1.6 0"/><path k="gold" fill="none" d="M9.6 17.6l2.4 1.8 2.4-1.8"/>'),
+    c_man: g(BUST('teal') + '<path k="skin" d="M10.4 14.2h3.2v2.4h-3.2z"/><ellipse k="skin" cx="12" cy="10.8" rx="3.5" ry="4"/><path k="brown" d="M8.4 10.4c-.4-3.4 1.2-5.6 3.6-5.6s4 2.2 3.6 5.6c-.4-1.4-1-2.2-1.8-2.6-1.4.8-3.4.8-4.4.2-.4.6-.8 1.4-1 2.4z"/><path k="-skin" d="M10.6 11h.2M13.2 11h.2M11 13.3h2"/>'),
+    c_beard: g(BUST('brown') + '<ellipse k="skin" cx="12" cy="10.4" rx="3.5" ry="4"/><path k="dark" d="M8.5 10.6c0 4 1.6 6.6 3.5 6.6s3.5-2.6 3.5-6.6c-.6 1.4-1.4 2-2 1.8-.4.6-2.6.6-3 0-.6.2-1.4-.4-2-1.8z"/><path k="dark" d="M8.4 9.6c-.4-3.2 1.2-5.2 3.6-5.2s4 2 3.6 5.2c-.6-1-1.4-1.6-2.2-1.8-1 .4-2 .4-2.8 0-.8.2-1.6.8-2.2 1.8z"/><path k="-skin" d="M10.6 10.2h.2M13.2 10.2h.2"/>'),
+    c_hero: g('<path k="red" d="M3.6 21.6 6.4 12.6c1.6-1 3.6-1.4 5.6-1.4s4 .4 5.6 1.4l2.8 9z"/><path k="blue" d="M7.2 21.6c.2-3.6 2.2-6.2 4.8-6.2s4.6 2.6 4.8 6.2z"/><circle k="skin" cx="12" cy="8.4" r="3.5"/><path k="dark" d="M8.5 8.2c0-2.6 1.6-4.2 3.5-4.2s3.5 1.6 3.5 4.2c-1-1-2.2-1.6-3.5-1.6s-2.5.6-3.5 1.6z"/><path k="gold" d="' + star(12, 18.6, 2.4) + '"/><path k="-skin" d="M10.8 8.8h.2M13 8.8h.2"/>'),
+    c_prince: g(BUST('purple') + '<path k="white" d="M9 15.8l3 2.8 3-2.8z"/><ellipse k="skin" cx="12" cy="11.4" rx="3.4" ry="3.8"/><path k="brown" d="M8.6 11c-.3-1.1 0-1.9.4-2.2h6c.4.3.7 1.1.4 2.2-.6-.6-1.6-1-3.4-1s-2.8.4-3.4 1z"/><path k="gold" d="M8.4 8.8 7.9 3.8l2.2 2L12 3.2l1.9 2.6 2.2-2-.5 5z"/><circle k="red" cx="12" cy="6.8" r=".9" fill="currentColor"/><path k="-skin" d="M10.6 11.6h.2M13.2 11.6h.2M11.2 13.8q.8.5 1.6 0"/>'),
+    c_m1: g(MEDAL('gold', 'glow', 'M10.9 13.4l1.5-1.1v5.4M10.8 17.7h3')),
+    c_m2: g(MEDAL('steel', 'white', 'M10.5 13.3a1.7 1.7 0 0 1 3.2.6c0 1.2-3.2 2.4-3.2 3.8h3.4')),
+    c_m3: g(MEDAL('wood', 'copper', 'M10.6 13a2 1.6 0 0 1 3 .9c0 .8-.8 1.2-1.6 1.2.9 0 1.8.4 1.8 1.4 0 1.4-2.4 1.6-3.3.5')),
+    c_award: g('<path k="blue" d="M7.6 2.2h8.8l-2 7.6H9.6z"/><path k="-blue" d="M10.6 2.2l.6 7.6M13.4 2.2l-.6 7.6"/><circle k="gold" cx="12" cy="15.2" r="6.4"/><circle k="glow" cx="12" cy="15.2" r="4.4"/><path k="leaf" d="' + lf(9.4, 18.2, -110, 4.6, 1.2) + lf(14.6, 18.2, -70, 4.6, 1.2) + '"/><path k="gold" d="' + star(12, 15, 1.7) + '"/>'),
+    c_cloudsun: g('<path k="gold" fill="none" d="M9 1.8v1.6M2 8.8h1.6M4 3.8l1.1 1.1M14 3.8l-1.1 1.1M4 13.8l1.1-1.1"/><circle k="gold" cx="9" cy="8.8" r="4.4"/><circle k="glow" cx="8.2" cy="8" r="2"/>' + CLOUD('white', 0, 2.2) + '<path k="white" fill="none" d="M9 15.4a3 3 0 0 1 1.6-2.4"/>'),
+    c_sun: g(`<path k="fire" d="${burst(12, 12, 10.6, 6.8, 12)}"/><circle k="gold" cx="12" cy="12" r="5.6"/><circle k="glow" cx="11" cy="11" r="2.6"/>`),
+    c_rain: g(CLOUD('stone', 0, -2.4) + '<path k="water" fill="none" d="M8 18.4l-1 2.6M12 18.4l-1 2.6M16 18.4l-1 2.6"/><path k="white" fill="none" d="M8.6 12.4a3 3 0 0 1 1.6-2.4"/>'),
+    c_storm: g(CLOUD('iron', 0, -2.6) + '<path k="gold" d="M12.4 13.6h-3l-1.6 4.4h2.4L9.2 22.4l5.6-6.4h-2.6l1.4-2.4z"/><path k="water" fill="none" d="M6.4 18.2l-.8 2M17.6 18.2l-.8 2"/>'),
+    c_snowcloud: g(CLOUD('steel', 0, -2.6) + '<circle k="white" cx="7.6" cy="19" r="1.1"/><circle k="white" cx="12" cy="20.6" r="1.1"/><circle k="white" cx="16.4" cy="19" r="1.1"/>'),
+    c_blossom: g('<circle k="pink" cx="12" cy="7.2" r="3.6"/><circle k="pink" cx="16.6" cy="10.5" r="3.6"/><circle k="pink" cx="14.8" cy="15.9" r="3.6"/><circle k="pink" cx="9.2" cy="15.9" r="3.6"/><circle k="pink" cx="7.4" cy="10.5" r="3.6"/><path k="-pink" d="M12 9.6V8M14.2 11.3l1.4-.6M13.4 13.9l.9 1.3M10.6 13.9l-.9 1.3M9.8 11.3l-1.4-.6"/><circle k="gold" cx="12" cy="12" r="2.3"/>'),
+    c_autumn: g('<path k="red" d="' + lf(11.4, 21.6, -100, 12.6, 9) + '"/><path k="-red" d="M11.4 21.6 9.2 9.2M10.4 15.6l-2.4-1.6M10 12.4l2.4-1.4"/><path k="copper" d="' + lf(3.6, 20.4, -48, 17, 11) + '"/><path k="-copper" d="M3.6 20.4 15 7.8M7.8 15.8l-.4-3.6M7.8 15.8l3.6.2M11.2 12l-.2-3.2M11.2 12l3.2.2"/><path k="brown" fill="none" d="M3.6 20.4l-1.6 1.6"/>'),
+    c_snow: g('<path k="water" fill="none" d="M12 2.4v19.2M3.7 7.2l16.6 9.6M3.7 16.8l16.6-9.6"/><path k="water" fill="none" d="M9.6 3.8 12 6l2.4-2.2M9.6 20.2 12 18l2.4 2.2M3.8 10.2l3.1-.9-.8-3.1M20.2 13.8l-3.1.9.8 3.1M3.8 13.8l3.1.9-.8 3.1M20.2 10.2l-3.1-.9.8-3.1"/><circle k="white" cx="12" cy="12" r="2"/>'),
+    c_smile: g('<circle k="gold" cx="12" cy="12" r="9.4"/><circle k="glow" cx="10.8" cy="10.8" r="5.6"/><path k="-gold" d="M7.6 10.4q1.2-1.4 2.4 0M14 10.4q1.2-1.4 2.4 0M8 14q4 4 8 0"/><circle k="pink" cx="7.4" cy="13.4" r=".9" fill="currentColor"/><circle k="pink" cx="16.6" cy="13.4" r=".9" fill="currentColor"/>'),
+    c_angry: g('<circle k="red" cx="12" cy="12" r="9.4"/><circle k="roof" cx="10.8" cy="10.8" r="5.4"/><path k="-red" d="M7.2 8.4l3 1.6M16.8 8.4l-3 1.6M8.4 16.8q3.6-3 7.2 0M8.8 11.6h.6M14.6 11.6h.6"/>'),
+    c_gift: g('<path k="red" d="M4.4 10.6h15.2v10.2H4.4z"/><path k="red" d="M3.2 7.4h17.6v3.6H3.2z"/><path k="-red" d="M4.4 11h15.2"/><path k="gold" d="M10.6 7.4h2.8v13.4h-2.8z"/><path k="gold" d="M12 7.2C9.4 3.2 5.8 4 6.6 5.8c.5 1.2 3 1.6 5.4 1.4zM12 7.2c2.6-4 6.2-3.2 5.4-1.4-.5 1.2-3 1.6-5.4 1.4z"/>'),
+    c_bread: g('<path k="wood2" d="M2.6 15.4C2.6 10.4 6.8 7.2 12 7.2s9.4 3.2 9.4 8.2c0 1.8-1.2 2.8-3.2 2.8H5.8c-2 0-3.2-1-3.2-2.8z"/><path k="thatch" fill="none" d="M7.4 10.4l1.4 3M11.2 9l.8 3.4M15.2 9.4l.2 3.4M18.4 11.2l-.6 2.6"/><path k="white" fill="none" d="M5 13a7 5 0 0 1 2-2.6"/><path k="wood" d="M4.4 18.2h15.2v2.2H4.4z"/>'),
+    c_basket: g('<path k="wood2" fill="none" d="M6.8 11a5.2 5.2 0 0 1 10.4 0"/><circle k="red" cx="8.6" cy="9.8" r="2.1"/><path k="wood2" d="M11.8 10.8c0-2 1.6-3.2 3.6-3.2s3.2 1.2 3.2 3.2z"/><path k="thatch" d="M3.2 10.8h17.6l-2 9.8H5.2z"/><path k="-thatch" d="M3.8 13.8h16.4M4.6 17h14.8M8.6 10.8l.8 9.8M15.4 10.8l-.8 9.8M12 10.8v9.8"/>'),
+    c_bow: g('<path k="wood" d="M4.4 4.6C13 4.2 20 11 19.6 19.6l-1.8-.1C18 12 12 6 4.6 6.4z"/><path k="paper" fill="none" d="M5 5.6 18.6 19.2"/><path k="wood2" fill="none" d="M3.6 20.4 17 7"/><path k="steel" d="M15.6 5.6l5-1.6-1.6 5z"/><path k="red" d="M2.4 18.4h2.6v2.6l-1.8 1.4-.4-2.2-2.2-.4z"/>'),
+    c_horse: g('<path k="brown" d="M7.4 21.6c.4-4.2 1.4-7 1.2-9.4l-3.8 1.4c-1.4.5-2.6-.6-2.2-2l2-4.6C6.4 4 9.6 2.6 13 3.2c4.4.8 7.4 4.6 7.6 9.6.1 3.2-.4 6-1 8.8z"/><path k="dark" d="M12.6 3.2c2.8-.2 6 2 7.4 5.8.6 1.8.8 3.8.6 5.8l-2-.8c-.2-3.4-1.8-6.4-4.4-8.2z"/><path k="gold" fill="none" d="M4.6 11.8l4.4-2.6 2.8 4.2"/><path k="-brown" d="M9.4 7.6h.3M3.6 11.4l.6.1"/>'),
+    c_wolf: g('<path k="stone" d="M3.8 3.2l4.4 4.4h7.6l4.4-4.4.2 8.6c0 4.6-3.6 8.6-8.4 9.8-4.8-1.2-8.4-5.2-8.4-9.8z"/><path k="white" d="M8.4 13.6c1 2.6 2.2 3.8 3.6 3.8s2.6-1.2 3.6-3.8c-1 .5-2.3.7-3.6.7s-2.6-.2-3.6-.7z"/><path k="black" d="M10.6 15.2h2.8L12 16.8z"/><path k="glow" d="M7.4 10.4l2.8.6-.5 1.3zM16.6 10.4l-2.8.6.5 1.3z"/><path k="-stone" d="M5.4 5.4l1.8 2.4M18.6 5.4l-1.8 2.4"/>'),
+    c_lion: g(`<path k="copper" d="${burst(12, 12.4, 10.4, 7.8, 14)}"/><circle k="gold" cx="7.6" cy="7.4" r="1.8"/><circle k="gold" cx="16.4" cy="7.4" r="1.8"/><circle k="gold" cx="12" cy="12.8" r="6"/><path k="brown" d="M10.6 14.2h2.8L12 15.8z"/><path k="-gold" d="M9.4 11.4h.8M13.8 11.4h.8M12 15.8v1M10.4 17.2q1.6 1 3.2 0"/>`),
+    c_spend: g('<path k="white" d="M8.6 9.6C6.4 6.2 3.2 5.8 1.6 6.8c1 .6 1.6 1.4 1.8 2.2-1 .2-1.6.8-1.8 1.6 1.6-.4 3.4.2 4.8 1.2z"/><path k="white" d="M15.4 9.6c2.2-3.4 5.4-3.8 7-2.8-1 .6-1.6 1.4-1.8 2.2 1 .2 1.6.8 1.8 1.6-1.6-.4-3.4.2-4.8 1.2z"/><circle k="gold" cx="12" cy="10.8" r="5.2"/><circle k="glow" cx="12" cy="10.8" r="3.4"/><path k="-gold" d="M12 9v3.6"/><circle k="gold" cx="8" cy="19.6" r="1.6"/><circle k="gold" cx="15.6" cy="20.2" r="1.3"/>'),
+    c_orb: g('<path k="wood" d="M6.2 21.4h11.6l-1.8-3.8H8z"/><circle k="purple" cx="12" cy="10.4" r="7.6"/><path k="pink" d="M7.6 11.6c1.6 2.8 5.4 3.2 7.4.6-2.4.8-5.2.4-7.4-.6z"/><path k="white" fill="none" d="M7.2 7.8a5.6 5.6 0 0 1 3-3"/><path k="glow" d="' + spark(14.6, 8.2, 2.2) + '"/>'),
+    c_fist: g('<path k="red" d="M8.2 22v-4.6h7.6V22z"/><path k="skin" d="M7.4 17.2V9.4c0-1 .8-1.8 1.8-1.8h.4V6.2c0-1 .8-1.6 1.6-1.6s1.6.6 1.6 1.6v.2c.2-.8.9-1.2 1.6-1.2.9 0 1.6.7 1.6 1.6v1c.2-.6.8-1 1.4-1 .9 0 1.6.7 1.6 1.6v5.4c0 2.6-2 4.6-4.6 4.6H8.8c-.8 0-1.4-.4-1.4-1.2z"/><path k="-skin" d="M10.8 7.6v3M14.2 7.2v3.4M9.2 12.6c1.4-.6 3-.6 4.6.2"/>'),
+    c_gauntlet: g(`<path k="glow" d="${burst(12, 12.4, 11.4, 7.4, 10)}"/><path k="skin" d="M5.2 9c0-1.3 1-2.2 2.2-2.2s2.2.9 2.2 2.2c0-1.3 1-2.2 2.2-2.2s2.2.9 2.2 2.2c0-1.3 1-2.2 2.2-2.2s2.2.9 2.2 2.2v6.4c0 3-2.4 5.2-5.4 5.2H9.4c-2.4 0-4.2-1.8-4.2-4.2z"/><path k="-skin" d="M9.6 9v3.2M14 9v3.2"/><path k="skin" d="M5.2 13.4h7.6c1 0 1.6.6 1.6 1.5s-.6 1.5-1.6 1.5H5.2z"/><path k="white" fill="none" d="M6.6 18.4h8.4"/>`),
+    c_gem: g('<path k="water" d="M6.6 3.6h10.8l4 5.4L12 21 2.6 9z"/><path k="-water" d="M2.6 9h18.8M9 3.6 7.6 9 12 21M15 3.6 16.4 9 12 21M9 3.6 12 9l3-5.4"/><path k="white" d="M7.6 5h2L8.6 7.8H5.6z"/>'),
+    c_arena: g('<path k="iron" fill="none" d="M12 6.6V1.8"/><path k="red" d="M12 1.8l3.2 1.3L12 4.4z"/><path k="stone" d="M2.4 9.6c0-2 4.2-3.6 9.6-3.6s9.6 1.6 9.6 3.6v9c0 2-4.2 3.4-9.6 3.4s-9.6-1.4-9.6-3.4z"/><ellipse k="wall" cx="12" cy="9.6" rx="9.6" ry="3.4"/><ellipse k="thatch" cx="12" cy="9.8" rx="6.4" ry="1.9"/><path k="dark" d="M4.6 19v-2.8a1 1 0 0 1 2 0V19zM8.6 19.8v-3a1 1 0 0 1 2 0v3zM13.4 19.8v-3a1 1 0 0 1 2 0v3zM17.4 19v-2.8a1 1 0 0 1 2 0V19z"/>'),
+    c_unlock: g('<path k="steel" fill="none" d="M7.6 10.4V7.2a4.4 4.4 0 0 1 8.6-1.4"/><path k="gold" d="M4.8 10.4h12.4v10.6H4.8z"/><circle k="dark" cx="11" cy="14.4" r="1.4"/><path k="dark" d="M10.4 15h1.2l.4 2.8h-2z"/><path k="white" fill="none" d="M6.6 12v3"/>'),
+    c_target: g('<circle k="white" cx="10.6" cy="13.4" r="8.4"/><circle k="red" cx="10.6" cy="13.4" r="6"/><circle k="white" cx="10.6" cy="13.4" r="3.6"/><circle k="red" cx="10.6" cy="13.4" r="1.4"/><path k="wood2" fill="none" d="M10.6 13.4 20 4"/><path k="leaf" d="M18.6 1.8l1.2 2.2-2.2-1zM22.2 5.4l-2.2-1.2 1 2.2z"/>'),
+    c_rider: g('<path k="dark" d="M4.6 12.4c-1.4.2-2.4 1.2-2.6 2.6 1-.4 2-.6 2.8-.4z"/><path k="brown" d="M4.4 12.6c1.2-1.8 3.6-2.4 6.6-2.2l4.8.2 2.6-3.6c.6-.8 1.6-1 2.4-.6l1 .6-.4 1.4-1.6.4-1 3.2c-.2 2.4-1.6 4-3.8 4.4H8.4c-2 0-3.6-1-4-2.4z"/><path k="brown" fill="none" d="M7.6 15.6 5.4 20M10.2 16 11 20.6M15.4 16.2l2.6 3.6M13.4 16.2l-.6 4.2"/><path k="red" d="M10.2 10.6l.8-4.2c.2-.8.8-1.4 1.6-1.4h.2c.8 0 1.4.8 1.2 1.6l-1.2 4z"/><circle k="skin" cx="12.8" cy="3.2" r="1.8"/><path k="gold" fill="none" d="M13 7.4l3 2.2"/>'),
+    c_runner: g('<circle k="skin" cx="14.6" cy="4.2" r="2.4"/><path k="blue" d="M12.2 7l3 .9-2.4 6.4-2.8-.9z"/><path k="skin" fill="none" d="M14.2 8.8l3 2.4 2.6-1.4M12.6 8.8l-3.2.6-2 2.4"/><path k="brown" fill="none" d="M11.2 13.6l3.4 2.6-.8 4.8M10.8 13.6l-2.6 3.4-4.2.6"/><path k="stone" fill="none" d="M2.4 8.6h3M1.6 12h2.4"/>'),
+    c_rope: g('<path k="thatch" d="M1.8 10.6h20.4v3H1.8z"/><path k="-thatch" d="M3.4 10.6l1.6 3M6.2 10.6l1.6 3M15.8 10.6l1.6 3M18.6 10.6l1.6 3"/><path k="red" d="M10.6 13.4h2.8l1.2 7.4-2.6-1.6-2.6 1.6z"/><circle k="thatch" cx="12" cy="12.1" r="3.6"/><path k="-thatch" d="M9.8 10.4l4.4 3.4M12 8.6v7"/><path k="thatch" fill="none" d="M1.4 9.4.6 8.2M1.4 14.8l-.8 1.2M22.6 9.4l.8-1.2M22.6 14.8l.8 1.2"/>'),
+    c_log: g('<path k="wood" d="M6.4 7.6h12.2c2.2 0 3.4 2 3.4 4.4s-1.2 4.4-3.4 4.4H6.4z"/><path k="-wood" d="M11 9.6h5.6M12.4 14.2h6.2"/><ellipse k="wood2" cx="6.4" cy="12" rx="3.6" ry="4.4"/><ellipse k="thatch" cx="6.4" cy="12" rx="2.1" ry="2.7"/><path k="-wood2" d="M6.4 11.8v.4"/><path k="leaf" d="' + lf(15, 7.6, -60, 4, 1.4) + '"/>'),
+    c_wine: g('<path k="white" d="M7.2 2.8h9.6c.4 4.4-.6 8.4-4.8 8.8C7.8 11.2 6.8 7.2 7.2 2.8z"/><path k="red" d="M7.5 6.2h9c-.2 2.8-1.4 5-4.5 5.2-3.1-.2-4.3-2.4-4.5-5.2z"/><path k="white" d="M11.2 11.4h1.6v6.6h-1.6z"/><path k="white" d="M7.4 20.8c0-1.6 2-2.8 4.6-2.8s4.6 1.2 4.6 2.8z"/><path k="white" fill="none" d="M8.6 4v2"/>'),
+    c_pig: g('<path k="pink" d="M3.6 3.4l5.8 2.6-3.2 3.8zM20.4 3.4l-5.8 2.6 3.2 3.8z"/><ellipse k="pink" cx="12" cy="12.8" rx="8.2" ry="7.6"/><ellipse k="pink" cx="12" cy="15.4" rx="3.8" ry="2.7"/><path k="-pink" d="M10.8 14.8v1.2M13.2 14.8v1.2M8.2 10.4h.4M15.4 10.4h.4"/><path k="white" fill="none" d="M6.4 9a6 6 0 0 1 2-2"/>'),
+    c_axe: g('<path k="wood" d="M3.6 20.2 14.2 6.6l1.6 1.2L5.2 21.4z"/><path k="-wood" d="M5.6 18.8l1.4 1M7.4 16.4l1.4 1"/><path k="steel" d="M12.6 3.2c2.6-1.4 6.4-.8 8.6 1.6-1.2 3.2-3.4 5.6-6.4 6.6l-1-1.4 1.4-2.2-3.4-2.4z"/><path k="iron" d="M11.6 4.4l3.8 2.8-1.2 1.6-3.8-2.8z"/><path k="white" fill="none" d="M17.4 3.4c1 .4 2 1 2.6 1.8"/>'),
+    c_beacon: g('<path k="iron" d="M11 13.4h2v7h-2z"/><path k="wood" d="M7.2 19.8h9.6v1.8H7.2z"/><path k="iron" d="M5.4 10.4h13.2l-2 3.4H7.4z"/><path k="-iron" d="M9 10.4l.6 3.4M15 10.4l-.6 3.4"/><path k="red" d="M12 1.4c1.4 2.4 4.6 3.8 4.6 6.8 0 1.4-.6 2.2-1.2 2.6H8.6c-.6-.4-1.2-1.2-1.2-2.6 0-2 1.6-2.8 2.4-4.6.6 1 1 1.6 1.4 2 .4-1.2.8-2.6.8-4.2z"/><path k="glow" d="M12 6.2c1 1.2 2 2 2 3.4 0 .6-.2 1-.6 1.2h-2.8c-.4-.2-.6-.6-.6-1.2 0-1 .8-1.8 2-3.4z"/>'),
+    c_warn: g('<path k="gold" d="M12 2.8 21.8 20.4H2.2z"/><path k="glow" d="M12 7.6l5.6 10.2H6.4z"/><path k="dark" d="M10.9 9.4h2.2l-.4 5.4h-1.4z"/><circle k="dark" cx="12" cy="16.8" r=".9"/>'),
+    c_whiteflag: g('<path k="wood" d="M4.4 2.8h1.8v18.8H4.4z"/><path k="white" d="M6.2 3.8c3-1.4 5.4 1.2 8.4 0s4.6-1 6 .2v9c-1.4-1.2-3-1.4-6-.2s-5.4-1.4-8.4 0z"/><path k="-white" d="M9.4 6.4c1.6.6 3 .8 4.6.2M10.4 10.4c1.6.4 2.8.4 4-.2"/><circle k="gold" cx="5.3" cy="2.4" r="1.2"/>'),
+    c_baby: g(BUST('paper') + '<path k="-paper" d="M8.6 18l3.4 2.2 3.4-2.2"/><circle k="skin" cx="12" cy="11" r="5.4"/><path k="brown" d="M11 5.8c.4-1.4 1.8-1.8 2.6-1-.8 0-1.2.6-1 1.4z"/><path k="-skin" d="M9.8 11h.3M13.9 11h.3M11 13.8q1 .7 2 0"/><circle k="pink" cx="8.6" cy="12.8" r=".9" fill="currentColor"/><circle k="pink" cx="15.4" cy="12.8" r=".9" fill="currentColor"/>'),
+    c_sparkle: g(`<path k="gold" d="${spark(9.6, 12.4, 8.4)}"/><path k="glow" d="${spark(9.6, 12.4, 3.4)}"/><path k="glow" d="${spark(18.4, 5.2, 3.4)}"/><path k="gold" d="${spark(18.2, 18.2, 2.8)}"/>`),
+    c_flame: g('<path k="red" d="M12 1.6c.8 3.6 6.4 5.8 6.4 11.6 0 4.6-2.8 8-6.4 8s-6.4-3.4-6.4-7.6c0-3 1.6-4.6 2.8-6 .2 1.6.8 2.6 1.6 3.2C10 7.6 11.4 5 12 1.6z"/><path k="fire" d="M12 7c1.2 2.4 4.2 4 4.2 7.4 0 3-1.8 5-4.2 5s-4.2-2-4.2-4.6c0-1.8 1-3 1.8-3.8.2 1 .6 1.6 1 2 .2-2.2.6-4 1.4-6z"/><path k="glow" d="M12 12.4c1 1.4 2 2.6 2 4 0 1.4-.9 2.2-2 2.2s-2-.8-2-2c0-1.2.8-2.4 2-4.2z"/>'),
+    c_camp: g('<path k="grass" d="M1.4 21.2h21.2v-1.6H1.4z"/><path k="leaf" d="M2.2 19.6 10 4.8l7.8 14.8z"/><path k="dark" d="M10 11l3 8.6H7z"/><path k="-leaf" d="M10 4.8 6.4 11.6"/><path k="wood" fill="none" d="M16 21l5-2M16 19l5 2"/><path k="fire" d="M18.4 19.2c-1.6-1-1.8-2.8-.4-4.4 0 .8.4 1.2.8 1.4.2-1.2.8-2 1.6-2.6-.2 1.4.8 2.2.8 3.4 0 1-.4 1.6-1 2.2z"/>'),
+    c_arm: g('<path k="red" d="M2.6 21.8l.6-5.4 4.4.6-.6 4.8z"/><path k="skin" d="M4.2 17.6c-.2-2 .6-3.6 2-4.8l3-6.6c.6-1.2 2-1.6 3-1l1.4.7c.9.5 1.1 1.5.6 2.4l-1.6 3c2.2-1.2 4.8-.8 6.4.9 1.8 1.9 2 4.7.5 6.8-1.2 1.6-3 2.4-5.1 2.4H7.6c-1.8 0-3.2-1.3-3.4-3.8z"/><path k="-skin" d="M11.6 10.8c-1 .9-1.6 2.1-1.6 3.4M14.2 16.6c1.4.2 2.6-.2 3.4-1"/><path k="white" fill="none" d="M15.6 12a3 3 0 0 1 2.2 1"/>'),
+    c_person: g('<circle k="steel" cx="12" cy="8" r="4.4"/><path k="steel" d="M3.6 21.6c.4-4.6 3.8-7.6 8.4-7.6s8 3 8.4 7.6z"/><path k="white" fill="none" d="M9.4 6.4a3 3 0 0 1 1.8-1.6"/>'),
+    c_up: g('<path k="gold" d="M12 2.6l8 8.6h-4.8v10.2H8.8V11.2H4z"/><path k="glow" d="M12 6.2l3.8 4.2h-2v8.6h-3.6v-8.6h-2z"/>'),
+    c_down: g('<path k="gold" d="M12 21.4l8-8.6h-4.8V2.6H8.8v10.2H4z"/><path k="glow" d="M12 17.8l3.8-4.2h-2V5H10.2v8.6h-2z"/>'),
+    c_cross: g('<path k="gold" d="M10.4 2.2h3.2v5.2h5.2v3.2h-5.2v11.2h-3.2V10.6H5.2V7.4h5.2z"/><path k="white" fill="none" d="M11.4 3.6v2.6"/><circle k="red" cx="12" cy="9" r="1.3" fill="currentColor"/>'),
+    c_blackflag: g('<path k="wood" d="M4.4 2.8h1.8v18.8H4.4z"/><path k="black" d="M6.2 3.8c3-1.4 5.4 1.2 8.4 0s4.6-1 6 .2v9c-1.4-1.2-3-1.4-6-.2s-5.4-1.4-8.4 0z"/><circle k="white" cx="13.4" cy="7.8" r="2"/><path k="white" fill="none" d="M11 11.2l4.8-1.4M11 9.8l4.8 1.4"/><circle k="gold" cx="5.3" cy="2.4" r="1.2"/>'),
+    c_bang: g(`<path k="red" d="${burst(12, 12, 10.8, 5.4, 9)}"/><path k="fire" d="${burst(12, 12, 7.4, 3.8, 9)}"/><path k="glow" d="${burst(12, 12, 3.8, 2, 7)}"/>`),
+    c_broken: g(`<path k="red" d="${heart(12, 12.6, 7.6)}"/><path k="white" fill="none" d="M12 7.2l-1.6 3.4 2.6 2.2-2 3.4 1 3.2"/><path k="white" fill="none" d="M6.6 10.4a3.4 3.4 0 0 1 2.2-3"/>`),
+    c_ale: g('<path k="wood" fill="none" d="M16.6 9.6h2.2a2 2 0 0 1 2 2v3.6a2 2 0 0 1-2 2h-2.2"/><path k="wood" d="M4.6 7.4h12v14H4.6z"/><path k="-wood" d="M4.6 10.4h12M4.6 18.2h12M8.6 7.4v14M12.6 7.4v14"/><path k="white" d="M3.8 8c-.6-2 .8-3.8 2.6-3.4.6-1.6 2.8-2 4-.8 1.2-1.2 3.8-.8 4.2 1.2 1.4.2 2.2 1.6 1.8 3z"/>'),
+    c_moon: g(`<path k="gold" d="M14.6 2.6a9.6 9.6 0 1 0 6.6 15A7.8 7.8 0 0 1 14.6 2.6z"/><path k="glow" d="${spark(18.4, 7, 2.6)}"/><path k="white" fill="none" d="M6.4 9.4a6.6 6.6 0 0 1 2.6-3.4"/>`),
+    c_redheart: g(`<path k="red" d="${heart(12, 12.6, 7.6)}"/><path k="pink" d="${heart(12, 12, 3.6)}"/><path k="white" fill="none" d="M6.6 10.4a3.4 3.4 0 0 1 2.2-3"/>`),
+    c_drop: g('<path k="water" d="M12 2.4c3 4.6 6.6 8.2 6.6 12.2a6.6 6.6 0 0 1-13.2 0c0-4 3.6-7.6 6.6-12.2z"/><path k="white" fill="none" d="M8.6 14.4a3.6 3.6 0 0 0 2.4 3.4"/>'),
+    c_bolt: g('<path k="gold" d="M14 1.8 4.6 13.4h6.2L9 22.2l10.4-12.4h-6.4z"/><path k="glow" d="M12.6 5.8 7.8 11.8h4.2l-.8 4.2 4.4-5.2h-4.2z"/>'),
+    c_ship: g('<path k="wood" fill="none" d="M11.8 2.4v13.2"/><path k="white" d="M10.8 3.6v10.6H3.8z"/><path k="red" d="M12.8 4.6v9.6h7z"/><path k="wood" d="M2.4 15.4h19.2l-3.2 4.8H5.6z"/><path k="-wood" d="M4 17.4h16"/><path k="water" fill="none" d="M1.6 22c1.4-.8 2.6-.8 4 0s2.6.8 4 0 2.6-.8 4 0 2.6.8 4 0 2.6-.8 4 0"/>'),
+    c_camel: g('<path k="thatch" fill="none" d="M6.4 16.4l-.8 5M9.2 16.6l.4 4.8M14.2 16.6l-.6 4.8M16.8 16.2l1 5"/><path k="thatch" d="M2.8 13.2c0-1.4.8-2.4 2-2.6.8-3 2.4-4.6 3.8-4.6s2.2 1.4 2.8 3.2c.6-1.8 1.4-3.2 2.8-3.2s2.6 1.6 3 4.4l1.4-3.8c.4-1.2 1.4-1.8 2.4-1.4l.8.4-.2 1.4-1 .4-2 6.6c-.4 1.4-1.6 2.2-3 2.2H6.4c-2 0-3.6-1.2-3.6-3.2z"/><path k="-thatch" d="M20.2 6.4h.2M2.8 13.2l-.8 2.4"/>'),
+    c_fish: g('<path k="water" d="M2.4 12c3-4.6 8.2-5.8 12.8-3.6L20.2 5l-.8 7 .8 7-5-3.4C10.6 17.8 5.4 16.6 2.4 12z"/><path k="blue" d="M8.6 8.2l2.2-3 2.6 3zM9 15.8l2 2.6 2-2.4z"/><path k="-water" d="M9.6 9.6a3.6 3.6 0 0 1 0 4.8M12.4 9.6a3.6 3.6 0 0 1 0 4.8M5.6 11.2h.3"/><path k="white" fill="none" d="M4.6 10.6a6 6 0 0 1 2.4-1.6"/>'),
+    c_dog: g('<ellipse k="wood2" cx="12" cy="11.6" rx="6" ry="6.6"/><path k="brown" d="M6.6 6c-2.4.2-4 2.4-3.6 5.6.2 1.8 1.2 3 2.4 3.4l1.6-4.4zM17.4 6c2.4.2 4 2.4 3.6 5.6-.2 1.8-1.2 3-2.4 3.4l-1.6-4.4z"/><ellipse k="thatch" cx="12" cy="15.4" rx="3.6" ry="3"/><path k="black" d="M10.6 13.8h2.8L12 15.4z"/><path k="-wood2" d="M9.4 10.6h.3M14.3 10.6h.3M12 15.4v1.4M10.6 17.4q1.4.8 2.8 0"/>'),
+    c_rock: g('<path k="stone" d="M2.6 19 5.2 9.6 10.6 5l7 1.4 3.8 6.8-1.2 5.8z"/><path k="-stone" d="M10.6 5l.8 6.4-6.2-1.8M11.4 11.4l6.2-5M11.4 11.4l2 7.6M11.4 11.4l9 1.8"/><path k="white" fill="none" d="M7.2 9.4l2.6-2.4"/>'),
+    c_herb: g('<path k="leaf" fill="none" d="M6 21.6c2-5 5.2-10.4 12.4-17.8"/><path k="grass" d="' + lf(9.2, 15.8, -150, 6, 2.4) + lf(9.4, 15.6, -40, 6, 2.4) + lf(12.6, 11, -160, 6, 2.4) + lf(12.8, 10.8, -60, 6, 2.4) + '"/><path k="leaf" d="' + lf(16, 6.6, -120, 5, 2) + lf(16.2, 6.4, -20, 5, 2) + '"/>'),
+    c_cow: g('<path k="paper" d="M5.4 7.2C3.2 7 2 5.4 2.2 3.8c1 1 2.4 1.4 3.8 1.2zM18.6 7.2c2.2-.2 3.4-1.8 3.2-3.4-1 1-2.4 1.4-3.8 1.2z"/><path k="white" d="M5 9.6c0-2.6 2.6-4.4 7-4.4s7 1.8 7 4.4l-1 7.6H6z"/><path k="black" d="M6.4 6.8c1.6.2 3 1.4 3 3s-1.6 2.6-3.6 2.4zM16.4 9.6c1 .2 2 .8 2.4 1.8l-.4 3c-1.2.2-2.4-.6-2.6-2.2z"/><ellipse k="pink" cx="12" cy="17.6" rx="5" ry="3.6"/><path k="-pink" d="M10.2 17.4v1M13.8 17.4v1"/><path k="-white" d="M9.4 11.4h.3M14.3 11.4h.3"/>'),
+    c_apple: g('<path k="wood" fill="none" d="M12 7.6c0-2 .6-3.6 1.6-4.8"/><path k="leaf" d="' + lf(12.8, 5, -20, 5.8, 3) + '"/><path k="red" d="M12 7.8c-2-1.6-6.6-1.4-7.4 3-.8 4.6 2.2 9.8 5 9.8 1 0 1.6-.6 2.4-.6s1.4.6 2.4.6c2.8 0 5.8-5.2 5-9.8-.8-4.4-5.4-4.6-7.4-3z"/><path k="white" fill="none" d="M6.8 11.4a3.6 3.6 0 0 1 1.8-2.6"/>'),
+    c_bed: g('<path k="wood" d="M2 7h2.4v14H2zM19.6 11.4H22V21h-2.4z"/><path k="white" d="M4.4 13.4h15.2v4.2H4.4z"/><path k="paper" d="M4.8 10.6h4.8a1.4 1.4 0 0 1 1.4 1.4v1.4H4.8z"/><path k="blue" d="M10.4 12.4h9.2v5.2h-9.2z"/><path k="-blue" d="M13.4 12.4v5.2M16.4 12.4v5.2"/><path k="wood" d="M2 17.6h20v2H2z"/>'),
+    c_satchel: g('<path k="wood" fill="none" d="M8.4 7V5.4a1.6 1.6 0 0 1 1.6-1.6h4a1.6 1.6 0 0 1 1.6 1.6V7"/><path k="brown" d="M3 7h18v13.6H3z"/><path k="wood" d="M3 7h18v5.6c-2.6 1.2-5.6 1.8-9 1.8s-6.4-.6-9-1.8z"/><path k="gold" d="M10.6 12.6h2.8v3.2h-2.8z"/><path k="-brown" d="M5 18.6h14"/>'),
+    c_scholar: g('<path k="black" d="M12 3.6 22.4 8.6 12 13.6 1.6 8.6z"/><path k="black" d="M6 11v5c1.6 1.6 3.8 2.4 6 2.4s4.4-.8 6-2.4v-5l-6 2.8z"/><path k="gold" fill="none" d="M12 8.6l7.6 1.6v6.4"/><path k="gold" d="M18.6 16.4h2l.6 3.8h-3.2z"/><path k="white" fill="none" d="M8.6 7.6l3-1.2"/>'),
+  });
 }
 // o menu lateral: chave = ação do menu + ':' + item
 const NAV_ICON = {
@@ -328,7 +412,7 @@ const NavIcons = {
       if (!t || t.nodeType !== 3) continue;
       const m = t.data.match(TAB_EMO); if (!m || !m[0].trim()) continue;
       const n = tabGlyph(tabLabel(b.textContent)) || ((b.classList.contains('rn-role') || b.classList.contains('rn-title')) && ROLE_EMO[m[0].trim()]);
-      if (!n) continue;
+      if (!n) { if (NavIcons.emo) NavIcons.emo(t); continue; }
       t.data = t.data.slice(m[0].length);
       const sp = document.createElement('span'); sp.className = 'tgl'; sp.innerHTML = icon(n); b.insertBefore(sp, t);
     }
@@ -348,10 +432,116 @@ const NavIcons = {
   // as categorias do mapa (O que mostrar)
   cat(k) { const n = { shop: 'g_shopsign', power: 'g_portcullis', faith: 'g_lamp', travel: 'g_anchor', biz: 'g_acctbook', farm: 'g_wheat', mine: 'g_keyhouse', home: 'g_chimney', danger: 'g_claws' }[k]; return n ? icon(n) : ''; },
 };
-// o painel das janelas é sempre o mesmo: o que entra nele é pintado antes de a tela ser desenhada
+// os emojis dos textos das janelas viram desenhos do mesmo estilo, sem o medalhão. O emoji continua no texto (invisível,
+// com o desenho por baixo, como imagem de fundo): a linha e a página ficam do mesmo tamanho, e quem lê o texto lê igual
+const EMO_ICON = {
+  '🪙': 'g_coin1', '⭐': 'c_star', '🌟': 'g_star8', '✨': 'c_sparkle', '💛': 'c_heart', '👥': 'g_crowd', '👪': 'g_kin', '💰': 'g_moneybag', '💸': 'c_spend', '💎': 'c_gem',
+  '👑': 'g_crown2', '🤴': 'c_prince', '🦸': 'c_hero', '👩': 'c_woman', '👨': 'c_man', '🧔': 'c_beard', '👶': 'c_baby', '👷': 'c_worker',
+  '🛡': 'g_buckler', '⚔': 'g_swords', '🗡': 'g_dagger', '🏹': 'c_bow', '🪓': 'c_axe', '👊': 'c_gauntlet', '✊': 'c_fist',
+  '📍': 'c_pin', '🧭': 'g_rose', '🔎': 'g_lens', '🔍': 'g_lens', '💬': 'g_speech', '🤝': 'g_clasp', '🕊': 'g_dove', '😊': 'c_smile', '😠': 'c_angry',
+  '⏳': 'g_hourglass', '⌛': 'g_hourglass', '📅': 'g_calendar', '📈': 'g_growth', '📊': 'g_graph', '📋': 'g_list', '📜': 'g_scroll', '🧾': 'g_ledger', '🗳': 'g_ballot', '🪪': 'g_passport',
+  '🏆': 'g_goblet', '🥇': 'c_m1', '🥈': 'c_m2', '🥉': 'c_m3', '🏅': 'c_award', '🎖': 'g_medal', '⚜': 'g_fleur', '🚩': 'g_pennant', '🏳': 'c_whiteflag',
+  '🏰': 'g_castle', '🏘': 'g_village', '🏛': 'g_portico', '🏦': 'g_treasury', '🏭': 'g_workshop', '🏪': 'g_stall', '🏚': 'c_ruin', '🏗': 'g_crane', '⛪': 'g_chapel', '🏟': 'c_arena', '🏕': 'c_camp', '🎪': 'g_tent',
+  '📦': 'g_crate', '🔧': 'g_tools', '🔨': 'g_gavel', '🛒': 'c_basket', '🎁': 'c_gift', '💍': 'g_rings', '🔮': 'c_orb', '🕯': 'g_candle', '⛓': 'g_chain', '🗝': 'g_key', '🔓': 'c_unlock', '🔒': 'g_padlock', '🔔': 'g_bell',
+  '🌳': 'g_oak', '🌱': 'g_sprout', '🌾': 'g_wheat', '🥐': 'c_bread', '🍞': 'c_bread', '🍷': 'c_wine', '🐖': 'c_pig', '🐎': 'c_horse', '🐺': 'c_wolf', '🦁': 'c_lion', '🪶': 'g_feather', '🕸': 'g_web',
+  '🎯': 'c_target', '🏇': 'c_rider', '🏃': 'c_runner', '🪢': 'c_rope', '🪵': 'c_log', '🔥': 'c_flame', '🚨': 'c_beacon', '⚠': 'c_warn', '🌬': 'g_wind',
+  '☀': 'c_sun', '⛅': 'c_cloudsun', '🌧': 'c_rain', '⛈': 'c_storm', '🌨': 'c_snowcloud', '🌸': 'c_blossom', '🍂': 'c_autumn', '❄': 'c_snow',
+  '⚖': 'g_scales', '💪': 'c_arm', '👤': 'c_person', '⬆': 'c_up', '⬇': 'c_down', '🚪': 'g_door', '🏠': 'g_cottage', '🏡': 'g_cottage', '✝': 'c_cross', '🏴': 'c_blackflag', '🐴': 'c_horse', '💥': 'c_bang',
+  '🗺': 'g_tbMap', '⚓': 'g_anchor', '🧱': 'g_bricks', '💔': 'c_broken', '🍺': 'c_ale', '⚒': 'g_anvil', '🪖': 'g_helm', '⛏': 'g_pick', '⚰': 'g_tomb', '🧺': 'c_basket', '💕': 'g_hearts2', '🙏': 'g_pray',
+  '☠': 'g_skull', '💀': 'g_skull', '🌙': 'c_moon', '❤': 'c_redheart', '📚': 'g_tome', '💧': 'c_drop', '📖': 'g_tbBook', '💒': 'g_chapel', '⚙': 'g_tbGear', '⚡': 'c_bolt', '🎓': 'c_scholar', '⛵': 'c_ship',
+  '🐫': 'c_camel', '🐟': 'c_fish', '🐕': 'c_dog', '🪨': 'c_rock', '🌿': 'c_herb', '🐄': 'c_cow', '🍎': 'c_apple', '🛏': 'c_bed', '🏯': 'g_keep', '💼': 'c_satchel',
+};
+{
+  // um emoji só (não o pedaço de uma sequência com ZWJ), com ou sem o seletor de figura
+  const keys = Object.keys(EMO_ICON).sort((a, b) => b.length - a.length).join('|');
+  const RE = new RegExp(`(?<!\\u200D)(?:${keys})\\uFE0F?(?!\\u200D)`, 'gu'), TEST = new RegExp(RE.source, 'u');
+  const SKIP = 'svg, textarea, option, select, input, script, style, e-g, [contenteditable], [data-noemo]';
+  // cada desenho vira uma imagem própria (svg com as cores já postas), montada uma vez, na primeira vez que aparece
+  const LIGHT = '#fff4dc', DARK = '#0d0703', CLS = { gf: [1, 0.26, 2.3, 1], gk: [0, 0.26, 3.1], gl: [0, 0.55, 1.45], gdot: [0.55, 0.26, 1, 1], gd2: [0, 0.38, 1.1] };
+  const mix = (a, b, t) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), c = s => Math.round(((x >> s) & 255) * t + ((y >> s) & 255) * (1 - t)); return '#' + ((1 << 24) | (c(16) << 16) | (c(8) << 8) | c(0)).toString(16).slice(1); };
+  const svgOf = n => (ICON_PATHS[n] || '').replace(/<(\w+) class="(\w+)"(?: style="--gc:([^"]+)")?/g, (m, tag, cls, gc) => {
+    const r = CLS[cls]; if (!r) return m; const c = /^#[0-9a-f]{6}$/i.test(gc || '') ? gc : '#e3b94f';
+    const fill = r[0] === 1 ? c : r[0] ? mix(c, LIGHT, r[0]) : 'none', stroke = r[1] === 0.55 ? mix(c, LIGHT, 0.55) : mix(c, DARK, r[1]);
+    return `<${tag} style="fill:${fill};stroke:${stroke};stroke-width:${r[2]}px${r[3] ? ';paint-order:stroke' : ''}"`;
+  });
+  let sheet = null; const made = new Set();
+  const rule = n => {
+    if (made.has(n)) return; made.add(n);
+    if (!sheet) { const st = document.createElement('style'); st.id = 'emo-css'; document.head.appendChild(st); sheet = st.sheet; }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${svgOf(n)}</svg>`;
+    sheet.insertRule(`e-g[g="${n}"]{background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}")}`, sheet.cssRules.length);
+  };
+  // num flex ou grid, cada pedaço do texto viraria um item: ali o texto com outras letras fica num invólucro (um item só)
+  const boxy = (p, seen) => {
+    let v = seen.get(p); if (v !== undefined) return v;
+    let d = getComputedStyle(p).display, q = p; while (d === 'contents' && q.parentElement) { q = q.parentElement; d = getComputedStyle(q).display; }
+    v = /flex|grid/.test(d); seen.set(p, v); return v;
+  };
+  // troca os emojis de um texto (wrap: o texto vai para o invólucro)
+  const swap = (t, ms, wrap) => {
+    const p = t.parentNode, s = t.data;
+    let host = t;
+    if (wrap) { const w = document.createElement('e-w'); p.insertBefore(w, t); w.appendChild(t); }
+    for (let i = ms.length - 1; i >= 0; i--) {
+      const m = ms[i], end = m.index + m[0].length;
+      if (end < host.data.length) host.splitText(end);
+      const em = m.index > 0 ? host.splitText(m.index) : host;
+      const n = EMO_ICON[m[0].replace('\uFE0F', '')], e = document.createElement('e-g'); rule(n); e.setAttribute('g', n);
+      em.parentNode.insertBefore(e, em); e.appendChild(em);
+      if (em === host) break;
+    }
+  };
+  // o mesmo no HTML, antes de entrar na tela (as janelas montam o HTML de uma vez): nada a medir de novo depois.
+  // Fica de fora o que está dentro de svg, campos de texto e listas de escolha, e o começo das abas (o desenho delas é outro)
+  const TAG = /<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')*>/g, RAW = /^<(svg|textarea|script|style|option|select|title|e-g)\b/i;
+  const TABTAG = /^<button\b[^>]*(?:class="[^"]*\b(?:tab|rn-role|rn-title|snav-i)\b|data-act="[^"]*[tT]ab")/;
+  const seg = x => {
+    if (!TEST.test(x)) return x;
+    const r = x.replace(RE, e => { const n = EMO_ICON[e.replace('\uFE0F', '')]; rule(n); return `<e-g g="${n}">${e}</e-g>`; });
+    return x.replace(RE, '').trim() ? `<e-w>${r}</e-w>` : r; // com outras letras: um invólucro (num flex continua um item só)
+  };
+  const html = h => {
+    let out = '', last = 0, raw = null, depth = 0, prev = '', m; TAG.lastIndex = 0;
+    while ((m = TAG.exec(h))) {
+      const x = h.slice(last, m.index); out += raw || TABTAG.test(prev) ? x : seg(x); out += m[0]; last = TAG.lastIndex; prev = m[0];
+      const t = m[0];
+      if (raw) { if (t.startsWith('</') && t.slice(2, 2 + raw.length).toLowerCase() === raw) { if (--depth <= 0) raw = null; } else if (t.toLowerCase().startsWith('<' + raw) && !t.endsWith('/>')) depth++; }
+      else { const r = RAW.exec(t); if (r && !t.endsWith('/>')) { raw = r[1].toLowerCase(); depth = 1; } }
+    }
+    const x = h.slice(last); return out + (raw ? x : seg(x));
+  };
+  // quem recebeu o HTML já trocado: a vigia do painel não precisa olhar de novo (um registro por troca)
+  NavIcons.fresh = new Map();
+  if (typeof I18N !== 'undefined') I18N.post = (h, el) => {
+    if (!el || typeof h !== 'string' || !TEST.test(h) || !el.closest || !el.closest('#panel') || el.closest(SKIP)) return h;
+    const r = html(h); if (r !== h) NavIcons.fresh.set(el, (NavIcons.fresh.get(el) || 0) + 1); return r;
+  };
+  NavIcons.emo = root => {
+    const hits = [];
+    if (root.nodeType === 3) { if (TEST.test(root.data)) hits.push(root); }
+    else if (root.nodeType === 1 && root.tagName !== 'E-G') { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (TEST.test(n.data)) hits.push(n); }
+    if (!hits.length) return;
+    // primeiro só lê (o estilo é calculado uma vez para todos), depois troca
+    const seen = new Map(), todo = [];
+    for (const t of hits) {
+      const p = t.parentNode; if (!p || (p.closest && p.closest(SKIP))) continue;
+      const ms = [...t.data.matchAll(RE)]; if (!ms.length) continue;
+      todo.push([t, ms, !(ms.length === 1 && ms[0][0].length === t.data.length) && boxy(p, seen)]);
+    }
+    for (const [t, ms, wrap] of todo) swap(t, ms, wrap);
+  };
+}
+// o painel das janelas é sempre o mesmo: o que entra nele é pintado antes de a tela ser desenhada (as abas e os emojis
+// dos textos; o que a própria pintura troca não volta a ser olhado)
 (function watch() {
   const p = document.getElementById('panel');
   if (!p) { setTimeout(watch, 200); return; }
-  new MutationObserver(() => NavIcons.paint(p)).observe(p, { childList: true, subtree: true });
-  NavIcons.paint(p);
+  const mo = new MutationObserver(recs => {
+    NavIcons.paint(p);
+    const fr = NavIcons.fresh;
+    for (const r of recs) { const k = fr.get(r.target); if (k) { fr.set(r.target, k - 1); continue; } for (const n of r.addedNodes) if (n.isConnected) NavIcons.emo(n); }
+    fr.clear(); mo.takeRecords();
+  });
+  mo.observe(p, { childList: true, subtree: true });
+  NavIcons.paint(p); NavIcons.emo(p);
 })();

@@ -667,7 +667,7 @@ const UI = {
   binfo(k) {
     if (!BUILDINGS[k]) { const inf = Urban.info(k); inf.icon = buildArt(k) || inf.icon; return inf; }
     const b = BUILDINGS[k], n = this._own ? this._own.get(k) || 0 : World.structs.filter(s => s.owner === 'player' && s.type === k && !s.removed).length;
-    return { name: b.name, icon: buildArt(k) || Game.buildIcon(k), cost: b.cost, desc: b.desc, sub: `${b.w}×${b.h} · ${n ? `você tem ${n}` : 'nenhuma ainda'}`, can: Inv.has(b.cost),
+    return { name: b.name, icon: Game.buildPic(k), cost: b.cost, desc: b.desc, sub: `${b.w}×${b.h} · ${n ? `você tem ${n}` : 'nenhuma ainda'}`, can: Inv.has(b.cost),
       cat: `${b.w}×${b.h} espaços`, btn: '📍 Construir no mapa', owned: n, size: `${b.w}×${b.h}` };
   },
   // as categorias da base (a janela Construção é montada em buildroles.js, que tira e junta algumas delas)
@@ -947,7 +947,7 @@ const UI = {
   lazyMore(el) {
     const k = el.dataset.lz, z = this._lazy && this._lazy[k]; if (!z || z.shown >= z.n) return;
     const rolls = el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY);
-    if (rolls && el.scrollHeight - el.scrollTop - el.clientHeight > 500) return;
+    if (rolls && el.scrollHeight - el.scrollTop - el.clientHeight > 260) return; // (as linhas de partida já passam do fim da lista: só cresce quando rolar)
     const to = rolls ? Math.min(z.n, z.shown + 80) : z.n; let h = '';
     for (let i = z.shown; i < to; i++) h += z.row(i);
     el.insertAdjacentHTML('beforeend', h); z.shown = to; this.sel.lazyN[k] = to;
@@ -1095,7 +1095,7 @@ const UI = {
       const madeHtml = Object.entries(made).map(([it, n]) => `<span class="bz-chip">${UI.ii(it)} <b>+${n}</b> ${ITEMS[it].name}</span>`).join('');
       const outOf = k => { const d = BIZ_TYPES[k]; return d.out ? Object.keys(d.out).map(it => UI.ii(it)).join('') : d.gold ? '🪙' : '🍺'; };
       const bcard = b => { const d = BIZ_TYPES[b.type], fc = Biz.forecast(b), n = Biz.workerCount(b);
-        return `<div class="bz-card ${n ? '' : 'idle'}"><span class="bz-ic">${Game.buildIcon(b.type)}</span><div class="bz-tx"><b>${BUILDINGS[b.type].name}</b>
+        return `<div class="bz-card ${n ? '' : 'idle'}"><span class="bz-ic">${Game.buildPic(b.type)}</span><div class="bz-tx"><b>${BUILDINGS[b.type].name}</b>
           <span class="bz-seats">${Array.from({ length: d.slots }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<small>${n}/${d.slots}</small></span>
           <small>${n ? `−${fc.wages} 🪙/mês${fc.gold ? ` · +${fc.gold} 🪙` : ` · ${outOf(b.type)}`}` : 'sem funcionários'}${b.till ? ` · caixa ${b.till} 🪙` : ''}</small></div>
           <button data-act="bizopen" data-s="${b.id}">Abrir</button></div>`; };
@@ -1112,7 +1112,7 @@ const UI = {
         <small class="muted">Faturamento = ouro do caixa + valor do que foi produzido (pelo preço de venda, 60%). A sua Taverna conta o que vendeu no balcão.</small></div>`;
       const each = `${biz.length ? `<div class="card bz-eachcard"><div class="sec">📊 Por empreendimento <span>desde o início</span></div>
         <div class="bz-each"><div class="acc-line head"><span>Empreendimento</span><span>Faturou</span><span>Salários</span><span>Lucro</span></div>
-          ${biz.map(b => { const e = Biz.earn(b); return `<div class="acc-line"><span>${Game.buildIcon(b.type)} ${BUILDINGS[b.type].name}</span><span class="ok">+${money(e.rev)}</span><span class="bad">−${money(e.wages)}</span><b class="${e.rev - e.wages >= 0 ? 'ok' : 'bad'}">${money(e.rev - e.wages)}</b></div>`; }).join('')}</div></div>` : ''}`;
+          ${biz.map(b => { const e = Biz.earn(b); return `<div class="acc-line"><span>${Game.buildPic(b.type)} ${BUILDINGS[b.type].name}</span><span class="ok">+${money(e.rev)}</span><span class="bad">−${money(e.wages)}</span><b class="${e.rev - e.wages >= 0 ? 'ok' : 'bad'}">${money(e.rev - e.wages)}</b></div>`; }).join('')}</div></div>` : ''}`;
       const dash = `<div class="card bz-dash kalone"><div class="sec">Painel do dono <span>por mês</span></div>
           <div class="bz-stats"><div><span class="bz-big">💼</span><b>${biz.length}</b><small>${biz.length === 1 ? 'empreendimento' : 'empreendimentos'}</small></div>
             <div><span class="bz-big">👷</span><b>${staff}/${slots}</b><small>funcionários</small><i class="bz-bar"><i style="width:${slots ? staff / slots * 100 : 0}%"></i></i></div>
@@ -1127,7 +1127,7 @@ const UI = {
       const head = this.pageHead('💼', 'Empreendimentos', 'Construa em Construir → Empreendimentos e contrate moradores das vilas') + tabs;
       if (bsub === 'contas') return head + ledger + dash;
       return head + each + mobile
-        + `<div class="biz-d"><div class="card">${biz.map(s => { const fc = Biz.forecast(s); return `<div class="crow"><span class="ri">${Game.buildIcon(s.type)}</span><span><b>${BUILDINGS[s.type].name}</b><small>${Biz.workerCount(s)}/${BIZ_TYPES[s.type].slots} funcionários · salários ${fc.wages} 🪙/dia${s.till ? ` · caixa ${s.till} 🪙` : ''}</small></span><span class="act-row"><button data-act="bizopen" data-s="${s.id}">Abrir</button></span></div>`; }).join('')
+        + `<div class="biz-d"><div class="card">${biz.map(s => { const fc = Biz.forecast(s); return `<div class="crow"><span class="ri">${Game.buildPic(s.type)}</span><span><b>${BUILDINGS[s.type].name}</b><small>${Biz.workerCount(s)}/${BIZ_TYPES[s.type].slots} funcionários · salários ${fc.wages} 🪙/dia${s.till ? ` · caixa ${s.till} 🪙` : ''}</small></span><span class="act-row"><button data-act="bizopen" data-s="${s.id}">Abrir</button></span></div>`; }).join('')
           || '<p class="muted">Nenhum ainda. Construa uma Fazenda Comercial, Moinho, Serraria, Pedreira, Mina, Ferraria, Empório ou a sua Taverna, e contrate moradores das vilas próximas.</p>'}</div></div>`;
     }
     if (nav === 'atlas') return this.atlasHtml();

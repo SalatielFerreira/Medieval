@@ -76,7 +76,7 @@ const BizBoard = {
       const ranked = biz.map(b => { const x = lastOf(b); return { b, p: x.L ? x.L[0] - x.L[1] : null }; }).filter(x => x.p !== null).sort((a, b) => b.p - a.p);
       const made = {}; for (const x of fcs) for (const it in x.fc.out) if (x.fc.out[it] > 0) made[it] = (made[it] || 0) + x.fc.out[it];
       const madeHtml = Object.entries(made).map(([it, n]) => `<span class="bz-chip">${UI.ii(it)} <b>+${n}</b> ${ITEMS[it].name}</span>`).join('');
-      const row = (lab, b, p) => `<div class="bzb-row"><small>${lab}</small><span>${Game.buildIcon(b.type)} ${BUILDINGS[b.type].name}</span><b class="${p >= 0 ? 'ok' : 'bad'}">${m(p)} 🪙</b></div>`;
+      const row = (lab, b, p) => `<div class="bzb-row"><small>${lab}</small><span>${Game.buildPic(b.type)} ${BUILDINGS[b.type].name}</span><b class="${p >= 0 ? 'ok' : 'bad'}">${m(p)} 🪙</b></div>`;
       body = `<div class="bzb-page bzb-painel">
         <div class="bzb-kpis">
           ${kpi('💰', 'Entrou no último mês', `+${m(lr)} 🪙`, 'ok', this.delta(lr, PV && PV[0]))}
@@ -97,7 +97,7 @@ const BizBoard = {
       </div>`;
     } else {
       body = `<div class="bzb-page bzb-lista bzb-pg">${biz.map(b => { const d = BIZ_TYPES[b.type], n = Biz.workerCount(b), x = lastOf(b), r = x.L ? x.L[0] : 0, w = x.L ? x.L[1] : 0;
-        return `<div class="bzb-card ${n ? '' : 'idle'}"><div class="bzb-ch"><span class="bz-ic">${Game.buildIcon(b.type)}</span><b>${BUILDINGS[b.type].name}</b>
+        return `<div class="bzb-card ${n ? '' : 'idle'}"><div class="bzb-ch"><span class="bz-ic">${Game.buildPic(b.type)}</span><b>${BUILDINGS[b.type].name}</b>
             <span class="bz-seats">${Array.from({ length: d.slots }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<small>${n}/${d.slots}</small></span></div>${(q => `<div class="nb-loc" title="Onde fica o negócio">📍 <b>${UI.esc(q.realm)}</b>${q.village ? ` · ${q.near ? 'em' : 'perto de'} ${UI.esc(q.village)}` : ''}</div>`)(Commerce.where(b))}
           <div class="bzb-cn"><span><small>Entrou</small><b class="ok">+${m(r)}</b></span><span><small>Salários</small><b class="bad">−${m(w)}</b></span><span><small>Lucro</small><b class="${r - w >= 0 ? 'ok' : 'bad'}">${m(r - w)}</b>${this.delta(r - w, x.P && x.P[0] - x.P[1])}</span></div>
           <div class="bzb-cf">${this.spark(x.h) || `<small class="muted">${x.L ? '1 mês fechado' : 'sem mês fechado'}</small>`}<small class="muted">${b.till ? `caixa ${m(b.till)} 🪙` : n ? '' : 'sem funcionários'}</small><button data-act="bizopen" data-s="${b.id}">Abrir</button></div></div>`; }).join('')
