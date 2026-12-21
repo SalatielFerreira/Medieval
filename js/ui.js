@@ -717,13 +717,13 @@ const UI = {
     const two = nav === 'x:reign', desk2 = !small && two;
     const isHead = el => el.matches('.pg-head, .tabs, .subtabs, .ktabs, .rg-top, .rn-roles');
     const flat = [];
-    const walk = parent => { for (const el of [...parent.children]) { if (small && el.matches('.fam-d, .biz-d, .atl-d, .gc-d, .ln-d')) continue; if (el.matches('.kbody, .fam-m, .biz-m, .atl-m, .gc-m, .ln-m') || (small && el.matches('.sv-root, .sv-pg, .bboard, .sv-cols, .rv-wrap, .cr-page, .cr-col, .soc, .tpair, .bzb-nb, .nb-k2, .bzb-painel, .bzb-fin, .cx-simple, .cx-cols, .ln2-two')) || (two && el.matches('.kgrid, .reign, .law-grid')) || (el.tagName === 'DIV' && !el.className && el.children.length > 1)) walk(el); else flat.push(el); } };
+    const walk = parent => { for (const el of [...parent.children]) { if (small && el.matches('.fam-d, .biz-d, .atl-d, .gc-d, .ln-d')) continue; if (el.matches('.kbody, .fam-m, .biz-m, .atl-m, .gc-m, .ln-m') || (small && el.matches('.sv-root, .sv-pg, .bboard, .sv-cols, .rv-wrap, .cr-page, .cr-col, .soc, .tpair, .bzb-nb, .nb-k2, .bzb-painel, .bzb-fin, .cx-simple, .cx-cols, .ln2-one')) || (two && el.matches('.kgrid, .reign, .law-grid')) || (el.tagName === 'DIV' && !el.className && el.children.length > 1)) walk(el); else flat.push(el); } };
     walk(box);
     const head = [], units = [];
     for (const el of flat) (units.length === 0 && isHead(el) ? head : units).push(el);
     const bottom = () => body.getBoundingClientRect().bottom - 2;
     // (no Reinado, o quadro em si não é lista: o título dele nunca fica sozinho numa página; divide-se a lista de dentro)
-    const lists = (el, tiles) => [el, ...el.querySelectorAll('*')].filter(d => d.children.length >= 3 && !d.closest('.tpair, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .ln-ties, .ln-map, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour') && !d.matches('select, svg, svg *, .seg, .chips, .swatches, .hswatch, .tabs, .act-row, .titles' + (tiles ? '' : ', .tiles')) && !(two && d.matches('.card')));
+    const lists = (el, tiles) => [el, ...el.querySelectorAll('*')].filter(d => d.children.length >= 3 && !d.closest('.tpair, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .ln-ties, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour') && !d.matches('select, svg, svg *, .seg, .chips, .swatches, .hswatch, .tabs, .act-row, .titles' + (tiles ? '' : ', .tiles')) && !(two && d.matches('.card')));
     const deepList = (el, tiles) => lists(el, tiles).sort((x, y) => y.children.length - x.children.length)[0] || null;
     if (!small && !desk2) {
       const on = (nav.startsWith('d:') && nav !== 'd:rank' && nav !== 'd:heroes') || nav.startsWith('s:') || nav.startsWith('c:') || nav.startsWith('a:') || ['overview', 'crown', 'family', 'biz', 'atlas', 'families', 'tree'].includes(nav);
@@ -755,7 +755,7 @@ const UI = {
     // Quadro maior que o espaço: ele "escorre" para as páginas seguintes. O quadro é desmontado em peças (os filhos dele;
     // um filho grande — uma lista, uma grade — é desmontado nas linhas dele) e remontado página a página numa cópia vazia
     // do quadro, com o título (.sec) repetido na continuação. Um subtítulo nunca fica sozinho no pé da página.
-    const keep = '.cx-log, .og-apage, .rn-cpick, .ct, .lj, .op, .vj, .k3, .rx, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .ln-map, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour';
+    const keep = '.cx-log, .og-apage, .rn-cpick, .ct, .lj, .op, .vj, .k3, .rx, .fm-crest, .at-main, .at-people, .gc-top, .gc-rank, .gc-risk, .ln-tree, .dy-ach-top, .dy-gens, .dy-chart, .dy-stats, .st-play, .st-sound, .st-touch, .st-card, .st-screen, .aj-box, .ar-bet, .ar-tier, .ar-vs, .ar-tour';
     const solid = 'select, svg, canvas, button, .ju-cells, .seg, .chips, .swatches, .tabs, .act-row, .titles, .rn-it, .rn-row, .rn-dip, .law, .rn-seat';
     // (desmonta-se uma lista — filhos parecidos — ou o que não cabe numa página inteira; um quadro dentro de uma grade vai inteiro)
     const homog = c => { const k = [...c.children], m = {}; if (k.length < 3) return false; for (const x of k) { const t = x.tagName + '.' + String(x.className).split(' ')[0]; m[t] = (m[t] || 0) + 1; } return Math.max(...Object.values(m)) >= k.length * 0.6; };
@@ -1012,13 +1012,6 @@ const UI = {
     const page = this.kPage(S.knav);
     this.open('Portfólio', `<div class="iconnav">${this.navHtml(groups, S.knav, 'knav', `<div class="kpg">${page}</div>`)}</div>`, 'showKingdom', [], 'Você, seus reinos e o mundo');
     this.fitReino();
-    if (S.knav === 'tree') {
-      // no computador o mapa ocupa um quadro alto: a tela do desenho acompanha o tamanho do quadro
-      const cv = document.getElementById('relMapM');
-      if (cv && !document.body.classList.contains('small')) { const b = cv.parentElement; cv.width = Math.round(b.clientWidth * 1.4); cv.height = Math.round(b.clientHeight * 1.4); }
-      this.drawRelMap(Families.ensurePlayer(), 'relMapM');
-    }
-    if (S.knav === 'tree' && S.ttab === 'relacoes') this.drawRelMap(Families.ensurePlayer());
   },
   // avisos importantes (aparecem na Visão geral)
   kAlerts() {
@@ -2305,14 +2298,13 @@ const UI = {
     requestAnimationFrame(loop);
   },
 
-  // ------------------------------------------------------------ árvore genealógica e mapa de relações
+  // ------------------------------------------------------------ árvore genealógica e relações entre as casas
   showTree(fid, inKingdom) {
     const S = this.sel; S.ttab = S.ttab || 'arvore';
     if (inKingdom) { S.knav = 'tree'; this.showKingdom(); return; }
     S.treeFam = fid; S.treeInK = false;
     const f = Families.get(fid) || Families.ensurePlayer();
     this.open('Linhagem', this.treeBody(f), 'showTree', [fid], `${this.esc(Families.name(f))} — linhagem e relações`);
-    if (S.ttab === 'relacoes') this.drawRelMap(f);
   },
   // abas "árvore" e "relações" de uma família
   treeBody(f) {
@@ -2320,11 +2312,9 @@ const UI = {
     const tabs = `<div class="tabs">${[['arvore', '🌳 Árvore da família'], ['relacoes', '🕸️ Relações entre as casas']].map(([k, l]) => `<button class="tab ${S.ttab === k ? 'on' : ''}" data-act="ttab" data-t="${k}">${l}</button>`).join('')}</div>`;
     if (S.ttab === 'arvore') return tabs + `<div class="scroll" style="max-height:62vh"><div class="ftree">${this.treeHtml(f)}</div></div>`;
     const rel = Court.relationsOf(f);
-    return tabs + `<div class="relmap-wrap"><canvas id="relMap" width="760" height="460"></canvas>
-      <div class="rel-legend"><span><i style="background:#5fd35f"></i>Parentes por casamento</span><span><i style="background:#6fa8ff"></i>Aliados</span><span><i style="background:#e04848"></i>Rivais</span><small class="muted">Clique numa casa para ver os detalhes.</small></div>
-      <div class="list">${rel.map(x => `<div class="crow2"><span style="color:${x.kind === 'rival' ? '#e04848' : x.kind === 'ally' ? '#6fa8ff' : '#5fd35f'}">${x.kind === 'rival' ? '😠 Rival' : x.kind === 'ally' ? '🤝 Aliada' : '💍 Parente'}</span> · <b>${this.esc(Families.name(x.f))}</b></div>`).join('') || '<p class="muted">Esta casa ainda não tem laços nem rivalidades.</p>'}</div></div>`;
+    return tabs + `<div class="list">${rel.map(x => `<div class="crow2"><span style="color:${x.kind === 'rival' ? '#e04848' : x.kind === 'ally' ? '#6fa8ff' : '#5fd35f'}">${x.kind === 'rival' ? '😠 Rival' : x.kind === 'ally' ? '🤝 Aliada' : '💍 Parente'}</span> · <b>${this.esc(Families.name(x.f))}</b></div>`).join('') || '<p class="muted">Esta casa ainda não tem laços nem rivalidades.</p>'}</div>`;
   },
-  // telas pequenas: 1) árvore por gerações · 2) laços com as outras casas · 3) mapa de relações
+  // telas pequenas: 1) árvore por gerações · 2) laços com as outras casas
   lineageMobile(f) {
     const face = q => q.alive === false ? '✝' : q.age < 14 ? '🧒' : q.sex === 'f' ? '👩' : '👨';
     const node = (q, cls, sub) => `<div class="ln-node ${q.sex || ''} ${cls || ''}" ${typeof q.id === 'number' && q.alive ? `data-act="tk" data-op="open" data-id="${q.id}"` : ''}><span class="ln-face">${face(q)}</span><span class="ln-tx"><b>${this.esc(q.name)}</b><small>${sub}</small></span></div>`;
@@ -2345,9 +2335,7 @@ const UI = {
       return `<div class="ln-col ${kind}"><div class="ln-ch"><span>${ic}</span><b>${title}</b><em>${xs.length}</em></div>${xs.length ? more(xs, 4, x => `<button class="ln-house" data-act="famview" data-f="${x.f.id}"><i style="background:${x.f.color}"></i>${this.esc(Families.name(x.f))}</button>`) : `<small class="muted">${empty}</small>`}</div>`; };
     const ties = `<div class="card ln-ties kalone"><div class="sec">🤝 Laços da sua casa <span>toque numa casa</span></div><div class="ln-cols">
       ${col('kin', '💍', 'Parentes', 'Case-se ou case seus filhos com outra casa.')}${col('ally', '🤝', 'Aliados', 'Converse com alguém de outra casa e proponha uma aliança.')}${col('rival', '😠', 'Rivais', 'Converse com alguém e declare a casa dele inimiga.')}</div></div>`;
-    const map = `<div class="card ln-map kalone"><div class="sec">🕸️ Mapa de relações <span class="ln-leg"><i style="background:#5fd35f"></i>parentes <i style="background:#6fa8ff"></i>aliados <i style="background:#e04848"></i>rivais</span></div>
-      <div class="ln-cv"><canvas id="relMapM" width="900" height="300"></canvas></div></div>`;
-    return `<div class="ln-m">${tree}${ties}${map}</div>`;
+    return `<div class="ln-m">${tree}${ties}</div>`;
   },
   treeHtml(f) {
     const mem = Families.members(f, true);
@@ -2375,31 +2363,6 @@ const UI = {
       return !(sp && (inFam(sp) || sp.id < p.id)); // quem casou para dentro aparece ao lado do cônjuge
     });
     return `<ul class="troot">${roots.slice(0, 12).map(p => node(p, 0)).join('')}</ul>`;
-  },
-  drawRelMap(f, id) {
-    const cv = document.getElementById(id || 'relMap');
-    if (!cv) return;
-    const g = cv.getContext('2d'), W = cv.width, H = cv.height;
-    const rel = Court.relationsOf(f);
-    const others = Families.ranking().map(x => x.f).filter(o => o !== f && !rel.some(r => r.f === o)).slice(0, Math.max(0, 12 - rel.length));
-    const nodes = [{ f, x: W / 2, y: H / 2, main: true }, ...[...rel.map(r => r.f), ...others].map((o, i, a) => ({ f: o, x: W / 2 + Math.cos(i / a.length * Math.PI * 2 - Math.PI / 2) * (W * 0.38), y: H / 2 + Math.sin(i / a.length * Math.PI * 2 - Math.PI / 2) * (H * 0.38) }))];
-    g.clearRect(0, 0, W, H);
-    const edge = (a, b, kind) => { g.strokeStyle = kind === 'rival' ? '#e04848' : kind === 'ally' ? '#6fa8ff' : '#5fd35f'; g.lineWidth = 2.5; g.setLineDash(kind === 'rival' ? [8, 6] : []); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); };
-    // laços de todas as casas mostradas
-    for (const a of nodes) for (const r of Court.relationsOf(a.f)) { const b = nodes.find(n => n.f === r.f); if (b && a.f.id < b.f.id) edge(a, b, r.kind); }
-    for (const n of nodes) {
-      const r = n.main ? 30 : 20;
-      g.fillStyle = n.f.player ? PLAYER_COLOR : n.f.color; g.beginPath(); g.arc(n.x, n.y, r, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = n.f.noble ? '#ffd54a' : '#1a1208'; g.lineWidth = 3; g.stroke();
-      g.fillStyle = '#fff6dc'; g.font = `bold ${n.main ? 14 : 12}px sans-serif`; g.textAlign = 'center';
-      g.fillText(n.f.surname, n.x, n.y + r + 15);
-      g.font = '14px sans-serif'; g.fillText(n.f.player ? '🏠' : n.f.noble ? '👑' : '🏛️', n.x, n.y + 5);
-    }
-    cv.onclick = ev => {
-      const rc = cv.getBoundingClientRect(), x = (ev.clientX - rc.left) * W / rc.width, y = (ev.clientY - rc.top) * H / rc.height;
-      const n = nodes.find(q => U.dist(q.x, q.y, x, y) < 26);
-      if (n) this.showFamily(n.f.id);
-    };
   },
 
   act(a, d) {

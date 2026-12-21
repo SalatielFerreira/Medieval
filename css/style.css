@@ -781,9 +781,6 @@ button.big { font-size: 18px; padding: 12px 26px; }
 .tnode b { color: #ffe9a8; font-size: 13px; } .tnode small { color: #c9b48a; font-size: 11px; }
 .tring { font-size: 13px; }
 .tline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
-.relmap-wrap canvas { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; background: radial-gradient(circle, rgba(60, 45, 20, .5), rgba(0, 0, 0, .3)); border-radius: 12px; cursor: pointer; }
-.rel-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 8px 0; font-size: 12.5px; }
-.rel-legend i { display: inline-block; width: 18px; height: 4px; margin-right: 5px; vertical-align: middle; }
 
 /* ================================================================ mochila em três colunas, arrastar e soltar, estações */
 
@@ -2372,10 +2369,6 @@ body.small .ph { border-radius: 0 !important; } /* barra do título também sem 
   body.small .ln-house i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
   body.small .ln-col .muted { font-size: 11px; line-height: 1.35; }
   /* página 3: o mapa */
-  body.small .ln-leg { display: flex; align-items: center; gap: 4px; font-size: 10px; }
-  body.small .ln-leg i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-left: 4px; }
-  body.small .ln-cv { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: radial-gradient(ellipse at center, rgba(201, 162, 74, .08), rgba(0, 0, 0, .3)); overflow: hidden; }
-  body.small .ln-cv canvas { max-width: 100%; max-height: 100%; height: 100%; width: auto; }
 }
 
 /* ================================================================ Portfólio no computador: o mesmo visual das telas pequenas, tudo numa página */
@@ -2588,10 +2581,6 @@ body:not(.small) .kpg.kdesk .ln-ch em { font-style: normal; font-size: 11px; fon
 body:not(.small) .kpg.kdesk .ln-house { display: flex; align-items: center; gap: 6px; padding: 4px 8px; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body:not(.small) .kpg.kdesk .ln-house i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 body:not(.small) .kpg.kdesk .ln-col .muted { font-size: 11px; line-height: 1.35; }
-body:not(.small) .kpg.kdesk .ln-leg { display: flex; align-items: center; gap: 4px; font-size: 10px; }
-body:not(.small) .kpg.kdesk .ln-leg i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-left: 4px; }
-body:not(.small) .kpg.kdesk .ln-cv { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: radial-gradient(ellipse at center, rgba(201, 162, 74, .08), rgba(0, 0, 0, .3)); overflow: hidden; }
-body:not(.small) .kpg.kdesk .ln-cv canvas { max-width: 100%; max-height: 100%; height: 100%; width: auto; }
 body:not(.small) .kpg.kdesk .dy-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; padding: 6px; }
 body:not(.small) .kpg.kdesk .dy-empty span { font-size: 30px; }
 body:not(.small) .kpg.kdesk .dy-empty b { font-family: 'Cinzel', Georgia, serif; color: var(--gold-hi); }
@@ -2777,12 +2766,10 @@ body:not(.small) .kpg.kdesk[data-nav="atlas"] .at-vgrid { grid-template-columns:
 body:not(.small) .kpg.kdesk[data-nav="families"] { grid-template-columns: 1.3fr 1fr; grid-template-rows: auto minmax(0, 1.1fr) minmax(0, 1fr); }
 body:not(.small) .kpg.kdesk[data-nav="families"] .gc-top { grid-column: 1 / -1; }
 
-/* Linhagens: árvore e laços à esquerda, mapa à direita */
+/* Linhagens: árvore e laços */
 body:not(.small) .kpg.kdesk[data-nav="tree"] { grid-template-columns: 1.15fr 1fr; }
-body:not(.small) .kpg.kdesk[data-nav="tree"] .ln-map { grid-column: 2; grid-row: 2 / span 2; }
 body:not(.small) .kpg.kdesk[data-nav="tree"] .ln-tree { grid-column: 1; grid-row: 2; }
 body:not(.small) .kpg.kdesk[data-nav="tree"] .ln-ties { grid-column: 1; grid-row: 3; }
-body:not(.small) .kpg.kdesk[data-nav="tree"] .ln-cv canvas { width: 100%; height: 100%; max-width: none; max-height: none; }
 /* Empreendimentos: sem empreendimentos, os quatro números ficam grandes; com cartões, o painel fica baixo */
 body:not(.small) .kpg.kdesk[data-nav="biz"]:not(:has(.bz-list)) .bz-stats > div { gap: 6px; }
 body:not(.small) .kpg.kdesk[data-nav="biz"]:not(:has(.bz-list)) .bz-big { font-size: 46px; }
@@ -4648,13 +4635,10 @@ body.small .nb-grid, body.small .nb-k2, body.small .nb-mk, body.small .hs2-top {
 /* Linhagens em páginas (js/portfolio2.js) */
 .ln2-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(214, 174, 96, .2); } .ln2-bar > span { flex: 1; color: #cdbb93; font-size: 13px; }
 .ln2-one { flex: 1; min-height: 0; display: flex; } .ln2-one > .card { flex: 1; margin: 0 !important; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.ln2-two { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; } .ln2-two > .card { margin: 0 !important; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.ln2-two .ln-cols { display: flex; flex-direction: column; gap: 8px; flex: 1; } .ln2-two .ln-col { flex: 1; } .ln2-two .ln-cv { flex: 1; min-height: 0; } .ln2-two .ln-cv canvas { width: 100%; height: 100%; }
 .ln2-casa { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.4fr; grid-auto-rows: min-content; gap: 12px; align-content: start; } .ln2-casa > .card { margin: 0 !important; }
 .ln2-casa > .fm-members { grid-row: span 2; } .ln2-casa > .act-row { grid-column: 1; }
-body.small .ln2-two, body.small .ln2-casa { grid-template-columns: 1fr; }
-.ln2-two > .card { align-self: stretch !important; justify-content: flex-start !important; margin: 0 !important; } .ln2-two .ln-cols { display: flex !important; flex-direction: column !important; gap: 8px; flex: 1; } .ln2-two .ln-col { flex: 1; }
-.ln2-two > .card, .ln2-one > .card, .ln2-casa > .card { grid-row: auto !important; grid-column: auto !important; } .ln2-casa > .fm-members { grid-row: span 2 !important; }
+body.small .ln2-casa { grid-template-columns: 1fr; }
+.ln2-one > .card, .ln2-casa > .card { grid-row: auto !important; grid-column: auto !important; } .ln2-casa > .fm-members { grid-row: span 2 !important; }
 
 /* Jogos dos Sete Reinos (js/olympics.js) */
 .og-hero { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 16px 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 60%, #d6ae60);
@@ -5297,7 +5281,6 @@ body.small .kpg.kpage[data-nav="crown"] > .rn-roles .rn-title { display: none; }
 body.small .kpg.kpage[data-nav="crown"] > .cr-tabs { grid-column: 2; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 body.small .kpg.kpage[data-nav="crown"] > .cr-tabs .tab { flex: none; padding: 2px 8px; font-size: 11px; }
 body.small .kpg.kpage > .card { overflow: visible !important; max-height: none !important; flex: none !important; }
-body.small .kpg .ln-map canvas { max-height: 200px; object-fit: contain; }
 /* Leis e justiça: o tribunal em meio quadro, um caso embaixo do outro (ao lado ficam a prisão e os procurados) */
 body:not(.small) .kpage.kd2[data-nav="x:reign"] > .card.law-court { grid-column: auto; }
 .kpg[data-nav="x:reign"] .law-court .rn-grid2 { grid-template-columns: 1fr !important; gap: 4px; }
@@ -7336,7 +7319,7 @@ body:not(.small) #panel :is(.sec > span, .rg-chip > small, .law small, .law > bu
   .tstep > small, .rn-dn > small, .ax-h > small, .ax-card > small, .ax-xp > small, .pf3-f > small, .pf3-id > small, .bzb-row > small, .op-who > em, .op-who > small,
   .dpx-head > span, .rx-tile > small, .sco-tx > small, .sco-intro > small, td > small, td > i, .bz-seats > small, .rn-fams > span, .rv-thr > em, .inv3-t > small,
   .inv3-load > small, .cs3-name > small, .cs3-ruler > small, .cs3-rel > small, .crow2 > .tag, .bk3-amtsel > small, .av-lab, .av-lab > i, .av-tx > small,
-  .ln-leg, .og-next > small, .va-grow > small, .cr-next-h > small, .ax-fact small, .av-stats small, .av-heir small, .av-heir i, .rn-tiles small,
+  .og-next > small, .va-grow > small, .cr-next-h > small, .ax-fact small, .av-stats small, .av-heir small, .av-heir i, .rn-tiles small,
   .rx-pw small, .cr-civ small, .gv-row small) { font-size: 11px; }
 /* Nobreza do reino: os botões ⬆️ ⬇️ lado a lado, mesmo com o texto em duas linhas */
 .rn-nob .rn-row > .act-row { flex: none; flex-wrap: nowrap; }

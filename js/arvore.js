@@ -64,7 +64,7 @@ const Arvore = {
     const btns = t.content.querySelector('.lg-open');
     const list = [
       ['arvore', '🌳', 'Árvore da casa', Arvore.html(btns ? btns.innerHTML : '')],
-      ['lacos', '🤝', 'Laços e relações', `<div class="ln2-two">${pick('.ln-ties')}${pick('.ln-map')}</div>`],
+      ['lacos', '🤝', 'Laços e relações', `<div class="ln2-one">${pick('.ln-ties')}</div>`],
     ];
     return UI.pageHead('🌳', 'Linhagens', 'A sua dinastia e os laços entre as casas') + Services.subs('ln', list);
   };
