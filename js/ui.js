@@ -1146,23 +1146,50 @@ const UI = {
       <small class="muted">Ganhos pelos seus feitos · ${got.length}/${CIVIL_TITLES.length}</small></div></div>`; })()}`;
   },
   // a corte do rei: o convite pendente, a corte em que você está ou quem está mais perto de convidar
-  // como virar governador e fundar a sua vila
-  villageWaysHtml() {
-    const site = Families.playerSite(), have = k => k === 'gold' ? P.gold : Inv.count(k);
-    return `<div class="card"><div class="sec">Como virar governador de uma vila</div><div class="ways">
-      <div class="way"><span class="way-ic">📜</span><b>Pedir ao rei</b><small>No castelo do reino, sendo no mínimo ${Patente.name(PT_GOV, P.sex)} do reino, com boa relação e ouro.</small></div>
-      <div class="way"><span class="way-ic">🗳️</span><b>Eleição</b><small>Candidate-se quando a vila escolher governador (também pede ${Patente.name(PT_GOV, P.sex)} do reino).</small></div>
-      <div class="way"><span class="way-ic">⚔️</span><b>Conquistar</b><small>Converse com o governador da vila e desafie-o. Sem ser ${Patente.name(PT_GOV, P.sex)} do reino, a vila rompe com ele e fica livre sob você.</small></div>
-      <div class="way"><span class="way-ic">🏗️</span><b>Fundar</b><small>A Vila ${this.esc(G.surname)}, livre de qualquer reino (${FOUND_COST.gold.toLocaleString('pt-BR')} Salin).</small></div></div></div>
-    <div class="card found"><div class="sec">🏗️ Fundar uma vila (você escolhe o nome)</div>
-      <p class="dt-desc">Fique no centro de um lugar aberto em terra selvagem (fora dos reinos, longe de outras vilas e castelos) e funde uma vila com o nome da sua família, livre de qualquer reino. Colonos se mudam para lá e pagam impostos a você. No seu reino, a vila nasce do reino.</p>
-      <div class="found-row"><span class="found-lab">Custo</span><div class="cost">${this.fmtCost(FOUND_COST, have)}</div></div>
-      ${(() => { const gold = Math.min(100, P.gold / FOUND_COST.gold * 100);
-        return `<div class="vg-req two">
-          <div class="vg-step ${P.gold >= FOUND_COST.gold ? 'ok' : ''}"><span>🪙</span><b>${P.gold} / ${FOUND_COST.gold}</b><i class="vg-bar"><i style="width:${gold}%"></i></i></div>
-          <div class="vg-step ${site.ok === true ? 'ok' : ''}"><span>📍</span><b>Lugar aberto</b><em>${site.ok === true ? '✔' : 'procure'}</em></div></div>`; })()}
-      <div class="found-go"><div class="found-st ${site.ok === true ? 'ok' : 'bad'}">${site.ok === true ? 'Este lugar serve: a vila será livre, sem pertencer a reino nenhum.' : this.esc(site.ok)}</div>
-        <button class="primary" data-act="found" ${site.ok === true && Inv.has(FOUND_COST) ? '' : 'disabled'}>🏘️ Fundar aqui</button></div></div>`;
+  // Reinado → Títulos e corte → Vilas: as suas vilas, os caminhos para governar uma (com a sua situação em cada um) e fundar a sua
+  villagesPageHtml() {
+    const esc = this.esc.bind(this), mine = Urban.myVillages(), fam = Object.values(Families.F()).find(x => x.player);
+    const small = document.body.classList.contains('small'); // no celular, sem o que repete o quadro de fundar (cabe em menos páginas)
+    // 1. as vilas que você governa: cada uma abre a gestão dela
+    const vcard = ({ v, i }) => {
+      const realm = Gov.realmVillage(v), fc = VillageEcon.forecast(i), raid = v.raid && v.raid.until >= G.day, unrest = Gov.rec(i).unrest;
+      const arms = realm ? Heraldry.armsSvg(v.civ, 30) : fam ? Families.armsSvg(fam, 30) : '';
+      return `<button class="vl-v" data-act="rnRole" data-k="v:${i}" title="Abrir a gestão de ${esc(v.name)}"><span class="vl-arms">${arms}</span>
+        <span class="vl-vn"><b>${esc(v.name)}</b><small>${v.free ? 'Vila livre' : esc(CIV_DEFS[v.civ].name)}${raid ? ' · <em>⚔️ sob ataque</em>' : unrest ? ' · <em>✊ inquieta</em>' : ''}</small></span>
+        <span class="vl-st"><i title="Nível">⭐ ${fc.lvl}</i><i title="Moradores">👪 ${People.residents(i).length}/${Families.vcap(v)}</i><i title="Caixa da vila">🏦 ${NpcWorks.fundOf(i).toLocaleString('pt-BR')}</i></span><span class="vl-go">›</span></button>`;
+    };
+    const mineCard = `<section class="card vl-mine"><div class="sec">🏘️ Suas vilas <span>${mine.length ? mine.length + (mine.length > 1 ? ' vilas' : ' vila') : 'nenhuma'}</span></div>
+      ${mine.length ? `<div class="vl-grid kscroll">${mine.map(vcard).join('')}</div>` : '<div class="vl-none"><span class="vl-ic">🏘️</span><span><b>Você ainda não governa nenhuma vila.</b><small>Escolha um dos caminhos abaixo: pedir ao rei, ganhar uma eleição, conquistar ou fundar a sua.</small></span></div>'}</section>`;
+    // 2. os caminhos, cada um com a sua situação e um atalho
+    const ptg = Patente.name(PT_GOV, P.sex), held = Patente.held(), gov = held.filter(x => x.l >= PT_GOV);
+    const vils = Politics.vils().filter(x => x.v.lord !== 'player'), open = vils.filter(x => Society.E(x.vi).next - G.day <= 3);
+    const can = open.filter(x => Society.E(x.vi).me || !Politics.runErr(x.vi)).length, next = vils.map(x => Society.E(x.vi).next).filter(n => n >= G.day).sort((a, b) => a - b)[0];
+    const gp = Math.min(100, Math.floor(P.gold / FOUND_COST.gold * 100));
+    const way = (ic, t, d, ok, st, btn) => `<div class="vl-way"><span class="vl-ic">${ic}</span><span class="vl-wt"><b>${t}</b><small>${d}</small><em class="${ok === null ? 'info' : ok ? 'ok' : 'no'}">${ok === null ? '' : ok ? '✔ ' : '✖ '}${st}</em></span>${btn || ''}</div>`;
+    const chiefs = vils.filter(x => x.v.chief !== undefined && G.people[x.v.chief] && G.people[x.v.chief].alive).length;
+    const ways = `<section class="card vl-ways"><div class="sec">🧭 Como virar governador de uma vila</div><div class="vl-wl">
+      ${way('📜', 'Pedir ao rei', `No castelo do reino, sendo no mínimo ${ptg} do reino, com boa relação e ouro.`, gov.length,
+        gov.length ? `Você é ${gov.slice(0, 2).map(x => esc(Patente.label(x.ci))).join(', ')}` : held.length ? `Hoje: ${esc(Patente.label(held[0].ci))} — falta ser ${ptg}` : `Falta ser ${ptg} de um reino`,
+        '<button data-act="crtab" data-t="titulos">⚜️ Títulos</button>')}
+      ${way('🗳️', 'Eleição', `Candidate-se quando a vila escolher governador (também pede ${ptg} do reino; as vilas livres, não).`, can > 0,
+        open.length ? `${open.length} com inscrições abertas · você pode em ${can}` : `Nenhuma inscrição aberta${next !== undefined ? ` · a próxima abre em ${Calendar.short(next - 3)}` : ''}`,
+        '<button data-act="crtab" data-t="politica">🗳️ Política</button>')}
+      ${way('⚔️', 'Conquistar', `Converse com o governador da vila e desafie-o. Sem ser ${ptg} do reino, a vila rompe com ele e fica livre sob você.`, null,
+        `${chiefs} vilas têm governador para desafiar`, '<button data-act="crtab" data-t="lider">👥 Lideranças</button>')}
+      ${small ? '' : way('🏗️', 'Fundar', 'Erga a sua própria vila, com o nome que quiser, livre de qualquer reino.', gp >= 100, gp >= 100 ? 'Você tem o ouro da fundação' : `${gp}% do ouro da fundação`)}
+    </div></section>`;
+    // 3. fundar: o que pede, onde você está e o botão
+    const site = Families.playerSite(), here = site.ok === true, rich = P.gold >= FOUND_COST.gold;
+    const found = `<section class="card vl-found"><div class="sec">🏗️ Fundar uma vila</div>
+      <p class="dt-desc">Fique no meio de um lugar aberto em terra selvagem (fora dos reinos, longe de outras vilas e castelos) e escolha o nome. No seu próprio reino, a vila nasce do reino.</p>
+      <div class="vl-req">
+        <div class="vl-rq ${rich ? 'ok' : ''}"><span class="vl-ic">🪙</span><span><b>Ouro</b><small>${Math.floor(P.gold).toLocaleString('pt-BR')} / ${FOUND_COST.gold.toLocaleString('pt-BR')}</small><i class="vg-bar"><i style="width:${gp}%"></i></i></span><em>${rich ? '✔' : `faltam ${(FOUND_COST.gold - Math.floor(P.gold)).toLocaleString('pt-BR')}`}</em></div>
+        <div class="vl-rq ${here ? 'ok' : ''}"><span class="vl-ic">📍</span><span><b>Lugar</b><small>${here ? (site.realm ? 'serve: a vila nasce do seu reino' : 'serve: a vila será livre') : esc(site.ok)}</small></span><em>${here ? '✔' : 'procure'}</em></div>
+      </div>
+      ${small ? '' : `<div class="vl-gain"><b>Ao fundar</b><span><i>👪</i>Colonos se mudam para lá e pagam impostos a você</span><span><i>🏦</i>A vila tem caixa próprio para obras e defesa</span><span><i>🛡️</i>Você ergue muralhas e portões e põe guardas</span></div>`}
+      <div class="vl-fgo"><button class="primary" data-act="found" ${here && Inv.has(FOUND_COST) ? '' : 'disabled'}>🏘️ Fundar aqui</button></div></section>`;
+    // (no celular os quadros vão soltos, um embaixo do outro: o paginador divide cada um nas páginas)
+    return `${mineCard}${small ? ways + found : `<div class="vl-cols">${ways}${found}</div>`}${this.guardsHtml('away')}`;
   },
   personLine(p, extra) {
     if (!p) return '<span class="muted">—</span>';

@@ -325,7 +325,7 @@ const Reinado = {
     } else if (tab === 'corte') body = Cortes.page(); // cortes.js: a corte e os 10 reinos (guerra, paz e presente)
     else if (tab === 'lider') body = Cortes.leaders(); // os reis e os governadores (clique para conversar) e os tronos
     else if (tab === 'politica') body = `<div class="cr-page cr-soc cr-pol"><div class="soc">${Politics.page()}</div></div>`; // as eleições das vilas (politics.js)
-    else if (tab === 'vilas') body = `<div class="cr-page cr-soc cr-vil">${UI.villageWaysHtml()}${UI.guardsHtml('away')}</div>`;
+    else if (tab === 'vilas') body = `<div class="cr-page cr-vil">${UI.villagesPageHtml()}</div>`;
     else body = `<div class="cr-page cr-soc">${UIP.capture(() => UIP._raw.society(UI.sel.socTab))}</div>`;
     return tabs + body;
   },

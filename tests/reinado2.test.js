@@ -41,6 +41,14 @@ module.exports = async () => {
       // a página da vila e Títulos e corte não repetem o que é do rei
       Reinado.go('v:' + vb); ok(!/data-act="abdicate"|12\.345/.test(UI.panel.innerHTML), 'a página da vila mostra coisas do reino');
       Reinado.go('t', 'vilas'); ok(!/data-act="abdicate"|data-act="nbLeaveV"|12\.345/.test(UI.panel.innerHTML), 'Títulos e corte mostra coisas do rei ou da vila');
+      // a aba Vilas: as suas vilas (cada uma abre a gestão), os quatro caminhos com a sua situação e os atalhos, fundar, e cabe numa página
+      { const q = sel => [...UI.panel.querySelectorAll(sel)], ks = q('.vl-v').map(b => b.dataset.k).sort().join(), want = Urban.myVillages().map(x => 'v:' + x.i).sort().join();
+        ok(ks === want && ks.includes('v:' + vb), 'Suas vilas não mostra as vilas que você governa: ' + ks + ' / ' + want);
+        ok(q('.vl-way').length === 4 && q('.vl-way em').length === 4 && q('.vl-way [data-act="crtab"]').map(b => b.dataset.t).join() === 'titulos,politica,lider', 'os caminhos não mostram a situação ou os atalhos');
+        ok(q('.vl-found [data-act="found"]').length === 1 && q('.vl-rq').length === 2, 'falta o quadro de fundar');
+        const pg = UI.panel.querySelector('.kpg'); ok(pg.scrollHeight <= pg.clientHeight + 1 && q('.vl-way, .vl-rq, .vl-v').every(el => el.getBoundingClientRect().bottom <= pg.getBoundingClientRect().bottom + 1), 'a aba Vilas não cabe na página');
+        UI.panel.querySelector('.vl-v[data-k="v:' + vb + '"]').click(); ok(UI.sel.rnRole === 'v:' + vb && UI.panel.querySelector('.rn-vband'), 'o cartão da vila não abre a gestão dela');
+        Reinado.go('t', 'vilas'); UI.panel.querySelector('.vl-way [data-t="politica"]').click(); ok(UI.sel.crTab === 'politica', 'o atalho da eleição não leva à Política'); }
       // ---- atalhos antigos
       const at = (what, cond) => ok(cond(), 'atalho antigo não caiu no lugar novo: ' + what);
       UI.sel.knav = 'k:1'; UI.sel.ksub = 'economia'; UI.showKingdom(); at('k:1 + economia', () => UI.sel.knav === 'x:reign' && UI.sel.rnRole === 'k:1' && UI.sel.rnTab === 'tesouro');
