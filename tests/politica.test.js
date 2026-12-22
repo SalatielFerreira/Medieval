@@ -47,9 +47,11 @@ module.exports = async () => {
       // a eleição: o financiado venceu e ficou grato; o financiamento zera
       const p = G.people[pid], a0 = p.aff || 0; Society.finishElection(vi, String(pid), { [pid]: 5 }, '');
       ok((p.aff || 0) >= a0 + 10 && !Object.keys(E.fund || {}).length, 'o financiado que venceu não ficou grato ou o financiamento não zerou');
-      // tronos e notícias
-      Politics.log('teste da política'); await go('tronos'); ok(q('.pol-tc') && q('.pol-seat') && fit(), 'Tronos sem os reis, o círculo ou não cabe');
-      await go('log'); ok(q('.pol-li') && /teste da política/.test(q('.pol-log').textContent), 'Notícias vazias');
+      // tronos; a aba Notícias saiu (só três abas, sem o registro, e o jogo salvo antigo perde a lista)
+      await go('tronos'); ok(q('.pol-tc') && q('.pol-seat') && fit(), 'Tronos sem os reis, o círculo ou não cabe');
+      ok(Politics.TABS.length === 3 && !Politics.TABS.some(t => t[2] === 'Notícias') && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a aba Notícias da Política continua no jogo');
+      ok(![...UI.panel.querySelectorAll('[data-act="polNav"]')].some(b => /Notícias/.test(b.textContent)), 'o botão Notícias ainda aparece na Política');
+      Politics.S().log = [{ day: 1, t: 'x' }]; ok(!('log' in Politics.S()), 'o jogo salvo antigo guardou as notícias da política');
       // a vila que você governa: abre a página da vila (a reeleição fica lá)
       v.lord = 'player'; await go('vilas', { v: vi }); ok(q('[data-act="polGo"]') && !q('[data-op="run"]'), 'na vila que você governa falta o atalho para a página dela');
       UI.act('polGo', { v: vi }); ok(UI.sel.rnRole === 'v:' + vi, 'o atalho não abriu a página da vila');

@@ -7420,8 +7420,6 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .pol-seat i { font-style: normal; font-size: 14px; } .pol-seat > span { display: flex; flex-direction: column; flex: 1; min-width: 0; } .pol-seat b { color: #f1e4c6; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pol-seat small { color: #c9b48a; font-size: 11px; white-space: nowrap; } .pol-seat.ok { background: rgba(95,179,95,.12); } .pol-seat.ok > small { color: #a8e08a; }
 /* notícias */
-.pol-log { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
-.pol-li { display: flex; gap: 10px; padding: 5px 8px; border-radius: 6px; background: rgba(255,255,255,.025); font-size: 12.5px; color: #f1e4c6; } .pol-li small { flex: none; width: 84px; color: #c9b48a; font-size: 11px; padding-top: 1px; }
 /* a eleição na página da vila que você governa: um candidato por linha (nome, números, barra e votos); a lista rola e os botões ficam sempre à vista */
 .vj .pol-v.card { display: flex !important; flex-direction: column; overflow: hidden !important; }
 .vj .pol-v > .sec, .vj .pol-v > p, .vj .pol-v > .act-row { flex: none; }

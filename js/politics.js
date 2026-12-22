@@ -14,8 +14,7 @@ const KING_CIRCLE = { advisor: ['Conselheiro do Rei', 'Conselheira do Rei', '�
 const KING_CIRCLE_OLD = { chamberlain: 'advisor', captain: 'diplomat' }; // as cadeiras de antes (camareiro e capitão da guarda)
 
 const Politics = {
-  S() { const u = G.urban || (G.urban = {}); const s = u.pol || (u.pol = { deeds: {}, circle: {}, bribes: {}, plots: [], log: [] }); return s; },
-  log(t) { const L = this.S().log; L.unshift({ day: G.day, t }); if (L.length > 20) L.length = 20; },
+  S() { const u = G.urban || (G.urban = {}); const s = u.pol || (u.pol = { deeds: {}, circle: {}, bribes: {}, plots: [] }); if (s.log) delete s.log; return s; }, // (o registro de Notícias saiu)
   // ---------------------------------------------------------------- feitos pela vila
   deeds(vi, who) { const d = this.S().deeds[vi]; return d ? Math.round(d[who] || 0) : 0; },
   addDeed(vi, who, n, why) {
@@ -136,11 +135,10 @@ const Politics = {
     if (Math.random() < this.bribeChance(p)) {
       P.gold -= cost; p.purse = People.purse(p) + cost; p.bribed = 'player'; People.addAff(p, 5);
       const n = this.bought(ci), tot = this.circlePeople(ci).length;
-      this.log(`🤫 Você comprou ${People.full(p)} (${KING_CIRCLE[seat][p.sex === 'f' ? 1 : 0]} de ${CIV_DEFS[ci].short}).`);
       return { text: U.pick(['Ouro fala mais alto que juramento. Conte comigo.', 'Quando chegar a hora, a minha espada fica na bainha.', 'O rei nunca me pagou tão bem.']), note: `🤫 ${n} de ${tot} do círculo do rei comprados.${n === tot ? ' Ninguém mais protege o rei na sala do trono!' : ''}` };
     }
     P.gold -= Math.round(cost / 2); p.purse = People.purse(p) + Math.round(cost / 2); People.addAff(p, -15); // ele fica com o dinheiro
-    if (Math.random() < 0.45) { Game.addRelation(ci, -20); this.log(`🚨 ${People.full(p)} contou ao rei de ${CIV_DEFS[ci].short} que você tentou suborná-lo.`); return { text: 'Traição? O rei vai saber disso!', note: `🚨 Recusou e contou ao rei (relação −20, perdeu ${Math.round(cost / 2)} 🪙).` }; }
+    if (Math.random() < 0.45) { Game.addRelation(ci, -20); return { text: 'Traição? O rei vai saber disso!', note: `🚨 Recusou e contou ao rei (relação −20, perdeu ${Math.round(cost / 2)} 🪙).` }; }
     return { text: 'Guarde o seu ouro. Eu não vi nada, e você não disse nada.', note: `Recusou (perdeu ${Math.round(cost / 2)} 🪙).` };
   },
 
@@ -198,7 +196,6 @@ const Politics = {
       if (pl.known || Math.random() < 0.3) UI.msg(`⛓️ O golpe da ${Families.name(f)} em ${CIV_DEFS[pl.ci].short} fracassou: o chefe da família foi executado.`, '', true);
       Diplo.chronicle(`⛓️ ${old} esmagou o golpe da ${Families.name(f)} em ${CIV_DEFS[pl.ci].name}.`, true);
     }
-    this.log(ok ? `👑 A ${Families.name(f)} tomou o trono de ${CIV_DEFS[pl.ci].short}.` : `⛓️ O golpe da ${Families.name(f)} em ${CIV_DEFS[pl.ci].short} fracassou.`);
   },
   // o golpe contra você: soldados comprados atacam onde você estiver; a guarda não ajuda
   coupStrike(pl) {
@@ -232,7 +229,7 @@ const Politics = {
     for (const mb of Reign.councilors(C.ci)) if (mb.boughtBy === C.fam) { delete mb.boughtBy; mb.aff = Math.min(mb.aff || 0, -10); }
     UI.banner('⚔️ O golpe foi esmagado!');
     UI.msg(`⚔️ Você venceu os traidores! ${p ? People.full(p) : 'O chefe do golpe'} foi preso e a ${f ? Families.name(f) : 'família'} foi expulsa do reino. Os conselheiros que se venderam estão de olho baixo.`, 'gold', true);
-    Court.addFame(15); this.log(`⚔️ Você esmagou o golpe da ${f ? Families.name(f) : 'família'}.`);
+    Court.addFame(15);
     Diplo.chronicle(`⚔️ ${G.name} ${G.surname || ''} esmagou um golpe de estado em ${CIV_DEFS[C.ci].name}.`, true);
   },
 
@@ -308,9 +305,9 @@ const Politics = {
   },
 
   // ---------------------------------------------------------------- a página de política (Sociedade → Política)
-  // quatro páginas: Resumo (as suas campanhas e o calendário), Vilas (por reino: a lista e a vila escolhida),
-  // Tronos (cada rei e o círculo dele) e Notícias
-  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições'], ['tronos', '👑', 'Tronos'], ['log', '📒', 'Notícias']],
+  // três páginas: Resumo (as suas campanhas e o calendário), Vilas (por reino: a lista e a vila escolhida) e
+  // Tronos (cada rei e o círculo dele)
+  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições'], ['tronos', '👑', 'Tronos']],
   vils() { return World.villages.map((v, vi) => ({ v, vi })).filter(x => x.v && !x.v.ruin); },
   realmOf(v) { return v.free || !G.civs[v.civ] ? 'free' : v.civ; },
   when(vi) { const n = Society.E(vi).next - G.day; return n <= 0 ? 'este mês' : n === 1 ? 'no mês que vem' : `em ${n} meses`; },
@@ -330,7 +327,7 @@ const Politics = {
     const S = UI.sel, tab = this.TABS.find(t => t[0] === S.polTab) ? S.polTab : 'resumo';
     const ties = this.ties().length, nav = `<div class="pol-nav">${this.TABS.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" ${this.nav(k)}>${ic} ${l}${k === 'resumo' && ties ? ' <span class="badge">!</span>' : ''}</button>`).join('')}
       <span class="pol-me">${typeof Patente !== 'undefined' && Patente.held().length ? `🎖️ ${Patente.held().slice(0, 2).map(x => UI.esc(Patente.label(x.ci))).join(' · ')}` : '🎖️ sem patente'} · <b>${Math.floor(P.gold).toLocaleString('pt-BR')} 🪙</b></span></div>`;
-    const body = tab === 'vilas' ? this.pageVils() : tab === 'tronos' ? this.pageThrones() : tab === 'log' ? this.pageLog() : this.pageSummary();
+    const body = tab === 'vilas' ? this.pageVils() : tab === 'tronos' ? this.pageThrones() : this.pageSummary();
     return `<div class="card pol-app" data-t="${tab}">${nav}<div class="pol-body">${body}</div></div>`;
   },
   // a sua posição na eleição de uma vila: "2º de 3 · 34%"
@@ -453,10 +450,6 @@ const Politics = {
     return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém a tome: <b>mate o rei</b> na guerra ou na sala do trono, ou <b>compre o círculo dele</b> (os quatro cargos da corte; fale com eles no castelo) e ninguém vai protegê-lo. Sem herdeiro, a nobreza escolhe o novo rei entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s com boa relação com o reino.</p>
       <div class="pol-tcs kscroll" data-scroll="polthr">${cards}</div></div>`;
   },
-  pageLog() {
-    const L = this.S().log;
-    return `<div class="pol-log kscroll" data-scroll="pollog">${L.map(l => `<div class="pol-li"><small>${Calendar.short(l.day)}</small><span>${UI.esc(l.t)}</span></div>`).join('') || '<p class="muted">Nada aconteceu na política ainda.</p>'}</div>`;
-  },
 };
 
 // ------------------------------------------------------------------ ganchos
@@ -507,19 +500,19 @@ const Politics = {
     const v = World.villages[vi], E = this.E(vi), wasMe = v.lord === 'player', ids = Object.keys(res);
     const tot = ids.reduce((a, k) => a + res[k], 0);
     delete E.tie;
-    if (how) { Politics.log(`⚖️ Empate em ${v.name}: ${how}.`); Rumors.atV(vi, `A eleição de ${v.name} empatou: ${how}.`); }
+    if (how) Rumors.atV(vi, `A eleição de ${v.name} empatou: ${how}.`);
     const known = E.me || E.support !== null || U.dist(P.x / TILE, P.y / TILE, v.x, v.y) < 40 || (G.civs[v.civ] && G.civs[v.civ].ruler === 'player');
     if (win === 'player') {
       if (wasMe) { UI.msg(`🗳️ Reeleito em ${v.name} com ${res.player} de ${tot} votos${how ? ` (${how})` : ''}! Mais ${POL_TERM} meses de mandato.`, 'gold', true); Progress.diary(`🗳️ Reeleito governador de ${v.name}.`); }
       else Chiefdom.grant(vi, `🗳️ O povo de ${v.name} te elegeu com ${res.player} de ${tot} votos!`);
-      this.rep('povo', 4); Politics.log(`🗳️ Você ${wasMe ? 'foi reeleito' : 'venceu a eleição'} em ${v.name}.`);
+      this.rep('povo', 4);
     } else {
       const p = G.people[+win];
       if (wasMe) { v.lord = undefined; UI.banner(`🗳️ Você perdeu ${v.name}`); UI.msg(`🗳️ ${p.name} venceu a eleição em ${v.name} (${res[win]} de ${tot} votos; você teve ${res.player}). Você deixou de ser governador.`, 'bad', true); Progress.diary(`🗳️ Perdeu a eleição em ${v.name}.`); Diplo.chronicle(`🗳️ ${People.full(p)} venceu ${G.name} ${G.surname || ''} na eleição de ${v.name}.`, true); }
       v.chief = p.id; v.elected = p.id; v.lordFam = p.fam;
       if (E.support === p.id) { People.addAff(p, 25); UI.msg(`🗳️ ${p.name}, que você apoiou, venceu a eleição de ${v.name}: agora é seu aliado (+25 de amizade).`, 'gold', true); }
       else if (known && !wasMe) UI.msg(`🗳️ ${p.name} venceu a eleição de ${v.name} (${res[win]} de ${tot} votos${how ? `; ${how}` : ''}).${E.me ? ` Você teve ${res.player}.` : ''}`, E.me ? 'bad' : '');
-      Rumors.atV(vi, `${p.name} foi eleito governador de ${v.name} por ${POL_TERM} anos.`); Politics.log(`🗳️ ${People.full(p)} eleito em ${v.name}.`);
+      Rumors.atV(vi, `${p.name} foi eleito governador de ${v.name} por ${POL_TERM} anos.`);
       Families.refresh();
     }
     if (win !== 'player' && E.fund && E.fund[+win] && G.people[+win]) { People.addAff(G.people[+win], 10); if (E.support !== +win) UI.msg(`💰 ${G.people[+win].name}, cuja campanha você financiou, venceu em ${v.name} e ficou grato (+10 de amizade).`, 'gold'); }
@@ -617,7 +610,6 @@ const Politics = {
         Heraldry.apply();
         UI.msg(`🗡️👑 Os golpistas venceram: ${c.rulerName}${f ? ` (${Families.name(f)})` : ''} tomou o trono de ${CIV_DEFS[C.ci].short}.`, 'bad', true);
         Diplo.chronicle(`🗡️ ${c.rulerName} derrubou ${G.name} ${G.surname || ''} num golpe e tomou ${CIV_DEFS[C.ci].name}.`, true);
-        Politics.log(`🗡️ Você perdeu ${CIV_DEFS[C.ci].short} num golpe de estado.`);
       }
       return pd0(cause || 'assassinado num golpe de estado');
     }
