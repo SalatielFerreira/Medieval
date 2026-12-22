@@ -459,7 +459,7 @@ const BIZ_NEW_RANKS = {
   tanner: ['Curtidor', 'Curtidora', '#6a4a2a', 'apron_leather'], chandler: ['Cerieiro', 'Cerieira', '#c8a050', 'apron_white'], tailor: ['Alfaiate', 'Alfaiate', '#5a3a6a', 'coat'],
   fletcher: ['Flecheiro', 'Flecheira', '#5a6a3a', 'fur'], jeweler: ['Joalheiro', 'Joalheira', '#8a7a3a', 'coat'], shipwright: ['Carpinteiro Naval', 'Carpinteira Naval', '#3a5a7a', 'sailor'],
   barber: ['Barbeiro', 'Barbeira', '#7a3a3a', 'apron_white'], apothecary: ['Boticário', 'Boticária', '#3a6a4a', 'apron_white'], perfumer: ['Perfumista', 'Perfumista', '#8a5a8a', 'coat'],
-  banker: ['Cambista', 'Cambista', '#5a4a2a', 'coat'], captain: ['Capitão', 'Capitã', '#2a3a5a', 'sailor'],
+  banker: ['Prestamista', 'Prestamista', '#5a4a2a', 'coat'], captain: ['Capitão', 'Capitã', '#2a3a5a', 'sailor'],
   vintner: ['Vinhateiro', 'Vinhateira', '#7a2a4a', 'apron_white'], carpenter: ['Marceneiro', 'Marceneira', '#7a5a3a', 'apron_leather'], sawyer: ['Serrador', 'Serradora', '#6a4a26', 'apron_leather'],
   miner: ['Mineiro', 'Mineira', '#4a4a4a', 'patched'], miller: ['Moleiro', 'Moleira', '#c8b890', 'apron_white'], baker: ['Padeiro', 'Padeira', '#c8a070', 'apron_white'],
   brewer: ['Cervejeiro', 'Cervejeira', '#8a6a2a', 'apron_white'], weaver: ['Tecelão', 'Tecelã', '#7a5a8a', 'coat'], potter: ['Oleiro', 'Oleira', '#9a5a3a', 'apron_leather'],

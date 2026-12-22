@@ -363,7 +363,7 @@ const Loans = {
       if (l.missed >= 3 && l.left > 0) { Crime.commit(l.ci, 'dívida não paga', l.left, null, null, true); l.left = 0; }
     }
     G.loans = this.L().filter(l => l.left > 0);
-    // dívidas dos moradores (a sua Casa de Câmbio empresta e cobra)
+    // dívidas dos moradores (a sua Casa de Empréstimos empresta e cobra)
     for (const p of People.living()) {
       if (!p.alive || p.kin || p.capanga || p.age < 18 || p.home.type !== 'village') continue;
       if (p.debt) {
@@ -382,7 +382,7 @@ const Loans = {
         p.debt = { amount, total: Math.round(amount * 1.3), due: G.day + 6, bank: bank ? bank.id : undefined };
         p.purse = People.purse(p) + amount;
         if (bank) { bank.till -= amount; Mind.remember(p, 'loan'); }
-        Rumors.atV(vi, `${People.full(p)} pediu dinheiro emprestado${bank ? ' na sua Casa de Câmbio' : ' a um agiota'}.`);
+        Rumors.atV(vi, `${People.full(p)} pediu dinheiro emprestado${bank ? ' na sua Casa de Empréstimos' : ' a um agiota'}.`);
       }
     }
   },

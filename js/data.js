@@ -664,7 +664,7 @@ Object.assign(BUILDINGS, {
   biz_carpentry: { name: 'Marcenaria',     w: 3, h: 2, blocks: true,  cost: { wood: 40, stone: 10, iron_bar: 2 },         desc: 'Empreendimento: até 3 marceneiros (madeireiros rendem mais). Produz tábuas e vigas.' },
   biz_chandler:  { name: 'Cerieiro',       w: 2, h: 2, blocks: true,  cost: { wood: 25, stone: 10, honey: 4 },            desc: 'Empreendimento: até 2 cerieiros. Produz velas.' },
   biz_pottery:   { name: 'Olaria Comercial', w: 3, h: 2, blocks: true, cost: { stone: 30, clay: 15, wood: 10 },           desc: 'Empreendimento: até 3 oleiros (pedreiros rendem mais). Produz potes de barro e tijolos.' },
-  biz_bank:      { name: 'Casa de Câmbio', w: 3, h: 2, blocks: true,  cost: { stone: 50, brick: 20, gold_bar: 2 },        desc: 'Empreendimento: até 2 cambistas (comerciantes rendem mais). Empresta e troca moedas: ouro todo mês, muito mais perto de cidades cheias.' },
+  biz_bank:      { name: 'Casa de Empréstimos', w: 3, h: 2, blocks: true,  cost: { stone: 50, brick: 20, gold_bar: 2 },        desc: 'Empreendimento: até 2 prestamistas (comerciantes rendem mais). Empresta aos moradores: ouro todo mês, muito mais perto de cidades cheias.' },
   biz_dairy:     { name: 'Laticínio',      w: 3, h: 2, blocks: true,  cost: { wood: 30, stone: 10, clay_pot: 4 },         desc: 'Empreendimento: até 3 queijeiros. Produz leite e queijo.' },
 });
 CREATURES.dog = { name: 'Cão de Guarda', hp: 90, dmg: 9, speed: 120, r: 10, faction: 'player', xp: 0, aggro: 7 };

@@ -55,7 +55,7 @@ GIFTABLE.push('scarf', 'pearl', 'silver_brooch', 'glazed_vase', 'sweet_roll', 'c
     chandler:   ['🕯️', 'Cerieiro',         'merchant',  ['candle', 'beeswax', 'oil_lamp', 'honey', 'fish_oil']],
     pottery:    ['🏺', 'Olaria',           'potter',    ['clay_pot', 'glazed_vase', 'brick', 'roof_tile', 'clay', 'sand']],
     carpentry:  ['🪚', 'Carpintaria',      'carpenter', ['plank', 'beam', 'nails', 'cask', 'wooden_chair', 'wood', 'hardwood']],
-    bank:       ['🏦', 'Casa de Câmbio',   'merchant',  ['gold_bar', 'silver_bar', 'ancient_coin', 'gem', 'pearl']],
+    bank:       ['🪙', 'Casa dos Metais',  'merchant',  ['gold_bar', 'silver_bar', 'ancient_coin', 'gem', 'pearl']],
     granary:    ['🌽', 'Celeiro',          'granger',   ['wheat', 'barley', 'flour', 'carrot', 'cabbage', 'apple', 'wheat_seed', 'barley_seed', 'carrot_seed', 'cabbage_seed']],
     clinic:     ['🌿', 'Casa de Curas',    'healer',    ['herb', 'herbal_tea', 'herbal_salve', 'antidote', 'healing_potion', 'honey']],
     stable:     ['🐴', 'Estrebaria',       'groom',     ['saddle', 'rope', 'leather', 'wheat', 'apple', 'carrot', 'barley']],
