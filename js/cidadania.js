@@ -1,7 +1,7 @@
 'use strict';
 // Cidadania e as regras da corte.
 //  • Você começa livre, sem reino. Pode escolher a cidadania de qualquer reino que não esteja em guerra com você
-//    (Corte e cidadania → 🪪 Cidadania). Ao assumir um cargo na corte ou um título de nobreza de um reino, a cidadania
+//    (Reinado → Corte e reinos → 🪪 Cidadania). Ao assumir um cargo na corte ou um título de nobreza de um reino, a cidadania
 //    passa a ser dele na hora. Sendo rei, a sua cidadania é o seu reino.
 //  • Com cidadania, cargo e título só no reino a que você pertence: nada de títulos em dois reinos nem de servir a duas
 //    cortes. Trocar de cidadania (ou renunciar a ela) faz perder o cargo e o título.
@@ -189,7 +189,7 @@ const Cid = {
 }
 
 // ---------------------------------------------------------------- a cidadania à vista e o que o cidadão pode construir
-//  • No alto da tela, embaixo do nome: "🪪 Dorne" (ou "🏳️ sem reino"); tocar ali abre Corte e cidadania → Cidadania.
+//  • No alto da tela, embaixo do nome: "🪪 Dorne" (ou "🏳️ sem reino"); tocar ali abre Corte e reinos → Cidadania.
 //  • Onde você constrói, sem ser governador nem rei dali:
 //    🏠 Moradia e 💼 Empreendimentos: em qualquer reino (e nas terras livres);
 //    🔨 Produção, 🐄 Fazenda e animais e 📦 Baús e estábulo: nas terras livres e no reino da sua cidadania;

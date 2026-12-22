@@ -69,6 +69,7 @@ const check = async (W, H, fails, tag) => {
       Diplo.declareWar(A, C, 'teste'); const w = Diplo.D().wars.find(x => (x.a === A && x.b === C) || (x.a === C && x.b === A));
       ok(War.mySide(w) === A, 'a guerra do rei não é do general');
       UI.showCorte('cargo'); ok(UI.panel.querySelector('.cd-war'), 'a página do exército não mostra a guerra'); fits('exército');
+      { const t = [...UI.panel.querySelectorAll('[data-act="krTab"]')].map(b => b.dataset.t).join(); ok(t === 'rel,cid,corte,cargo' && UI.panel.querySelector('[data-act="krTab"][data-t="cargo"].on'), 'a tarefa do cargo não fica na fileira de Corte e reinos: ' + t); }
       G.warCall = null; War.monthWar(w); ok(G.warCall && G.warCall.gen && G.warCall.side === A, 'o general não foi convocado');
       UI.showWarCouncil(); ok(!UI.panel.querySelector('[data-act="wassault"]') && UI.panel.querySelector('[data-act="cdDelegate"]'), 'o conselho do general (sem invadir castelo, com deixar o rei comandar)');
       const owner = G.civs[C].ruler; War.simulate(G.warCall);

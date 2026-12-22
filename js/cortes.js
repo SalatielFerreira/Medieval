@@ -1,7 +1,7 @@
 'use strict';
 // Reinado → Títulos e corte: as páginas "Corte e reinos" e "Lideranças".
-//  • Corte e reinos: duas subjanelas — Relação com os reinos e Corte e cidadania (a cidadania, a corte do rei e a
-//    tarefa do seu cargo, de gabinete.js). Em Relação com os reinos, os 10 reinos, cada um numa linha com o que importa — o soberano
+//  • Corte e reinos: uma fileira de abas — Relação com os reinos, Cidadania, Corte e a
+//    tarefa do seu cargo (as três de gabinete.js). Em Relação com os reinos, os 10 reinos, cada um numa linha com o que importa — o soberano
 //    (clique para conversar) e a amizade dele, a relação com você, a sua posição lá (título, cidadania, corte), o convite
 //    (quantas exigências e o que falta), a força deles perto da sua — e os três recados:
 //      ⚔️ Guerra   → o mensageiro de guerra (declaração ou ultimato em ouro), o mesmo do castelo;
@@ -30,9 +30,11 @@ const Cortes = {
 
   // ---------------------------------------------------------------- a página Corte e reinos
   page() {
-    const tab = UI.sel.krTab === 'cd' ? 'cd' : 'rel';
-    const sub = `<div class="tabs ld-tabs">${[['rel', '🤝', 'Relação com os reinos'], ['cd', '🏛️', 'Corte e cidadania']].map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="krTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
-    if (tab === 'cd') { const g = Gab.part(); return `<div class="cr-page kr kr-cd"><div class="ld-bar">${sub}${g.tabs}</div><div class="cdk">${g.page}</div></div>`; }
+    // uma fileira só: Relação com os reinos · Cidadania · Corte (e a tarefa do seu cargo, quando tem um)
+    const items = [['rel', '🤝', 'Relação com os reinos'], ...Gab.tabs()];
+    const tab = items.some(x => x[0] === UI.sel.krTab) ? UI.sel.krTab : 'rel'; UI.sel.krTab = tab;
+    const sub = `<div class="tabs ld-tabs">${items.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="krTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
+    if (tab !== 'rel') return `<div class="cr-page kr kr-cd"><div class="ld-bar">${sub}</div><div class="cdk">${Gab.pageOf(tab)}</div></div>`;
     const esc = UI.esc.bind(UI), cit = typeof Cid !== 'undefined' ? Cid.get() : -1, cur = RoyalCourt.C();
     // os reinos
     const myStr = Math.round(WarEnvoy.myStr(null)), S = this.S(), envoy = ci => Envoy.list().some(e => e.other === ci);

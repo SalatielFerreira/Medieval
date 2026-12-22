@@ -22,8 +22,9 @@ module.exports = async () => {
       c.relation = 0;
       const open = async () => { UI.sel.knav = 'x:reign'; UI.sel.rnRole = 't'; UI.sel.crTab = 'corte'; UI.sel.krTab = 'rel'; UI.showKingdom(); await wait(); };
       await open();
-      // só as duas subjanelas: Relação com os reinos e Corte e cidadania (sem os quadros da corte e do resumo no alto)
-      ok([...UI.panel.querySelectorAll('[data-act="krTab"]')].map(b => b.dataset.t).join() === 'rel,cd' && !UI.panel.querySelector('.kr-top, .court-inv, .kr-sum'), 'Corte e reinos não tem só as duas subjanelas');
+      // uma fileira só: Relação com os reinos, Cidadania e Corte (sem a subjanela Corte e cidadania nem os quadros do alto)
+      const krt = () => [...UI.panel.querySelectorAll('[data-act="krTab"]')].map(b => b.dataset.t + ':' + b.textContent.replace(/^[^\p{L}]+/u, '').trim()).join();
+      ok(krt() === 'rel:Relação com os reinos,cid:Cidadania,corte:Corte' && !UI.panel.querySelector('.kr-top, .court-inv, .kr-sum, .cd-tabs, [data-act="cdnav"]'), 'Corte e reinos não tem só Relação com os reinos, Cidadania e Corte: ' + krt());
       const alive = G.civs.filter(x => !x.dead), tabsOf = (sel, w) => { let n = 0; for (const d of ISLES) { UI.sel.isleTab = Object.assign(UI.sel.isleTab || {}, { [w]: d.id }); UI.showKingdom(); n += UI.panel.querySelectorAll(sel).length; } delete UI.sel.isleTab[w]; UI.showKingdom(); return n; };
       // três continentes: cada aba mostra os reinos de um continente; somadas, todos os reinos
       ok(tabsOf('.kr-row:not(.kr-head)', 'corte') === alive.length, 'faltam reinos nas abas dos continentes');
@@ -33,10 +34,10 @@ module.exports = async () => {
       ok(rows.every(x => x.querySelector('[data-op="war"]') && x.querySelector('[data-op="peace"]') && x.querySelector('[data-op="gift"]')), 'falta Guerra, Paz ou Presente em algum reino');
       ok(rows.every(x => x.querySelector('[data-act="tk"]')), 'o soberano não abre a conversa');
       const pg = UI.panel.querySelector('.kpg'); ok(pg.scrollHeight <= pg.clientHeight + 1, 'Corte e reinos não cabe na página');
-      // Corte e cidadania: a subjanela (a janela à parte saiu: UI.showCorte leva para cá)
-      UI.act('krTab', { t: 'cd' }); ok(UI.sel.krTab === 'cd' && UI.panel.querySelector('.kr-cd .cdk-hero') && UI.panel.querySelectorAll('.cd-k').length === alive.length, 'a subjanela Corte e cidadania não mostra a cidadania');
-      UI.act('cdnav', { k: 'corte' }); ok(UI.panel.querySelectorAll('.kr-cd .cd-of').length === 4 && UI.cur.fn === 'showKingdom', 'A corte não abre dentro de Corte e reinos');
-      UI.showCorte('cid'); ok(UI.cur.fn === 'showKingdom' && UI.sel.crTab === 'corte' && UI.sel.krTab === 'cd' && UI.panel.querySelector('.kr-cd .cdk-hero'), 'Corte e cidadania (título do herói, castelo) não leva para a subjanela');
+      // Cidadania e Corte: abas ao lado de Relação com os reinos (UI.showCorte, do título do herói e do castelo, leva para elas)
+      UI.act('krTab', { t: 'cid' }); ok(UI.sel.krTab === 'cid' && UI.panel.querySelector('.kr-cd .cdk-hero') && UI.panel.querySelectorAll('.cd-k').length === alive.length, 'a aba Cidadania não mostra a cidadania');
+      UI.act('krTab', { t: 'corte' }); ok(UI.panel.querySelectorAll('.kr-cd .cd-of').length === 4 && UI.cur.fn === 'showKingdom' && UI.panel.querySelector('[data-act="krTab"][data-t="corte"].on'), 'a aba Corte não abre dentro de Corte e reinos');
+      UI.showCorte('cid'); ok(UI.cur.fn === 'showKingdom' && UI.sel.crTab === 'corte' && UI.sel.krTab === 'cid' && UI.panel.querySelector('.kr-cd .cdk-hero'), 'o título do herói não leva para a aba Cidadania');
       UI.sel.krTab = 'rel'; await open();
       const last = rows[rows.length - 1], lst = UI.panel.querySelector('.kr-list');
       ok(last.getBoundingClientRect().bottom <= lst.getBoundingClientRect().bottom + 1 && lst.scrollHeight <= lst.clientHeight + 1, 'o último reino fica cortado');

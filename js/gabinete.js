@@ -217,7 +217,7 @@ Object.assign(Gab, {
         <small class="cd-hold ${on ? 'me' : ''}">${on ? 'Este cargo é seu' : hp && hp.alive ? `Hoje: <b>${esc(People.full(hp))}</b>${ok && member ? ' · você pode tomar o lugar' : ''}` : 'Vago'}</small>
         <small class="cd-ofd">${esc(o.desc)}</small>
         <div class="cdk-reqs">${ch.map(([lab, good, v, need]) => `<div class="cd-req ${good ? 'ok' : 'bad'}"><span>${esc(String(lab).replace(/^[^\p{L}]+/u, ''))}</span>${this.bar(Math.max(0, v), need, good ? 'ok' : '')}<b>${v}/${need}</b></div>`).join('')}</div>
-        ${on ? `<button class="primary" data-act="cdnav" data-k="cargo">Abrir a tarefa</button>` : member ? `<button data-act="coffice" data-k="${k}" ${ok ? '' : 'disabled'}>Assumir o cargo</button>` : '<small class="muted cd-wait">entre para a corte primeiro</small>'}</div>`;
+        ${on ? `<button class="primary" data-act="krTab" data-t="cargo">Abrir a tarefa</button>` : member ? `<button data-act="coffice" data-k="${k}" ${ok ? '' : 'disabled'}>Assumir o cargo</button>` : '<small class="muted cd-wait">entre para a corte primeiro</small>'}</div>`;
     }).join('');
     return `<div class="cd-pg"><div class="cd-court"><div class="cd-col">${pick}${kingCard}${forces}</div><div class="card cdk-offs"><div class="sec">Os cargos da corte <span>${member ? 'você serve a esta corte' : 'exigências de cada cargo'}</span></div><div class="cd-ofs">${offices}</div></div></div></div>`;
   },
@@ -270,20 +270,17 @@ Object.assign(Gab, {
     }
     return `<div class="cd-pg">${head}${body}</div>`;
   },
-  // a subjanela Corte e cidadania de Reinado → Corte e reinos: as abas (Cidadania · A corte · a tarefa do cargo) e a página
-  part() {
-    const cur = this.cur(), S = UI.sel.svSub || (UI.sel.svSub = {});
-    const items = [['cid', '🪪', 'Cidadania'], ['corte', '🏛️', 'A corte']];
+  // as abas de Reinado → Corte e reinos ao lado de Relação com os reinos: Cidadania · Corte · a tarefa do seu cargo
+  tabs() {
+    const cur = this.cur(), items = [['cid', '🪪', 'Cidadania'], ['corte', '🏛️', 'Corte']];
     if (cur) items.push(['cargo', COURT_OFFICES[cur.office].icon, COURT_OFFICES[cur.office].task]);
-    const tab = items.some(x => x[0] === S.cd) ? S.cd : 'cid'; S.cd = tab;
-    const page = tab === 'cid' ? this.cidPage() : tab === 'corte' ? this.courtPage() : this.taskPage();
-    return { page, tabs: `<div class="tabs subtabs cd-tabs">${items.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="cdnav" data-k="${k}">${ic} ${l}</button>`).join('')}</div>` };
+    return items;
   },
+  pageOf(k) { return k === 'corte' ? this.courtPage() : k === 'cargo' && this.cur() ? this.taskPage() : this.cidPage(); },
 });
-// "Corte e cidadania" (o título do herói, o castelo, as Olimpíadas): abre Reinado → Corte e reinos → Corte e cidadania
+// a Cidadania e a Corte (o título do herói, o castelo, as Olimpíadas): abrem Reinado → Corte e reinos na aba pedida
 UI.showCorte = function (tab) {
-  if (tab) (this.sel.svSub || (this.sel.svSub = {})).cd = tab;
-  this.sel.krTab = 'cd'; Reinado.go('t', 'corte');
+  this.sel.krTab = tab === 'corte' || tab === 'cargo' ? tab : 'cid'; Reinado.go('t', 'corte');
 };
 
 {
@@ -292,7 +289,6 @@ UI.showCorte = function (tab) {
   UI.act = function (a, d) {
     switch (a) {
       case 'corte': UI.showCorte(d.t); return;
-      case 'cdnav': (this.sel.svSub || (this.sel.svSub = {})).cd = d.k; this.refresh(); return;
       case 'cidSet': Cid.choose(+d.c); return;
       case 'cdCiv': this.sel.cdCiv = +d.c; this.refresh(); return;
       case 'cdAsk': Cid.ask(+d.c); this.refresh(); return;
@@ -307,7 +303,7 @@ UI.showCorte = function (tab) {
     }
     const r = a0(a, d);
     // ações da corte feitas dentro da subjanela Corte e cidadania: ela se atualiza
-    if (['coffice', 'caudience', 'cescort', 'cprop', 'cjoin', 'cdecline'].includes(a) && this.cur && this.cur.fn === 'showKingdom' && this.sel.crTab === 'corte' && this.sel.krTab === 'cd') this.refresh();
+    if (['coffice', 'caudience', 'cescort', 'cprop', 'cjoin', 'cdecline'].includes(a) && this.cur && this.cur.fn === 'showKingdom' && this.sel.crTab === 'corte' && this.sel.krTab !== 'rel') this.refresh();
     return r;
   };
   // ---------------------------------------------------------------- o general comanda as guerras do rei
@@ -387,7 +383,7 @@ UI.showCorte = function (tab) {
     // no castelo: a corte e o título abrem a janela nova
     if (fn === 'showCastle' && args && args[0] !== undefined) {
       const ci = args[0];
-      body = body.replace('<div class="card court-card">', `<div class="card court-card"><div class="act-row cd-open"><button class="primary" data-act="corte" data-t="corte">🏛️ Corte e cidadania</button></div>`);
+      body = body.replace('<div class="card court-card">', `<div class="card court-card"><div class="act-row cd-open"><button class="primary" data-act="corte" data-t="corte">🏛️ Corte</button></div>`);
       if (!Cid.allows(ci)) body = body.replace(/data-act="title" data-c="(\d+)"/, 'data-act="title" data-c="$1" disabled') + '';
     }
     return op1(title, body, fn, args, sub);
