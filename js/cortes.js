@@ -1,7 +1,7 @@
 'use strict';
 // Reinado → Títulos e corte: as páginas "Corte e reinos" e "Lideranças".
-//  • Corte e reinos: no alto a corte (o convite com aceitar/recusar, a corte em que você está ou as cinco exigências do
-//    reino mais perto de convidar) e um resumo; embaixo os 10 reinos, cada um numa linha com o que importa — o soberano
+//  • Corte e reinos: duas subjanelas — Relação com os reinos e Corte e cidadania (a cidadania, a corte do rei e a
+//    tarefa do seu cargo, de gabinete.js). Em Relação com os reinos, os 10 reinos, cada um numa linha com o que importa — o soberano
 //    (clique para conversar) e a amizade dele, a relação com você, a sua posição lá (título, cidadania, corte), o convite
 //    (quantas exigências e o que falta), a força deles perto da sua — e os três recados:
 //      ⚔️ Guerra   → o mensageiro de guerra (declaração ou ultimato em ouro), o mesmo do castelo;
@@ -9,7 +9,8 @@
 //                    de amizade (uma por mês a cada reino: a relação e a amizade com o soberano sobem um pouco);
 //      🎁 Presente → ouro ou algo de valor da mochila ao soberano: quanto mais valioso, mais sobe (no mesmo mês, cada
 //                    presente a mais rende menos). É também o "Oferecer tributo" do castelo.
-//  • Lideranças: os reis e os governadores de cada reino e as vilas livres; clique em quem quiser para conversar.
+//  • Lideranças: duas abas — Reis e governadores (cada reino e as vilas livres; clique em quem quiser para conversar)
+//    e Tronos (o círculo de cada rei, quem já foi comprado e os golpes; vem da Política, politics.js).
 const Cortes = {
   S() { const u = G.urban || (G.urban = {}); const s = u.kr || (u.kr = { letter: {}, gm: -1, gv: {} }); if (s.gm !== G.day) { s.gm = G.day; s.gv = {}; } return s; },
   live() { return G.civs.filter(c => c && !c.dead); },
@@ -29,31 +30,10 @@ const Cortes = {
 
   // ---------------------------------------------------------------- a página Corte e reinos
   page() {
-    const esc = UI.esc.bind(UI), mine = this.live().filter(c => c.ruler === 'player').map(c => c.id), cit = typeof Cid !== 'undefined' ? Cid.get() : -1;
-    const others = this.live().filter(c => c.ruler !== 'player');
-    // a corte
-    const inv = G.courtInvite, cur = RoyalCourt.C();
-    let court;
-    if (inv && !RoyalCourt.isMember(inv.civ)) {
-      const c = G.civs[inv.civ], o = COURT_OFFICES.advisor;
-      court = `<div class="kr-cs">${Heraldry.armsSvg(inv.civ, 40)}<div><b>${esc(c.rulerName)} convida você para a corte de ${esc(CIV_DEFS[inv.civ].short)}</b><small>${o.icon} ${RoyalCourt.officeName('advisor')} · ~${o.pay} 🪙 por mês${cur ? ` · você deixa a corte de ${CIV_DEFS[cur.civ].short}` : ''}</small></div>
-        <div class="act-row"><button class="primary" data-act="cjoin" data-c="${inv.civ}">✔ Aceitar</button><button data-act="cdecline" data-c="${inv.civ}">Recusar</button></div></div>`;
-    } else if (cur) {
-      const o = COURT_OFFICES[cur.office];
-      court = `<div class="kr-cs">${Heraldry.armsSvg(cur.civ, 40)}<div><b>Você está na corte de ${esc(CIV_DEFS[cur.civ].short)}</b><small>${o.icon} ${RoyalCourt.officeName(cur.office)} · troque de cargo e peça audiências no castelo do rei</small></div></div>`;
-    } else if (mine.length) {
-      court = `<div class="kr-cs"><span class="kr-seal">👑</span><div><b>Você é soberano</b><small>quem tem coroa não serve na corte de outro rei</small></div></div>`;
-    } else {
-      const L = others.map(c => ({ c, x: this.inv(c.id) })).filter(o => o.x).sort((a, b) => b.x.prog - a.x.prog), best = L[0];
-      const bar = (v, max) => `<span class="ci-bar"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></i></span>`;
-      const row = x => typeof x[2] === 'number' && x[3] ? `<div class="ci-row ${x[1] ? 'ok' : ''}"><span>${x[0]}</span>${bar(x[2], x[3])}<b>${Math.max(0, x[2])}/${x[3]}</b></div>`
-        : `<div class="ci-row ci-yn ${x[1] ? 'ok' : ''}"><span>${x[0]}</span><b class="${x[1] ? 'ok' : 'bad'}">${x[1] ? '✔' : '✖'} ${esc(String(x[2]))}</b></div>`;
-      court = best ? `<div class="kr-cs kr-near"><div class="kr-nh"><b>Nenhum convite agora</b> · mais perto de convidar: <b>${CIV_DEFS[best.c.id].short}</b> (${best.x.ok}/${best.x.n} exigências${best.x.ok === best.x.n ? ' — o convite chega numa das próximas viradas de mês' : ''})</div><div class="ci-near">${best.x.ck.map(row).join('')}</div></div>`
-        : `<div class="kr-cs"><span class="kr-seal">📜</span><div><b>Nenhum rei para convidar você agora.</b></div></div>`;
-    }
-    const wars = others.filter(c => c.atWar).length, friends = others.filter(c => !c.atWar && c.relation >= 25).length, tit = Court.titledCivs().length;
-    const sum = `<div class="kr-sum"><div class="${wars ? 'bad' : ''}"><b>${wars}</b><small>em guerra com você</small></div><div class="${friends ? 'ok' : ''}"><b>${friends}</b><small>amigos (relação 25+)</small></div>
-      <div><b>${tit}</b><small>${tit === 1 ? 'título de nobreza' : 'títulos de nobreza'}</small></div><div><b>${cit >= 0 ? esc(CIV_DEFS[cit].short) : '—'}</b><small>sua cidadania</small></div></div>`;
+    const tab = UI.sel.krTab === 'cd' ? 'cd' : 'rel';
+    const sub = `<div class="tabs ld-tabs">${[['rel', '🤝', 'Relação com os reinos'], ['cd', '🏛️', 'Corte e cidadania']].map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="krTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
+    if (tab === 'cd') { const g = Gab.part(); return `<div class="cr-page kr kr-cd"><div class="ld-bar">${sub}${g.tabs}</div><div class="cdk">${g.page}</div></div>`; }
+    const esc = UI.esc.bind(UI), cit = typeof Cid !== 'undefined' ? Cid.get() : -1, cur = RoyalCourt.C();
     // os reinos
     const myStr = Math.round(WarEnvoy.myStr(null)), S = this.S(), envoy = ci => Envoy.list().some(e => e.other === ci);
     // (dez reinos: uma aba por continente, js/continentes.js)
@@ -75,10 +55,8 @@ const Cortes = {
         <div class="kr-i">${invTxt}</div>
         <div class="kr-a">${acts}</div></div>`;
     }).join('');
-    return `<div class="cr-page kr">
-      <div class="kr-top"><div class="card court-inv kr-court"><div class="sec">👑 Corte <span><button data-act="corte">🏛️ Corte e cidadania</button></span></div>${court}</div>
-        <div class="card kr-sumc"><div class="sec">🧭 Você e os reinos</div>${sum}</div></div>
-      <div class="card kr-list"><div class="sec">🤝 Sua relação com os ${this.live().length} reinos <span>−100 inimigo · +100 aliado · sua força ${myStr}</span></div>${Isles.tabs('corte', this.live())}
+    return `<div class="cr-page kr"><div class="ld-bar">${sub}${Isles.tabs('corte', this.live())}</div>
+      <div class="card kr-list"><div class="sec">🤝 Sua relação com os ${this.live().length} reinos <span>−100 inimigo · +100 aliado · sua força ${myStr}</span></div>
         <div class="kr-row kr-head"><span>Reino</span><span>Soberano</span><span>Relação</span><span>Sua posição</span><span>Convite da corte</span><span>Recados</span></div>${rows}</div></div>`;
   },
 
@@ -135,7 +113,10 @@ const Cortes = {
 
   // ---------------------------------------------------------------- a página Lideranças
   leaders() {
-    const esc = UI.esc.bind(UI);
+    const esc = UI.esc.bind(UI), tab = UI.sel.ldTab === 'tronos' ? 'tronos' : 'lideres';
+    const sub = `<div class="tabs ld-tabs">${[['lideres', '👥', 'Reis e governadores'], ['tronos', '👑', 'Tronos']].map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="ldTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
+    const bar = `<div class="ld-bar">${sub}${Isles.tabs('lider', this.live())}</div>`; // as duas abas e os continentes numa linha só
+    if (tab === 'tronos') return `<div class="cr-page ld ld-thr">${bar}${Politics.pageThrones(Isles.pick('lider', this.live()))}</div>`;
     const person = (p, role, extra) => `<button class="ld-p" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><canvas data-pid="${p.id}" width="38" height="38"></canvas><span><b>${esc(People.full(p))}</b><small title="${role}">💛 ${Math.round(p.aff || 0)} · ${role}${extra || ''}</small></span><i>💬</i></button>`;
     const you = (role) => `<div class="ld-p ld-you"><span class="ld-ic">⭐</span><span><b>Você</b><small>${role}</small></span></div>`;
     const none = (txt) => `<div class="ld-p ld-none"><span class="ld-ic">—</span><span><b>${txt}</b></span></div>`;
@@ -154,7 +135,7 @@ const Cortes = {
     const free = World.villages.map((v, vi) => ({ v, vi })).filter(o => o.v && !o.v.ruin && o.v.free && (!Isles.on() || World.isleAt(o.v.x, o.v.y) === Isles.cur('lider')));
     if (free.length) cards.push(`<div class="card ld-k ld-free"><div class="ld-h"><span class="ld-ic">🏞️</span><b>Vilas livres</b><small>${free.length} ${free.length === 1 ? 'vila' : 'vilas'}</small></div><div class="ld-sec">🏘️ Governadores</div><div class="ld-vs kscroll">${free.map(o => gov(o.v, o.vi)).join('')}</div></div>`);
     if (cards.length % 4) cards.push(`<div class="card ld-k ld-tip"><div class="ld-h"><span class="ld-ic">💬</span><b>Conversar</b></div><p>Clique em um soberano ou governador para abrir a conversa.</p><p>💛 é a amizade com você: ela pesa no convite da corte, nos cargos, nas eleições e nos pedidos.</p><p>Para a relação com o reino inteiro, use os recados em <b>Corte e reinos</b>.</p></div>`);
-    return `<div class="cr-page ld">${Isles.tabs('lider', this.live())}<div class="ld-grid">${cards.join('')}</div></div>`;
+    return `<div class="cr-page ld">${bar}<div class="ld-grid">${cards.join('')}</div></div>`;
   },
 };
 
@@ -164,6 +145,8 @@ const Cortes = {
   UI.act = function (a, d) {
     if (a === 'kr') { if (d.op === 'give') Cortes.give(d); else Cortes.act(d); return; }
     if (a === 'tribute') { Cortes.showGift(+d.c); return; } // o "Oferecer tributo" do castelo: a mesma janela do presente
+    if (a === 'krTab') { UI.sel.krTab = d.t; if (UI.cur && typeof UI[UI.cur.fn] === 'function') UI[UI.cur.fn](...(UI.cur.args || [])); return; }
+    if (a === 'ldTab') { UI.sel.ldTab = d.t; if (UI.cur && typeof UI[UI.cur.fn] === 'function') UI[UI.cur.fn](...(UI.cur.args || [])); return; }
     return a0(a, d);
   };
   // os retratos da página Lideranças

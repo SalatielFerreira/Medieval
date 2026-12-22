@@ -31,7 +31,7 @@ module.exports = async () => {
       UI.showKingdom(); { const c = UI.panel.querySelector('.cr-tit .card'); ok(c.scrollHeight <= c.clientHeight + 1, 'com quatro títulos, as vantagens ficam cortadas'); }
       for (const c of [1, 3, 5, 2]) delete Court.holdings()[c];
       UI.sel.knav = 'villages'; UI.showKingdom(); ok(UI.sel.knav === 'x:reign' && UI.sel.rnRole === 't' && UI.sel.crTab === 'vilas', 'o atalho de Vilas e guardas não abriu Reinado → Títulos e corte → Vilas');
-      UI.sel.socTab = 'politics'; UI.sel.crTab = 'sociedade'; UI.sel.knav = 'x:reign'; UI.showKingdom();
+      UI.sel.crTab = 'politica'; UI.sel.knav = 'x:reign'; UI.showKingdom();
       ok(UI.panel.querySelector('.cr-pager') || UI.panel.querySelector('.cr-soc').scrollHeight <= UI.panel.querySelector('.cr-soc').clientHeight + 1, 'a Política não cabe e não tem páginas');
       (UI.sel.svSub = UI.sel.svSub || {}).ln = 'casa'; UI.sel.knav = 'tree'; UI.showKingdom(); ok(!/A sua Casa/.test(txt()) && /Árvore da casa/.test(txt()), 'a página A sua Casa ainda está em Linhagens');
       // Linhagens em páginas, cabendo na janela; Grandes Casas e Linhagens no grupo Você

@@ -305,9 +305,9 @@ const Politics = {
   },
 
   // ---------------------------------------------------------------- a página de política (Sociedade → Política)
-  // três páginas: Resumo (as suas campanhas e o calendário), Vilas (por reino: a lista e a vila escolhida) e
-  // Tronos (cada rei e o círculo dele)
-  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições'], ['tronos', '👑', 'Tronos']],
+  // duas páginas: Resumo (as suas campanhas e o calendário) e Vilas (por reino: a lista e a vila escolhida); os Tronos
+  // (cada rei e o círculo dele) ficam em Reinado → Lideranças (cortes.js), montados por pageThrones
+  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições']],
   vils() { return World.villages.map((v, vi) => ({ v, vi })).filter(x => x.v && !x.v.ruin); },
   realmOf(v) { return v.free || !G.civs[v.civ] ? 'free' : v.civ; },
   when(vi) { const n = Society.E(vi).next - G.day; return n <= 0 ? 'este mês' : n === 1 ? 'no mês que vem' : `em ${n} meses`; },
@@ -327,7 +327,7 @@ const Politics = {
     const S = UI.sel, tab = this.TABS.find(t => t[0] === S.polTab) ? S.polTab : 'resumo';
     const ties = this.ties().length, nav = `<div class="pol-nav">${this.TABS.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" ${this.nav(k)}>${ic} ${l}${k === 'resumo' && ties ? ' <span class="badge">!</span>' : ''}</button>`).join('')}
       <span class="pol-me">${typeof Patente !== 'undefined' && Patente.held().length ? `🎖️ ${Patente.held().slice(0, 2).map(x => UI.esc(Patente.label(x.ci))).join(' · ')}` : '🎖️ sem patente'} · <b>${Math.floor(P.gold).toLocaleString('pt-BR')} 🪙</b></span></div>`;
-    const body = tab === 'vilas' ? this.pageVils() : tab === 'tronos' ? this.pageThrones() : this.pageSummary();
+    const body = tab === 'vilas' ? this.pageVils() : this.pageSummary();
     return `<div class="card pol-app" data-t="${tab}">${nav}<div class="pol-body">${body}</div></div>`;
   },
   // a sua posição na eleição de uma vila: "2º de 3 · 34%"
@@ -434,9 +434,9 @@ const Politics = {
       <div class="pol-act">${bar}</div></div>`;
   },
   // ---------------------------------------------------------------- tronos
-  pageThrones() {
+  pageThrones(civs) {
     const esc = UI.esc, S = this.S();
-    const cards = G.civs.filter(c => c && !c.dead).map(c => {
+    const cards = (civs || G.civs.filter(c => c && !c.dead)).map(c => {
       const pt = typeof Patente !== 'undefined' && Patente.mine(c.id) >= 0 ? Patente.label(c.id) : 'sem patente';
       const head = `<div class="pol-th"><span class="pol-ri">${Heraldry.armsSvg(c.id, 26)}</span><span><b>${esc(CIV_DEFS[c.id].name)}</b><small>${c.anarchy ? 'trono vago' : `${esc(c.rulerName || '—')}`}${c.ruler === 'player' ? ' · <b class="ok">você</b>' : ''}</small></span><em>🎖️ ${esc(pt)}</em></div>`;
       if (c.ruler === 'player') return `<div class="pol-tc mine">${head}<p class="dt-desc">Você reina aqui. As famílias com pouca lealdade e muito ouro podem comprar o seu conselho: os complôs ficam em Reinado → Conselho.</p></div>`;
@@ -447,7 +447,7 @@ const Politics = {
         <div class="pol-vote"><span class="pol-bar gold"><i style="width:${L.length ? Math.round(b / L.length * 100) : 0}%"></i></span><b>${b}/${L.length}</b><small>${b === L.length && b ? '<b class="ok">ninguém protege o rei</b>' : 'comprados'}</small></div>
         ${plot ? `<small class="bad">🗡️ A ${esc(Families.name(Families.get(plot.fam)) || '')} trama um golpe aqui.</small>` : ''}</div>`;
     }).join('');
-    return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém a tome: <b>mate o rei</b> na guerra ou na sala do trono, ou <b>compre o círculo dele</b> (os quatro cargos da corte; fale com eles no castelo) e ninguém vai protegê-lo. Sem herdeiro, a nobreza escolhe o novo rei entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s com boa relação com o reino.</p>
+    return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém <b>mate o rei</b> ou <b>compre o círculo dele</b> (os quatro cargos; fale com eles no castelo). Sem herdeiro, a nobreza escolhe entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s.</p>
       <div class="pol-tcs kscroll" data-scroll="polthr">${cards}</div></div>`;
   },
 };

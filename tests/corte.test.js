@@ -1,6 +1,6 @@
 // Cidadania e cargos na corte: cidadania livre, cargo e título só no reino da cidadania, exigências com a amizade do
 // rei e as sociedades, as tarefas do general (a guerra no campo), do secretário (impostos e investimentos) e do
-// conselheiro (leis), a janela Corte e cidadania (no computador e no celular) e os Jogos (palanques dos reis na arena
+// conselheiro (leis), a subjanela Corte e cidadania de Reinado → Corte e reinos (no computador e no celular) e os Jogos (palanques dos reis na arena
 // do anfitrião, medalhas que honram o reino da cidadania).
 'use strict';
 const { open } = require('./harness');
@@ -12,8 +12,8 @@ const check = async (W, H, fails, tag) => {
       UI.msg = () => {}; UI.banner = () => {}; Dialog.confirm = (o, y) => y && y(); P.god = true; P.gold = 50000; P.level = 20;
       const rnd = Math.random;
       // fora da janela: nada passa da borda e nada rola
-      const fits = name => { const out = [...UI.panel.querySelectorAll('.cd-pg, .cd-pg .card, .cd-of, .cd-k')].filter(e => e.scrollHeight > e.clientHeight + 3 && e.clientHeight > 0).map(e => e.className.split(' ')[0]); ok(!out.length, `${name}: não coube (${out.slice(0, 3).join(', ')})`);
-        const pr = UI.panel.getBoundingClientRect(); const fora = [...UI.panel.querySelectorAll('.cd-pg button')].filter(b => { const q = b.getBoundingClientRect(); return q.width && (q.bottom > pr.bottom + 1 || q.right > pr.right + 1); }); ok(!fora.length, `${name}: ${fora.length} botões fora da janela`); };
+      const fits = name => { const out = [...UI.panel.querySelectorAll('.cd-pg, .cd-pg .card, .cd-of, .cd-k')].filter(e => e.scrollHeight > e.clientHeight + 3 && e.clientHeight > 0).map(e => e.className.split(' ').slice(0, 2).join('.') + ' +' + (e.scrollHeight - e.clientHeight)); ok(!out.length, `${name}: não coube (${out.slice(0, 3).join(', ')})`);
+        const pr = UI.panel.getBoundingClientRect(); const fora = [...UI.panel.querySelectorAll('.cd-pg button')].filter(b => { const q = b.getBoundingClientRect(), pg = b.closest('.kpages > .kpg'), box = pg ? pg.getBoundingClientRect() : pr; return q.width && (q.bottom > Math.min(box.bottom, pr.bottom) + 1 || q.right > box.right + 1); }); /* (no celular o Reinado tem páginas lado a lado: cada botão dentro da página dele) */ ok(!fora.length, `${name}: ${fora.length} botões fora da janela`); };
       const npc = G.civs.filter(c => c.ruler === 'npc' && Cid.king(c.id)), A = npc[0].id, B = npc[1].id, C = npc[2].id;
       const prep = ci => { const c = G.civs[ci]; c.relation = 70; c.atWar = false; Cid.king(ci).aff = 70; (G.service = G.service || {})[ci] = 150; G.fame = 200; };
       // 1. cidadania livre

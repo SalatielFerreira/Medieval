@@ -6095,8 +6095,6 @@ body.small .og-aw .og-awr { flex-direction: column; align-items: flex-start; gap
 body.small .kpage[data-nav="a:jogos"] > .pg-head { display: none !important; } body.small .og-focus { height: 204px; } body.small .og-focus .og-ev > * { flex-shrink: 0; } body.small .og-focus .og-ev > button { margin-top: auto; } body.small .og-pr .sec > span { display: none; }
 body.small .og-evs.sv-pl { grid-template-columns: repeat(3, 1fr); gap: 6px; } body.small .og-evs.sv-pl .og-ev { padding: 6px 8px; gap: 4px; } body.small .og-evs.sv-pl .og-desc { min-height: 0; font-size: 10.5px; } body.small .og-evs.sv-pl .og-live2 > div { grid-template-columns: 20px 14px 1fr 30px 26px; font-size: 10.5px; }
 /* Corte e cidadania (js/cidadania.js, js/gabinete.js) */
-.cdw { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.cdw .sv-root { flex: 1; min-height: 0; } .cdw .sv-pg { min-height: 0; }
 .cd-pg { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
 .cd-pg .card { margin: 0 !important; min-height: 0; }
 .cd-free { display: inline-grid; place-items: center; }
@@ -6170,7 +6168,6 @@ body.small .cd-tax { padding: 3px 6px; grid-template-columns: auto 26px 40px 26p
 body.small .cd-dip { grid-template-columns: 20px 110px 1fr auto; padding: 2px 5px; gap: 5px; } body.small .cd-dip svg { width: 18px; height: auto; } body.small .cd-dipb button { font-size: 10.5px; padding: 2px 6px !important; min-height: 0 !important; }
 .cd-how { margin-top: auto; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border-radius: 8px; background: rgba(0, 0, 0, .2); font-size: 11.5px; color: #cdbb93; } .cd-how b { color: #f6e2a8; font-size: 12px; }
 body.small .cd-how { display: none; }
-body.small .cdw .sv-sub .tab { padding: 4px 12px !important; min-height: 0 !important; font-size: 12px; } body.small .cdw .sv-root { gap: 5px; }
 body.small .cd-task:has(.cd-laws) { grid-template-columns: .8fr 1.5fr; } body.small .cd-laws { display: grid !important; grid-template-columns: 1fr 1fr; align-content: start; gap: 3px !important; } body.small .cd-laws > .sec { grid-column: 1 / -1; } body.small .cd-laws .cd-law b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } body.small .cd-law b em { display: none; } body.small .cd-task > .card:first-child .cd-hint { font-size: 10px; }
 body.small .cd-dips { display: grid !important; grid-template-columns: 1fr 1fr; align-content: start; gap: 4px !important; } body.small .cd-dips > .sec { grid-column: 1 / -1; } body.small .cd-dip { grid-template-columns: 20px 1fr auto; } body.small .cd-dip > .cd-bar { display: none; } body.small .cd-dip small { font-size: 10px; } body.small .cd-dip b { font-size: 11.5px; }
 body.small .card.ar-vs { display: flex !important; flex-direction: row !important; align-items: stretch; gap: 6px; padding: 6px 8px !important; } body.small .ar-vs .ar-f { padding: 5px 8px; gap: 2px; min-width: 0; } body.small .ar-vs .ar-fav { width: 30px; height: 30px; font-size: 15px; } body.small .ar-vs .ar-f b { font-size: 12.5px; } body.small .ar-vs .ar-f small, body.small .ar-vs .ar-odds { font-size: 10.5px; } body.small .ar-vs .ar-f button { min-height: 0 !important; padding: 4px 10px !important; font-size: 11.5px; } body.small .ar-vs .ar-x { align-self: center; }
@@ -7619,29 +7616,12 @@ body.small button.av-crest.sv { min-height: 0 !important; min-width: 0 !importan
 .rf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .rf-act { display: flex; justify-content: center; gap: 8px; }
 .rf-act button { padding: 8px 18px; font-size: 14px; }
-/* Corte e reinos (cortes.js): a corte e o resumo no alto; os reinos numa tabela com os recados */
+/* Corte e reinos (cortes.js): duas subjanelas — os reinos numa tabela com os recados, e Corte e cidadania (gabinete.js) */
 .cr-page.kr { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
-.kr-top { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px; }
-.kr-top > .card, .kr-list { margin: 0; padding: 8px 12px; }
+.kr-list { margin: 0; padding: 8px 12px; }
 .kr .sec { display: flex; align-items: center; gap: 8px; }
 .kr .sec > span { margin-left: auto; font-size: 11px; color: #b8a27a; font-weight: 400; letter-spacing: 0; text-transform: none; font-family: inherit; }
 .kr .sec > span button { padding: 3px 9px; font-size: 11.5px; }
-.kr-cs { display: flex; align-items: center; gap: 10px; }
-.kr-cs > svg { width: 40px; height: 48px; flex: none; }
-.kr-cs:not(.kr-near) > div > b { display: block; font-size: 13.5px; color: #f0e2c0; }
-.kr-cs:not(.kr-near) > div > small { display: block; color: #bba886; font-size: 11.5px; }
-.kr-nh { font-size: 12px; color: #c9b48a; } .kr-nh b { color: #f0e2c0; }
-.kr-cs .act-row { margin-left: auto; }
-.kr-seal { font-size: 26px; }
-.kr-near { flex-direction: column; align-items: stretch; gap: 4px; }
-.kr-near .ci-near { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 14px; margin: 0; padding: 0; background: none; }
-.kr-near .ci-row { font-size: 11px; grid-template-columns: minmax(0, 1fr) 46px auto; gap: 5px; }
-.kr-near .ci-row span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kr-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.kr-sum > div { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.25); border: 1px solid rgba(200,160,80,.18); }
-.kr-sum b { font-size: 16px; color: #f0d890; line-height: 1.15; white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
-.kr-sum small { color: #b8a27a; font-size: 11px; line-height: 1.2; }
-.kr-sum .bad b { color: #ff8a7a; } .kr-sum .ok b { color: #8fe08a; }
 .kr-list { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow-y: auto; }
 .kr-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1.35fr) minmax(0, 1.95fr); gap: 9px; align-items: center; padding: 3px 6px; border-bottom: 1px dashed rgba(200,160,80,.16); border-left: 3px solid var(--c, transparent); }
 .kr-row.kr-head { border-left-color: transparent; padding: 2px 6px 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: #a8946e; }
@@ -8095,7 +8075,6 @@ body.small #toolbar.tb2 .tb-ic .ico { width: 19px; height: 19px; } body.small #t
 .og-evs.compact .og-ev:not(.off) { gap: 2px; } .og-evs.compact .og-ev button { padding: 2px 8px; }
 
 /* ===== Corte e cidadania: o menu lateral (Cidadania, A corte e a tarefa do cargo) e as páginas no ferro e ouro velho ===== */
-.cdw { height: 100%; } .cdw .snav-body { min-height: 0; }
 .cdk { height: 100%; min-height: 0; gap: 10px !important; }
 .cdk .cd-pg { gap: 10px; }
 .cdk .cd-bar { height: 5px; border-radius: 3px; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(201, 167, 100, .16); }
@@ -8241,3 +8220,31 @@ body:not(.small) .rn-tabs .tab .tgl { flex: none; }
 e-g { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: no-repeat center / 1.26em 1.26em; font-style: normal; }
 e-g::selection { color: transparent; }
 .hs2-loy em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+/* Lideranças: as abas (Reis e governadores · Tronos) e os continentes na mesma linha */
+.ld-bar { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; } .ld-bar > .tabs { margin: 0; } .ld-bar > .isle-tabs { margin: 0 0 0 auto; }
+/* Lideranças › Tronos: um quadro por reino lado a lado (os 5 de Asgard numa fileira); quadro estreito põe o preço embaixo do cargo */
+.ld-thr .pol-thr { gap: 6px; } .ld-thr .pol-intro { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-thr .pol-tcs { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-height: none !important; }
+.ld-thr .pol-tc { container-type: inline-size; }
+@container (max-width: 300px) {
+  .pol-seat { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 6px; row-gap: 0; align-items: center; }
+  .pol-seat > i { grid-row: 1 / span 2; } .pol-seat > small { grid-column: 2; color: #e3c98a; }
+  .pol-th em { display: none; }
+}
+/* Reinado › Política (aba própria, ao lado de Lideranças): o quadro das eleições ocupa a página inteira */
+.kpg .cr-page.cr-soc.cr-pol:has(> .soc > .pol-app) { grid-template-rows: minmax(0, 1fr); }
+/* Corte e reinos › Corte e cidadania: as páginas da cidadania, da corte e do cargo dentro do Reinado */
+.cr-page.kr-cd > .cdk { flex: 1; height: auto; min-height: 0; display: flex; flex-direction: column; }
+.cr-page.kr-cd > .cdk > .cd-pg { flex: 1; min-height: 0; }
+body:not(.small) .kr-cd .cdk-hero { padding: 8px 16px !important; gap: 14px; }
+body:not(.small) .kr-cd .cdk-hero .cdk-arms { width: 54px; height: 54px; } body:not(.small) .kr-cd .cdk-hero .cdk-arms svg { width: 30px; }
+body:not(.small) .kr-cd .cdk-htx h3 { font-size: 17px; margin: 1px 0 3px !important; }
+body:not(.small) .kr-cd .cdk-rules { gap: 2px; } body:not(.small) .kr-cd .cdk-rules span { font-size: 11.5px; line-height: 1.3; }
+body:not(.small) .kr-cd .cd-k .cd-kr { grid-template-columns: minmax(0, 1fr) 58px 24px; grid-template-areas: "l b v"; }
+body:not(.small) .kr-cd .cd-of { padding: 8px 12px; gap: 5px; }
+/* no celular, o Reinado divide o conteúdo em páginas: a corte e a cidadania com a altura do conteúdo (sem os 100% da janela antiga) */
+body.small .kpg .cdk, body.small .kpg .cdk .cd-pg, body.small .kpg .cdk .cdk-realms, body.small .kpg .cdk .cd-kgrid, body.small .kpg .cdk .cd-court, body.small .kpg .cdk .cdk-offs, body.small .kpg .cdk .cd-ofs { height: auto; flex: none; min-height: 0; grid-auto-rows: auto; }
+body:not(.small) .kr-cd .cd-laws { gap: 4px !important; } body:not(.small) .kr-cd .cd-law { padding: 4px 7px; } body:not(.small) .kr-cd .cd-law button { padding: 4px 10px !important; min-height: 0 !important; }
+/* Corte e cidadania › Leis: a lista das leis para propor rola dentro do quadro */
+.cd-laws { display: flex; flex-direction: column; min-height: 0; } .cd-lawl { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+body.small .cd-lawl { display: contents; }

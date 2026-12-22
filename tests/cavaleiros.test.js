@@ -51,7 +51,7 @@ module.exports = async () => {
       const want = People.living().filter(p => p.aff >= 45 && !p.kin && !p.capanga && p.spouse !== 'player' && !p.dating && !p.engaged).length;
       UI.close(); Society.show('friends');
       const tabs = [...UI.panel.querySelectorAll('[data-act="socTab"]')].map(b => b.dataset.t).join();
-      ok(tabs === 'rep,friends,politics', 'as abas da Sociedade não são só Reputação, Amigos e Política: ' + tabs);
+      ok(tabs === 'rep,friends', 'as abas da Sociedade não são só Reputação e Amigos: ' + tabs);
       const fl = UI.panel.querySelector('.soc-fr .soc-fl'), rows = fl ? fl.querySelectorAll('.item').length : 0;
       ok(rows === want, `a lista de amigos não mostra todos com amizade 45+ (${rows} de ${want})`);
       ok(fl && fl.scrollHeight > fl.clientHeight && getComputedStyle(fl).overflowY === 'auto', 'a lista de amigos não rola');

@@ -19,7 +19,7 @@ const Portfolio = {
   paginate() {
     this.pageAdv();
     const box = UI.panel && UI.panel.querySelector('.kpg .cr-page.cr-soc'); if (!box) return;
-    const S = UI.sel, key = box.classList.contains('cr-vil') ? 'vilas' : 'soc:' + (S.socTab || 'rep'); // (Reinado → Títulos e corte)
+    const S = UI.sel, key = box.classList.contains('cr-vil') ? 'vilas' : box.classList.contains('cr-pol') ? 'pol' : 'soc:' + (S.socTab || 'rep'); // (Reinado → Títulos e corte)
     UI.pageList({ items: [...box.querySelectorAll(':scope > .soc > .card, :scope > .card')], over: () => box.scrollHeight > box.clientHeight + 1, key, store: S.crPg = S.crPg || {}, act: 'crpg',
       host: box.querySelector(':scope > .soc > .tabs') || box.querySelector('.tabs') || UI.panel.querySelector('.cr-tabs') });
   },

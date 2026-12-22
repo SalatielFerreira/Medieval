@@ -20,7 +20,7 @@ const RN_TABS = [['reino', '📊', 'Reino'], ['tesouro', '💰', 'Tesouro'], ['l
 // as abas antigas da página do reino (ksub) e do Reinado (rgTab) → a aba nova
 const RN_KSUB = { resumo: 'reino', coroa: 'leis', economia: 'tesouro', obras: 'obras', exercito: 'exercito', conselho: 'conselho', diplo: 'diplo', brasao: 'brasao' };
 const RN_RG = { council: 'conselho', spy: 'conselho', aud: 'vassalos', fiefs: 'vassalos', heirs: 'corte', diplo: 'diplo', pacts: 'diplo', money: 'tesouro', army: 'exercito', court: 'corte', law: 'leis', jus: 'leis' };
-const RN_TIT = [['titulos', '⚜️', 'Títulos'], ['corte', '👑', 'Corte e reinos'], ['vilas', '🏘️', 'Vilas'], ['sociedade', '🤝', 'Sociedade'], ['lider', '👥', 'Lideranças']];
+const RN_TIT = [['titulos', '⚜️', 'Títulos'], ['corte', '👑', 'Corte e reinos'], ['vilas', '🏘️', 'Vilas'], ['sociedade', '🤝', 'Sociedade'], ['lider', '👥', 'Lideranças'], ['politica', '🗳️', 'Política']];
 
 const Reinado = {
   // ---------------------------------------------------------------- papéis e caminhos
@@ -323,7 +323,8 @@ const Reinado = {
       if (cards[1]) cards[1].insertAdjacentHTML('beforeend', `<div class="cr-civ">${CIVIL_TITLES.map(ct => `<div class="${Court.hasCivil(ct.id) ? 'got' : ''}"><span>${ct.icon}</span><b>${Court.civilName(ct)}</b><small>${ct.req}</small><em>${Court.hasCivil(ct.id) ? '✓' : ''}</em></div>`).join('')}</div>`);
       body = `<div class="cr-page cr-tit">${t.innerHTML}</div>`;
     } else if (tab === 'corte') body = Cortes.page(); // cortes.js: a corte e os 10 reinos (guerra, paz e presente)
-    else if (tab === 'lider') body = Cortes.leaders(); // os reis e os governadores (clique para conversar)
+    else if (tab === 'lider') body = Cortes.leaders(); // os reis e os governadores (clique para conversar) e os tronos
+    else if (tab === 'politica') body = `<div class="cr-page cr-soc cr-pol"><div class="soc">${Politics.page()}</div></div>`; // as eleições das vilas (politics.js)
     else if (tab === 'vilas') body = `<div class="cr-page cr-soc cr-vil">${UI.villageWaysHtml()}${UI.guardsHtml('away')}</div>`;
     else body = `<div class="cr-page cr-soc">${UIP.capture(() => UIP._raw.society(UI.sel.socTab))}</div>`;
     return tabs + body;

@@ -52,7 +52,7 @@ const UIP = {
   // abre uma página do Portfólio (os avisos usam): o Reinado e a Sociedade vão para o lugar certo do Reinado
   goPage(k, tab) {
     if (k === 'x:reign') { Reinado.go('rg', tab); return; }
-    if (k === 'x:society') { UI.sel.socTab = tab || UI.sel.socTab; Reinado.go('t', 'sociedade'); return; }
+    if (k === 'x:society') { if (tab === 'politics') { Reinado.go('t', 'politica'); return; } UI.sel.socTab = tab || UI.sel.socTab; Reinado.go('t', 'sociedade'); return; }
     if (k === 'x:board') UI.sel.bbTab = tab;
     UI.sel.knav = k; UI.showKingdom();
   },
@@ -190,7 +190,7 @@ const UIP = {
   };
   // a Sociedade abre como página do Portfólio (dentro do Reinado → Títulos e corte); Negócios fica em Empreendimentos (portfolio2.js)
   UIP._raw = { society: Society.show.bind(Society) };
-  Society.show = function (tab) { UI.sel.socTab = tab || UI.sel.socTab; Reinado.go('t', 'sociedade'); };
+  Society.show = function (tab) { if (tab === 'politics') { Reinado.go('t', 'politica'); return; } UI.sel.socTab = tab || UI.sel.socTab; if (UI.sel.socTab === 'politics') UI.sel.socTab = 'rep'; Reinado.go('t', 'sociedade'); }; // a Política é aba própria do Reinado
   // as páginas novas do Portfólio: no computador cada uma se arruma dentro da janela (as listas que crescem viram partes
   // ◀ 1/2 ▶ — Services.paginate e companhia); no celular viram páginas inteiras, como as outras (UI.fitReino)
   const fr0 = UI.fitReino.bind(UI);

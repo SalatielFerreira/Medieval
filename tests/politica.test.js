@@ -13,6 +13,8 @@ module.exports = async () => {
       const go = async (t, extra) => { UI.act('polNav', Object.assign({ t }, extra || {})); await wait(); };
       Society.show('politics'); await wait();
       ok(q('.pol-app') && q('.pol-nav'), 'a Política não abriu com as suas páginas');
+      ok(UI.sel.rnRole === 't' && UI.sel.crTab === 'politica', 'a Política não abriu como aba própria do Reinado');
+      const rt = [...UI.panel.querySelectorAll('.cr-tabs .tab')].map(b => b.textContent.trim()); ok(rt.indexOf('Política') === rt.indexOf('Lideranças') + 1, 'a Política não fica ao lado de Lideranças: ' + rt.join(' | '));
       const fit = () => { const b = q('.cr-soc'); return b && b.scrollHeight <= b.clientHeight + 1; };
       ok(fit(), 'o Resumo não cabe na página');
       // uma vila de um reino da IA, com moradores inscritos
@@ -47,9 +49,11 @@ module.exports = async () => {
       // a eleição: o financiado venceu e ficou grato; o financiamento zera
       const p = G.people[pid], a0 = p.aff || 0; Society.finishElection(vi, String(pid), { [pid]: 5 }, '');
       ok((p.aff || 0) >= a0 + 10 && !Object.keys(E.fund || {}).length, 'o financiado que venceu não ficou grato ou o financiamento não zerou');
-      // tronos; a aba Notícias saiu (só três abas, sem o registro, e o jogo salvo antigo perde a lista)
-      await go('tronos'); ok(q('.pol-tc') && q('.pol-seat') && fit(), 'Tronos sem os reis, o círculo ou não cabe');
-      ok(Politics.TABS.length === 3 && !Politics.TABS.some(t => t[2] === 'Notícias') && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a aba Notícias da Política continua no jogo');
+      // a Política fica com Resumo e Vilas e eleições (os Tronos foram para Lideranças; a aba Notícias saiu, sem o registro, e o jogo salvo antigo perde a lista)
+      ok(Politics.TABS.map(t => t[0]).join() === 'resumo,vilas' && !Politics.TABS.some(t => t[2] === 'Notícias') && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a Política não tem só Resumo e Vilas e eleições');
+      UI.sel.ldTab = 'tronos'; Reinado.go('t', 'lider'); await wait(); ok(q('.ld-thr .pol-tc') && q('.ld-thr .pol-seat'), 'os Tronos não aparecem em Lideranças');
+      ok([...UI.panel.querySelectorAll('.pol-tc')].every(c => c.getBoundingClientRect().bottom <= q('.kpg').getBoundingClientRect().bottom + 1) && q('.kpg').scrollHeight <= q('.kpg').clientHeight + 1, 'os Tronos não cabem em Lideranças');
+      UI.sel.ldTab = 'lideres'; Society.show('politics'); await wait();
       ok(![...UI.panel.querySelectorAll('[data-act="polNav"]')].some(b => /Notícias/.test(b.textContent)), 'o botão Notícias ainda aparece na Política');
       Politics.S().log = [{ day: 1, t: 'x' }]; ok(!('log' in Politics.S()), 'o jogo salvo antigo guardou as notícias da política');
       // a vila que você governa: abre a página da vila (a reeleição fica lá)

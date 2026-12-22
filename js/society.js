@@ -235,7 +235,7 @@ const Society = {
   // janela da sociedade
   show(tab) {
     tab = tab || UI.sel.socTab || 'rep'; UI.sel.socTab = tab; const S = this.S();
-    const tabs = [['rep', '📊 Reputação'], ['friends', '💚 Amigos'], ['politics', '🗳️ Política']];
+    const tabs = [['rep', '📊 Reputação'], ['friends', '💚 Amigos']]; // (a Política virou aba do Reinado, ao lado de Lideranças)
     if (!tabs.some(t => t[0] === tab)) { tab = 'rep'; UI.sel.socTab = tab; }
     let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="socTab" data-t="${k}">${n}</button>`).join('')}</div>`;
     if (tab === 'rep') {
@@ -252,10 +252,8 @@ const Society = {
       const rv = this.rivals();
       h += rv.length ? `<div class="card soc-rv"><div class="sec">⚔️ Rivais <span>${rv.length}</span></div><div class="soc-fl kscroll">${rv.map(p => `<div class="item"><span class="ic">⚔️</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${p.vendetta ? 'vingança: ' + UI.esc(p.vendetta) : 'rival de honra'}</small></div></div>`).join('')}</div></div>` : '';
       h += '</div>';
-    } else if (tab === 'politics') {
-      h += Politics.page(); // eleições das vilas, os tronos e as notícias (politics.js)
     }
-    UI.open('🤝 Sociedade', `<div class="soc">${h}</div>`, 'showSociety', [tab], 'Reputação, amigos e política');
+    UI.open('🤝 Sociedade', `<div class="soc">${h}</div>`, 'showSociety', [tab], 'Reputação e amigos');
   },
 };
 

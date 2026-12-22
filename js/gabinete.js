@@ -179,10 +179,10 @@ Object.assign(Gab, {
         lv >= 0 ? `<em>${esc(P.sex === 'f' ? NOBLE_TITLES[lv].f : NOBLE_TITLES[lv].m)}</em>` : '', cur && cur.civ === ci ? `<em>${esc(RoyalCourt.officeName(cur.office))}</em>` : ''].join('');
       return `<div class="cd-k ${mine || own ? 'on' : ''}" style="--c:${Game.civColor(ci)}"><div class="cd-kh"><span class="cdk-ka">${this.arms(ci, 30)}</span><div><b>${esc(CIV_DEFS[ci].short)}</b><small>${own ? 'o rei é você' : esc(c.rulerName)}</small></div></div>
         <small class="cdk-folk">${esc(this.folk(ci))}</small>
-        ${own ? '' : this.meter('Relação com o reino', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel) + this.meter('Amizade do rei', aff + 100, 200, aff >= COURT_NEED.advisor.aff ? 'ok' : '', aff)}
+        ${own ? '' : this.meter('Relação', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel) + this.meter('Amizade do rei', aff + 100, 200, aff >= COURT_NEED.advisor.aff ? 'ok' : '', aff)}
         <div class="cd-kx">${chips}</div>${btn}</div>`;
     }).join('');
-    return `<div class="cd-pg cdk-cid">${hero}<div class="card cdk-realms"><div class="sec">Os reinos <span>escolha onde ser cidadão</span></div><div class="cd-kgrid">${cards}</div></div></div>`;
+    return `<div class="cd-pg cdk-cid">${document.body.classList.contains('small') ? '' : hero}<div class="card cdk-realms"><div class="sec">Os reinos <span>escolha onde ser cidadão</span></div><div class="cd-kgrid">${cards}</div></div></div>`;
   },
   // o reino da página da corte: o da cidadania; livre, o escolhido (ou o mais perto de convidar)
   courtCiv() {
@@ -206,7 +206,7 @@ Object.assign(Gab, {
         <div class="act-row"><button class="primary" data-act="cdAsk" data-c="${ci}" ${Cid.canHold(ci, 'advisor') ? '' : 'disabled'}>Pedir um lugar na corte</button></div>`;
     const kingCard = `<div class="card cd-king" style="--c:${Game.civColor(ci)}"><div class="cd-kingh"><span class="cdk-arms">${this.arms(ci, 40)}</span><div><small>${esc(CIV_DEFS[ci].name)}</small><b>${esc(c.rulerName)}</b>
         <span>${[P0 ? esc(P0.name) : '', ks ? `${this.emb(ks, 14)} ${esc(SECRET_SOC[ks].name)}` : ''].filter(Boolean).join(' · ')}</span></div></div>
-      ${this.meter('Amizade do rei', aff + 100, 200, aff >= 0 ? 'ok' : 'bad', aff)}${this.meter('Relação com o reino', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel)}${this.meter('Reconhecimento', rn, 100, '', rn)}${status}</div>`;
+      ${this.meter('Amizade do rei', aff + 100, 200, aff >= 0 ? 'ok' : 'bad', aff)}${this.meter('Relação', rel + 100, 200, rel >= COURT_REL ? 'ok' : '', rel)}${this.meter('Reconhecimento', rn, 100, '', rn)}${status}</div>`;
     const F = Cid.forces(ci), mine = Cid.mySoc(), notes = Cid.mods(ci).notes;
     const forces = `<div class="card cd-forces"><div class="sec">Sociedades na corte</div>${F.length ? F.map(f => `<div class="cd-fr ${f.k === mine ? 'mine' : ''}">${this.emb(f.k, 18)}<div><b>${esc(f.d.name)}${f.k === mine ? ' · a sua' : ''}</b><small>${f.who.map(w => `${esc(w.role)}: ${esc(w.p.name)}`).join(' · ')}</small></div></div>`).join('') : '<small class="muted">Ninguém da corte é de uma sociedade secreta.</small>'}
       ${notes.map(([cl, t]) => `<div class="cd-note ${cl}">${t}</div>`).join('')}${mine ? '' : '<small class="muted cd-hint">Entrar para uma sociedade secreta (a do rei, de preferência) abre as portas da corte.</small>'}</div>`;
@@ -260,7 +260,7 @@ Object.assign(Gab, {
           <button class="${enact ? 'primary' : 'danger'}" data-act="cdLaw" data-k="${k}" data-e="${enact ? 1 : 0}" ${this.left('law') && (!enact || L.length < LAW_MAX) ? '' : 'disabled'}>${enact ? 'Propor' : 'Revogar'} · ${ch}%</button></div>`; };
       body = `<div class="cd-task"><div class="card"><div class="sec">⚖️ Leis em vigor <span>${L.length}/${LAW_MAX}</span></div>${L.map(k => law(k, false)).join('') || '<small class="muted">Nenhuma lei.</small>'}
           <small class="muted cd-hint">As leis mexem na felicidade e no tesouro do reino todo mês. O rei aceita conforme a amizade com você, o jeito dele e as sociedades na corte. ${this.left('law')}/${GAB_LIMIT.law} propostas este mês.</small></div>
-        <div class="card cd-laws"><div class="sec">📜 Propor uma lei</div>${free.map(k => law(k, true)).join('')}</div>${logC}</div>`;
+        <div class="card cd-laws"><div class="sec">📜 Propor uma lei <span>${free.length}</span></div><div class="cd-lawl kscroll">${free.map(k => law(k, true)).join('')}</div></div>${logC}</div>`;
     } else {
       const rows = G.civs.filter(x => x && !x.dead && x.id !== ci).map(x => { const war = Diplo.atWar(ci, x.id), al = Diplo.allied(ci, x.id), r = Math.round(Diplo.rel(ci, x.id));
         return `<div class="cd-dip">${this.arms(x.id, 22)}<div><b>${esc(CIV_DEFS[x.id].short)}</b><small>${war ? '<span class="bad">⚔️ em guerra</span>' : al ? '<span class="ok">🤝 aliados</span>' : 'neutros'} · relação ${r}</small></div>
@@ -270,23 +270,20 @@ Object.assign(Gab, {
     }
     return `<div class="cd-pg">${head}${body}</div>`;
   },
-  html() {
-    const cur = this.cur(), S = UI.sel.svSub || (UI.sel.svSub = {}), esc = this.esc.bind(this);
+  // a subjanela Corte e cidadania de Reinado → Corte e reinos: as abas (Cidadania · A corte · a tarefa do cargo) e a página
+  part() {
+    const cur = this.cur(), S = UI.sel.svSub || (UI.sel.svSub = {});
     const items = [['cid', '🪪', 'Cidadania'], ['corte', '🏛️', 'A corte']];
     if (cur) items.push(['cargo', COURT_OFFICES[cur.office].icon, COURT_OFFICES[cur.office].task]);
     const tab = items.some(x => x[0] === S.cd) ? S.cd : 'cid'; S.cd = tab;
-    const me = Cid.get(), ci = this.courtCiv();
-    const head = tab === 'cid' ? UI.pageHead('🪪', 'Cidadania', me >= 0 ? `${P.sex === 'f' ? 'Cidadã' : 'Cidadão'} de ${esc(CIV_DEFS[me].short)}` : 'Escolha o reino em que você é cidadão')
-      : tab === 'corte' ? UI.pageHead('🏛️', ci >= 0 && !Cid.ruled().length ? `A corte de ${esc(CIV_DEFS[ci].short)}` : 'A corte', ci >= 0 && !Cid.ruled().length ? `${esc(G.civs[ci].rulerName)} e os cargos do reino` : 'O rei e os cargos do reino')
-      : UI.pageHead(COURT_OFFICES[cur.office].icon, `${esc(RoyalCourt.officeName(cur.office))} de ${esc(CIV_DEFS[cur.civ].short)}`, esc(COURT_OFFICES[cur.office].desc));
     const page = tab === 'cid' ? this.cidPage() : tab === 'corte' ? this.courtPage() : this.taskPage();
-    return `<div class="iconnav cdw">${UI.navHtml([['', items]], tab, 'cdnav', `<div class="kpg cdk">${head}${page}</div>`)}</div>`;
+    return { page, tabs: `<div class="tabs subtabs cd-tabs">${items.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="cdnav" data-k="${k}">${ic} ${l}</button>`).join('')}</div>` };
   },
 });
-if (!WIDE_PANELS.includes('showCorte')) WIDE_PANELS.push('showCorte');
+// "Corte e cidadania" (o título do herói, o castelo, as Olimpíadas): abre Reinado → Corte e reinos → Corte e cidadania
 UI.showCorte = function (tab) {
   if (tab) (this.sel.svSub || (this.sel.svSub = {})).cd = tab;
-  this.open('🏛️ Corte e cidadania', Gab.html(), 'showCorte', [], 'A sua cidadania, a corte do rei e a tarefa do seu cargo');
+  this.sel.krTab = 'cd'; Reinado.go('t', 'corte');
 };
 
 {
@@ -309,8 +306,8 @@ UI.showCorte = function (tab) {
       case 'cdDelegate': Gab.delegate(); return;
     }
     const r = a0(a, d);
-    // ações da corte feitas dentro desta janela: ela se atualiza
-    if (['coffice', 'caudience', 'cescort', 'cprop', 'cjoin', 'cdecline'].includes(a) && this.cur && this.cur.fn === 'showCorte') this.refresh();
+    // ações da corte feitas dentro da subjanela Corte e cidadania: ela se atualiza
+    if (['coffice', 'caudience', 'cescort', 'cprop', 'cjoin', 'cdecline'].includes(a) && this.cur && this.cur.fn === 'showKingdom' && this.sel.crTab === 'corte' && this.sel.krTab === 'cd') this.refresh();
     return r;
   };
   // ---------------------------------------------------------------- o general comanda as guerras do rei

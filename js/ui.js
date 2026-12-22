@@ -715,7 +715,7 @@ const UI = {
     body.classList.add('kfit');
     // Reinado e as páginas dos seus reinos: também no computador o conteúdo é dividido em páginas (quadros dois a dois)
     const two = nav === 'x:reign', desk2 = !small && two;
-    const isHead = el => el.matches('.pg-head, .tabs, .subtabs, .ktabs, .rg-top, .rn-roles');
+    const isHead = el => el.matches('.pg-head, .tabs, .subtabs, .ktabs, .rg-top, .rn-roles, .ld-bar');
     const flat = [];
     const walk = parent => { for (const el of [...parent.children]) { if (small && el.matches('.fam-d, .biz-d, .atl-d, .gc-d, .ln-d')) continue; if (el.matches('.kbody, .fam-m, .biz-m, .atl-m, .gc-m, .ln-m') || (small && el.matches('.sv-root, .sv-pg, .bboard, .sv-cols, .rv-wrap, .cr-page, .cr-col, .soc, .tpair, .bzb-nb, .nb-k2, .bzb-painel, .bzb-fin, .cx-simple, .cx-cols, .ln2-one')) || (two && el.matches('.kgrid, .reign, .law-grid')) || (el.tagName === 'DIV' && !el.className && el.children.length > 1)) walk(el); else flat.push(el); } };
     walk(box);
