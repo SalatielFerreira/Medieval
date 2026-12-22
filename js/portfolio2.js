@@ -53,6 +53,18 @@ const Houses = {
   esc(s) { return UI.esc(s); },
   crest(f, sz) { return `<span class="gc-crest sv" style="--s:${sz}px">${Families.armsSvg(f, sz)}</span>`; },
   civ(f) { return f.civ >= 0 && CIV_DEFS[f.civ] ? CIV_DEFS[f.civ].short : 'sem reino'; },
+  // a coluna Lealdade: nas outras casas, a lealdade à coroa (abaixo de 20 a casa rica pode se revoltar); na sua, a sua
+  // relação com o reino da sua cidadania (sem cidadania, o reino onde você está), de −100 a +100
+  loyCell(f) {
+    if (!f.player) { const l = Math.round(f.loyalty || 0), k = f.civ >= 0 && CIV_DEFS[f.civ] ? CIV_DEFS[f.civ].short : '';
+      return `<span class="hs2-loy" title="Lealdade à coroa${k ? ' de ' + k : ''}: ${l} de 100. Abaixo de 20, uma casa rica pode se revoltar."><i style="width:${l}%;background:${l < 25 ? '#c0392b' : l < 45 ? '#d6a040' : '#6a9a4a'}"></i><em>💛 ${l}</em></span>`; }
+    let ci = Cid.get(); const cit = ci >= 0; if (!cit) ci = Religion.civAt(P.x, P.y);
+    const c = ci >= 0 && CIV_DEFS[ci] && G.civs[ci];
+    if (!c) return '<span class="hs2-loy me" title="Você não é cidadão de nenhum reino e está em terras livres."><i style="width:0"></i><em>🤝 —</em></span>';
+    if (c.ruler === 'player') return `<span class="hs2-loy me" title="Você é o soberano de ${CIV_DEFS[ci].short}."><i style="width:100%;background:#b8902e"></i><em>👑 rei</em></span>`;
+    const r = Math.round(c.relation || 0), rs = (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r);
+    return `<span class="hs2-loy me" title="${cit ? '' : 'Você não é cidadão de nenhum reino; aqui vale o reino onde você está. '}Sua relação com ${CIV_DEFS[ci].name}: ${rs} (de −100, inimigo, a +100, aliado). Cargo na corte pede ${COURT_REL} ou mais."><i style="width:${(r + 100) / 2}%;background:${r < 0 ? '#c0392b' : r < COURT_REL ? '#d6a040' : '#6a9a4a'}"></i><em>🤝 ${rs}</em></span>`;
+  },
   open(f) { return `data-act="${f.player ? 'knav' : 'famview'}" data-k="family" data-f="${f.id}"`; },
   html() {
     const S = UI.sel, tabs = [['podio', '🏆', 'Pódio'], ['ranking', '📜', 'Ranking'], ['reinos', '🗺️', 'Por reino']];
@@ -66,10 +78,10 @@ const Houses = {
       <div class="hs2-me">${me ? `${this.crest(me.f, 56)}<div><small>A sua casa</small><h3>${esc(Families.name(me.f))}</h3><b>${mi + 1}º <span>de ${all.length}</span></b><div class="hs2-chips"><span>⭐ ${me.inf} de influência</span><span>👥 ${Families.members(me.f).length} membros</span><span>💰 ${Math.round(me.f.wealth || 0).toLocaleString('pt-BR')} 🪙</span></div></div>` : '<div><h3>Sem casa</h3></div>'}</div></div>
       <div class="hs2-stats"><div><span>🏛️</span><b>${all.length}</b><small>casas</small></div><div><span>👥</span><b>${total}</b><small>pessoas vivas</small></div><div><span>👑</span><b>${all.filter(x => x.f.noble).length}</b><small>casas nobres</small></div><div class="${revolts.length ? 'bad' : ''}"><span>🔥</span><b>${revolts.length}</b><small>em revolta</small></div></div>`]);
     // 📜 ranking
-    list.push(['ranking', '📜', 'Ranking', () => `<div class="hs2-head"><span>#</span><span>Casa</span><span>Influência</span><span>Riqueza</span><span>Gente</span><span>Lealdade</span></div><div class="hs2-rows sv-pl" data-lz="gc-rank">${UI.lazyRows('gc-rank', all.length, i => { const x = all[i], l = Math.round(x.f.loyalty || 0);
+    list.push(['ranking', '📜', 'Ranking', () => `<div class="hs2-head"><span>#</span><span>Casa</span><span>Influência</span><span>Riqueza</span><span>Gente</span><span>Lealdade</span></div><div class="hs2-rows sv-pl" data-lz="gc-rank">${UI.lazyRows('gc-rank', all.length, i => { const x = all[i];
       return `<button class="hs2-row ${x.f.player ? 'you' : ''} ${Families.activeRevoltOf(x.f) ? 'rev' : ''}" ${this.open(x.f)}><span class="hs2-n">${i + 1}º</span><span class="hs2-nm">${this.crest(x.f, 24)}<span><b>${esc(Families.name(x.f))}${x.f.noble ? ' 👑' : ''}</b><small>${this.civ(x.f)}</small></span></span>
         <span class="hs2-inf"><i style="width:${x.inf / maxInf * 100}%"></i><em>⭐ ${x.inf}</em></span><span>💰 ${Math.round(x.f.wealth || 0).toLocaleString('pt-BR')}</span><span>👥 ${Families.members(x.f).length}</span>
-        <span class="hs2-loy"><i style="width:${x.f.player ? 100 : l}%;background:${l < 25 ? '#c0392b' : l < 45 ? '#d6a040' : '#6a9a4a'}"></i><em>💛 ${x.f.player ? '—' : l}</em></span></button>`; })}</div>`]);
+        ${this.loyCell(x.f)}</button>`; })}</div>`]);
     // 🗺️ por reino
     const civs = G.civs.filter(c => !c.dead);
     list.push(['reinos', '🗺️', 'Por reino', () => `<div class="hs2-civs sv-pl">${civs.map(c => { const fs = all.filter(x => x.f.civ === c.id);

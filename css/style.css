@@ -8242,3 +8242,4 @@ body:not(.small) .rn-tabs .tab .tgl { flex: none; }
    e o desenho do mesmo estilo dos ícones aparece por baixo, sem medalhão; a linha não muda de tamanho */
 e-g { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; background: no-repeat center / 1.26em 1.26em; font-style: normal; }
 e-g::selection { color: transparent; }
+.hs2-loy em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }

@@ -53,6 +53,14 @@ module.exports = async () => {
       ok(row && (n0 ? row.textContent.includes(`você tem ${n0}`) : !/você tem/.test(row.textContent)), `${k} mostra "${row && row.textContent.replace(/\s+/g, ' ').trim()}" (você tem ${n0})`);
       ok(UI._own === null, 'a contagem das suas construções ficou guardada depois de montar a janela');
       ok(UI.binfo(k).owned === n0, 'binfo fora da janela não conta as suas construções');
+      // a coluna Lealdade da sua casa mostra a sua relação com o reino (cidadania; sendo rei, "rei")
+      const myF = Families.F()[G.playerFam], cell = () => { const d = document.createElement('div'); d.innerHTML = Houses.loyCell(myF); return d.firstElementChild; };
+      Cid.set(1); G.civs[1].relation = -30; let c = cell();
+      ok(/🤝\s*−30/.test(c.textContent) && /Dorne/.test(c.title) && c.querySelector('i').style.width === '35%', 'a sua casa não mostra a relação com o reino: ' + c.textContent + ' · ' + c.title);
+      G.civs[1].relation = 55; c = cell(); ok(/🤝\s*\+55/.test(c.textContent), 'a relação positiva não aparece: ' + c.textContent);
+      Game.becomeRuler(1, 'teste'); c = cell(); ok(/👑\s*rei/.test(c.textContent), 'sendo rei, a coluna não diz "rei": ' + c.textContent);
+      const other = Object.values(Families.F()).find(x => !x.player && x.civ >= 0); c = (() => { const d = document.createElement('div'); d.innerHTML = Houses.loyCell(other); return d.firstElementChild; })();
+      ok(c.textContent.includes(String(Math.round(other.loyalty))) && /Lealdade à coroa/.test(c.title), 'a lealdade das outras casas mudou: ' + c.textContent);
       return out;
     });
     fails.push(...out);
