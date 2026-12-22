@@ -1,5 +1,5 @@
-// A página de Política (Sociedade → Política): Resumo, Vilas e eleições (por reino: a lista e a vila escolhida), Tronos
-// e Notícias, tudo numa página só sem cortar nada; candidatar-se (com o motivo quando não pode), desistir, apoiar,
+// A página de Política (Reinado → Política): as vilas por reino (a lista e a vila escolhida), numa página só, sem
+// sub-abas e sem cortar nada; candidatar-se (com o motivo quando não pode), desistir, apoiar,
 // retirar o apoio e financiar a campanha de um morador (que dá votos a ele).
 'use strict';
 const { open } = require('./harness');
@@ -12,11 +12,11 @@ module.exports = async () => {
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true; P.gold = 5000;
       const go = async (t, extra) => { UI.act('polNav', Object.assign({ t }, extra || {})); await wait(); };
       Society.show('politics'); await wait();
-      ok(q('.pol-app') && q('.pol-nav'), 'a Política não abriu com as suas páginas');
+      ok(q('.pol-app') && !q('.pol-nav') && q('.pol-chip') && q('.pol-vr'), 'a Política não abriu direto nas vilas e eleições (sem sub-abas)');
       ok(UI.sel.rnRole === 't' && UI.sel.crTab === 'politica', 'a Política não abriu como aba própria do Reinado');
       const rt = [...UI.panel.querySelectorAll('.cr-tabs .tab')].map(b => b.textContent.trim()); ok(rt.indexOf('Política') === rt.indexOf('Lideranças') + 1, 'a Política não fica ao lado de Lideranças: ' + rt.join(' | '));
       const fit = () => { const b = q('.cr-soc'); return b && b.scrollHeight <= b.clientHeight + 1; };
-      ok(fit(), 'o Resumo não cabe na página');
+      ok(fit(), 'a Política não cabe na página');
       // uma vila de um reino da IA, com moradores inscritos
       const vi = World.villages.findIndex((v, i) => v && !v.ruin && !v.free && G.civs[v.civ].ruler === 'npc' && People.residents(i).filter(p => p.age >= 25).length >= 3);
       const v = World.villages[vi], E = Society.E(vi); E.next = G.day + 2; Politics.registerTick(vi, true);
@@ -44,13 +44,15 @@ module.exports = async () => {
       UI.act('pol', { op: 'run', v: vi }); await wait();
       ok(E.me && q('.pol-cd.me') && q('[data-op="rally"]') && q('[data-op="quit"]'), 'candidato, faltam o seu quadro, o Comício e Desistir');
       ok(q('[data-op="fund"]').disabled, 'candidato, ainda dá para financiar outro');
-      await go('resumo'); ok(q('.pol-row') && /candidato/.test(q('.pol-row').textContent), 'o Resumo não mostra a sua campanha');
+      ok(/candidato/.test(q('.pol-vr.on') ? q('.pol-vr.on').textContent + q('.pol-why').textContent : ''), 'a vila não mostra a sua campanha');
+      // o aviso de empate ou de campanha abre a vila certa
+      UI.sel.polV = undefined; Politics.open(vi); await wait(); ok(UI.sel.crTab === 'politica' && UI.sel.polV === vi && q('.pol-vr.on'), 'o atalho não abriu a vila na Política');
       await go('vilas', { v: vi }); UI.act('pol', { op: 'quit', v: vi }); ok(!E.me, 'desistir não tirou a candidatura');
       // a eleição: o financiado venceu e ficou grato; o financiamento zera
       const p = G.people[pid], a0 = p.aff || 0; Society.finishElection(vi, String(pid), { [pid]: 5 }, '');
       ok((p.aff || 0) >= a0 + 10 && !Object.keys(E.fund || {}).length, 'o financiado que venceu não ficou grato ou o financiamento não zerou');
-      // a Política fica com Resumo e Vilas e eleições (os Tronos foram para Lideranças; a aba Notícias saiu, sem o registro, e o jogo salvo antigo perde a lista)
-      ok(Politics.TABS.map(t => t[0]).join() === 'resumo,vilas' && !Politics.TABS.some(t => t[2] === 'Notícias') && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a Política não tem só Resumo e Vilas e eleições');
+      // a Política é uma página só (sem Resumo nem a aba Vilas e eleições; os Tronos foram para Lideranças; a aba Notícias saiu, sem o registro, e o jogo salvo antigo perde a lista)
+      ok(!('TABS' in Politics) && typeof Politics.pageSummary === 'undefined' && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a Política ainda tem sub-abas, o Resumo ou as notícias');
       UI.sel.ldTab = 'tronos'; Reinado.go('t', 'lider'); await wait(); ok(q('.ld-thr .pol-tc') && q('.ld-thr .pol-seat'), 'os Tronos não aparecem em Lideranças');
       ok([...UI.panel.querySelectorAll('.pol-tc')].every(c => c.getBoundingClientRect().bottom <= q('.kpg').getBoundingClientRect().bottom + 1) && q('.kpg').scrollHeight <= q('.kpg').clientHeight + 1, 'os Tronos não cabem em Lideranças');
       UI.sel.ldTab = 'lideres'; Society.show('politics'); await wait();

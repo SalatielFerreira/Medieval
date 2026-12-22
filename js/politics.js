@@ -304,10 +304,9 @@ const Politics = {
     return null;
   },
 
-  // ---------------------------------------------------------------- a página de política (Sociedade → Política)
-  // duas páginas: Resumo (as suas campanhas e o calendário) e Vilas (por reino: a lista e a vila escolhida); os Tronos
-  // (cada rei e o círculo dele) ficam em Reinado → Lideranças (cortes.js), montados por pageThrones
-  TABS: [['resumo', '🗳️', 'Resumo'], ['vilas', '🏘️', 'Vilas e eleições']],
+  // ---------------------------------------------------------------- a página de política (Reinado → Política)
+  // as vilas por reino: a lista e a vila escolhida (candidatos, apoio, financiamento e empate); os Tronos (cada rei e o
+  // círculo dele) ficam em Reinado → Lideranças (cortes.js), montados por pageThrones
   vils() { return World.villages.map((v, vi) => ({ v, vi })).filter(x => x.v && !x.v.ruin); },
   realmOf(v) { return v.free || !G.civs[v.civ] ? 'free' : v.civ; },
   when(vi) { const n = Society.E(vi).next - G.day; return n <= 0 ? 'este mês' : n === 1 ? 'no mês que vem' : `em ${n} meses`; },
@@ -323,48 +322,13 @@ const Politics = {
   },
   mine(vi) { const v = World.villages[vi], E = Society.E(vi); return !!(E.tie || v.lord === 'player' || E.me || (E.support !== null && E.support !== undefined) || (E.fund && Object.keys(E.fund).length)); },
   nav(t, extra) { return `data-act="polNav" data-t="${t}"${extra || ''}`; },
-  page() {
-    const S = UI.sel, tab = this.TABS.find(t => t[0] === S.polTab) ? S.polTab : 'resumo';
-    const ties = this.ties().length, nav = `<div class="pol-nav">${this.TABS.map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" ${this.nav(k)}>${ic} ${l}${k === 'resumo' && ties ? ' <span class="badge">!</span>' : ''}</button>`).join('')}
-      <span class="pol-me">${typeof Patente !== 'undefined' && Patente.held().length ? `🎖️ ${Patente.held().slice(0, 2).map(x => UI.esc(Patente.label(x.ci))).join(' · ')}` : '🎖️ sem patente'} · <b>${Math.floor(P.gold).toLocaleString('pt-BR')} 🪙</b></span></div>`;
-    const body = tab === 'vilas' ? this.pageVils() : this.pageSummary();
-    return `<div class="card pol-app" data-t="${tab}">${nav}<div class="pol-body">${body}</div></div>`;
-  },
+  page() { return `<div class="card pol-app"><div class="pol-body">${this.pageVils()}</div></div>`; },
+  // abre a Política na vila (os avisos de empate e de campanha)
+  open(vi) { const v = World.villages[vi]; if (v) { UI.sel.polCiv = this.realmOf(v); UI.sel.polV = vi; } Reinado.go('t', 'politica'); },
   // a sua posição na eleição de uma vila: "2º de 3 · 34%"
   standing(vi, who) {
     const res = Society.votes(vi), ids = Object.keys(res).sort((a, b) => res[b] - res[a]), tot = ids.reduce((a, k) => a + res[k], 0) || 1, i = ids.indexOf(String(who));
     return i < 0 ? '' : `${i + 1}º de ${ids.length} · ${Math.round(res[ids[i]] / tot * 100)}%`;
-  },
-  pageSummary() {
-    const L = this.vils(), esc = UI.esc;
-    const mine = L.filter(x => this.mine(x.vi)).sort((a, b) => (Society.E(b.vi).tie ? 1 : 0) - (Society.E(a.vi).tie ? 1 : 0) || Society.E(a.vi).next - Society.E(b.vi).next);
-    const camp = mine.map(({ v, vi }) => {
-      const E = Society.E(vi), sup = E.support !== null && E.support !== undefined ? G.people[E.support] : null, parts = [];
-      if (E.tie) parts.push(`<b class="gold">⚖️ Empate: você decide quem governa</b>`);
-      if (v.lord === 'player') parts.push(`👑 reeleição · você: ${this.standing(vi, 'player')}`);
-      else if (E.me) parts.push(`🗳️ candidato · você: ${this.standing(vi, 'player')}`);
-      if (sup) parts.push(`🤝 apoia ${esc(sup.name)} (${this.standing(vi, sup.id)})`);
-      const fd = Object.entries(E.fund || {}).filter(([id]) => G.people[id]).map(([id, n]) => `💰 ${esc(G.people[id].name)} ${n} 🪙`); if (fd.length) parts.push(fd.join(' · '));
-      return `<div class="pol-row ${E.tie ? 'tie' : ''}"><span class="pol-ri">${this.realmOf(v) === 'free' ? '🏳️' : Heraldry.armsSvg(v.civ, 20)}</span><span class="pol-rt"><b>${esc(v.name)}</b><small>${parts.join(' · ')}</small><small>Eleição em ${Calendar.short(E.next)} (${this.when(vi)})</small></span>
-        <button ${this.nav('vilas', ` data-v="${vi}"`)}>${E.tie ? 'Decidir' : 'Abrir'} ▸</button></div>`;
-    }).join('');
-    const can = L.filter(x => { const v = x.v, E = Society.E(x.vi); return v.lord !== 'player' && !E.me && !(!v.free && G.civs[v.civ] && G.civs[v.civ].ruler === 'player') && !(typeof Patente !== 'undefined' && Patente.govErr(x.vi)); }).length;
-    const next = L.slice().sort((a, b) => Society.E(a.vi).next - Society.E(b.vi).next).map(({ v, vi }) => {
-      const E = Society.E(vi), n = (E.reg || []).length, open = E.next - G.day <= 3;
-      return `<button class="pol-nx" ${this.nav('vilas', ` data-v="${vi}"`)}><span class="pol-d">${Calendar.short(E.next).replace(/ · ano \d+$/, '')}</span><b>${esc(v.name)}</b><small>${v.free ? 'livre' : esc(CIV_DEFS[v.civ].short)}</small><small class="pol-n">${open ? `${n} inscrito${n === 1 ? '' : 's'}` : 'inscrições fechadas'}</small>${this.marks(vi)}</button>`;
-    }).join('');
-    const how = [
-      ['🗳️', 'Candidatar-se', `50 🪙, a qualquer hora antes da eleição. Nas vilas de um reino é preciso ser no mínimo ${typeof Patente !== 'undefined' ? Patente.name(PT_GOV, P.sex) : 'Marquês'} dele; nas vilas livres, qualquer um. O rei não disputa as vilas do próprio reino.`],
-      ['📊', 'Os votos', 'Contam 🏗️ os feitos pela vila (obras, doações, festas, investimentos, bandidos), ⭐ a fama e 💞 o que cada morador acha de cada candidato. Os anciãos votam com peso 3 e candidato não vota.'],
-      ['📣', 'Campanha', 'Comício (40 🪙): +4 de força e +2 de amizade com toda a vila. Doar às obras e dar festas aumentam os seus feitos.'],
-      ['🤝', 'Apoiar e financiar', `Quem gosta de você segue o seu apoio; se o apoiado vencer, vira seu aliado (+25 de amizade). Financiar (${this.FUND} 🪙, até ${this.FUND_MAX} vezes) dá mais força à campanha dele.`],
-      ['⚖️', 'Mandato e empate', `O mandato dura ${POL_TERM} meses e quem governa também precisa se reeleger. No empate, o rei decide (numa vila livre, o governador anterior ou o ancião).`],
-    ].map(([ic, t, d]) => `<div class="pol-how"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span></div>`).join('');
-    return `<div class="pol-sum">
-      <section class="pol-box"><div class="pol-h">🗳️ As suas campanhas <span>${mine.length}</span></div><div class="pol-scr kscroll" data-scroll="polcamp">${camp || `<p class="muted">Você não está em nenhuma eleição. Em <b>🏘️ Vilas e eleições</b>, escolha um reino e uma vila para se candidatar, apoiar ou financiar alguém.</p>`}</div>
-        <div class="pol-foot">Você pode concorrer em <b>${can}</b> vila${can === 1 ? '' : 's'}${can ? '' : ' (suba de patente num reino ou tente uma vila livre)'}.</div></section>
-      <section class="pol-box"><div class="pol-h">📅 Próximas eleições <span>${L.length} vilas</span></div><div class="pol-scr kscroll" data-scroll="polnext">${next}</div></section>
-      <section class="pol-box"><div class="pol-h">📜 Como funciona</div><div class="pol-scr kscroll">${how}</div></section></div>`;
   },
   // ---------------------------------------------------------------- vilas: os reinos no alto, a lista à esquerda e a vila escolhida à direita
   pageVils() {
@@ -635,7 +599,7 @@ const Politics = {
       if (UI.cur && UI.cur.fn === 'showKingdom') UI.refresh(); else Society.show('politics'); return;
     }
     // as páginas da Política: a aba, o reino e a vila escolhidos
-    if (a === 'polNav') { const S = UI.sel; S.polTab = d.t; if (d.c !== undefined) { S.polCiv = d.c === 'free' ? 'free' : +d.c; S.polV = undefined; } if (d.v !== undefined && World.villages[+d.v]) { S.polV = +d.v; S.polCiv = Politics.realmOf(World.villages[+d.v]); } if (UI.cur && UI.cur.fn === 'showKingdom') UI.refresh(); else Society.show('politics'); return; }
+    if (a === 'polNav') { const S = UI.sel; if (d.c !== undefined) { S.polCiv = d.c === 'free' ? 'free' : +d.c; S.polV = undefined; } if (d.v !== undefined && World.villages[+d.v]) { S.polV = +d.v; S.polCiv = Politics.realmOf(World.villages[+d.v]); } if (UI.cur && UI.cur.fn === 'showKingdom') UI.refresh(); else Society.show('politics'); return; }
     if (a === 'polGo') { Reinado.go('v:' + (+d.v)); return; }
     return a0(a, d);
   };

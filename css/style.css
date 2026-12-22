@@ -7348,9 +7348,6 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .kpg .cr-page.cr-soc:has(> .soc > .pol-app) { grid-template-rows: max-content minmax(0, 1fr); }
 .kpg .cr-page.cr-soc > .soc > .card.pol-app { grid-column: 1 / -1; min-height: 0; overflow: hidden !important; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px !important; }
 .pol-app .kscroll { max-height: none; }
-.pol-nav { display: flex; gap: 6px; align-items: center; flex: none; padding-bottom: 7px; border-bottom: 1px solid rgba(214,174,96,.2); }
-.pol-nav .tab { padding: 4px 12px; font-size: 12.5px; }
-.pol-me { margin-left: auto; font-size: 12px; color: #c9b48a; white-space: nowrap; } .pol-me b { color: var(--gold-hi); }
 .pol-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .pol-h { display: flex; align-items: baseline; gap: 8px; font-family: var(--title-font, inherit); font-weight: 700; font-size: 12.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--gold); flex: none; }
 .pol-h span { margin-left: auto; font: 11px var(--ui-font); text-transform: none; letter-spacing: 0; color: #c9b48a; }
@@ -7360,19 +7357,6 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .pol-app .pol-bar.gold i, .pol-cd.me .pol-bar i { background: linear-gradient(90deg, #c9932f, #ffe9b0); }
 .pol-vote { display: flex; align-items: center; gap: 6px; font-size: 11.5px; } .pol-vote > b { color: #f1e4c6; min-width: 32px; text-align: right; } .pol-vote small { color: #c9b48a; font-size: 11px; white-space: nowrap; }
 /* resumo */
-.pol-sum { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 10px; }
-.pol-box { min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,.025); border: 1px solid rgba(214,174,96,.18); }
-.pol-scr { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
-.pol-foot { flex: none; font-size: 11.5px; color: #c9b48a; padding-top: 5px; border-top: 1px dashed rgba(214,174,96,.2); } .pol-foot b { color: var(--gold-hi); }
-.pol-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.2); border: 1px solid rgba(214,174,96,.15); }
-.pol-row.tie { border-color: var(--gold); background: rgba(214,174,96,.12); }
-.pol-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .pol-rt b { color: #f1e4c6; font-size: 13px; } .pol-rt small { font-size: 11px; color: #c9b48a; } .pol-rt b.gold { color: var(--gold-hi); font-size: 11px; }
-.pol-row button { flex: none; padding: 4px 10px; font-size: 12px; }
-.pol-nx { display: grid; grid-template-columns: 58px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 5px 8px; border-radius: 7px; font-size: 12px; }
-.pol-nx .pol-d { grid-row: 1 / 3; font-weight: 700; color: var(--gold-hi); font-size: 12px; } .pol-nx b { color: #f1e4c6; } .pol-nx small { color: #c9b48a; font-size: 11px; }
-.pol-nx .pol-n { grid-column: 3; grid-row: 1; text-align: right; } .pol-nx .pol-m { grid-column: 3; grid-row: 2; justify-self: end; margin: 0; }
-.pol-how { display: flex; gap: 8px; align-items: flex-start; } .pol-how i { font-style: normal; font-size: 16px; width: 22px; text-align: center; flex: none; }
-.pol-how span { display: flex; flex-direction: column; } .pol-how b { color: #f1e4c6; font-size: 12.5px; } .pol-how small { color: #cdbb94; font-size: 11.5px; line-height: 1.35; }
 /* vilas */
 .pol-chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .pol-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; position: relative; }
