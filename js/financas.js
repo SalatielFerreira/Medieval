@@ -113,7 +113,8 @@ const Caixa = {
     const ms = ds.map(d => ({ d, ...this.month(d), g: this.gain(d) })), T = ms.reduce((a, m) => ({ i: a.i + m.i, o: a.o + m.o }), { i: 0, o: 0 });
     const inv = this.invest(), it = this.invTotal(), debt = this.debt(), gs = ms.filter(m => m.g !== null), gt = gs.reduce((a, m) => a + m.g, 0);
     const chip = (ic, l, v, cls) => `<div class="cx-chip ${cls || ''}"><i>${ic}</i><small>${l}</small><b>${v}</b></div>`;
-    const top = `<div class="cx-top cx-now">${chip('🪙', 'Na bolsa', this.fmt(P.gold) + ' 🪙')}${chip('📈', 'Investido', this.fmt(it) + ' 🪙')}${debt ? chip('📜', 'Você deve', this.fmt(debt) + ' 🪙', 'out') : ''}${chip('💎', 'Tudo somado', this.fmt(P.gold + it - debt) + ' 🪙', P.gold + it - debt >= 0 ? 'in' : 'out')}</div>`;
+    const bag = Coin.total(); // (todas as moedas, pelo valor em Salin)
+    const top = `<div class="cx-top cx-now">${chip('🪙', 'Na bolsa', this.fmt(bag) + ' 🪙')}${chip('📈', 'Investido', this.fmt(it) + ' 🪙')}${debt ? chip('📜', 'Você deve', this.fmt(debt) + ' 🪙', 'out') : ''}${chip('💎', 'Tudo somado', this.fmt(bag + it - debt) + ' 🪙', bag + it - debt >= 0 ? 'in' : 'out')}</div>`;
     const months = `<section class="cx-box"><div class="cx-h">📅 Os últimos 3 meses</div>
         <div class="cx-tr cx-th"><span></span><b>Entrou</b><b>Saiu</b><b>Saldo</b></div>
         ${ms.map(m => `<div class="cx-tr"><span>${name(m.d)} <small>${m.d >= 0 ? Calendar.short(m.d) : 'antes do jogo'}</small></span>${this.sig(m.i)}${this.sig(-m.o)}${this.sig(m.net)}</div>`).join('')}

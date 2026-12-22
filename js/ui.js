@@ -288,7 +288,7 @@ const UI = {
     // números grandes ficam curtos (1,55 mi · 312 mil) e o valor inteiro vai para a dica
     const big = n => { n = Math.round(n || 0); const a = Math.abs(n); return a >= 1e6 ? (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e8 ? 0 : 2 }) + ' mi' : a >= 1e4 ? (n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e5 ? 0 : 1 }) + ' mil' : n.toLocaleString('pt-BR'); };
     const pill = (id, n, tip) => { txt(id, big(n)); const p = $(id).parentElement, t = `${tip}: ${Math.round(n || 0).toLocaleString('pt-BR')}`; if (p.title !== t) p.title = t; };
-    pill('hudGold', P.gold, 'Ouro pessoal');
+    Coin.hud($('hudGold'), big); // (a moeda de onde você está: o desenho dela e a dica com as outras)
     pill('hudFame', Court.fame(), 'Fama');
     txt('hudFol', Game.allies().length + '/' + Game.followerCap());
     pill('hudAtk', Game.pDmg(), 'Dano');

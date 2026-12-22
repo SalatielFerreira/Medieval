@@ -53,7 +53,7 @@ const Families = {
     return a.sort((x, y) => (NOBLE_RANKS.indexOf(x.rank) < 0) - (NOBLE_RANKS.indexOf(y.rank) < 0) || (x.rank === 'ruler' ? -1 : 0) || y.age - x.age)[0];
   },
   influence(f) {
-    if (f.player) return Math.round(P.gold / 20 + this.members(f).length * 4 + World.structs.filter(s => s.owner === 'player' && !s.removed && BIZ_TYPES[s.type]).length * 15 +
+    if (f.player) return Math.round(Coin.total() / 20 + this.members(f).length * 4 + World.structs.filter(s => s.owner === 'player' && !s.removed && BIZ_TYPES[s.type]).length * 15 +
       G.civs.filter(c => c.ruler === 'player').length * 80 + World.villages.filter(v => v.lord === 'player').length * 40 + 20);
     return Math.round(f.wealth / 20 + this.members(f).length * 4 + f.biz.length * 15 + (f.noble ? 60 : 0) + (f.founded !== null ? 40 : 0) +
       World.villages.filter(v => v.chief !== undefined && this.of(G.people[v.chief]) === f).length * 20);

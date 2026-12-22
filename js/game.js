@@ -2216,6 +2216,7 @@ const Game = {
       else if (s.type === 'arena') { label = '🏟️ Arena' + (Arena.tourney() && Arena.tourney().ci === s.owner ? ' · Grande Torneio' : ''); col = '#ffd54a'; }
       else if (s.type === 'shrine') { label = '🕯️ ' + s.sname; col = '#e8e0ff'; }
       else if (s.type === 'cathedral') { label = '⛪ Catedral'; col = '#e8e0ff'; }
+      else if (s.type === 'cambio') { label = '🪙 Casa de Câmbio'; col = '#f0d58a'; }
       if (!label) continue;
       const lx = ((s.x + s.w / 2) * TILE - cx) * z, ly = (s.y * TILE - cy) * z - (s.type === 'castle' ? 22 : 10);
       ctx.font = 'bold 14px Georgia, serif';

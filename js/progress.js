@@ -155,7 +155,7 @@ const Ranking = {
   hero() {
     const kids = Parentes.kids().filter(q => q.alive).length;
     return { you: true, name: `${G.name} ${G.surname || ''}`.trim(), sub: 'Você',
-      wealth: P.gold, popularity: Math.round(Court.fame() + G.civs.filter(c => c.ruler === 'player').length * 90 + Court.titledCivs().length * 25 + kids * 3),
+      wealth: Coin.total(), popularity: Math.round(Court.fame() + G.civs.filter(c => c.ruler === 'player').length * 90 + Court.titledCivs().length * 25 + kids * 3),
       kills: Court.kills(G.stats || {}), children: kids, str: Math.round(U.clamp(18 + P.level * 3 + Game.pDmg() * 0.8, 1, 99)),
       int: Math.round(U.clamp(22 + P.level * 2.5 + (Faith.piety ? Faith.piety() / 8 : 0) + (G.stats.crafted || 0) / 25, 1, 99)), level: P.level, age: P.age };
   },

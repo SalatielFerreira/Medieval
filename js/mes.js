@@ -11,7 +11,7 @@ const MONTH_ORDER = {
   depois: [
     // economia
     'Bank.monthTick', 'Taxes.monthTick', 'NpcWorks.monthTick', 'ObrasPlus.monthTick', 'Oil.npcTick', 'TownPlan.monthTick', 'CastleRoads.ensure', 'Estradas.tidy',
-    'Capital.monthTick', 'Shops.ensure', 'Horses.monthTick',
+    'Capital.monthTick', 'Shops.ensure', 'Horses.monthTick', 'Coin.tick',
     // pessoas e famílias
     'Grown.monthTick', 'Lovers.monthTick', 'Games.monthTick', 'Heroes.monthTick', 'COMP.monthTick', 'Beasts.monthTick',
     // sociedade, política e reino
