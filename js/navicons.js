@@ -382,7 +382,7 @@ const AX_ICON = {
 const INV_ICON = { Comer: 'g_bowl', Usar: 'g_flask', Equipar: 'g_cuirass', Tirar: 'g_unequip', Empunhar: 'g_pick', Plantar: 'g_sow', '': 'g_palm', Dividir: 'g_split', Ficha: 'g_tome' };
 // as abas dentro das páginas, pelo rótulo (sem o emoji, as contagens e os avisos). O mesmo rótulo tem sempre o mesmo desenho
 const TAB_ICON = {
-  'Painel': 'g_gauge', 'Seus empreendimentos': 'g_workshop', 'Negócios': 'g_crate', 'Encomendas': 'g_parcel', 'Feiras e leilões': 'g_gavel', 'Finanças': 'g_abacus',
+  'Painel': 'g_gauge', 'Seus empreendimentos': 'g_workshop', 'Negócios': 'g_crate', 'Feiras e leilões': 'g_gavel', 'Finanças': 'g_abacus',
   'Pódio': 'g_shields3', 'Pódio dos reinos': 'g_shields3', 'Ranking': 'g_ranks', 'Por reino': 'g_flags3', 'Árvore da casa': 'g_oak', 'Laços e relações': 'g_chain',
   'Visão geral': 'g_spyglass', 'Gráficos': 'g_graph', 'Meses': 'g_moons', 'Mercenários': 'g_merc', 'Fora da lei': 'g_dagger', 'Procurados': 'g_wanted',
   'O evento': 'g_tent', 'As provas': 'g_torch', 'Registros': 'g_quill', 'Medalhas e lendas': 'g_medal',

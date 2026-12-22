@@ -26,7 +26,7 @@ module.exports = async () => {
       Reign.show('money'); ok(UI.cur.fn === 'showKingdom' && UI.sel.knav === 'x:reign' && UI.sel.rnTab === 'tesouro', 'Reinado não abriu no Portfólio');
       UI.act('rgTab', { t: 'army' }); ok(UI.cur.fn === 'showKingdom' && UI.sel.rnTab === 'exercito', 'trocar aba do Reinado saiu do Portfólio');
       Society.show('friends'); ok(UI.sel.knav === 'x:reign' && UI.sel.rnRole === 't' && UI.sel.crTab === 'sociedade', 'Sociedade não abriu no Portfólio');
-      UI.showBizBoard('contracts'); ok(UI.sel.knav === 'biz' && UI.sel.bzTab === 'nb_contracts', 'Negócios não abriu em Empreendimentos');
+      UI.showBizBoard('market'); ok(UI.sel.knav === 'biz' && UI.sel.bzTab === 'nb_market', 'Negócios não abriu em Empreendimentos');
       const L = UIP.alerts(); ok(Array.isArray(L), 'avisos'); ok(L.some(a => /conselho/.test(a.text)) || !Reign.R().dilemma, 'dilema não virou aviso');
       UI.act('knav', { k: 'x:alerts' }); ok(UI.sel.knav === 'overview', 'o atalho antigo dos Avisos não abriu a Visão geral');
       UI.close(); UIP.bell(); ok(!document.getElementById('alertBell'), 'o sino de avisos ainda existe');

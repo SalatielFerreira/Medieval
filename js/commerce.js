@@ -3,14 +3,13 @@
 //  1. A loja de cada empreendimento vende como as lojas da vila (sem acabar); só os preços são seus (finance.js).
 //  2. Oferta e procura: vender muito do mesmo item num reino derruba o preço lá; comprar muito, sobe. Reinos ricos
 //     pagam mais pelo luxo e cada cultura tem os seus gostos (ver religion.js).
-//  3. Encomendas: o rei, as vilas, as tavernas e as guildas fazem pedidos com prazo e recompensa.
 //  4. Manutenção e riscos: os prédios se desgastam (produzem menos), podem pegar fogo ou ser roubados; o seguro cobre.
 //  5. Funcionários: ganham experiência (aprendiz → mestre), produzem mais, pedem aumento, fazem greve e a concorrência
 //     tenta levá-los.
 //  6. Guildas de ofício: entre numa, ou funde a sua e recrute gente das outras guildas pela intimidade (amizade).
 //  7. Feiras de estação e leilões nos castelos.
 //  8. Sócios: um morador rico entra com parte do valor e leva parte do lucro.
-//  9. Painel dos negócios: lucro, retorno, estado, funcionários, seguro, sócio, encomendas e guildas.
+//  9. Painel dos negócios: lucro, retorno, estado, funcionários, seguro e sócio.
 
 const LUXURY_CATS = ['Diversos'];
 const FIRE_PRONE = ['biz_smithy', 'biz_glass', 'biz_smelter', 'biz_charcoal', 'biz_pottery', 'biz_bakery', 'biz_chandler'];
@@ -18,7 +17,7 @@ const WORK_LV = ['Aprendiz', 'Ajudante', 'Oficial', 'Experiente', 'Mestre'], WOR
 
 const Commerce = {
   U() { G.urban = G.urban || {}; return G.urban; },
-  st() { const u = this.U(); return u.com || (u.com = { sat: {}, contracts: [], cseq: 1, guilds: null, myGuild: null, member: null, fair: null, auction: null }); },
+  st() { const u = this.U(); return u.com || (u.com = { sat: {}, guilds: null, myGuild: null, member: null, fair: null, auction: null }); },
   // valor de reposição de um prédio (para seguro, conserto e sócios)
   value(s) { return Math.round(Order.costValue(BUILDINGS[s.type].cost)); },
   wholesale(ci, k) { return Math.max(1, Math.round(Game.price(ci, k).buy * 0.8)); },
@@ -32,40 +31,6 @@ const Commerce = {
     if (LUXURY_CATS.includes(it.cat) || it.price >= 60) return 1 + rich;
     if (['Comida', 'Ferramentas'].includes(it.cat)) return 1 - rich * 0.3;
     return 1;
-  },
-  // ---------------------------------------------------------------- 3. encomendas
-  newContract(from, ci, item, n, days) {
-    const S = this.st(), it = ITEMS[item]; if (!it || ci < 0) return;
-    const reward = Math.round(it.price * n * U.rnd(1.35, 1.7));
-    S.contracts.push({ id: S.cseq++, from, ci, item, n, reward, fame: Math.max(1, Math.round(reward / 150)), due: G.day + (days || 3), taken: false });
-  },
-  offers(ci) { return this.st().contracts.filter(k => !k.taken && (ci === undefined || k.ci === ci)); },
-  mine() { return this.st().contracts.filter(k => k.taken); },
-  genContracts() {
-    const S = this.st(); S.contracts = S.contracts.filter(k => k.taken || k.due > G.day);
-    if (this.offers().length >= 8) return;
-    const pick = U.pick, civs = G.civs.filter(c => CIV_DEFS[c.id]);
-    for (let t = 0; t < 3; t++) {
-      const c = pick(civs), war = Diplo.warsOf(c.id).length > 0, r = Math.random();
-      if (war && r < 0.5) this.newContract(`O exército de ${CIV_DEFS[c.id].short}`, c.id, pick(['arrow', 'bolt', 'iron_sword', 'gambeson', 'buckler', 'bread', 'salted_meat', 'iron_arrow']), U.rint(10, 40), 3);
-      else if (r < 0.45) this.newContract(`As obras de ${CIV_DEFS[c.id].short}`, c.id, pick(['brick', 'plank', 'stone_block', 'roof_tile', 'beam', 'glass', 'quicklime', 'nails']), U.rint(12, 40), 4);
-      else if (r < 0.75) this.newContract(`A taverna de ${pick(World.villages.filter(v => v.civ === c.id).map(v => v.name).concat([CIV_DEFS[c.id].short]))}`, c.id, pick(['beer', 'wine', 'mead', 'cheese', 'bread', 'sausage', 'hop_ale', 'cider']), U.rint(8, 24), 3);
-      else this.newContract(`A corte de ${CIV_DEFS[c.id].short}`, c.id, pick(['perfume', 'silk_cloth', 'red_cloth', 'pearl_necklace', 'candle', 'painting', 'wine', 'stained_glass']), U.rint(2, 8), 4);
-    }
-    const g = this.st().myGuild; if (g && g.members.length >= 3 && Math.random() < 0.6) { const c = pick(civs); this.newContract(`Membros da sua guilda (${g.name})`, c.id, pick(['rope', 'cloth', 'iron_bar', 'leather', 'plank', 'flour']), U.rint(15, 35), 4); }
-  },
-  take(id) { const k = this.st().contracts.find(x => x.id === id); if (!k || k.taken) return; if (this.mine().length >= 4) { UI.msg('Você já tem 4 encomendas em andamento.', 'bad'); return; } k.taken = true; k.due = Math.max(k.due, G.day + 2); UI.msg(`📜 Encomenda aceita: ${k.n} ${ITEMS[k.item].name} para ${k.from} até ${Calendar.short(k.due)}.`, 'gold'); },
-  // entrega: da mochila e, se faltar, do que os seus negócios guardam
-  deliver(id) {
-    const k = this.st().contracts.find(x => x.id === id && x.taken); if (!k) return;
-    let have = Inv.count(k.item) + Object.values(Biz.list()).reduce((a, b) => a + ((b.goods || {})[k.item] || 0), 0);
-    if (have < k.n) { UI.msg(`Faltam ${k.n - have} ${ITEMS[k.item].name} (mochila + estoque dos seus negócios).`, 'bad'); return; }
-    let left = k.n; const fromInv = Math.min(left, Inv.count(k.item)); Inv.add(k.item, -fromInv); left -= fromInv;
-    for (const b of Biz.list()) for (const src of [b.goods]) { if (left <= 0 || !src || !src[k.item]) continue; const n = Math.min(left, src[k.item]); src[k.item] -= n; if (src[k.item] <= 0) delete src[k.item]; left -= n; }
-    let pay = k.reward; if (this.guildOf('player') && this.st().member) pay = Math.round(pay * 1.1);
-    P.gold += pay; Court.addFame(k.fame); Game.addRelation(k.ci, 3);
-    this.st().contracts = this.st().contracts.filter(x => x !== k);
-    Sound.play('coin'); UI.msg(`📜 Encomenda entregue a ${k.from}: +${pay} 🪙, +${k.fame} de fama e +3 de relação.`, 'gold'); Progress.diary(`📜 Entregou ${k.n} ${ITEMS[k.item].name} para ${k.from}.`);
   },
   // ---------------------------------------------------------------- 4. manutenção e riscos
   cond(s) { if (s.cond === undefined) s.cond = 100; return s.cond; },
@@ -136,7 +101,7 @@ const Commerce = {
     const S = this.st(); if (S.myGuild) { UI.msg('Você já é mestre da sua própria guilda.', 'bad'); return; }
     if (!Biz.list().some(s => this.guildOfBiz(s.type) === g)) { UI.msg(`A ${this.GUILDS[g].name} só aceita quem tem um negócio do ofício.`, 'bad'); return; }
     if (P.gold < 100) { UI.msg('A entrada custa 100 🪙.', 'bad'); return; }
-    P.gold -= 100; S.member = g; UI.msg(`${this.GUILDS[g].icon} Você entrou na ${this.GUILDS[g].name}: preços combinados (+10% nas vendas do ofício), encomendas 10% melhores. Mensalidade: 5 🪙.`, 'gold');
+    P.gold -= 100; S.member = g; UI.msg(`${this.GUILDS[g].icon} Você entrou na ${this.GUILDS[g].name}: preços combinados (+10% nas vendas do ofício). Mensalidade: 5 🪙.`, 'gold');
   },
   leave() { const S = this.st(); if (!S.member) return; UI.msg(`Você saiu da ${this.GUILDS[S.member].name}.`); S.member = null; },
   nameCheck(t) { if (t.length < 3) return 'O nome precisa de pelo menos 3 letras.'; if (Object.values(this.GUILDS).some(g => g.name.toLowerCase() === t.toLowerCase())) return 'Já existe uma ordem com esse nome.'; return null; },
@@ -223,10 +188,7 @@ const Commerce = {
     if (S.myGuild) { const n = this.myMembers().length; if (n) { P.gold += n * 3; S.myGuild.rep += Math.ceil(n / 5); } }
     // oferta e procura voltam ao normal aos poucos
     for (const ci in S.sat) for (const k in S.sat[ci]) { S.sat[ci][k] *= 0.6; if (Math.abs(S.sat[ci][k]) < 1) delete S.sat[ci][k]; }
-    // encomendas vencidas
-    for (const k of S.contracts.filter(x => x.taken && x.due < G.day)) { Game.addRelation(k.ci, -5); Court.addFame(-1); UI.msg(`📜 Você não entregou a encomenda de ${k.n} ${ITEMS[k.item].name} para ${k.from}: −5 de relação e −1 de fama.`, 'bad', true); }
-    S.contracts = S.contracts.filter(x => !(x.taken && x.due < G.day));
-    this.genContracts();
+    delete S.contracts; delete S.cseq; // as encomendas saíram do jogo (jogos salvos antigos)
     // feira de estação
     if (!this.fair() && Math.random() < 0.35) { const c = U.pick(G.civs.filter(x => CIV_DEFS[x.id])); S.fair = { ci: c.id, until: G.day + 1, name: this.FAIRS[World.season] || this.FAIRS[0] }; UI.msg(`🎪 ${S.fair.name} em ${CIV_DEFS[c.id].name}: este mês você vende 20% mais caro e compra 10% mais barato lá, e os negócios do reino vendem mais.`, 'gold', true); Diplo.chronicle(`🎪 ${S.fair.name} em ${CIV_DEFS[c.id].short}: mercadores de todos os reinos.`); }
     // leilão
@@ -308,45 +270,6 @@ const Commerce = {
 
 // ------------------------------------------------------------------ 9. painel dos negócios
 {
-  UI.showBizBoard = function (tab) {
-    const S = Commerce.st(), L = Biz.list(); tab = tab || this.sel.bbTab || 'biz'; this.sel.bbTab = tab;
-    const tabs = [['biz', '🏭 Negócios'], ['contracts', '📜 Encomendas'], ['market', '🎪 Feiras e leilões']];
-    let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="bboard" data-t="${k}">${n}</button>`).join('')}</div>`;
-    if (tab === 'biz') {
-      const t = Biz.totals();
-      h += `<p>Lucro do último mês: <b class="${t.lastProfit >= 0 ? 'ok' : 'bad'}">${t.lastProfit} 🪙</b> · desde o início: <b>${t.profit} 🪙</b> · ${L.length} negócios.</p>`;
-      h += L.length ? L.map(s => {
-        const e = Biz.earn(s), val = Commerce.value(s), roi = val ? Math.round((e.paid || 0) / val * 100) : 0, ws = Biz.workers(s), cond = Commerce.cond(s);
-        const last = e.last ? e.last.rev - e.last.wages : 0, p = s.partner && G.people[s.partner.pid];
-        return `<div class="card bb-card"><div class="sec">${UI.esc(BUILDINGS[s.type].name)} <span class="${last >= 0 ? 'ok' : 'bad'}">${last >= 0 ? '+' : ''}${last} 🪙 no mês${last < 0 ? ' · ⚠️ prejuízo' : ''}</span></div>
-          <div class="bb-row"><span>💰 Devolveu ${roi}% do que custou</span><span>🏚️ Estado ${cond}%${cond < 60 ? ' <b class="bad">produz menos</b>' : ''}</span><span>👷 ${ws.length ? ws.map(w => `${UI.esc(w.name)} (${WORK_LV[Commerce.lv(w)]})`).join(', ') : 'sem funcionários'}</span></div>
-          <div class="bb-row"><span>🛡️ ${s.insured ? `Segurado (${Commerce.premium(s)} 🪙/mês)` : 'Sem seguro'}</span><span>🤝 ${p ? `Sócio: ${UI.esc(People.full(p))} (30%, já levou ${s.partner.got} 🪙)` : 'Sem sócio'}</span>${s.strike > G.day ? '<span class="bad">✊ EM GREVE</span>' : ''}</div>
-          <div class="act-row">${cond < 100 ? `<button data-act="bbrepair" data-s="${s.id}">🔧 Consertar (${Commerce.repairCost(s)} 🪙)</button>` : ''}<button data-act="bbins" data-s="${s.id}">${s.insured ? 'Cancelar seguro' : `🛡️ Segurar (${Commerce.premium(s)} 🪙/mês)`}</button>
-            ${s.strike > G.day ? `<button class="primary" data-act="bbsettle" data-s="${s.id}">🤝 Negociar com os grevistas</button>` : ''}
-            ${p ? `<button data-act="bbbuyout" data-s="${s.id}">Comprar a parte do sócio (${Math.round(val * 0.5)} 🪙)</button>` : Commerce.partnerCands(s).map(c => `<button data-act="bbpartner" data-s="${s.id}" data-p="${c.id}">🤝 Sócio: ${UI.esc(c.name)} (+${Math.round(val * 0.4)} 🪙)</button>`).slice(0, 2).join('')}</div></div>`;
-      }).join('') : '<p class="muted">Você ainda não tem empreendimentos. Construa um em Construção → Empreendimentos.</p>';
-    } else if (tab === 'contracts') {
-      const mine = Commerce.mine(), offers = Commerce.offers();
-      const row = (k, btn) => `<div class="item"><span class="ic">${UI.ii(k.item)}</span><div class="info"><b>${k.n} × ${UI.esc(ITEMS[k.item].name)}</b><small>${UI.esc(k.from)} · prazo ${Calendar.short(k.due)} · você tem ${Inv.count(k.item)}</small></div><b class="ok">${k.reward} 🪙</b>${btn}</div>`;
-      h += `<h3>Em andamento (${mine.length}/4)</h3><div class="list">${mine.map(k => row(k, `<button class="primary" data-act="bbdeliver" data-k="${k.id}">Entregar</button>`)).join('') || '<p class="muted">Nenhuma.</p>'}</div>
-        <h3>Pedidos abertos</h3><div class="list">${offers.map(k => row(k, `<button data-act="bbtake" data-k="${k.id}">Aceitar</button>`)).join('') || '<p class="muted">Nenhum pedido agora: volte no mês que vem.</p>'}</div>
-        <p class="muted">A entrega sai da mochila e, se faltar, do estoque dos seus negócios. Atrasar custa relação e fama.</p>`;
-    } else if (tab === 'guilds') {
-      const my = S.myGuild;
-      h += my ? `<div class="card"><div class="sec">🏛️ ${UI.esc(my.name)} <span>prestígio ${my.rep} · <button data-act="bbrename">✏️ Renomear</button></span></div><p>Você é o mestre. ${Commerce.myMembers().length} membros pagam 3 🪙 por mês cada, e os seus negócios produzem +${Math.min(25, Commerce.myMembers().length)}%. Recrute conversando com as pessoas (as que já são de outra guilda pedem mais amizade; mestres de guilda, muito mais).</p>
-          <div class="list">${Commerce.myMembers().map(p => `<div class="item"><span class="ic">👤</span><div class="info"><b>${UI.esc(People.full(p))}</b><small>${UI.esc(People.title(p))}</small></div><button data-act="tk" data-op="open" data-id="${p.id}">💬</button></div>`).join('') || '<p class="muted">Nenhum membro ainda.</p>'}</div></div>`
-        : `<div class="card"><div class="sec">🏛️ Fundar a sua guilda</div><p>Com 2 empreendimentos e 500 🪙 você funda a sua guilda (você escolhe o nome) e passa a recrutar gente das outras ordens pela amizade.</p><div class="act-row"><button class="primary" data-act="bbfound" ${Biz.list().length >= 2 && P.gold >= 500 ? '' : 'disabled'}>Fundar (500 🪙)</button></div></div>`;
-      h += Object.entries(Commerce.GUILDS).map(([g, d]) => { const m = Commerce.master(g), n = Commerce.members(g).length, me = S.member === g;
-        return `<div class="card"><div class="sec">${d.icon} ${d.name} <span>${n} membros${me ? ' · <b class="ok">você é membro</b>' : ''}</span></div><p class="dt-desc">Ordem dos ${d.trade}. Mestre: ${m ? UI.esc(People.full(m)) : '—'}. Negócios do ofício: ${d.biz.filter(b => BUILDINGS[b]).map(b => BUILDINGS[b].name).slice(0, 5).join(', ')}…</p>
-          <div class="act-row">${me ? '<button data-act="bbleave">Sair</button>' : my ? '' : `<button data-act="bbjoin" data-g="${g}">Entrar (100 🪙 + 5/mês)</button>`}${m ? `<button data-act="tk" data-op="open" data-id="${m.id}">💬 Falar com o mestre</button>` : ''}</div></div>`; }).join('');
-    } else if (tab === 'market') {
-      const f = Commerce.fair(), a = Commerce.auction();
-      h += `<div class="card"><div class="sec">🎪 Feira</div><p>${f ? `<b>${f.name}</b> em ${CIV_DEFS[f.ci].name} até ${Calendar.short(f.until)}: lá você vende 20% mais caro, compra 10% mais barato, e os negócios do reino vendem 15% mais.` : 'Nenhuma feira agora. Elas acontecem nas viradas de estação, cada vez num reino.'}</p></div>
-        <div class="card"><div class="sec">🔨 Leilão</div>${a ? `<p><b>${UI.esc(ITEMS[a.item].name)}</b> no castelo de ${CIV_DEFS[a.ci].short} · lance atual: ${Math.max(a.price, a.top || 0)} 🪙${a.mine ? ` (seu: ${a.mine} 🪙)` : ''} · fecha em ${Calendar.short(a.until)}.</p><div class="act-row"><button class="primary" data-act="bbbid" data-c="${a.ci}">Dar lance (${Math.round(Math.max(a.price, a.top || 0) * 1.1)} 🪙)</button></div>` : '<p>Nenhum leilão agora.</p>'}</div>
-        <div class="card"><div class="sec">📈 Oferta e procura</div><p class="dt-desc">Vender muito do mesmo item num reino derruba o preço lá por alguns meses; comprar muito, sobe. Reinos ricos pagam mais por luxo, e cada cultura tem os seus gostos (veja o castelo de cada reino).</p></div>`;
-    }
-    this.open('📊 Painel dos negócios', `<div class="bboard">${h}</div>`, 'showBizBoard', [tab], 'Seus negócios, encomendas, guildas e mercados');
-  };
   const a0 = UI.act.bind(UI);
   UI.act = function (a, d) {
     const s = d && d.s !== undefined ? World.structs[+d.s] : null;
@@ -357,8 +280,6 @@ const Commerce = {
       case 'bbsettle': Commerce.settle(s); break;
       case 'bbpartner': Commerce.takePartner(s, +d.p); break;
       case 'bbbuyout': Commerce.buyOut(s); break;
-      case 'bbtake': Commerce.take(+d.k); break;
-      case 'bbdeliver': Commerce.deliver(+d.k); break;
       case 'bbfound': Commerce.found(); return;
       case 'bbrename': Commerce.rename(); return;
       case 'bbjoin': Commerce.join(d.g); break;
@@ -368,13 +289,13 @@ const Commerce = {
     }
     this.showBizBoard();
   };
-  // o painel abre pelas janelas dos negócios, pelo Portfólio e pelos castelos (encomendas e leilão de lá)
+  // o painel abre pelas janelas dos negócios, pelo Portfólio e pelos castelos (o leilão de lá)
   const op0 = UI.open.bind(UI);
   UI.open = function (title, body, fn, args, sub) {
-    if (fn === 'showBiz' || fn === 'showBizShop') body = `<div class="act-row"><button data-act="bboard" data-t="biz">📊 Painel dos negócios</button><button data-act="bboard" data-t="contracts">📜 Encomendas</button></div>` + body;
+    if (fn === 'showBiz' || fn === 'showBizShop') body = `<div class="act-row"><button data-act="bboard" data-t="biz">📊 Painel dos negócios</button></div>` + body;
     if (fn === 'showCastle' && args && args[0] !== undefined) {
-      const ci = args[0], offs = Commerce.offers(ci), auc = Commerce.auction(ci);
-      if (offs.length || auc) body += `<div class="card"><div class="sec">📜 Negócios com ${CIV_DEFS[ci].short}</div><p class="dt-desc">${offs.length ? `${offs.length} encomenda(s) aberta(s) daqui.` : ''} ${auc ? `Leilão de <b>${UI.esc(ITEMS[auc.item].name)}</b> neste castelo.` : ''}</p><div class="act-row"><button data-act="bboard" data-t="contracts">📜 Ver encomendas</button>${auc ? '<button data-act="bboard" data-t="market">🔨 Leilão</button>' : ''}</div></div>`;
+      const ci = args[0], auc = Commerce.auction(ci);
+      if (auc) body += `<div class="card"><div class="sec">🔨 Leilão em ${CIV_DEFS[ci].short}</div><p class="dt-desc">Leilão de <b>${UI.esc(ITEMS[auc.item].name)}</b> neste castelo.</p><div class="act-row"><button data-act="bboard" data-t="market">🔨 Ver o leilão</button></div></div>`;
     }
     return op0(title, body, fn, args, sub);
   };

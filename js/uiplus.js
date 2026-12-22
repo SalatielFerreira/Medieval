@@ -39,7 +39,6 @@ const UIP = {
       const rv = Society.rivals(); if (rv.length) add('⚔️', `${rv.length} rival(is) podem desafiar você para um duelo.`, () => UIP.goPage('x:society', 'friends'), 1);
     }
     if (typeof Commerce !== 'undefined') {
-      for (const k of Commerce.mine()) add('📜', `Encomenda: ${k.n} ${ITEMS[k.item].name} para ${k.from}.`, () => UIP.goPage('x:board', 'contracts'), k.due - G.day <= 1 ? 3 : 1, `até ${Calendar.short(k.due)}`);
       for (const s of Biz.list()) { if (s.strike > G.day) add('✊', `Greve no seu ${BUILDINGS[s.type].name}.`, () => UIP.goPage('x:board', 'biz'), 3); else if (Commerce.cond(s) < 50) add('🏚️', `${BUILDINGS[s.type].name} precisa de conserto (${Commerce.cond(s)}%).`, () => UIP.goPage('x:board', 'biz'), 1); }
       const a = Commerce.auction(); if (a && a.mine) add('🔨', `Seu lance de ${a.mine} 🪙 por ${ITEMS[a.item].name} (leilão em ${CIV_DEFS[a.ci].short}).`, () => UIP.goPage('x:board', 'market'), 1);
     }
@@ -186,13 +185,11 @@ const UIP = {
   const kp0 = UI.kPage.bind(UI);
   UI.kPage = function (nav) {
     if (nav === 'x:alerts') return UIP.alertsPage();
-    if (nav === 'x:board') return UI.pageHead('📊', 'Negócios', 'Seus empreendimentos, encomendas, guildas e mercados') + UIP.capture(() => UIP._raw.board(UI.sel.bbTab));
     if (nav === 'x:games') return UI.pageHead('🏅', 'Olimpíadas dos Dez Reinos', 'Justa, arco e flecha e duelos entre os reinos') + Games.page();
     return kp0(nav);
   };
-  // as janelas de Negócios e Sociedade abrem como páginas do Portfólio (a Sociedade dentro do Reinado → Títulos e corte)
-  UIP._raw = { board: UI.showBizBoard.bind(UI), society: Society.show.bind(Society) };
-  UI.showBizBoard = function (tab) { UI.sel.bbTab = tab || UI.sel.bbTab; UI.sel.knav = 'x:board'; UI.showKingdom(); };
+  // a Sociedade abre como página do Portfólio (dentro do Reinado → Títulos e corte); Negócios fica em Empreendimentos (portfolio2.js)
+  UIP._raw = { society: Society.show.bind(Society) };
   Society.show = function (tab) { UI.sel.socTab = tab || UI.sel.socTab; Reinado.go('t', 'sociedade'); };
   // as páginas novas do Portfólio: no computador cada uma se arruma dentro da janela (as listas que crescem viram partes
   // ◀ 1/2 ▶ — Services.paginate e companhia); no celular viram páginas inteiras, como as outras (UI.fitReino)

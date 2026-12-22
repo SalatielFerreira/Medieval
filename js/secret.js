@@ -11,8 +11,8 @@
 //  • Benefícios (crescem com o grau):
 //    🛡️ irmãos poderosos protegem: no reino de um rei irmão a multa cai pela metade (Mestre: o caso é abafado) e a pena
 //       de prisão encurta; irmãos não aceitam matar você nem entram para bandos contra você;
-//    💰 investimentos: os seus empreendimentos rendem mais (e mais ainda os do ofício da sociedade); vendas e encomendas
-//       10% melhores (como era a guilda);
+//    💰 investimentos: os seus empreendimentos rendem mais (e mais ainda os do ofício da sociedade); vendas 10%
+//       melhores (como era a guilda);
 //    ⚔️ exército: cavaleiros irmãos seguem você (recrutados no templo) e, nas guerras do seu reino, irmãos soldados entram no exército;
 //    🕯️ influência: a relação com os reinos de reis irmãos sobe todo mês e os irmãos votam em você nas eleições das vilas.
 // O estado de antes (G.urban.korder) continua o mesmo; os convites ficam em G.urban.secret.
@@ -140,7 +140,7 @@ const Secret = {
   benefits(r, k) {
     const kb = G.civs.filter(c => this.kingBro(c.id)), inv = Math.round(SECRET_INV[Math.max(0, r)] * 100);
     return [['🛡️', 'Proteção dos irmãos', kb.length ? `${kb.map(c => CIV_DEFS[c.id].short).join(', ')}: ${r >= 2 ? 'o caso é abafado' : 'multa pela metade'}; pena de prisão menor` : 'Nenhum rei irmão agora: os irmãos não aceitam matar você'],
-      ['💰', 'Investimentos', `+${inv}% nos seus empreendimentos${k ? ` (+${inv + 10}% nos de ${Commerce.GUILDS[k] ? Commerce.GUILDS[k].trade : 'ofício'})` : ''}; vendas e encomendas +10%`],
+      ['💰', 'Investimentos', `+${inv}% nos seus empreendimentos${k ? ` (+${inv + 10}% nos de ${Commerce.GUILDS[k] ? Commerce.GUILDS[k].trade : 'ofício'})` : ''}; vendas +10%`],
       ['⚔️', 'Exército', `${KOrders.knights().length} ${KOrders.knights().length === 1 ? 'cavaleiro irmão segue' : 'cavaleiros irmãos seguem'} você (templo → Cavaleiros) · +${SECRET_ARMY[Math.max(0, r)]} irmãos soldados nas guerras do seu reino`],
       ['🕯️', 'Influência', `relação +${1 + Math.max(0, r)}/mês com reis irmãos · votos dos irmãos nas eleições`]];
   },

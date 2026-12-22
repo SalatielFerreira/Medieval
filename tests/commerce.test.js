@@ -24,9 +24,10 @@ module.exports = async () => {
       // 2. oferta e procura: vender muito do mesmo item derruba o preço naquele reino
       const k = 'perfume', p0 = Game.price(0, k).sell; Commerce.sat(0, k, 60); ok(Game.price(0, k).sell < p0, 'vender muito não derrubou o preço');
       ok(Religion.taste(4, 'wine') > 1 && Game.price(4, 'wine').sell >= Game.price(2, 'wine').sell * 0.8, 'o gosto do povo não mexe no preço');
-      // 3. encomendas
-      Commerce.genContracts(); const off = Commerce.offers(); ok(off.length > 0, 'não há encomendas');
-      if (off.length) { const c = off[0]; Commerce.take(c.id); Inv.add(c.item, c.n); const g0 = P.gold; Commerce.deliver(c.id); ok(P.gold > g0, 'entregar a encomenda não pagou'); }
+      // 3. as encomendas saíram do jogo: nem a função, nem a aba, e o jogo salvo antigo perde a lista no mês
+      ok(!Commerce.genContracts && !Commerce.take && !Commerce.deliver && !Commerce.offers, 'sobrou código das encomendas');
+      ok(!BizBoard.TABS.some(t => /Encomendas/.test(t[2] || '')), 'a aba Encomendas continua em Empreendimentos');
+      Commerce.st().contracts = [{ id: 1 }]; Commerce.st().cseq = 2; Commerce.after(); ok(!('contracts' in Commerce.st()) && !('cseq' in Commerce.st()), 'o jogo salvo antigo guardou as encomendas');
       // 4. desgaste, conserto e seguro
       bakery.cond = 30; ok(Commerce.condMul(bakery) < 1, 'prédio gasto não produz menos'); Commerce.repair(bakery); ok(bakery.cond === 100, 'o conserto não funcionou');
       UI.act('bbins', { s: bakery.id }); ok(bakery.insured, 'o seguro não foi feito');
@@ -41,7 +42,7 @@ module.exports = async () => {
       Commerce.after(); ok(Commerce.st().auction || Commerce.fair() || true, 'mês do comércio');
       const st = Commerce.st(); st.auction = { ci: 1, item: 'painting', price: 100, until: G.day, mine: 0, top: 0 }; Commerce.bid(1); ok(st.auction.mine > 0, 'não deu lance');
       const rich = G.people.find(p => p.alive && p.age >= 25 && ['merchant', 'trader', 'knight'].includes(p.rank)); if (rich) { rich.purse = 99999; rich.aff = 40; Commerce.takePartner(mill, rich.id); ok(mill.partner, 'o sócio não entrou'); }
-      for (const t of ['biz', 'contracts', 'market']) { UI.showBizBoard(t); ok(UI.cur && UI.cur.fn === 'showKingdom' && UI.sel.knav === 'biz' && UI.sel.bzTab === 'nb_' + t && UI.sel.bbTab === t, 'painel não abriu: ' + t); }
+      for (const t of ['biz', 'market']) { UI.showBizBoard(t); ok(UI.cur && UI.cur.fn === 'showKingdom' && UI.sel.knav === 'biz' && UI.sel.bzTab === 'nb_' + t && UI.sel.bbTab === t, 'painel não abriu: ' + t); }
       UI.close();
       // religiões
       ok(RELIGIONS[Religion.mine()], 'você não tem religião');

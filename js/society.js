@@ -16,7 +16,7 @@ const SOC_GROUPS = {
   clero:      { name: 'Clero',      icon: '⛪', good: 'os padres intercedem: multas da justiça 30% menores', bad: 'o clero te vira as costas: bênçãos e casamentos mais caros' },
   povo:       { name: 'Povo',       icon: '👪', good: 'o povo te protege: testemunhas raramente denunciam você e trazem dicas', bad: 'o povo te denuncia por qualquer coisa' },
   mercadores: { name: 'Mercadores', icon: '💰', good: 'preços 5% melhores nas lojas', bad: 'preços 5% piores nas lojas' },
-  guildas:    { name: 'Guildas',    icon: '🏛️', good: 'recrutar para a sua guilda pede 10 a menos de amizade e encomendas 10% melhores', bad: 'as guildas dificultam: recrutar pede 10 a mais' },
+  guildas:    { name: 'Guildas',    icon: '🏛️', good: 'recrutar para a sua guilda pede 10 a menos de amizade', bad: 'as guildas dificultam: recrutar pede 10 a mais' },
   submundo:   { name: 'Submundo',   icon: '🗡️', good: 'mercado negro, mercado negro e guardas que aceitam suborno', bad: 'os ladrões te escolhem como alvo' },
 };
 const FRIEND_LV = [[90, 'Confidente', 'Confidente', 'testemunha a seu favor no tribunal'], [70, 'Melhor amigo', 'Melhor amiga', 'empresta sem juros e defende você em brigas'],
@@ -312,7 +312,6 @@ const Society = {
   if (typeof Commerce !== 'undefined') {
     const rn0 = Commerce.recruitNeed.bind(Commerce);
     Commerce.recruitNeed = function (p) { return Math.max(5, rn0(p) + (Society.good('guildas') ? -10 : Society.bad('guildas') ? 10 : 0)); };
-    const dl0 = Commerce.deliver.bind(Commerce); Commerce.deliver = function (id) { const n = Commerce.mine().length; dl0(id); if (Commerce.mine().length < n) { Society.rep('mercadores', 2); Society.rep('guildas', 1); } };
   }
   // ladrões preferem quem o submundo odeia
   const ct0 = Crime.monthTick.bind(Crime);

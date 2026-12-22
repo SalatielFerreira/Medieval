@@ -17,7 +17,7 @@ const LIMITES = [
   ['x:reign | k:1/brasao', [1, 7]], ['x:reign | k:1/obras', [1, 6]], ['x:reign | k:1/corte', [1, 4]], ['x:reign | k:1/vassalos', [1, 10]], ['x:reign | k:1', [1, 3]],
   ['x:reign | v:', [3, 10]], ['x:reign | t/titulos', [1, 6]], ['x:reign | t', [1, 4]],
   ['families | ranking', [1, 24]], ['families | reinos', [1, 12]], // (dez reinos: mais famílias)
-  ['biz | painel', [1, 7]], ['biz | nb_biz', [1, 7]], ['biz | nb_contracts', [1, 6]], ['biz', [1, 5]],
+  ['biz | painel', [1, 7]], ['biz | nb_biz', [1, 7]], ['biz', [1, 5]],
   ['biz | financas', [1, 6]], ['x:painel | meses', [1, 6]], ['x:painel', [1, 4]], ['x:ordens | sociedades', [1, 5]], ['x:games', [1, 6]],
   ['*', [1, 4]],
 ];
