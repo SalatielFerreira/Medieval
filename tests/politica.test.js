@@ -53,8 +53,9 @@ module.exports = async () => {
       ok((p.aff || 0) >= a0 + 10 && !Object.keys(E.fund || {}).length, 'o financiado que venceu não ficou grato ou o financiamento não zerou');
       // a Política é uma página só (sem Resumo nem a aba Vilas e eleições; os Tronos foram para Lideranças; a aba Notícias saiu, sem o registro, e o jogo salvo antigo perde a lista)
       ok(!('TABS' in Politics) && typeof Politics.pageSummary === 'undefined' && typeof Politics.log === 'undefined' && typeof Politics.pageLog === 'undefined', 'a Política ainda tem sub-abas, o Resumo ou as notícias');
-      UI.sel.ldTab = 'tronos'; Reinado.go('t', 'lider'); await wait(); ok(q('.ld-thr .pol-tc') && q('.ld-thr .pol-seat'), 'os Tronos não aparecem em Lideranças');
+      UI.sel.ldTab = 'cargos'; Reinado.go('t', 'lider'); await wait(); ok(q('.ld-thr .pol-tc') && q('.ld-thr .pol-seat') && /Cargos/.test(q('[data-act="ldTab"][data-t="cargos"].on').textContent), 'a aba Cargos não aparece em Lideranças');
       ok([...UI.panel.querySelectorAll('.pol-tc')].every(c => c.getBoundingClientRect().bottom <= q('.kpg').getBoundingClientRect().bottom + 1) && q('.kpg').scrollHeight <= q('.kpg').clientHeight + 1, 'os Tronos não cabem em Lideranças');
+      { const b = q('.ld-thr button.pol-seat[data-act="tk"]'), id = b && +b.dataset.id; b.click(); ok(UI.cur.fn === 'showTalk' && UI.cur.args[0] === id, 'clicar num cargo não abre a conversa com ele'); }
       UI.sel.ldTab = 'lideres'; Society.show('politics'); await wait();
       ok(![...UI.panel.querySelectorAll('[data-act="polNav"]')].some(b => /Notícias/.test(b.textContent)), 'o botão Notícias ainda aparece na Política');
       Politics.S().log = [{ day: 1, t: 'x' }]; ok(!('log' in Politics.S()), 'o jogo salvo antigo guardou as notícias da política');

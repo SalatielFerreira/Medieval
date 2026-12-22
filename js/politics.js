@@ -305,7 +305,7 @@ const Politics = {
   },
 
   // ---------------------------------------------------------------- a página de política (Reinado → Política)
-  // as vilas por reino: a lista e a vila escolhida (candidatos, apoio, financiamento e empate); os Tronos (cada rei e o
+  // as vilas por reino: a lista e a vila escolhida (candidatos, apoio, financiamento e empate); os Cargos (cada rei e o
   // círculo dele) ficam em Reinado → Lideranças (cortes.js), montados por pageThrones
   vils() { return World.villages.map((v, vi) => ({ v, vi })).filter(x => x.v && !x.v.ruin); },
   realmOf(v) { return v.free || !G.civs[v.civ] ? 'free' : v.civ; },
@@ -406,12 +406,12 @@ const Politics = {
       if (c.ruler === 'player') return `<div class="pol-tc mine">${head}<p class="dt-desc">Você reina aqui. As famílias com pouca lealdade e muito ouro podem comprar o seu conselho: os complôs ficam em Reinado → Conselho.</p></div>`;
       if (c.anarchy) return `<div class="pol-tc">${head}<p class="dt-desc">O reino está em anarquia: a nobreza ainda não pôs ninguém no trono.</p></div>`;
       const L = this.circlePeople(c.id), b = this.bought(c.id), plot = S.plots.find(x => x.ci === c.id && x.known);
-      const seats = L.map(x => `<div class="pol-seat ${x.p.bribed === 'player' ? 'ok' : ''}"><i>${KING_CIRCLE[x.seat][2]}</i><span><b>${esc(x.p.name)}</b><small>${KING_CIRCLE[x.seat][x.p.sex === 'f' ? 1 : 0]}</small></span><small>${x.p.bribed === 'player' ? '✓ comprado' : `${this.bribeCost(x.p)} 🪙 · ${Math.round(this.bribeChance(x.p) * 100)}%`}</small></div>`).join('');
+      const seats = L.map(x => `<button class="pol-seat ${x.p.bribed === 'player' ? 'ok' : ''}" data-act="tk" data-op="open" data-id="${x.p.id}" title="Conversar com ${esc(People.full(x.p))}"><i>${KING_CIRCLE[x.seat][2]}</i><span><b>${esc(x.p.name)}</b><small>${KING_CIRCLE[x.seat][x.p.sex === 'f' ? 1 : 0]}</small></span><small>${x.p.bribed === 'player' ? '✓ comprado' : `${this.bribeCost(x.p)} 🪙 · ${Math.round(this.bribeChance(x.p) * 100)}%`}</small></button>`).join('');
       return `<div class="pol-tc">${head}<div class="pol-seats">${seats}</div>
         <div class="pol-vote"><span class="pol-bar gold"><i style="width:${L.length ? Math.round(b / L.length * 100) : 0}%"></i></span><b>${b}/${L.length}</b><small>${b === L.length && b ? '<b class="ok">ninguém protege o rei</b>' : 'comprados'}</small></div>
         ${plot ? `<small class="bad">🗡️ A ${esc(Families.name(Families.get(plot.fam)) || '')} trama um golpe aqui.</small>` : ''}</div>`;
     }).join('');
-    return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém <b>mate o rei</b> ou <b>compre o círculo dele</b> (os quatro cargos; fale com eles no castelo). Sem herdeiro, a nobreza escolhe entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s.</p>
+    return `<div class="pol-thr"><p class="pol-intro">👑 A coroa passa de pai para filho, a não ser que alguém <b>mate o rei</b> ou <b>compre o círculo dele</b> (os quatro cargos; clique em quem quiser para conversar). Sem herdeiro, a nobreza escolhe entre os ${typeof Patente !== 'undefined' ? Patente.name(PT_THRONE, P.sex) : 'Duque'}s.</p>
       <div class="pol-tcs kscroll" data-scroll="polthr">${cards}</div></div>`;
   },
 };

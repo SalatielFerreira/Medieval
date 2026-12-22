@@ -10,7 +10,7 @@
 //      🎁 Presente → ouro ou algo de valor da mochila ao soberano: quanto mais valioso, mais sobe (no mesmo mês, cada
 //                    presente a mais rende menos). É também o "Oferecer tributo" do castelo.
 //  • Lideranças: duas abas — Reis e governadores (cada reino e as vilas livres; clique em quem quiser para conversar)
-//    e Tronos (o círculo de cada rei, quem já foi comprado e os golpes; vem da Política, politics.js).
+//    e Cargos (o círculo de cada rei, quem já foi comprado e os golpes; clique em quem quiser para conversar; politics.js).
 const Cortes = {
   S() { const u = G.urban || (G.urban = {}); const s = u.kr || (u.kr = { letter: {}, gm: -1, gv: {} }); if (s.gm !== G.day) { s.gm = G.day; s.gv = {}; } return s; },
   live() { return G.civs.filter(c => c && !c.dead); },
@@ -115,10 +115,10 @@ const Cortes = {
 
   // ---------------------------------------------------------------- a página Lideranças
   leaders() {
-    const esc = UI.esc.bind(UI), tab = UI.sel.ldTab === 'tronos' ? 'tronos' : 'lideres';
-    const sub = `<div class="tabs ld-tabs">${[['lideres', '👥', 'Reis e governadores'], ['tronos', '👑', 'Tronos']].map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="ldTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
+    const esc = UI.esc.bind(UI), tab = UI.sel.ldTab === 'cargos' ? 'cargos' : 'lideres';
+    const sub = `<div class="tabs ld-tabs">${[['lideres', '👥', 'Reis e governadores'], ['cargos', '👑', 'Cargos']].map(([k, ic, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-act="ldTab" data-t="${k}">${ic} ${l}</button>`).join('')}</div>`;
     const bar = `<div class="ld-bar">${sub}${Isles.tabs('lider', this.live())}</div>`; // as duas abas e os continentes numa linha só
-    if (tab === 'tronos') return `<div class="cr-page ld ld-thr">${bar}${Politics.pageThrones(Isles.pick('lider', this.live()))}</div>`;
+    if (tab === 'cargos') return `<div class="cr-page ld ld-thr">${bar}${Politics.pageThrones(Isles.pick('lider', this.live()))}</div>`;
     const person = (p, role, extra) => `<button class="ld-p" data-act="tk" data-op="open" data-id="${p.id}" title="Conversar com ${esc(People.full(p))}"><canvas data-pid="${p.id}" width="38" height="38"></canvas><span><b>${esc(People.full(p))}</b><small title="${role}">💛 ${Math.round(p.aff || 0)} · ${role}${extra || ''}</small></span><i>💬</i></button>`;
     const you = (role) => `<div class="ld-p ld-you"><span class="ld-ic">⭐</span><span><b>Você</b><small>${role}</small></span></div>`;
     const none = (txt) => `<div class="ld-p ld-none"><span class="ld-ic">—</span><span><b>${txt}</b></span></div>`;

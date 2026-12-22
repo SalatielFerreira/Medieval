@@ -7307,7 +7307,8 @@ body:not(.small) #panel .snav-i.on .sl { letter-spacing: -.25px; }
 .pol-th { display: flex; align-items: center; gap: 8px; } .pol-th > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .pol-th b { color: var(--gold-hi); font-size: 13.5px; } .pol-th small { color: #c9b48a; font-size: 11.5px; } .pol-th em { font-style: normal; font-size: 11px; color: #cdbb94; white-space: nowrap; }
 .pol-seats { display: flex; flex-direction: column; gap: 3px; }
-.pol-seat { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; background: rgba(255,255,255,.03); font-size: 11px; }
+.pol-seat { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0; padding: 4px 6px; border-radius: 6px; border: 0; background: rgba(255,255,255,.03); font: inherit; font-size: 11px; line-height: inherit; color: inherit; text-align: left; cursor: pointer; box-shadow: none; min-height: 0; }
+.pol-seat:hover { box-shadow: inset 0 0 0 1px rgba(227, 185, 79, .6); background: rgba(255, 240, 200, .07); }
 .pol-seat i { font-style: normal; font-size: 14px; } .pol-seat > span { display: flex; flex-direction: column; flex: 1; min-width: 0; } .pol-seat b { color: #f1e4c6; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pol-seat small { color: #c9b48a; font-size: 11px; white-space: nowrap; } .pol-seat.ok { background: rgba(95,179,95,.12); } .pol-seat.ok > small { color: #a8e08a; }
 /* notícias */
