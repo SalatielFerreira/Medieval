@@ -108,8 +108,8 @@ const MapView = {
     this.chunkCache = new Map(); this._lay = null; // o mundo pode ter mudado (estação, construções) desde a última vez
     this.resize();
     const fit = this.fitZoom();
-    if (!this.z) this.centerOn(P.x / TILE, P.y / TILE, Math.min(MAP_MAX_ZOOM, fit * 2.2));
-    else this.centerOn(P.x / TILE, P.y / TILE, this.z);
+    if (!this.z) this.centerOn(this.me().x, this.me().y, Math.min(MAP_MAX_ZOOM, fit * 2.2));
+    else this.centerOn(this.me().x, this.me().y, this.z);
     this.renderSide();
     this.vel = null; this.zAnim = null; this.taps = [];
     const zone = G.zone >= 0 && CIV_DEFS[G.zone] ? (G.zone === G.civs.findIndex(c => c.ruler === 'player') ? 'no seu reino, ' : 'em ') + CIV_DEFS[G.zone].name : 'nas Terras Selvagens';
@@ -130,7 +130,10 @@ const MapView = {
   resize() {
     const r = this.wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     this.cw = r.width; this.ch = r.height;
-    this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
+    // (mesmo tamanho: a tela de desenho é mantida — refazer a cada abertura custava mais que o próprio desenho)
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (this.cv.width !== W) this.cv.width = W;
+    if (this.cv.height !== H) this.cv.height = H;
   },
   fitZoom() { return Math.min(this.cw / WORLD_W, this.ch / WORLD_H) * 0.95; },
   clamp() {
@@ -153,7 +156,7 @@ const MapView = {
     switch (a) {
       case 'in': this.zoomAt(1.4, this.cw / 2, this.ch / 2); break;
       case 'out': this.zoomAt(1 / 1.4, this.cw / 2, this.ch / 2); break;
-      case 'me': this.centerOn(P.x / TILE, P.y / TILE, Math.max(this.z, this.fitZoom() * 2.5)); break;
+      case 'me': this.centerOn(this.me().x, this.me().y, Math.max(this.z, this.fitZoom() * 2.5)); break;
       case 'fit': this.centerOn(WORLD_W / 2, WORLD_H / 2, this.fitZoom()); break;
       case 'goping': if (G.ping) this.centerOn(G.ping.x, G.ping.y, Math.max(this.z, 8)); break;
       case 'clear': this.clearPing(); break;
@@ -272,15 +275,17 @@ const MapView = {
   renderCard() {
     if (!this.card) return;
     if (!G.ping) { this.card.classList.add('hidden'); return; }
-    const dx = G.ping.x - P.x / TILE, dy = G.ping.y - P.y / TILE;
+    const dx = G.ping.x - this.me().x, dy = G.ping.y - this.me().y;
     const dirs = ['leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste', 'norte', 'nordeste'];
     const dir = dirs[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
     this.card.innerHTML = `<span class="mvc-pin">${icon('pin')}</span><div class="mvc-t"><b>${UI.esc(G.ping.name)}</b><small>${this.distText(G.ping.x, G.ping.y)} a ${dir} · ${document.body.classList.contains('small') ? 'toque' : 'clique'} no pino para tirar</small></div>
       <button data-mv="goto">${icon('locate')}<span>Ver</span></button>`;
     this.card.classList.remove('hidden');
   },
+  // onde você está no mundo: dentro de um imóvel, a porta dele (o cômodo é montado num pedaço de mar longe dali)
+  me() { const A = typeof Game !== 'undefined' && Game.anchor ? Game.anchor() : P; return { x: A.x / TILE, y: A.y / TILE }; },
   distText(x, y) {
-    const m = Math.round(U.dist(P.x / TILE, P.y / TILE, x, y) * METERS_PER_TILE);
+    const m = Math.round(U.dist(this.me().x, this.me().y, x, y) * METERS_PER_TILE);
     return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : m + ' m';
   },
 
@@ -361,10 +366,17 @@ const MapView = {
     const c = M.get(key);
     if (c) return c;
     if (!canMake) return null;
-    const src = World.getChunk(gx, gy), cv = document.createElement('canvas');
+    const cv = document.createElement('canvas');
     cv.width = cv.height = CH * 8;
     const cg = cv.getContext('2d'); cg.imageSmoothingEnabled = true;
-    cg.drawImage(src, 0, 0, cv.width, cv.height);
+    // o pedaço onde está montado o cômodo de um imóvel é desenhado com o mar de antes (e o do jogo fica como estava)
+    const K = G.place && G.place.keep;
+    if (K && gx * CH < K.x0 + K.w && (gx + 1) * CH > K.x0 && gy * CH < K.y0 + K.h && (gy + 1) * CH > K.y0) {
+      const swap = () => { for (let y = 0; y < K.h; y++) for (let x = 0; x < K.w; x++) { const i = World.idx(K.x0 + x, K.y0 + y), j = y * K.w + x; let a = World.tiles[i]; World.tiles[i] = K.tiles[j]; K.tiles[j] = a; a = World.obj[i]; World.obj[i] = K.obj[j]; K.obj[j] = a; } };
+      const th = World.roomTheme; swap(); World.roomTheme = null; World.chunks.delete(key); World.chunkOld.delete(key);
+      try { cg.drawImage(World.getChunk(gx, gy), 0, 0, cv.width, cv.height); }
+      finally { World.chunks.delete(key); World.chunkOld.delete(key); swap(); World.roomTheme = th; }
+    } else cg.drawImage(World.getChunk(gx, gy), 0, 0, cv.width, cv.height);
     M.set(key, cv);
     return 'new';
   },
@@ -467,7 +479,7 @@ const MapView = {
     // neblina: o que você ainda não viu fica escuro; os X dos mapas do tesouro aparecem por cima
     if (typeof Fog !== 'undefined') { Fog.drawOver(g, X(0), Y(0), WORLD_W * z, WORLD_H * z); Fog.drawX(g, X, Y, U.clamp(z * 1.2, 5, 12)); }
     // marcação e rota
-    const px = X(P.x / TILE), py = Y(P.y / TILE);
+    const px = X(this.me().x), py = Y(this.me().y);
     if (G.ping) {
       const gx = X(G.ping.x), gy = Y(G.ping.y);
       g.save();

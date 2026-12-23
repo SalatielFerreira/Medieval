@@ -88,6 +88,17 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: dentro dos imóveis sem nada de fora, e o jogo mais liso
+
+- **Sem o quadrado no mapa:** o mapa grande e o minimapa não mostram mais um quadrado escuro no mar (era o salão por dentro dos imóveis). Dentro de um imóvel, o mapa mostra você na porta por onde entrou.
+- **Dentro de um imóvel, o mundo de fora não alcança você:** feras (dragão, lobos e as outras) não miram nem atacam quem está lá dentro, e os eventos do mundo (como a chegada do dragão) não começam nem avançam enquanto você está dentro. O marcador do mapa não aparece lá dentro; ele continua guardado e volta quando você sai.
+- **Andar mais liso:**
+  - as árvores e as pessoas (com a sombra delas) são desenhadas de folhas prontas, o que deixa a placa de vídeo bem mais folgada;
+  - os pedaços do chão à frente do caminho ficam prontos antes, nos intervalos livres, em vez de no meio de um quadro;
+  - o minimapa guarda a parte que não muda.
+  - Em tela cheia (1920×1080), andar passou de 30–37 para 60 quadros por segundo; com uma multidão de aldeões, de cerca de 41–46 para perto de 60.
+- **Troca de janelas mais leve:** com uma janela aberta, o mundo parado atrás dela não é redesenhado a cada quadro. O mapa grande abre sem refazer a sua tela de desenho, e passar de uma janela para outra não faz trabalho à toa com a rolagem.
+
 ## Novidades: zarpar com a tela de carregamento e chegar dentro do porto
 
 - **Zarpar só para reinos com porto:** a aba Zarpar do porto lista só os reinos que têm porto, um por reino (o seu reino de partida não aparece), pelo nome do reino. Os do outro continente vêm por último, com 🌍 e o nome do continente. As ilhas pequenas saíram da lista.

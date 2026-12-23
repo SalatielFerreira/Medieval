@@ -85,7 +85,7 @@ const MapPlus = {
     return `<b>${this.icon(s)} ${UI.esc(this.name(s))}</b> <small style="color:${MAP_CATS[it.cat][2]}">${MAP_CATS[it.cat][1]}</small><br>${k ? `👤 ${UI.esc(People.full(k))} · ${UI.esc(People.title(k))}<br>` : ''}${owner ? `🏳️ ${UI.esc(owner)}${v && owner !== v.name ? ` · ${UI.esc(v.name)}` : ''}<br>` : ''}`;
   },
   side() {
-    const off = this.off(), px = P.x / TILE, py = P.y / TILE, fog = typeof Fog !== 'undefined' && Fog.on();
+    const off = this.off(), px = MapView.me().x, py = MapView.me().y, fog = typeof Fog !== 'undefined' && Fog.on();
     const counts = {}; for (const it of this.list()) counts[it.cat] = (counts[it.cat] || 0) + 1;
     const chips = Object.entries(MAP_CATS).map(([k, [ic, nm, col]]) => `<button class="mp-chip ${off[k] ? 'off' : ''}" data-mv="mpf:${k}" style="--c:${col}">${NavIcons.cat(k) || `<span>${ic}</span>`}${nm}<em>${counts[k] || 0}</em></button>`).join('');
     const near = this.list().filter(it => ['shop', 'faith', 'travel', 'power'].includes(it.cat) && (!fog || Fog.seen(it.x, it.y))).map(it => ({ it, d: U.dist(px, py, it.x, it.y) })).sort((a, b) => a.d - b.d).slice(0, 8);

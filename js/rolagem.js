@@ -51,7 +51,9 @@ const Rolagem = {
 {
   document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && UI.panel && UI.panel.contains(t)) Rolagem.seen.add(t); }, { capture: true, passive: true });
   const act0 = UI.act.bind(UI);
-  UI.act = function (a, d) { return Rolagem.keep(() => act0(a, d)); };
+  const LEAVE = new Set(['wnav', 'wback', 'close']); // (sair da janela: não há rolagem a devolver)
+  UI.act = function (a, d) { return LEAVE.has(a) ? act0(a, d) : Rolagem.keep(() => act0(a, d)); };
   const open0 = UI.open.bind(UI);
-  UI.open = function (...a) { return Rolagem.keep(() => open0(...a)); };
+  // (abrir OUTRA janela não guarda nada: a rolagem só volta na mesma vista — ler as áreas da janela velha só atrasava a troca)
+  UI.open = function (...a) { if (UI.cur && a[2] !== UI.cur.fn) return open0(...a); return Rolagem.keep(() => open0(...a)); };
 }

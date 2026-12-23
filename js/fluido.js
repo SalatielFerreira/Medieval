@@ -135,11 +135,15 @@ const Fluido = { frame: 0, fresh: 0, MAX: 3 };
   UI.close = function (...a) { UI._cover = false; dirty = true; return cl0(...a); };
   window.addEventListener('resize', () => { dirty = true; });
   const rd0 = Game.render.bind(Game);
+  // e com a janela aberta só no meio da tela e o jogo parado por ela: o mundo em volta está parado, então é pintado
+  // uma vez (e de novo se a janela ou a tela mudam) em vez de a cada quadro — a placa de vídeo fica livre para a janela
   Game.render = function (...a) {
+    const again = dirty;
     if (dirty) { dirty = false; try { cover(); } catch (e) { UI._cover = false; } }
-    const hide = UI._cover && UI.cur && UI.panel && !UI.panel.classList.contains('hidden');
-    if (hide && this._coverDrawn) return;
-    const r = rd0(...a); this._coverDrawn = !!hide; return r;
+    const open = UI.cur && UI.panel && !UI.panel.classList.contains('hidden');
+    const hide = UI._cover && open, still = !hide && open && G.paused && G.state === 'play';
+    if ((hide || still) && this._coverDrawn && !again) { this._frozen = true; return; }
+    this._frozen = false; const r = rd0(...a); this._coverDrawn = !!(hide || still); return r;
   };
 }
 

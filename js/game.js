@@ -645,13 +645,16 @@ const Game = {
     G.mouse.wx = G.mouse.x / zm + G.cam.x; G.mouse.wy = G.mouse.y / zm + G.cam.y;
 
     // mudança de território
-    if (G.ping && U.dist(P.x / TILE, P.y / TILE, G.ping.x, G.ping.y) < 1.6) {
+    if (G.ping && !G.place && U.dist(P.x / TILE, P.y / TILE, G.ping.x, G.ping.y) < 1.6) {
       UI.banner('📍 Destino alcançado');
       UI.msg('Você chegou a: ' + G.ping.name + '.', 'gold');
       G.ping = null;
     }
-    const z = G.dungeon ? -1 : World.terrAt(P.x, P.y);
-    if (z !== G.zone && !G.dungeon && !G.place) {
+    // (dentro de um imóvel vale o reino onde ele fica, sem a faixa com o nome)
+    const inRoom = !!(G.place && G.place.kind === 'room' && G.place.back), zA = inRoom ? G.place.back : P;
+    const z = G.dungeon ? -1 : World.terrAt(zA.x, zA.y);
+    if (inRoom) G.zone = z;
+    else if (z !== G.zone && !G.dungeon && !G.place) {
       if (G.zone !== -2) UI.banner(z >= 0 ? CIV_DEFS[z].name : 'Terras Selvagens');
       G.zone = z;
     }
@@ -2306,19 +2309,28 @@ const Game = {
     // a moldura dourada, e a rosa dos ventos são do HTML (#miniSlot), por cima do desenho
     ctx.save();
     ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 2); ctx.clip();
-    ctx.drawImage(World.mini, x0, y0, S, S);
-    World.capitals.forEach((cp, c) => {
-      ctx.fillStyle = '#000'; ctx.fillRect(x0 + cp.x * k - 3.5, y0 + cp.y * k - 3.5, 7, 7);
-      ctx.fillStyle = this.civColor(c); ctx.fillRect(x0 + cp.x * k - 2.5, y0 + cp.y * k - 2.5, 5, 5);
-    });
-    ctx.fillStyle = '#c9a0ff';
-    for (const cv of World.caves || []) ctx.fillRect(x0 + cv.x * k - 1, y0 + cv.y * k - 1, 3, 3);
-    ctx.fillStyle = '#fff';
-    for (const v of World.villages) ctx.fillRect(x0 + v.x * k - 1, y0 + v.y * k - 1, 2, 2);
-    ctx.fillStyle = '#ffd54a';
-    for (const s of World.structs) if (s.owner === 'player' && !s.removed && !s.hidden) ctx.fillRect(x0 + s.x * k - 1, y0 + s.y * k - 1, 3, 3);
-    ctx.fillStyle = '#ff4040';
-    for (const c of World.camps) if (!c.cleared) ctx.fillRect(x0 + (c.x + 1) * k - 1, y0 + (c.y + 1) * k - 1, 3, 3);
+    // a parte parada (o mapa, os castelos, as cavernas, as vilas, as suas construções e os acampamentos) fica pronta numa
+    // imagem refeita a cada meio segundo; antes ela era desenhada ponto por ponto (milhares de construções) a cada quadro
+    { const L = this.miniLayer || (this.miniLayer = { cv: document.createElement('canvas'), t: -9, S: 0, src: null });
+      if (L.S !== S || L.src !== World.mini || G.realTime - L.t > 0.5 || G.realTime < L.t) {
+        L.S = S; L.src = World.mini; L.t = G.realTime;
+        if (L.cv.width !== S) { L.cv.width = S; L.cv.height = S; }
+        const g = L.cv.getContext('2d'); g.clearRect(0, 0, S, S);
+        g.drawImage(World.mini, 0, 0, S, S);
+        World.capitals.forEach((cp, c) => {
+          g.fillStyle = '#000'; g.fillRect(cp.x * k - 3.5, cp.y * k - 3.5, 7, 7);
+          g.fillStyle = this.civColor(c); g.fillRect(cp.x * k - 2.5, cp.y * k - 2.5, 5, 5);
+        });
+        g.fillStyle = '#c9a0ff';
+        for (const cv of World.caves || []) g.fillRect(cv.x * k - 1, cv.y * k - 1, 3, 3);
+        g.fillStyle = '#fff';
+        for (const v of World.villages) g.fillRect(v.x * k - 1, v.y * k - 1, 2, 2);
+        g.fillStyle = '#ffd54a';
+        for (const s of World.structs) if (s.owner === 'player' && !s.removed && !s.hidden) g.fillRect(s.x * k - 1, s.y * k - 1, 3, 3);
+        g.fillStyle = '#ff4040';
+        for (const c of World.camps) if (!c.cleared) g.fillRect((c.x + 1) * k - 1, (c.y + 1) * k - 1, 3, 3);
+      }
+      ctx.drawImage(L.cv, x0, y0); }
     ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
     ctx.strokeRect(x0 + G.cam.x / TILE * k, y0 + G.cam.y / TILE * k, this.canvas.width / (this.zoom || 1) / TILE * k, this.canvas.height / (this.zoom || 1) / TILE * k);
     const px = x0 + P.x / TILE * k, py = y0 + P.y / TILE * k;
@@ -2337,15 +2349,17 @@ const Game = {
     ctx.restore();
     // vinheta nas bordas do mapa
     ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 2); ctx.clip();
-    const vg = ctx.createRadialGradient(x0 + S / 2, y0 + S / 2, S * 0.38, x0 + S / 2, y0 + S / 2, S * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)');
-    ctx.fillStyle = vg; ctx.fillRect(x0, y0, S, S);
+    // (o degradê da vinheta é o mesmo enquanto o minimapa não muda de tamanho nem de lugar)
+    const vk = x0 + ',' + y0 + ',' + S;
+    if (this.miniVgK !== vk) { this.miniVgK = vk; this.miniVg = ctx.createRadialGradient(x0 + S / 2, y0 + S / 2, S * 0.38, x0 + S / 2, y0 + S / 2, S * 0.75); this.miniVg.addColorStop(0, 'rgba(0,0,0,0)'); this.miniVg.addColorStop(1, 'rgba(0,0,0,0.45)'); }
+    ctx.fillStyle = this.miniVg; ctx.fillRect(x0, y0, S, S);
     ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 2); ctx.stroke();
     ctx.restore();
   },
 
   // seta e marcador do destino marcado no mapa
   drawPing(ctx, cx, cy, cw, ch, z = 1) {
-    if (!G.ping) return;
+    if (!G.ping || (G.place && G.place.kind === 'room')) return; // (dentro de um imóvel, a seta do destino some)
     const t = G.realTime;
     const px = (G.ping.x * TILE - cx) * z, py = (G.ping.y * TILE - cy) * z;
     const dist = MapView.distText(G.ping.x, G.ping.y);

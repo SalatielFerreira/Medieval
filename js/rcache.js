@@ -86,7 +86,7 @@ const RCache = {
       const fresh = !c || c.key !== key;
       // sem tempo neste quadro para montar a figura nova: a antiga (se houver) ou o desenho direto, e fica para depois
       if (fresh && B.used >= B.ms) { if (!c) { draw(ctx, s, X, Y, time); B.used += performance.now() - t0; return; } }
-      else if (fresh || (now - c.born > ttl && B.used < B.ms)) {
+      else if (fresh) {
         const w = s.w * TILE + RCACHE_PAD.l + RCACHE_PAD.r, h = s.h * TILE + RCACHE_PAD.t + RCACHE_PAD.b;
         if (fresh) {
           // monta na tela de rascunho e guarda só o retângulo com desenho (medido uma vez por tipo e aparência)
@@ -101,13 +101,24 @@ const RCache = {
           if (!bx) { const o = this.boxes.get(this.anySeason.get(bk0)); if (o) { const W = this.scratch.width, H = this.scratch.height, x = Math.max(0, o.x - 10), y = Math.max(0, o.y - 10); bx = { x, y, w: Math.min(W - x, o.w + 20), h: Math.min(H - y, o.h + 20), wide: true }; this.boxes.set(bk, bx); } }
           if (!bx) { bx = this.measure(draw, s, w, h, time, res, bk.replace(/^[^|]*\|/, ''), this.scratch); if (this.boxes.size > 3000) { this.boxes.clear(); this.anySeason.clear(); this.boxes1.clear(); } this.boxes.set(bk, bx); this.anySeason.set(bk0, bk); }
           c = { key, cv: this.crop(this.scratch, bx, c && c.cv), bx, res, born: now, live: false, ttl: RCACHE_TTL + Math.random() * 2 }; this.map.set(s, c); this.stats.draw++;
-        } else {
-          // refaz numa tela de rascunho do tamanho inteiro e copia só o retângulo com desenho
-          this.scratch = this.render(draw, s, w, h, res, time, this.scratch);
-          c.cv = this.crop(this.scratch, c.bx, c.cv); c.born = now; if (c.live) this.stats.live++; else this.stats.draw++;
         }
         B.used += performance.now() - t0;
-      } else this.stats.hit++;
+      } else {
+        this.stats.hit++;
+        // figura que só envelheceu: é refeita no tempo livre entre os quadros (antes, no meio do quadro: numa cidade, a
+        // cada poucos segundos um prédio grande pesava no passo)
+        if (now - c.born > ttl && !c.q && typeof Idle !== 'undefined') {
+          const cc = c; cc.q = true;
+          Idle.add(() => {
+            cc.q = false;
+            if (World.structs[s.id] !== s || this.map.get(s) !== cc || G.place || G.dungeon) return true;
+            const w = s.w * TILE + RCACHE_PAD.l + RCACHE_PAD.r, h = s.h * TILE + RCACHE_PAD.t + RCACHE_PAD.b;
+            this.scratch = this.render(draw, s, w, h, cc.res, RCACHE_STILL, this.scratch);
+            cc.cv = this.crop(this.scratch, cc.bx, cc.cv); cc.born = G.realTime || 0; this.stats.draw++;
+            return true;
+          });
+        }
+      }
       ctx.drawImage(c.cv, Math.round(X) - RCACHE_PAD.l + c.bx.x / c.res, Math.round(Y) - RCACHE_PAD.t + c.bx.y / c.res, c.cv.width / c.res, c.cv.height / c.res);
     };
   },
@@ -140,25 +151,68 @@ World.drawStruct = RCache.wrap(World.drawStruct.bind(World));
 }
 
 // ---------------------------------------------------------------- chão: os pedaços do mapa ficam prontos antes
-// Andando, cada pedaço novo do chão era pintado na hora em que entrava na tela (às vezes vários juntos). Agora, depois de
-// cada quadro, se sobrou tempo, o jogo pinta um pedaço que ainda falta em volta da vista — primeiro na direção em que
-// você anda —, e quando ele entra na tela já está pronto.
-{
-  const rd0 = Game.render.bind(Game);
-  let lx = 0, ly = 0;
-  Game.render = function (...a) {
-    const t0 = performance.now(), r = rd0(...a);
-    if (G.state !== 'play' || G.place || G.dungeon || World.busy || !World.chunks || !G.cam) return r;
-    if (performance.now() - t0 > 9) return r; // o quadro já foi pesado: fica para o próximo
-    const CPX = CH * TILE, z = this.zoom || 1, cw = this.canvas.width / z, ch = this.canvas.height / z;
-    const dx = Math.sign(P.x - lx), dy = Math.sign(P.y - ly); lx = P.x; ly = P.y;
-    const gx0 = Math.floor(G.cam.x / CPX) - 1 + Math.min(0, dx), gx1 = Math.floor((G.cam.x + cw) / CPX) + 1 + Math.max(0, dx);
-    const gy0 = Math.floor(G.cam.y / CPX) - 1 + Math.min(0, dy), gy1 = Math.floor((G.cam.y + ch) / CPX) + 1 + Math.max(0, dy);
-    const n = Math.ceil(WORLD_W / CH), m = Math.ceil(WORLD_H / CH);
+// Pintar um pedaço do chão (16×16 blocos) leva de 5 a 20 ms: andando, cada pedaço novo que entrava na tela era pintado
+// dentro do quadro, e o passo dava uma travadinha. Agora os pedaços em volta da vista (dois à frente na direção em que
+// você anda) são pintados no tempo livre entre os quadros, duas fileiras de blocos por vez, numa tela à parte; quando
+// o pedaço fica pronto ele entra na memória do chão — se nada mudou ali enquanto era pintado — e, quando aparece na
+// tela, já está pronto.
+const ChunkAhead = {
+  job: null, lx: 0, ly: 0, dx: 0, dy: 0,
+  // a "assinatura" do pedaço: o que a pintura lê (terreno, nível da estrada, território e construções, com a borda)
+  sig(gx, gy) {
+    let h = 2166136261 ^ World.season ^ (World.structs.length << 8);
+    const x0 = gx * CH - 1, y0 = gy * CH - 1, rl = World.roadLv, tr = World.terr, sg = World.sgrid;
+    for (let y = y0; y <= y0 + CH + 1; y++) for (let x = x0; x <= x0 + CH + 1; x++) {
+      if (!World.inb(x, y)) continue; const i = World.idx(x, y);
+      h = Math.imul(h ^ World.tiles[i], 16777619); h = Math.imul(h ^ (rl ? rl[i] : 0), 16777619); h = Math.imul(h ^ (tr ? tr[i] + 2 : 0), 16777619); h = Math.imul(h ^ (sg ? sg[i] + 2 : 0), 16777619);
+    }
+    return h;
+  },
+  // o pedaço que mais falta: perto do meio da vista, puxado para a frente do passo
+  pick() {
+    const CPX = CH * TILE, z = Game.zoom || 1, cw = Game.canvas.width / z, ch = Game.canvas.height / z;
+    const mx = Math.max(0, this.dx) * 2, nx = Math.min(0, this.dx) * 2, my = Math.max(0, this.dy) * 2, ny = Math.min(0, this.dy) * 2;
+    const gx0 = Math.floor(G.cam.x / CPX) - 1 + nx, gx1 = Math.floor((G.cam.x + cw) / CPX) + 1 + mx;
+    const gy0 = Math.floor(G.cam.y / CPX) - 1 + ny, gy1 = Math.floor((G.cam.y + ch) / CPX) + 1 + my;
+    const n = Math.ceil(WORLD_W / CH), m = Math.ceil(WORLD_H / CH), cx = (G.cam.x + cw / 2) / CPX + this.dx * 1.5, cy = (G.cam.y + ch / 2) / CPX + this.dy * 1.5;
+    let best = null, bd = Infinity;
     for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
       if (gx < 0 || gy < 0 || gx >= n || gy >= m || World.chunks.has(gx + ',' + gy)) continue;
-      World.getChunk(gx, gy); return r; // um pedaço por quadro
+      const d = (gx + 0.5 - cx) ** 2 + (gy + 0.5 - cy) ** 2; if (d < bd) { bd = d; best = [gx, gy]; }
     }
+    return best;
+  },
+  // depois de cada quadro: anota a direção do passo e, se nada está sendo pintado, escolhe o próximo pedaço
+  frame() {
+    if (G.state !== 'play' || G.place || G.dungeon || World.busy || !World.chunks || !G.cam || !Game.canvas) return;
+    const ddx = P.x - this.lx, ddy = P.y - this.ly; this.lx = P.x; this.ly = P.y;
+    if (Math.abs(ddx) + Math.abs(ddy) > 0.01) { this.dx = Math.abs(ddx) > 0.3 ? Math.sign(ddx) : 0; this.dy = Math.abs(ddy) > 0.3 ? Math.sign(ddy) : 0; }
+    if (this.job || typeof Idle === 'undefined') return;
+    const b = this.pick(); if (!b) return;
+    const [gx, gy] = b, key = gx + ',' + gy, tiles = World.tiles, sig = this.sig(gx, gy);
+    const c = document.createElement('canvas'); c.width = c.height = CH * HALF;
+    const g = c.getContext('2d'); let row = 0;
+    const job = this.job = () => {
+      // o mundo mudou de lugar (caverna, batalha, mundo novo) ou o pedaço já foi pintado no quadro: desiste
+      if (World.tiles !== tiles || World.chunks.has(key) || G.place || G.dungeon) { this.job = null; return true; }
+      for (let k = 0; k < 2 && row < CH; k++, row++) for (let tx = 0; tx < CH; tx++) World.paintTile(g, gx * CH + tx, gy * CH + row, tx * HALF, row * HALF);
+      if (row < CH) return false;
+      this.job = null;
+      if (this.sig(gx, gy) !== sig) return true; // mudou algo ali enquanto pintava: fica para a próxima vez
+      if (World.chunks.size > 220) World.chunks.delete(World.chunks.keys().next().value);
+      World.chunks.set(key, c);
+      if (World.chunkOld) { World.chunkOld.delete(key); World.chunkOld.set(key, c); if (World.chunkOld.size > 260) World.chunkOld.delete(World.chunkOld.keys().next().value); }
+      return true;
+    };
+    job.min = 3; // (duas fileiras levam de 0,5 a 2,5 ms)
+    Idle.add(job, true); // (o chão passa na frente: ele aparece primeiro)
+  },
+};
+{
+  const rd0 = Game.render.bind(Game);
+  Game.render = function (...a) {
+    const r = rd0(...a);
+    try { ChunkAhead.frame(); } catch (e) { console.error(e); }
     return r;
   };
 }

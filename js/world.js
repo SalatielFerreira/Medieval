@@ -892,10 +892,14 @@ const World = {
       const o = st.owner === 'player' && (st.type === 'wall_stone' || st.type === 'wall_wood') ? this.terr[i] : st.owner, col = o === 'player' ? '#d8a840' : typeof o === 'number' && CIV_DEFS[o] ? (st.type === 'castle' ? (G.civs && G.civs[o] ? Game.civColor(o) : CIV_DEFS[o].color) : CIV_DEFS[o].roof) : st.type === 'camp' ? '#6a5034' : st.type === 'cave' ? '#3a3430' : '#8a7a60';
       const [r, gg, b] = U.hexRgb(col); return [r, gg, b];
     }
-    let [r, gg, b] = U.hexRgb(TINFO[this.tiles[i]].c);
-    if (this.obj[i] && OBJ[this.obj[i]].tree) { r *= 0.75; gg *= 0.8; b *= 0.75; }
+    // (o cômodo de um imóvel, montado num pedaço de mar, não aparece no mapa: ali continua o mar de antes)
+    let tl = this.tiles[i], ob = this.obj[i];
+    const K = typeof G !== 'undefined' && G.place && G.place.keep;
+    if (K) { const x = i % WORLD_W - K.x0, y = ((i / WORLD_W) | 0) - K.y0; if (x >= 0 && y >= 0 && x < K.w && y < K.h) { tl = K.tiles[y * K.w + x]; ob = K.obj[y * K.w + x]; } }
+    let [r, gg, b] = U.hexRgb(TINFO[tl].c);
+    if (ob && OBJ[ob] && OBJ[ob].tree) { r *= 0.75; gg *= 0.8; b *= 0.75; }
     const t = this.terr[i];
-    if (t >= 0 && this.tiles[i] !== T.WATER && this.tiles[i] !== T.DEEP) {
+    if (t >= 0 && tl !== T.WATER && tl !== T.DEEP) {
       const cr = U.hexRgb(CIV_DEFS[t].color);
       r = r * 0.7 + cr[0] * 0.3; gg = gg * 0.7 + cr[1] * 0.3; b = b * 0.7 + cr[2] * 0.3;
     }
@@ -1416,7 +1420,27 @@ const World = {
     const sh = this.shakes.get(i);
     if (sh > 0) ox = Math.sin(sh * 60) * 2;
     const w = v.width * 2, h = v.height * 2;
-    ctx.drawImage(v, sx + 16 - w / 2 + ox, sy + 32 - h, w, h);
+    // as árvores, pedras e plantas saem todas da mesma folha (atlas): a placa de vídeo junta as cópias seguidas numa
+    // só, em vez de uma cópia por desenhinho (numa floresta eram centenas por quadro)
+    const A = this.objAtlas(this.sprites), r = A && A.at.get(v);
+    if (r) ctx.drawImage(A.cv, r.x, r.y, v.width, v.height, sx + 16 - w / 2 + ox, sy + 32 - h, w, h);
+    else ctx.drawImage(v, sx + 16 - w / 2 + ox, sy + 32 - h, w, h);
+  },
+  // a folha com todos os desenhos de uma estação (prateleiras de 1024 pontos de largura, 2 pontos vazios entre eles)
+  objAtlas(S) {
+    const M = this._atlas || (this._atlas = new WeakMap());
+    if (M.has(S)) return M.get(S);
+    const list = []; for (const vars of S) if (vars) for (const v of vars) if (v && v.width && !list.includes(v)) list.push(v);
+    const W = 1024, PAD = 2, at = new Map(); let x = PAD, y = PAD, rowH = 0;
+    for (const v of list.slice().sort((a, b) => b.height - a.height)) {
+      if (x + v.width + PAD > W) { x = PAD; y += rowH + PAD; rowH = 0; }
+      at.set(v, { x, y }); x += v.width + PAD; rowH = Math.max(rowH, v.height);
+    }
+    const H = y + rowH + PAD;
+    if (!list.length || H > 4096) { M.set(S, null); return null; }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); for (const [v, r] of at) g.drawImage(v, r.x, r.y);
+    const A = { cv, at }; M.set(S, A); return A;
   },
 
   // ---------------------------------------------------------------- construções

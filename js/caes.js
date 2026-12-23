@@ -82,7 +82,7 @@ const Dogs = {
   const rd0 = Game.render.bind(Game);
   Game.render = function (...a) {
     const r = rd0(...a);
-    if (G.state !== 'play') return r;
+    if (G.state !== 'play' || this._frozen) return r; // (quadro não pintado: a janela cobre o mundo parado)
     const z = this.zoom || 1, cx = Math.round(G.cam.x * z) / z, cy = Math.round(G.cam.y * z) / z;
     Dogs.place(cx, cy);
     if (!G.place) {

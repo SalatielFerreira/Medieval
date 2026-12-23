@@ -112,8 +112,20 @@ function canHit(e) {
   return true;
 }
 
+// dentro de um imóvel, quem está lá dentro e quem está do lado de fora não se enxergam (o cômodo é montado num pedaço
+// de mar longe de tudo: um dragão que voa até lá não pode entrar na loja)
+function roomSide(o) {
+  const K = G.place && G.place.kind === 'room' && G.place.keep; if (!K) return 0;
+  return o.x >= K.x0 * TILE && o.x < (K.x0 + K.w) * TILE && o.y >= K.y0 * TILE && o.y < (K.y0 + K.h) * TILE ? 1 : 2;
+}
 function findTarget(e) {
   let best = null, bd = (e.aggroOv || e.def.aggro || 6) * TILE;
+  const side = roomSide(e);
+  if (side) {
+    if (side === 1 && hostile(e, P)) { const d = U.dist(e.x, e.y, P.x, P.y); if (d < bd) { bd = d; best = P; } }
+    for (const c of G.ents) { if (c === e || c.dead || roomSide(c) !== side) continue; const d = U.dist(e.x, e.y, c.x, c.y); if (d < bd && hostile(e, c)) { bd = d; best = c; } }
+    return best;
+  }
   if (hostile(e, P)) { const d = U.dist(e.x, e.y, P.x, P.y); if (d < bd) { bd = d; best = P; } }
   for (const c of G.ents) {
     if (c === e || c.dead) continue;
@@ -240,7 +252,7 @@ class Creature {
       if (this.dmg > 0 && !this.returning) { const t = findTarget(this); if (t) this.target = t; }
     }
     const tg = this.target;
-    if (tg && (tg.dead || !hostile(this, tg) || U.dist(this.x, this.y, tg.x, tg.y) > ((d.aggro || 6) + 6) * TILE)) this.target = null;
+    if (tg && (tg.dead || !hostile(this, tg) || U.dist(this.x, this.y, tg.x, tg.y) > ((d.aggro || 6) + 6) * TILE || (G.place && roomSide(this) !== roomSide(tg)))) this.target = null;
 
     if (this.target) {
       const t = this.target;
@@ -969,7 +981,21 @@ const MAKEUP_LOOK = {
   mark: { lip: '#b8182e', mole: true },                                                              // pinta de beleza
   woad: { lip: '#9a6a6a', war: true },                                                               // pintura de guerra
 };
-const HUMAN_CACHE = new Map(), HUMAN_LAST = new Map(), HUMAN_POOL = [], HUMAN_SCRATCH = {};
+// Tempo livre: o navegador avisa quando sobra tempo entre um quadro e outro (requestIdleCallback). Os trabalhos que não
+// precisam ficar prontos neste quadro (os outros passos de uma pessoa, a figura de um prédio que só envelheceu) entram
+// numa fila e são feitos ali, um pedaço por vez, só enquanto sobra tempo de verdade: o quadro nunca espera por eles.
+const Idle = {
+  jobs: [], on: false, MIN: 8, // (ms livres para começar um pedaço: uma figura leva de 2 a 7 ms)
+  add(job, first) { if (first) this.jobs.unshift(job); else this.jobs.push(job); this.kick(); },   // job(): faz um pedaço e devolve true quando acabou (first: passa na frente da fila)
+  kick() { if (this.on || !this.jobs.length || typeof requestIdleCallback !== 'function') return; this.on = true; requestIdleCallback(dl => this.run(dl)); },
+  run(dl) {
+    this.on = false;
+    // (cada trabalho pode pedir menos tempo livre para começar: job.min)
+    while (this.jobs.length && dl.timeRemaining() > (this.jobs[0].min || this.MIN)) { let done = true; try { done = this.jobs[0](); } catch (e) { console.error(e); } if (done) this.jobs.shift(); }
+    this.kick();
+  },
+};
+const HUMAN_CACHE = new Map(), HUMAN_LAST = new Map(), HUMAN_SCRATCH = {};
 const HUMAN_BUDGET = { start: 0, used: 0, ms: 3 };
 function humanLimit() { return Math.max(1400, Math.min(3200, (typeof G !== 'undefined' && G.ents ? G.ents.length : 0) * 13)); }
 // telas de rascunho reaproveitadas (criar tela nova a cada figura era o mais caro)
@@ -985,15 +1011,53 @@ function humanBuild(o, res, t) {
   humanBody(g, o, 1, t);
   // contorno escuro e suave em volta da figura (deixa a pessoa nítida sobre qualquer chão)
   const sil = humanScratch('sil', W, H), sg = sil.getContext('2d'); sg.drawImage(cv, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = 'rgba(24,14,8,0.62)'; sg.fillRect(0, 0, W, H);
-  // a figura guardada reaproveita uma tela que saiu da memória (do mesmo tamanho), se houver
-  const pi = HUMAN_POOL.findIndex(c => c.width === W && c.height === H);
-  const out = pi >= 0 ? HUMAN_POOL.splice(pi, 1)[0] : document.createElement('canvas');
-  if (pi < 0) { out.width = W; out.height = H; }
-  const og = out.getContext('2d'), d1 = Math.max(1, Math.round(res * 0.5));
-  og.setTransform(1, 0, 0, 1, 0, 0); og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, W, H);
+  // a figura vai para uma casa de uma folha compartilhada (todas do mesmo tamanho): a placa de vídeo junta as cópias
+  // de várias pessoas seguidas numa só, em vez de uma imagem separada para cada figura
+  const out = humanCell(W, H), og = out.pg.getContext('2d'), d1 = Math.max(1, Math.round(res * 0.5));
+  og.save(); og.setTransform(1, 0, 0, 1, out.x, out.y); og.globalCompositeOperation = 'source-over'; og.clearRect(0, 0, W, H);
+  og.beginPath(); og.rect(0, 0, W, H); og.clip(); // (o contorno deslocado não passa para a casa vizinha)
+  // a sombra no chão vai junto, embaixo de tudo (antes era outra cópia, de outra imagem, para cada pessoa)
+  og.save(); og.translate(22 * res, 46 * res); og.scale(res, res); groundShadow(og, 9.5, 3.2, 0.26, 6, 2, 0.12, res); og.restore();
   for (const [dx, dy] of [[d1, 0], [-d1, 0], [0, d1], [0, -d1]]) og.drawImage(sil, dx, dy);
   og.drawImage(cv, 0, 0);
+  og.restore();
   return out;
+}
+// folhas de figuras: para cada tamanho de figura, folhas de até 1024×1024 divididas em casas (com 2 pontos vazios entre
+// elas); a figura que sai da memória devolve a casa
+const HUMAN_SHEETS = new Map();
+function humanCell(W, H) {
+  const k = W + 'x' + H; let S = HUMAN_SHEETS.get(k);
+  if (!S) HUMAN_SHEETS.set(k, S = { free: [], pages: 0 });
+  if (!S.free.length) {
+    const cols = Math.max(1, Math.floor(1024 / (W + 2))), rows = Math.max(1, Math.floor(1024 / (H + 2)));
+    const pg = document.createElement('canvas'); pg.width = cols * (W + 2); pg.height = rows * (H + 2); S.pages++;
+    for (let r = rows - 1; r >= 0; r--) for (let c = cols - 1; c >= 0; c--) S.free.push({ pg, x: c * (W + 2) + 1, y: r * (H + 2) + 1, w: W, h: H, k });
+  }
+  return S.free.pop();
+}
+function humanFree(cell) { const S = cell && HUMAN_SHEETS.get(cell.k); if (S) S.free.push(cell); }
+// os 12 quadros de uma aparência (8 andando, 4 parada), na ordem em que o passo pede
+const HUMAN_FRAMES = [...Array(8).keys()].map(f => ['m' + f, (f + 0.5) / 8 * Math.PI * 2 / 12]).concat([...Array(4).keys()].map(f => ['i' + f, (f + 0.5) / 4 * Math.PI * 2 / 2.2]));
+const HUMAN_WANT = new Map(); // aparência → { o, res, k }: os quadros que faltam são montados no tempo livre
+function humanPut(key, look, cv) {
+  const lim = humanLimit();
+  while (HUMAN_CACHE.size >= lim) { const k0 = HUMAN_CACHE.keys().next().value, c0 = HUMAN_CACHE.get(k0); HUMAN_CACHE.delete(k0); humanFree(c0); }
+  HUMAN_CACHE.set(key, cv); HUMAN_LAST.set(look, key);
+}
+function humanWant(look, o, res) {
+  if (HUMAN_WANT.has(look) || HUMAN_WANT.size > 400) return;
+  const w = { o: Object.assign({}, o), res, k: 0 };
+  HUMAN_WANT.set(look, w);
+  Idle.add(() => {
+    while (w.k < HUMAN_FRAMES.length) {
+      const [fk, t] = HUMAN_FRAMES[w.k++], key = fk + '|' + look;
+      if (HUMAN_CACHE.has(key)) continue;
+      w.o.moving = fk[0] === 'm'; humanPut(key, look, humanBuild(w.o, w.res, t));
+      return false; // uma figura por vez: o resto no próximo pedaço de tempo livre
+    }
+    HUMAN_WANT.delete(look); return true;
+  });
 }
 function humanFrame(o) {
   const t = o.anim || 0;
@@ -1029,23 +1093,24 @@ function drawHuman(ctx, x, y, o) {
     const B = HUMAN_BUDGET, now = performance.now();
     if (now - B.start > 8) { B.start = now; B.used = 0; } // um quadro novo: o orçamento recomeça
     // sem tempo neste quadro: usa outra figura pronta da mesma pessoa (o passo certo fica para um quadro seguinte)
-    if (B.used >= B.ms) { const lk = HUMAN_LAST.get(look); cv = lk ? HUMAN_CACHE.get(lk) : null; }
+    // (e, se o passo já está na fila do tempo livre, também: ele fica pronto logo, sem pesar no quadro)
+    if (B.used >= B.ms || HUMAN_WANT.has(look)) { const lk = HUMAN_LAST.get(look); cv = lk ? HUMAN_CACHE.get(lk) : null; }
     // monta a figura dentro do orçamento — ou já, se a pessoa ainda não tem nenhuma pronta: desenhar o corpo direto
     // custa quase o mesmo e se repetiria a cada quadro até a figura ficar pronta
     if (!cv) {
       cv = humanBuild(o, res, fr.t); B.used += performance.now() - now;
-      const lim = humanLimit();
-      while (HUMAN_CACHE.size >= lim) { const k0 = HUMAN_CACHE.keys().next().value, c0 = HUMAN_CACHE.get(k0); HUMAN_CACHE.delete(k0); if (HUMAN_POOL.length < 64) HUMAN_POOL.push(c0); }
-      HUMAN_CACHE.set(key, cv); HUMAN_LAST.set(look, key);
+      humanPut(key, look, cv);
     }
+    // os outros passos desta aparência ficam prontos no tempo livre (andando, cada passo novo era montado no quadro)
+    humanWant(look, o, res);
   }
   const bob = o.moving ? -Math.abs(Math.sin(fr.t * 12)) * 1.1 : Math.sin(fr.t * 2.2) * 0.3;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
   ctx.scale(s, s);
-  groundShadow(ctx, 9.5, 3.2, 0.26, 6, 2, 0.12, res); // sombra no chão (pronta)
+  // (a sombra no chão já está na figura)
   if (dir < 0) ctx.scale(-1, 1);
-  ctx.drawImage(cv, -22, -46, cv.width / res, cv.height / res);
+  ctx.drawImage(cv.pg, cv.x, cv.y, cv.w, cv.h, -22, -46, cv.w / res, cv.h / res);
   if (dir < 0) ctx.scale(-1, 1);
 
   // ---- arma ou ferramenta (no mundo: a mira não é espelhada)

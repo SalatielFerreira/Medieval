@@ -10,7 +10,7 @@ const WorldEvents = {
     for (const p of G.people || []) if (p.lost) p.lost = false;
   },
   update(dt) {
-    if (G.dungeon) return;
+    if (G.dungeon || G.place) return; // (dentro de um imóvel ou de uma batalha, nada do mundo de fora acontece perto de você)
     const ev = G.wevent;
     if (ev) { this.tick(ev, dt); return; }
     this.t -= dt;
