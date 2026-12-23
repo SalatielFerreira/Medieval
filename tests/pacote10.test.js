@@ -58,6 +58,11 @@ module.exports = async () => {
       // castelo, dinastia, sociedades (quem não é membro) e a conversa numa página
       UI.close(); UI.showCastle(G.civs.findIndex(c => c && !c.dead && c.ruler !== 'player'));
       ok(UI.panel.querySelector('.cs3-hero') && UI.panel.querySelectorAll('.cs3-act').length >= 3, 'o Castelo não foi redesenhado');
+      // a terceira coluna em abas: só a aba escolhida aparece, e trocar de aba não redesenha a janela
+      const tabs = [...UI.panel.querySelectorAll('.cs3-tab')].map(b => b.dataset.k), pane = k => UI.panel.querySelector(`.cs3-pane[data-k="${k}"]`);
+      ok(tabs.includes('tit') && tabs.includes('corte') && UI.panel.querySelectorAll('.cs3-pane:not([hidden])').length === 1, 'a coluna da corte do Castelo não está em abas: ' + tabs);
+      const hero = UI.panel.querySelector('.cs3-hero'); UI.act('cs3tab', { k: 'corte' });
+      ok(pane('corte') && !pane('corte').hidden && pane('tit').hidden && UI.panel.querySelector('.cs3-hero') === hero, 'a aba Corte do Castelo não abriu (ou a janela foi redesenhada)');
       UI.showLineage(); ok(UI.panel.querySelector('.dn-gen.now'), 'a Árvore da dinastia não foi redesenhada');
       UI.showLegacy(); ok(UI.panel.querySelector('.dn-pods') && UI.panel.querySelector('.dn-row.now'), 'o Placar da dinastia não foi redesenhado');
       KOrders.leave('teste'); UI.sel.knav = 'x:ordens'; UI.showKingdom(); ok(UI.panel.querySelectorAll('.sco-card').length === Object.keys(SECRET_SOC).length && !/object Object/.test(html()), 'a página das sociedades (para quem não é membro) não foi redesenhada');

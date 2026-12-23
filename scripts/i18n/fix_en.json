@@ -24,5 +24,12 @@
  "MED": "MED",
  "EVAL": "EVAL",
  "MEDIEVAL": "MEDIEVAL",
- "Medieval": "Medieval"
+ "Medieval": "Medieval",
+ "tit": "tit",
+ "cir": "cir",
+ "scope > .cd-open": "scope > .cd-open",
+ "scope > .sec svg.hflag": "scope > .sec svg.hflag",
+ "scope > p:not(.dt-desc):not(.muted": "scope > p:not(.dt-desc):not(.muted",
+ "scope > span": "scope > span",
+ "Círculo do rei": "King's circle"
 }

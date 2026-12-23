@@ -88,6 +88,14 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: a janela do Castelo reorganizada
+
+- **A terceira coluna em abas:** Títulos, Vilas, Corte e Círculo do rei. Cada aba tem o seu espaço, sem rolar, com folga entre os textos e os botões. Trocar de aba é instantâneo, e o jogo lembra a última aba escolhida.
+- **Títulos:** quem você é no reino fica em destaque. Os serviços prestados e a fama aparecem como etiquetas. Os títulos seguem numa trilha, as exigências do próximo ficam uma por linha e os poderes do título aparecem em quadros de duas colunas. O botão "Pedir o título" fica por último, separado.
+- **Vilas:** cada vila numa linha, com o nome e as exigências à esquerda e o botão "Pedir o governo" à direita. A aba mostra quantas vilas o reino tem.
+- **Corte:** o botão Corte fica no cabeçalho, e os cargos aparecem em duas colunas. **Círculo do rei:** uma linha por pessoa, com o botão Conversar.
+- **A fé do reino** (religião, povo e o que gostam) passou para a primeira coluna, embaixo dos números do reino.
+
 ## Novidades: o porto vem com o reino
 
 - **Todo reino tem o seu porto:** os reinos do começo já nascem com um porto fixo na costa mais perto do castelo (no próprio continente e no mar aberto), ligado ao castelo por estrada. Assim todos aparecem na aba Zarpar. Um reino que você funda ganha o porto dele na hora, já com o mestre do porto.
