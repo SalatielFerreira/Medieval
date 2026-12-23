@@ -2615,11 +2615,12 @@ const UI = {
   // tela de carregamento enquanto o mundo é gerado (a geração leva alguns segundos)
   // tela de carregamento: o castelo pintado no medalhão, o título, a barra com a porcentagem, a etapa e uma dica do jogo
   // que muda a cada poucos segundos; vaga-lumes sobem do vale (criados uma vez) e, no fim, a tela some devagar
-  loading(text, fn) {
+  // (after: o que fazer quando a tela termina de sumir, como abrir uma janela; ic: o desenho do medalhão, o castelo se faltar)
+  loading(text, fn, after, ic) {
     const el = document.getElementById('loading'), bar = el.querySelector('.ld-bar i'), lab = el.querySelector('.ld-step'), pct = el.querySelector('.ld-pct'), tip = el.querySelector('.ld-tip');
     clearTimeout(this.ldHide); clearInterval(this.ldTips);
     el.querySelector('.ld-t').textContent = text;
-    const orn = el.querySelector('.ld-orn'); if (orn && !orn.firstChild) orn.innerHTML = icon('g_castle'); // o castelo pintado no medalhão
+    const orn = el.querySelector('.ld-orn'), want = ic || 'g_castle'; if (orn && orn.dataset.ic !== want) { orn.innerHTML = icon(want); orn.dataset.ic = want; } // o castelo pintado no medalhão (o navio na viagem por mar)
     bar.style.width = '0%'; pct.textContent = '0%';
     lab.textContent = 'Preparando...';
     const em = el.querySelector('.ld-embers');
@@ -2648,7 +2649,7 @@ const UI = {
       clearInterval(this.ldTips);
       el.classList.add('out'); // some devagar; depois fica escondida
       if (typeof G !== 'undefined') G.paused = paused;
-      this.ldHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); }, 380);
+      this.ldHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); if (ok && after) try { after(); } catch (e) { console.error(e); } }, 380);
     }, 40);
   },
 

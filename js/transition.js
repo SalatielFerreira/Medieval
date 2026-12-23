@@ -22,6 +22,7 @@ const Trans = {
   },
   show(kind, name) {
     if (typeof G === 'undefined' || G.state !== 'play') return;
+    { const ld = document.getElementById('loading'); if (ld && !ld.classList.contains('hidden')) return; } // (a tela de carregamento já cobre tudo)
     const k = TRANS_KINDS[kind] || TRANS_KINDS.enter, el = this.make();
     el.className = `trans a-${k.anim}${k.quick ? ' quick' : ''}`; void el.offsetWidth; el.classList.add('on');
     el.querySelector('.tr-ic').textContent = k.ic; el.querySelector('.tr-t').textContent = k.txt; el.querySelector('.tr-n').textContent = name || '';

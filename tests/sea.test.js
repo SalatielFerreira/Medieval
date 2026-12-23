@@ -17,17 +17,36 @@ module.exports = async () => {
       UI.showPort(A.id); ok(html().includes('data-k="porao"') && html().includes('data-k="zarpar"'), 'o porto não mostra comércio (porão) e viagens (zarpar)');
       const k = Sea.goods()[0], g0 = P.gold; Sea.load(A.id, k, 10); ok(G.ship.hold[k] === 10 && P.gold < g0, 'não carregou o porão');
       const g1 = P.gold; Sea.unload(B.id, k, 1e9); ok(!G.ship.hold[k] && P.gold > g1, 'não vendeu a carga');
-      // viagem sem acidentes
+      // Zarpar: só os reinos que têm porto (um por reino, sem o reino de onde se sai) e nenhuma ilha
+      { const ds = Sea.dests(A), civs = ds.map(d => d.ci);
+        ok(ds.length && ds.every(d => d.kind === 'port' && typeof d.s.owner === 'number' && d.s.owner >= 0 && d.name.startsWith(CIV_DEFS[d.s.owner].name)), 'Zarpar mostra destino que não é reino com porto');
+        ok(new Set(civs).size === civs.length && !civs.includes(A.owner), 'Zarpar repete reino ou mostra o próprio reino');
+        ok(ds.length === new Set(Ports.list().filter(s => typeof s.owner === 'number' && s.owner >= 0 && s.owner !== A.owner).map(s => s.owner)).size, 'Zarpar não mostra todos os reinos com porto'); }
+      // viagem sem acidentes: a tela de carregamento cobre a travessia e o herói aparece dentro do porto de destino
       const rnd = Math.random; Math.random = () => 0.9;
       try { const di = Sea.dests(A).findIndex(d => d.kind === 'port' && d.s === B); Sea.sail(A.id, di); } finally { Math.random = rnd; }
-      ok(!G.voyage && U.dist(P.x / TILE, P.y / TILE, B.x, B.y) < 12, 'a viagem não chegou ao outro porto');
+      ok(!document.getElementById('loading').classList.contains('hidden'), 'a viagem não mostrou a tela de carregamento');
+      ok(!G.voyage && G.place && G.place.kind === 'room' && G.place.src === B, 'o herói não chegou dentro do porto de destino');
       ok((G.stats.voyages || 0) >= 1, 'a viagem não contou');
-      // piratas no caminho: lutar e vencer
+      return bad;
+    });
+    fails.push(...r);
+    // o diário de bordo abre quando a tela some
+    await page.waitForFunction(() => document.getElementById('loading').classList.contains('hidden') && UI.cur && UI.cur.fn === 'seaLog', { timeout: 15000 }).catch(() => fails.push('o diário de bordo não abriu depois da tela de carregamento'));
+    const r2 = await page.evaluate(async () => {
+      const bad = [], ok = (c, m) => { if (!c) bad.push(m); }, html = () => UI.panel ? UI.panel.innerHTML : '';
+      const rnd = Math.random, ports = Ports.list(), B = G.place && G.place.src || ports[1], k = Sea.goods()[0];
+      // zarpar de dentro do porto (sai dele e entra no de destino); piratas no caminho: aparecem quando a tela some; lutar e vencer
       G.ship.hull = 120; Math.random = () => 0.2;
       try { Sea.sail(B.id, Sea.dests(B).findIndex(d => d.kind === 'port')); } finally { Math.random = rnd; }
-      ok(G.voyage && G.voyage.pirates && UI.cur && UI.cur.fn === 'seaPirates', 'os piratas não apareceram');
+      ok(G.voyage && G.voyage.pirates, 'os piratas não apareceram');
+      const t0 = performance.now(); while (!(UI.cur && UI.cur.fn === 'seaPirates') && performance.now() - t0 < 15000) await new Promise(r => setTimeout(r, 100));
+      ok(UI.cur && UI.cur.fn === 'seaPirates', 'a janela dos piratas não abriu depois da tela de carregamento');
       Math.random = () => 0.01; try { Sea.pirates('pfight'); } finally { Math.random = rnd; }
       ok((G.stats.kill_pirate || 0) > 0, 'a vitória contra os piratas não contou');
+      ok(!G.voyage && G.place && G.place.type === 'port', 'depois dos piratas o herói não chegou dentro do porto');
+      const t1 = performance.now(); while (!document.getElementById('loading').classList.contains('hidden') && performance.now() - t1 < 15000) await new Promise(r => setTimeout(r, 100));
+      Places.exit(true);
       // naufrágio
       G.ship.hull = 1; G.ship.hold = { [k]: 5 }; Sea.wreck([]); ok(!G.ship, 'o navio sem casco não afundou');
       // piratas em alto-mar
@@ -45,7 +64,7 @@ module.exports = async () => {
       Progress.check();
       return bad;
     });
-    fails.push(...r);
+    fails.push(...r2);
     await page.evaluate(() => Game.save()); await page.evaluate(() => Game.load(3));
     await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });
     const s = await page.evaluate(() => G.ship && G.ship.kind);

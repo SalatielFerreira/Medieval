@@ -53,15 +53,16 @@ const Sea = {
     Sound.play('coin'); Progress.add('seaTrade', n * pr);
   },
   // ---------------------------------------------------------------- viagens
-  // os destinos: os outros portos (terreno 15: primeiro os do mesmo continente, depois os do outro lado do mar, com o
-  // nome do continente) e, nos mundos antigos, as ilhas grandes
+  // os destinos: só os reinos que têm porto (um porto por reino, sem o reino de onde se sai): primeiro os do mesmo
+  // continente, depois os do outro lado do mar, com o nome do continente
   dests(from) {
-    const fi = World.isleAt(from.x, from.y);
-    const out = Ports.list().filter(s => s !== from).map(s => {
-      const ci = this.civOfPort(s), isl = World.isleAt(s.x, s.y), far = !!World.isleOf && isl !== fi;
-      return { kind: 'port', s, isle: isl, far, name: `Porto de ${CIV_DEFS[ci] ? CIV_DEFS[ci].short : '?'}${far && ISLES[isl - 1] ? ` (${ISLES[isl - 1].name})` : ''}`, x: s.x, y: s.y };
-    });
-    (World.islands || []).slice(0, 4).forEach((is, k) => out.push({ kind: 'island', is, name: `Ilha ${['do Dragão', 'das Gaivotas', 'Perdida', 'dos Corais'][k]}`, x: is.x, y: is.y }));
+    const fi = World.isleAt(from.x, from.y), here = this.civOfPort(from), seen = new Set(), out = [];
+    for (const s of Ports.list()) {
+      if (s === from || typeof s.owner !== 'number' || s.owner < 0 || !CIV_DEFS[s.owner] || s.owner === here || seen.has(s.owner)) continue;
+      seen.add(s.owner);
+      const ci = s.owner, isl = World.isleAt(s.x, s.y), far = !!World.isleOf && isl !== fi;
+      out.push({ kind: 'port', s, ci, isle: isl, far, name: `${CIV_DEFS[ci].name}${far && ISLES[isl - 1] ? ` (${ISLES[isl - 1].name})` : ''}`, x: s.x, y: s.y });
+    }
     out.forEach(d => { d.dist = Math.round(U.dist(from.x, from.y, d.x, d.y)); });
     return out.sort((a, b) => (a.far ? 1 : 0) - (b.far ? 1 : 0) || a.dist - b.dist);
   },
@@ -72,19 +73,37 @@ const Sea = {
     if (!sh) { // sem navio: passagem num mercante (sem porão; o capitão cuida das tempestades e dos piratas)
       const fare = this.fare(d); if (P.gold < fare) { UI.msg(`A passagem até ${d.name} custa ${fare} 🪙.`, 'bad'); return; }
       P.gold -= fare; if (typeof Money !== 'undefined') Money.toMarket(fare);
-      G.voyage = { sid, pass: true, d: { kind: d.kind, name: d.name, sid: d.s ? d.s.id : null, isl: d.is ? World.islands.indexOf(d.is) : null, dist: d.dist }, log: [`🎟️ Você embarcou como passageiro num navio mercante rumo a ${d.name} (${d.dist} léguas, ${fare} 🪙).`] };
-      UI.close(); this.go(); return;
+      G.voyage = { sid, pass: true, d: { kind: d.kind, name: d.name, short: CIV_DEFS[d.ci].short, sid: d.s.id, dist: d.dist }, log: [`🎟️ Você embarcou como passageiro num navio mercante rumo ao porto do ${d.name} (${d.dist} léguas, ${fare} 🪙).`] };
+      UI.close(); this.travel(); return;
     }
     if (sh.hull < 25) { UI.msg('O casco está muito avariado: conserte antes de zarpar.', 'bad'); return; }
     const fee = 15 + Math.round(d.dist / 10); if (P.gold < fee) { UI.msg(`A tripulação cobra ${fee} 🪙 pela viagem.`, 'bad'); return; }
     P.gold -= fee; if (typeof Money !== 'undefined') Money.toMarket(fee);
-    G.voyage = { sid, d: { kind: d.kind, name: d.name, sid: d.s ? d.s.id : null, isl: d.is ? World.islands.indexOf(d.is) : null, dist: d.dist }, log: [`⛵ ${sh.name} zarpou rumo a ${d.name} (${d.dist} léguas, ${fee} 🪙 para a tripulação).`] };
+    G.voyage = { sid, d: { kind: d.kind, name: d.name, short: CIV_DEFS[d.ci].short, sid: d.s.id, dist: d.dist }, log: [`⛵ ${sh.name} zarpou rumo ao porto do ${d.name} (${d.dist} léguas, ${fee} 🪙 para a tripulação).`] };
     UI.close();
-    this.go();
+    this.travel();
   },
-  // os acontecimentos da viagem, um por um (os piratas esperam a sua escolha)
+  // a travessia: a tela de carregamento cobre o mar enquanto a viagem acontece (as contas são feitas na hora, por baixo
+  // dela); quando ela some, aparece o que houve — os piratas, o diário de bordo ou o naufrágio
+  travel(again) {
+    const V = G.voyage; if (!V) return;
+    const to = V.d.short || V.d.name;
+    const steps = again ? ['Deixando os piratas para trás', 'De volta ao rumo', `Avistando o porto de ${to}`, 'Atracando no cais']
+      : V.pass ? ['Embarcando no navio mercante', 'Em alto-mar', 'Seguindo as estrelas', `Avistando o porto de ${to}`, 'Atracando no cais']
+        : ['Içando as velas', 'Em alto-mar', 'Seguindo as estrelas', `Avistando o porto de ${to}`, 'Atracando no cais'];
+    if (!document.getElementById('loading')) { const f = this.go(); if (f) f(); return; }
+    let show = null;
+    // a tela cobre primeiro; a viagem acontece por baixo dela, já neste momento
+    UI.loading(again ? `Seguindo viagem para ${to}` : `Zarpando para ${to}`, async prog => {
+      const was = G.paused; G.paused = true; // o mundo espera a travessia
+      try { for (let i = 0; i < steps.length; i++) { prog(i / steps.length, steps[i]); await new Promise(r => setTimeout(r, 340)); } }
+      finally { G.paused = was; }
+    }, () => { if (show) show(); }, 'c_ship');
+    show = this.go();
+  },
+  // os acontecimentos da viagem, um por um (os piratas esperam a sua escolha); devolve o que mostrar depois da travessia
   go() {
-    const V = G.voyage, sh = this.ship(); if (!V || (!sh && !V.pass)) return;
+    const V = G.voyage, sh = this.ship(); if (!V || (!sh && !V.pass)) return null;
     const legs = Math.max(1, Math.round(V.d.dist / 60));
     V.leg = V.leg || 0;
     if (V.pass) { // passageiro: o mar acontece, mas quem decide é o capitão
@@ -94,7 +113,7 @@ const Sea = {
         else if (r < 0.22) { const toll = Math.min(P.gold, U.rint(15, 50)); P.gold -= toll; V.log.push(toll ? `🏴‍☠️ Piratas abordaram o mercante e cobraram ${toll} 🪙 de cada passageiro.` : '🏴‍☠️ Piratas abordaram o mercante, mas você não tinha nada para dar.'); }
         else if (r < 0.3) V.log.push(U.pick(['🐬 Golfinhos acompanharam o navio por uma manhã inteira.', '🌅 O sol nasceu sobre o mar aberto; os marinheiros cantaram.', '🐋 Uma baleia soprou água bem perto do casco.']));
       }
-      this.arrive(); return;
+      return this.arrive();
     }
     while (V.leg < legs) {
       V.leg++;
@@ -103,11 +122,11 @@ const Sea = {
         const dmg = U.rint(12, 34); sh.hull = Math.max(0, sh.hull - dmg);
         V.log.push(`⛈️ Tempestade! O casco sofreu ${dmg} de dano (${sh.hull}/${SHIPS[sh.kind].hull}).`);
         if (sh.hull < 40 && this.used()) { const lost = this.dump(0.3); V.log.push(`🌊 Parte da carga foi ao mar: ${lost}.`); }
-        if (sh.hull <= 0) { this.wreck(V.log); return; }
-      } else if (r < 0.32 + stormy) { V.pirates = { n: U.rint(3, 7), toll: 40 + Math.round(this.used() * 0.8) }; this.pirateWin(); return; }
+        if (sh.hull <= 0) return this.wreck(V.log, true);
+      } else if (r < 0.32 + stormy) { V.pirates = { n: U.rint(3, 7), toll: 40 + Math.round(this.used() * 0.8) }; return () => this.pirateWin(); }
       else if (r < 0.4 + stormy) { const f = U.pick(['cod', 'sardine', 'tuna', 'shark'].filter(k => ITEMS[k])); if (f) { const n = U.rint(2, 6); Inv.add(f, n); V.log.push(`🎣 A tripulação pescou ${n} ${ITEMS[f].name}.`); } }
     }
-    this.arrive();
+    return this.arrive();
   },
   power() { const sh = this.ship(); return (sh ? SHIPS[sh.kind].power : 3) + Game.allies().length * 3 + P.level * 0.6 + (sh ? sh.hull / 30 : 0); },
   pirateWin() {
@@ -130,30 +149,41 @@ const Sea = {
       P.hp = Math.max(1, P.hp - 20);
       if (sh.hull <= 0) { V.pirates = null; this.wreck(V.log); return; }
     }
-    V.pirates = null; UI.close(); this.go();
+    V.pirates = null; UI.close(); this.travel(true);
   },
   dump(f) { const sh = this.ship(), out = []; for (const k of Object.keys(sh.hold)) { const n = Math.ceil(sh.hold[k] * f); sh.hold[k] -= n; if (sh.hold[k] <= 0) delete sh.hold[k]; out.push(`${n} ${ITEMS[k].name}`); } return out.join(', '); },
+  // a chegada: o herói desce do navio e aparece dentro do porto de destino (no salão, junto do balcão); devolve o diário
+  // de bordo para mostrar depois da travessia
   arrive() {
-    const V = G.voyage; G.voyage = null; if (!V) return;
-    let ok = false;
-    if (V.d.kind === 'port') { const s = World.structs[V.d.sid]; if (s) { const p = freeSpotNear((s.x + s.w / 2) * TILE, (s.y + s.h + 0.8) * TILE, 60); P.x = p.x; P.y = p.y; ok = true; } }
-    else { const is = World.islands[V.d.isl]; const b = is && this.beach(is.x, is.y, is.r + 6); if (b) { P.x = (b.x + 0.5) * TILE; P.y = (b.y + 0.8) * TILE; ok = true; } }
-    P.sailing = false; P.mounted = false;
-    for (const a of Game.allies()) { const s = freeSpotNear(P.x, P.y, 50); a.x = s.x; a.y = s.y; a.target = null; }
-    V.log.push(ok ? `⚓ Chegada: ${V.d.name}.` : '⚓ A viagem terminou onde começou.');
-    Progress.add('voyages'); if (V.d.kind === 'island') G.stats.islands = 1;
+    const V = G.voyage; G.voyage = null; if (!V) return null;
+    let ok = false, inside = false;
+    const s = V.d.kind === 'port' ? World.structs[V.d.sid] : null;
+    if (s && !s.removed) {
+      if (G.place && G.place.kind === 'room') Places.exit(true); // (quem zarpou de dentro do porto sai dele sem barulho)
+      // o lado de terra do porto (a água fica ao sul): os capangas esperam ali, como em todo imóvel
+      const p = freeSpotNear((s.x + s.w / 2) * TILE, (s.y - 0.6) * TILE, 60); P.x = p.x; P.y = p.y; ok = true;
+      P.sailing = false; P.mounted = false;
+      for (const a of Game.allies()) { const q = freeSpotNear(P.x, P.y, 50); a.x = q.x; a.y = q.y; a.target = null; }
+      try { inside = !!(Places.enterable(s) && Places.enterRoom(s) && G.place && G.place.src === s); } catch (e) { console.error(e); }
+    } else { P.sailing = false; P.mounted = false; }
+    V.log.push(ok ? `⚓ Chegada ao porto do ${V.d.name}.` : '⚓ A viagem terminou onde começou.');
+    Progress.add('voyages');
     { const il = World.isleAt(P.x / TILE, P.y / TILE); if (ok && il && il !== (G.startIsle || 1)) { if (!G.stats.islands) Progress.diary(`🌍 Chegou de navio a ${ISLES[il - 1].name}, do outro lado do mar.`); G.stats.islands = 1; } }
-    if (typeof Trans !== 'undefined') try { Trans.show('back'); } catch (e) { /* a tela de passagem é só enfeite */ }
-    UI.open('🧭 Diário de bordo', `<ul class="sea-log">${V.log.map(l => `<li>${UI.esc(l)}</li>`).join('')}</ul>`, 'seaLog', []);
+    if (inside) G.place.wasMounted = false;
+    return () => UI.open('🧭 Diário de bordo', `<ul class="sea-log">${V.log.map(l => `<li>${UI.esc(l)}</li>`).join('')}</ul>`, 'seaLog', []);
   },
-  wreck(log) {
+  // naufrágio (later = devolve a janela para mostrar depois da travessia)
+  wreck(log, later) {
     const sh = this.ship(); G.voyage = null;
     log.push(`💥 O ${sh.name} afundou! Você nadou até a praia mais perto, sem a carga.`);
     G.ship = null; P.sailing = false;
+    if (G.place && G.place.kind === 'room') Places.exit(true);
     const b = this.beach(P.x / TILE, P.y / TILE, 60); if (b) { P.x = (b.x + 0.5) * TILE; P.y = (b.y + 0.8) * TILE; }
     P.hp = Math.max(1, Math.round(P.hp * 0.5));
     Progress.diary(`💥 Perdeu o navio ${sh.name} no mar.`);
-    UI.open('💥 Naufrágio', `<ul class="sea-log">${log.map(l => `<li>${UI.esc(l)}</li>`).join('')}</ul>`, 'seaLog', []);
+    const show = () => UI.open('💥 Naufrágio', `<ul class="sea-log">${log.map(l => `<li>${UI.esc(l)}</li>`).join('')}</ul>`, 'seaLog', []);
+    if (later) return show;
+    show(); return null;
   },
   // praia: terra firme colada na água, perto de (x, y)
   beach(x, y, R) {
@@ -306,6 +336,6 @@ Sea.portHtml = function (s) {
       return `<tr><td>${UI.ii(k)} ${ITEMS[k].name}</td><td>${p.buy}</td><td>${p.sell}</td><td><b>${n}</b></td><td class="act-row"><button data-act="sea" data-op="load" data-s="${sid}" data-k="${k}" data-n="10" ${P.gold >= p.buy && this.used() < SHIPS[sh.kind].hold ? '' : 'disabled'}>+10</button><button data-act="sea" data-op="unload" data-s="${sid}" data-k="${k}" data-n="all" ${n ? '' : 'disabled'}>Vender</button></td></tr>`; }).join('')}</table>
       <small class="muted">Compre onde está barato e venda num porto de outro reino: cada reino tem o que sobra e o que falta.</small></div>` : '';
   // destinos: com navio, zarpar no seu; sem navio, a passagem num mercante (o outro continente só se alcança assim)
-  const dests = this.dests(s).map((d, i) => `<button data-act="sea" data-op="sail" data-s="${sid}" data-i="${i}" ${!sh && P.gold < this.fare(d) ? 'disabled' : ''}>${d.kind === 'island' ? '🏝️' : d.far ? '🌍' : '⚓'} ${esc(d.name)} <small>${d.dist} léguas${sh ? '' : ` · ${this.fare(d)} 🪙`}</small></button>`).join('');
+  const dests = this.dests(s).map((d, i) => `<button data-act="sea" data-op="sail" data-s="${sid}" data-i="${i}" ${!sh && P.gold < this.fare(d) ? 'disabled' : ''}>${d.far ? '🌍' : '⚓'} ${esc(d.name)} <small>${d.dist} léguas${sh ? '' : ` · ${this.fare(d)} 🪙`}</small></button>`).join('');
   return `<div class="card sea-yard"><div class="sec">⛵ Estaleiro${sh ? ' e o seu navio' : ''}</div>${mine}${yard}</div>${trade}<div class="card sea-go"><div class="sec">${sh ? '🧭 Zarpar para <span>tempestades e piratas no caminho</span>' : '🎟️ Passagem num mercante <span>sem navio, vá como passageiro; 🌍 = outro continente</span>'}</div><div class="act-row sea-dests">${dests}</div></div>`;
 };

@@ -88,6 +88,12 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: zarpar com a tela de carregamento e chegar dentro do porto
+
+- **Zarpar só para reinos com porto:** a aba Zarpar do porto lista só os reinos que têm porto, um por reino (o seu reino de partida não aparece), pelo nome do reino. Os do outro continente vêm por último, com 🌍 e o nome do continente. As ilhas pequenas saíram da lista.
+- **A travessia na tela de carregamento:** ao escolher o destino, entra a tela de carregamento do jogo, com o navio no medalhão, o título "Zarpando para…" e as etapas da viagem ("Içando as velas", "Em alto-mar", "Seguindo as estrelas", "Avistando o porto de…", "Atracando no cais"). O mundo espera enquanto ela está na tela.
+- **Chegada dentro do porto:** quando a tela some, o herói já está dentro do salão do porto de destino, junto do balcão, e o diário de bordo abre. Os capangas esperam na porta, do lado de fora, como em todo imóvel. Se piratas aparecem no caminho, a janela deles abre quando a tela some; depois da escolha, a viagem segue com a tela de novo ("Seguindo viagem para…").
+
 ## Novidades: reinos afastados e estradas limpas
 
 - **Os reinos de cada continente estão bem mais afastados:** eles se espalham pelo continente, longe da costa e do lugar onde o herói começa.
