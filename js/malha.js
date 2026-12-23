@@ -1,7 +1,8 @@
 'use strict';
 // Malha de estradas retas e sem pedaços soltos.
-//  • As estradas principais ligam cada castelo aos dois mais perto no mesmo continente, em trechos retos (curva custa
-//    caro na busca: o caminho sai em L ou em poucos trechos, não em escada), com ponte para atravessar rio.
+//  • As estradas principais dão a volta em cada continente: os reinos em volta do meio dele, cada um ligado ao vizinho
+//    (fechando o círculo), pelo caminho mais curto (só para a frente, em L ou Z; curva custa caro, não sai escada) e,
+//    entre os caminhos do mesmo tamanho, o mais perto da beira; ponte para atravessar rio.
 //  • Toda outra estrada é a volta de uma construção ou a ligação dela até a malha — também reta, pelo caminho mais
 //    curto. O que não está em volta de nada (e não é sua) some.
 //  • Uma vez em cada jogo (novo ou salvo de antes): as estradas que não são a volta de uma construção, nem suas, nem o
@@ -9,7 +10,7 @@
 //    fica gravada como as obras (Urban.E().roads).
 //  • Daí em diante, todo caminho novo (a volta de um prédio novo, uma vila fundada, a rua de uma casa) sai reto.
 //  • Os santuários ficam na beira da estrada principal, perto de um reino (um em cada continente).
-const MALHA_V = 1;
+const MALHA_V = 2; // (2: as principais em volta de cada continente, de vizinho a vizinho, pelo caminho mais curto; acampamentos sem estrada)
 const MALHA_LINK = 300; // a ligação mais longa de um pedaço até a malha (blocos)
 
 const Malha = {
@@ -23,12 +24,14 @@ const Malha = {
   },
   // o mar (ponte só em rio e lago)
   sea() { if (this._seaFor === World.tiles && this._sea) return this._sea; this._sea = (G.terrain || 0) >= 15 && World.oceanMask ? World.oceanMask() : null; this._seaFor = World.tiles; return this._sea; },
-  // a baía e o píer dos portos: ali não passa estrada
+  // onde não passa estrada: a baía e o píer dos portos, e a volta dos acampamentos de bandidos (eles ficam sem estrada)
   bay() {
-    const L = typeof Ports !== 'undefined' ? Ports.list() : [], key = L.map(s => s.id + (s.dir || '')).join(',');
+    const L = typeof Ports !== 'undefined' ? Ports.list() : [], camps = World.structs.filter(s => s && !s.removed && s.type === 'camp');
+    const key = L.map(s => s.id + (s.dir || '')).join(',') + '|' + camps.map(s => s.id).join(',');
     if (this._bk === key && this._bayFor === World.tiles && this._bay) return this._bay;
     const B = new Uint8Array(WORLD_W * WORLD_H);
     for (const s of L) if (s.dir) { const n = Ports.side(s.dir); for (let v = 0; v <= Ports.BAY_D; v++) for (let u = -2; u < n + 2; u++) { const [i, j] = Ports.at(s.x, s.y, s.dir, u, v); if (World.inb(i, j)) B[World.idx(i, j)] = 1; } }
+    for (const s of camps) for (let j = s.y - 2; j <= s.y + s.h + 1; j++) for (let i = s.x - 2; i <= s.x + s.w + 1; i++) if (World.inb(i, j)) B[World.idx(i, j)] = 1;
     this._bk = key; this._bay = B; this._bayFor = World.tiles; return B;
   },
   opts(o) { return Object.assign({ turn: 4, road: 1, water: 6, max: 20000 }, o, { sea: this.sea(), bay: this.bay() }); },
@@ -39,7 +42,7 @@ const Malha = {
     const t = World.tiles[k];
     if (t === T.ROAD || t === T.BRIDGE) return World.pierMap && World._pierFor === World.tiles && World.pierMap[k] ? Infinity : o.road;
     if (t === T.WATER) return o.water && !(o.sea && o.sea[k]) ? o.water : Infinity;
-    return this.GC[t];
+    return o.flat && this.GC[t] < Infinity ? 1 : this.GC[t];
   },
   // a busca: de vários blocos de saída até o primeiro que é destino; cada curva custa `turn` (o caminho sai reto).
   // Devolve os blocos do destino até a saída, ou null.
@@ -61,6 +64,10 @@ const Malha = {
         let c = this.cost(m, o);
         if (!isFinite(c)) { if (!isGoal(m)) continue; c = 1; }
         if (d0 < 4 && d !== d0) c += o.turn;
+        // (só para a frente: o passo que volta ou sai de lado custa caro — o caminho fica do tamanho mínimo, em L ou Z)
+        if (o.dir) { const mx = d === 0 ? 1 : d === 1 ? -1 : 0, my = d === 2 ? 1 : d === 3 ? -1 : 0; if ((mx && mx !== o.dir.sx) || (my && my !== o.dir.sy)) c += o.dir.back; }
+        // (entre caminhos do mesmo tamanho, o que fica longe do meio do continente: a estrada vai pela beira)
+        if (o.bias) { const B = o.bias, bx = m % W - B.x, by = ((m / W) | 0) - B.y; c += B.w * Math.max(0, 1 - Math.sqrt(bx * bx + by * by) / B.r); }
         const ns = m * 5 + d, ng = gs + c, old = g.get(ns);
         if (old !== undefined && old <= ng) continue;
         g.set(ns, ng); prev.set(ns, st); heap.push(ns, ng + (h ? h(m) : 0));
@@ -95,7 +102,7 @@ const Malha = {
   keepMask() {
     const W = WORLD_W, N = W * WORLD_H, K = new Uint8Array(N), E = Urban.E();
     for (const s of World.structs) {
-      if (!s || s.removed || s.hidden || !s.w || !s.h || /wall|fence|palisade/.test(s.type)) continue;
+      if (!s || s.removed || s.hidden || !s.w || !s.h || s.type === 'camp' || /wall|fence|palisade/.test(s.type)) continue;
       for (let j = s.y - 1; j <= s.y + s.h; j++) for (let i = s.x - 1; i <= s.x + s.w; i++) {
         if (!World.inb(i, j)) continue; const k = j * W + i;
         const t = World.tiles[k]; if (t === T.ROAD || t === T.BRIDGE) K[k] = 1;
@@ -105,16 +112,34 @@ const Malha = {
     if (World.pierMap && World._pierFor === World.tiles) for (let k = 0; k < N; k++) if (World.pierMap[k]) K[k] = 1;
     return K;
   },
-  // os pares de castelos ligados pela estrada principal: cada um aos dois mais perto no mesmo continente
+  // o meio e o raio de cada continente (pelos blocos dele)
+  isles() {
+    if (this._isFor === World.tiles && this._is) return this._is;
+    const W = WORLD_W, M = new Map(), O = World.isleOf;
+    if (O) for (let k = 0; k < O.length; k++) { const il = O[k]; if (!il || World.isWater(World.tiles[k])) continue; const q = M.get(il) || M.set(il, { x: 0, y: 0, n: 0 }).get(il); q.x += k % W; q.y += (k / W) | 0; q.n++; }
+    for (const q of M.values()) { q.x /= q.n; q.y /= q.n; q.r = Math.sqrt(q.n / Math.PI); }
+    this._isFor = World.tiles; return (this._is = M);
+  },
+  // os pares de castelos ligados pela estrada principal: em cada continente, os reinos em volta do meio dele (pelo
+  // ângulo), cada um ligado ao vizinho, fechando o círculo (dois reinos: uma estrada só)
   pairs() {
-    const C = World.capitals || [], out = [], seen = new Set();
-    C.forEach((a, i) => {
-      if (!a || !a.door) return;
-      const near = C.map((b, j) => ({ b, j })).filter(o => o.j !== i && o.b && o.b.door && World.sameIsle(a.x, a.y, o.b.x, o.b.y))
-        .sort((p, q) => U.dist(a.x, a.y, p.b.x, p.b.y) - U.dist(a.x, a.y, q.b.x, q.b.y)).slice(0, 2);
-      for (const o of near) { const key = Math.min(i, o.j) + '-' + Math.max(i, o.j); if (!seen.has(key)) { seen.add(key); out.push([i, o.j]); } }
-    });
+    const C = World.capitals || [], by = new Map(), out = [], I = this.isles();
+    C.forEach((c, i) => { if (!c || !c.door || !CIV_DEFS[i]) return; const il = World.isleAt(c.x, c.y); (by.get(il) || by.set(il, []).get(il)).push(i); });
+    for (const [il, L] of [...by.entries()].sort((a, b) => a[0] - b[0])) {
+      if (L.length < 2) continue;
+      const q = I.get(il) || { x: L.reduce((a, i) => a + C[i].x, 0) / L.length, y: L.reduce((a, i) => a + C[i].y, 0) / L.length };
+      L.sort((a, b) => Math.atan2(C[a].y - q.y, C[a].x - q.x) - Math.atan2(C[b].y - q.y, C[b].x - q.x));
+      if (L.length === 2) { out.push([L[0], L[1]]); continue; }
+      for (let n = 0; n < L.length; n++) out.push([L[n], L[(n + 1) % L.length]]);
+    }
     return out;
+  },
+  // a estrada principal de uma porta a outra: do tamanho mínimo (só para a frente, em L ou Z), pela beira do continente
+  direct(A, B) {
+    const I = this.isles().get(World.isleAt(A.x, A.y)), e = World.idx(B.x, B.y);
+    const o = { to: { x: B.x, y: B.y }, turn: 6, road: 1, water: 8, flat: true, max: 600000,
+      dir: { sx: Math.sign(B.x - A.x), sy: Math.sign(B.y - A.y), back: 6 }, bias: I ? { x: I.x, y: I.y, r: I.r, w: 0.3 } : null };
+    return this.search([World.idx(A.x, A.y)], k => k === e, o) || this.line(A.x, A.y, B.x, B.y, { turn: 8, road: 0.7, water: 5 });
   },
   // ---------------------------------------------------------------- os santuários
   shrineOf(a, b) { return (World.shrines || []).find(s => s && !s.removed && s.pair && ((s.pair[0] === a && s.pair[1] === b) || (s.pair[0] === b && s.pair[1] === a))) || null; },
@@ -138,7 +163,8 @@ const Malha = {
       if (World.sgrid[k] >= 0 || !(ROAD_GROUND.includes(t) || t === T.ROAD)) return false;
     }
     if (World.villages.some(v => v && Math.abs(x - v.x) <= PLAN_HX + 5 && Math.abs(y - v.y) <= PLAN_HY + 5)) return false;
-    if ((World.capitals || []).some(c => c && U.dist(c.x, c.y, x, y) < 12)) return false;
+    // (fora da área dos prédios do castelo: ali eles se juntam em volta dele)
+    if ((World.capitals || []).some(c => c && U.dist(c.x, c.y, x, y) < 32)) return false;
     return !(World.shrines || []).some(s => U.dist(s.x, s.y, x, y) < 40);
   },
   rebuild() {
@@ -154,11 +180,10 @@ const Malha = {
       for (const cp of World.capitals || []) if (cp && cp.door) door(cp.door.x, cp.door.y);
       if (typeof Ports !== 'undefined') for (const s of Ports.list()) if (s.dir) { const f = Ports.front(s); door(Math.floor(f.x), Math.floor(f.y)); }
       // 3. as estradas principais, retas, de porta a porta (a que tem santuário no caminho passa colada nele)
-      const o = { turn: 8, road: 0.7, water: 5 };
       for (const [a, b] of this.pairs()) {
         const A = World.capitals[a].door, B = World.capitals[b].door, sh = this.shrineOf(a, b), w = sh ? this.beside(sh, A, B) : null;
         const legs = w ? [[A, w], [w, B]] : [[A, B]];
-        for (const [p0, p1] of legs) { const p = this.line(p0.x, p0.y, p1.x, p1.y, o); if (p) main += this.lay(p, ch); }
+        for (const [p0, p1] of legs) { const p = this.direct(p0, p1); if (p) main += this.lay(p, ch); }
       }
     } finally { Estradas.R = null; }
     // os caminhos abertos pelos moradores (eles voltavam ao carregar) agora são a volta das casas
@@ -196,6 +221,18 @@ const Malha = {
   };
   // os moradores não abrem mais caminhos soltos até as casas: cada casa tem a estrada em volta, ligada à malha
   NpcRoads.build = function (s) { s.noRoad = G.day; return false; };
+
+  // a estrada que encosta num acampamento de bandidos não serve a ele (o acampamento fica sem estrada): a ponta que
+  // leva até lá é recolhida
+  const an0 = Estradas.anchored.bind(Estradas);
+  Estradas.anchored = function (k) {
+    if (!an0(k)) return false;
+    const W = WORLD_W, x = k % W, N = W * WORLD_H, real = m => { const id = World.sgrid[m], s = id >= 0 ? World.structs[id] : null; return s && !s.removed && s.type !== 'camp'; };
+    if ((x > 0 && real(k - 1)) || (x < W - 1 && real(k + 1)) || (k >= W && real(k - W)) || (k < N - W && real(k + W))) return true;
+    const y = (k / W) | 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= WORLD_H) continue; const id = World.sgrid[ny * W + nx], s = id >= 0 ? World.structs[id] : null; if (s && !s.removed && (s.type === 'port' || s.type === 'dock')) return true; }
+    return false;
+  };
 
   // o píer não é estrada: fica fora da máscara da arrumação (não vira pedaço solto a ser ligado)
   const mk0 = Estradas.mask.bind(Estradas);
@@ -251,7 +288,8 @@ const Malha = {
   };
 
   // ---------------------------------------------------------------- os santuários: na beira da estrada principal
-  // Um em cada continente (até três), entre dois reinos vizinhos, a 20–40 blocos da porta de um deles, ao lado do
+  // Um em cada continente (até três), entre dois reinos vizinhos, a 34–56 blocos da porta de um deles (fora da área
+  // dos prédios do castelo), ao lado do
   // caminho até o outro; a estrada principal desses dois reinos passa colada nele (Malha.rebuild). Antes ficavam no
   // meio do mato, a mais de 100 blocos de qualquer castelo.
   Faith.placeShrines = function () {
@@ -271,7 +309,7 @@ const Malha = {
     };
     // na direção do outro castelo (ou, sem par, em volta do castelo), a 20–40 blocos da porta, 3 a 5 para o lado
     const near = (A, dirs, pair) => {
-      for (let d = 20; d <= 40; d += 2) for (const [ux, uy] of dirs) for (const off of [3, -3, 4, -4, 5, -5]) {
+      for (let d = 34; d <= 56; d += 2) for (const [ux, uy] of dirs) for (const off of [3, -3, 4, -4, 5, -5]) {
         const x = Math.round(A.x + ux * d - uy * off), y = Math.round(A.y + uy * d + ux * off);
         if (World.sameIsle(x, y, A.x, A.y) && Malha.shrineOk(x, y)) return add(x, y, pair);
       }

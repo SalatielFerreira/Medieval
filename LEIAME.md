@@ -88,6 +88,14 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: a estrada principal dá a volta em cada continente, e os acampamentos ficam sem estrada
+
+- **Vizinho a vizinho, em volta do continente:** a estrada principal liga cada reino aos vizinhos de cada lado, sem cortar pelo meio do continente. Em Asgard: Midgard → Olympus → Valáquia → Gondor → Winterfel → Midgard. Em Sodoma, os três reinos ficam ligados em volta. Em Ratanabá, que tem dois reinos, há uma estrada só.
+- **O menor caminho:** cada estrada tem o tamanho mínimo de um castelo ao outro, em L ou em Z, sem voltar para trás. Entre os caminhos do mesmo tamanho, fica o que passa mais perto da beira do continente.
+- **Acampamentos de bandidos sem estrada:** nenhuma estrada encosta mais num acampamento, e a ponta que saía da principal até ele some.
+- **Santuários:** continuam um em cada continente e colados na estrada principal, agora fora da área dos prédios do castelo (de 32 a 60 blocos dele).
+- **Jogos salvos:** a malha de estradas é refeita uma vez ao carregar.
+
 ## Novidades: portos dentro do reino, canoa, barco e navio com vaga no píer, estradas retas e santuários na estrada
 
 - **O porto fica dentro do seu reino:** ele pode ficar virado para qualquer lado do mar, não só para baixo. O prédio agora é igual por todos os lados, e o píer de tábuas sai do lado do mar, com uma pequena baía em volta. Nos jogos salvos, cada porto vai para o lugar novo.
