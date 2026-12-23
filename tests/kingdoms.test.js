@@ -11,7 +11,7 @@ module.exports = async () => {
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true; P.god = true; P.gold = 500000;
       // 1. vilas organizadas: cada imóvel visível num lote, sem vizinho encostado, com estrada em volta
       World.villages.forEach((v, vi) => {
-        const occ = new Map(); for (const s of World.structs) if (s && !s.removed) for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) occ.set(World.idx(i, j), s.id);
+        const occ = new Map(); for (const s of World.structs) if (s && !s.removed && !s.hidden) for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) occ.set(World.idx(i, j), s.id);
         const O = { get: k => occ.has(k) ? occ.get(k) : -1 };
         const M = TownPlan.members(vi).filter(s => !s.hidden);
         const bad = M.filter(s => !TownPlan.placedOk(s, vi, O));

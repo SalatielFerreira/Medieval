@@ -88,6 +88,12 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: primeiro a construção, depois a estrada
+
+- **Sem ruas em volta de nada:** quando um imóvel da vila muda de lugar (a vila se arruma ao crescer), é demolido ou some, a estrada em volta do lugar antigo sai junto, e a ligação que levava até ele também. Só fica o trecho que é a passagem entre duas estradas, ou que encosta noutra construção.
+- **Casa futura sem lote:** a casa que ainda vai surgir quando a vila subir de nível não guarda mais o lote no meio das prontas. Quando ela surge, entra no lote livre mais perto do centro, sem mudar as outras de lugar, e só então ganha a estrada em volta.
+- **Jogos salvos:** cada vila é rearrumada uma vez só com as casas prontas, e a malha de estradas é refeita uma vez.
+
 ## Novidades: a estrada principal dá a volta em cada continente, e os acampamentos ficam sem estrada
 
 - **Vizinho a vizinho, em volta do continente:** a estrada principal liga cada reino aos vizinhos de cada lado, sem cortar pelo meio do continente. Em Asgard: Midgard → Olympus → Valáquia → Gondor → Winterfel → Midgard. Em Sodoma, os três reinos ficam ligados em volta. Em Ratanabá, que tem dois reinos, há uma estrada só.

@@ -1,4 +1,4 @@
-// Estradas limpas e reinos afastados (terreno 16): todo imóvel com estrada em volta; as estradas retas (sem escada); os santuários perto dos reinos, na estrada; a principal em volta de cada continente (vizinho a vizinho, caminho mínimo); acampamentos sem estrada; cada continente com uma rede de estradas só, que chega a todos os
+// Estradas limpas e reinos afastados (terreno 16): todo imóvel com estrada em volta; primeiro a construção, depois a estrada (casa futura sem lote, a volta de quem sai some); as estradas retas (sem escada); os santuários perto dos reinos, na estrada; a principal em volta de cada continente (vizinho a vizinho, caminho mínimo); acampamentos sem estrada; cada continente com uma rede de estradas só, que chega a todos os
 // castelos dele; nenhuma ponta de estrada que não leva a nada; os castelos de um continente bem longe uns dos outros;
 // a arrumação não muda nada na segunda vez, é rápida, e o jogo carregado continua com a rede limpa.
 'use strict';
@@ -89,6 +89,43 @@ module.exports = async () => {
       return bad;
     });
     fails.push(...r);
+    // primeiro a construção, depois a estrada: a casa que ainda vai surgir não ocupa lote; quando surge, ganha um lote
+    // livre e a estrada em volta, sem mexer nas outras; e o imóvel que sai leva junto a estrada em volta dele
+    fails.push(...await page.evaluate(() => {
+      const bad = [], ok = (c, m) => { if (!c) bad.push('lotes: ' + m); }, W = WORLD_W;
+      const live = k => { const id = World.sgrid[k], s = id >= 0 && World.structs[id]; return !!s && !s.removed && !s.hidden; };
+      const rd = k => World.tiles[k] === T.ROAD || World.tiles[k] === T.BRIDGE;
+      const ring = s => { const o = []; for (let j = s.y - 1; j <= s.y + s.h; j++) for (let i = s.x - 1; i <= s.x + s.w; i++) if ((j === s.y - 1 || j === s.y + s.h || i === s.x - 1 || i === s.x + s.w) && World.inb(i, j)) o.push(World.idx(i, j)); return o; };
+      const hid = World.structs.filter(s => s && !s.removed && s.hidden && s.type === 'vhouse');
+      ok(hid.length > 0, 'nenhuma casa escondida para conferir');
+      const grid = hid.filter(s => { for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) if (World.inb(i, j) && World.sgrid[World.idx(i, j)] === s.id) return true; return false; });
+      ok(!grid.length, `casas que ainda vão surgir ocupando lote: ${grid.length} de ${hid.length}`);
+      // uma casa surge
+      const h = hid.find(s => s.village !== undefined && World.villages[s.village] && !World.villages[s.village].ruin);
+      if (h) {
+        const v = World.villages[h.village], others = World.structs.filter(s => s && s !== h && !s.removed && !s.hidden && s.village === h.village).map(s => [s, s.x, s.y]);
+        h.growth = 0; Towns.show(v);
+        if (!h.removed) {
+          let own = 0; for (let j = h.y; j < h.y + h.h; j++) for (let i = h.x; i < h.x + h.w; i++) if (World.sgrid[World.idx(i, j)] === h.id) own++;
+          ok(!h.hidden && own === h.w * h.h, 'a casa que surgiu não ocupou o lote');
+          const rg = ring(h); ok(rg.filter(rd).length >= rg.length - 2, `a casa que surgiu ficou sem estrada em volta (${rg.filter(rd).length} de ${rg.length})`);
+          ok(others.every(([s, x, y]) => s.x === x && s.y === y), 'outras casas mudaram de lugar quando uma surgiu');
+        }
+      }
+      // um imóvel sai: a volta dele some (fica só o trecho que é a passagem entre duas estradas)
+      const s = World.structs.find(q => q && !q.removed && !q.hidden && q.type === 'vhouse' && q.village !== undefined && ring(q).every(rd));
+      ok(!!s, 'nenhuma casa com estrada em volta para conferir');
+      if (s) {
+        const rg = ring(s); s.removed = true; for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) World.sgrid[World.idx(i, j)] = -1;
+        Estradas.tidy(true);
+        const near = k => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (live(k + dy * W + dx)) return true; return false; };
+        const left = rg.filter(k => World.tiles[k] === T.ROAD && !near(k) && !Estradas.mine(k));
+        // o que ficou tem de ser passagem: sem ele, as estradas dos lados se desligam
+        const pass = k => { const ns = [k - 1, k + 1, k - W, k + W].filter(rd); if (ns.length < 2) return false; const seen = new Set([k, ns[0]]), q = [ns[0]]; for (let i = 0; i < q.length && q.length < 4000; i++) for (const m of [q[i] - 1, q[i] + 1, q[i] - W, q[i] + W]) if (!seen.has(m) && rd(m)) { seen.add(m); q.push(m); } return !ns.every(n => seen.has(n)); };
+        ok(left.every(pass), `a estrada em volta do imóvel que saiu ficou: ${left.filter(k => !pass(k)).length} blocos`);
+      }
+      return bad;
+    }));
     // o jogo salvo de antes (sem a malha nova): a malha é refeita uma vez e continua ligada e limpa
     { const m = await page.evaluate(() => { Urban.E().malha = 0; G.npcRoads = [1, 2, 3]; Estradas.tidy(true); return Urban.E().malha === MALHA_V && !G.npcRoads.length; });
       if (!m) fails.push('a malha não foi refeita no jogo salvo de antes');

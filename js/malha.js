@@ -10,7 +10,7 @@
 //    fica gravada como as obras (Urban.E().roads).
 //  • Daí em diante, todo caminho novo (a volta de um prédio novo, uma vila fundada, a rua de uma casa) sai reto.
 //  • Os santuários ficam na beira da estrada principal, perto de um reino (um em cada continente).
-const MALHA_V = 2; // (2: as principais em volta de cada continente, de vizinho a vizinho, pelo caminho mais curto; acampamentos sem estrada)
+const MALHA_V = 3; // (2: as principais em volta de cada continente, de vizinho a vizinho, pelo caminho mais curto; acampamentos sem estrada; 3: sem as ruas em volta de lotes vazios)
 const MALHA_LINK = 300; // a ligação mais longa de um pedaço até a malha (blocos)
 
 const Malha = {
@@ -342,4 +342,153 @@ const Malha = {
   };
   // um jogo novo (ou carregado) começa sem as ligações que falharam no outro
   for (const k of ['newGame', 'load']) { const f0 = Game[k].bind(Game); Game[k] = async function (...a) { Malha.fail = null; return f0(...a); }; }
+}
+
+// ---------------------------------------------------------------- primeiro a construção, depois a estrada
+// Quando a vila cresce, a arrumação dos lotes (TownPlan.organize) muda imóveis de lugar; e imóveis somem (demolidos,
+// ou escondidos quando a vila encolhe). A estrada em volta do lugar antigo ficava: com o passar dos meses, ruas em
+// volta de nada. Agora o anel do lugar antigo sai (na hora da arrumação dos lotes e na arrumação do mês), menos o que
+// ainda serve: o que encosta noutra construção e, se ali passam duas estradas, o caminho mais curto entre elas. A
+// ligação que levava até o lote vazio vira ponta solta e é recolhida.
+Object.assign(Estradas, {
+  _pos: null, // id do imóvel → o lugar dele na última olhada
+  ringType(s) { return !!s && s.w * s.h >= 2 && s.owner !== 'player' && !s.built && !ESTRADAS_NORING.includes(s.type) && !/wall|gate|tower|fence|palisade|pier/.test(s.type); },
+  live(k) { const id = World.sgrid[k], s = id >= 0 ? World.structs[id] : null; return !!s && !s.removed && !s.hidden; },
+  // os lugares que ficaram vazios desde a última olhada (o imóvel mudou de lugar, sumiu ou foi escondido)
+  vacated() {
+    const P = this._pos, out = [], now = new Map();
+    for (const s of World.structs) {
+      if (!this.ringType(s) || s.removed || s.hidden) continue;
+      now.set(s.id, { x: s.x, y: s.y, w: s.w, h: s.h });
+      const o = P && P.get(s.id); if (o && (o.x !== s.x || o.y !== s.y)) out.push(o);
+    }
+    if (P) for (const [id, o] of P) if (!now.has(id)) out.push(o);
+    this._pos = now;
+    return out;
+  },
+  // apaga o anel dos lugares vazios (o que não serve mais a nada)
+  dropOld(rects, ch) {
+    if (!rects.length) return 0;
+    const W = WORLD_W, N = W * WORLD_H, R = this.R, C = new Set(), Pm = World.pierMap && World._pierFor === World.tiles ? World.pierMap : null;
+    const nb = k => { const x = k % W, o = []; if (x > 0) o.push(k - 1); if (x < W - 1) o.push(k + 1); if (k >= W) o.push(k - W); if (k < N - W) o.push(k + W); return o; };
+    const near = k => { const x = k % W; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if ((x === 0 && dx < 0) || (x === W - 1 && dx > 0)) continue; const m = k + dy * W + dx; if (m >= 0 && m < N && this.live(m)) return true; } return false; };
+    for (const r of rects) for (let j = r.y - 1; j <= r.y + r.h; j++) for (let i = r.x - 1; i <= r.x + r.w; i++) {
+      if (j !== r.y - 1 && j !== r.y + r.h && i !== r.x - 1 && i !== r.x + r.w) continue;
+      if (!World.inb(i, j)) continue; const k = World.idx(i, j);
+      if (World.tiles[k] !== T.ROAD || this.mine(k) || (Pm && Pm[k]) || near(k)) continue;
+      C.add(k);
+    }
+    const seen = new Set(), gone = [];
+    for (const k0 of C) {
+      if (seen.has(k0)) continue;
+      const comp = [k0]; seen.add(k0);
+      for (let h = 0; h < comp.length; h++) for (const m of nb(comp[h])) if (C.has(m) && !seen.has(m)) { seen.add(m); comp.push(m); }
+      // as estradas de fora que encostam no pedaço: se sem ele alguma delas ficaria desligada das outras (o pedaço era
+      // a passagem), fica o caminho mais curto até ela
+      const ports = new Set(); for (const k of comp) for (const m of nb(k)) if (R[m] && !C.has(m)) ports.add(m);
+      const keep = new Set();
+      if (ports.size >= 2) {
+        const [p0, ...others] = ports, inC = new Set(comp);
+        // pelas outras estradas (sem o pedaço), quem continua ligado a p0 (busca curta: na dúvida, fica a passagem)
+        const via = new Set([p0]), q0 = [p0];
+        for (let h = 0; h < q0.length && q0.length < 3000; h++) for (const m of nb(q0[h])) if (!via.has(m) && R[m] && !inC.has(m)) { via.add(m); q0.push(m); }
+        const cut = others.filter(p => !via.has(p));
+        if (cut.length) {
+          const prev = new Map([[p0, -1]]), q = [p0];
+          for (let h = 0; h < q.length; h++) { const k = q[h]; if (k !== p0 && ports.has(k)) continue; for (const m of nb(k)) if (!prev.has(m) && (inC.has(m) || ports.has(m))) { prev.set(m, k); q.push(m); } }
+          for (const p of cut) if (prev.has(p)) for (let c = prev.get(p); c >= 0 && c !== p0; c = prev.get(c)) keep.add(c);
+        }
+      }
+      for (const k of comp) if (!keep.has(k)) { this.unroad(k, ch); gone.push(k); }
+    }
+    // a ligação que levava até lá vira ponta solta: recolhida
+    if (gone.length) this.spurs(ch, gone.flatMap(k => nb(k)));
+    return gone.length;
+  },
+  // na hora (depois da arrumação dos lotes de uma vila)
+  dropNow() {
+    if (!this._pos || G.dungeon || !World.tiles) return 0;
+    const rects = this.vacated(); if (!rects.length) return 0;
+    const ch = [], own = !this.R; if (own) this.mask();
+    try { this.dropOld(rects, ch); } finally { if (own) this.R = null; }
+    if (ch.length > 300 || !World.chunks) { World.chunks = new Map(); if (World.mini) World.buildMinimap(); }
+    else for (const k of ch) World.setTile(k, World.tiles[k]);
+    return ch.length;
+  },
+});
+{
+  // na arrumação do mês: antes de dar estrada aos imóveis, sai o anel dos lugares que ficaram vazios
+  const rg0 = Estradas.rings.bind(Estradas);
+  Estradas.rings = function (ch) { try { this.dropOld(this.vacated(), ch); } catch (e) { console.error(e); } return rg0(ch); };
+  const og0 = TownPlan.organize.bind(TownPlan);
+  TownPlan.organize = function (vi, ...a) {
+    // as casas que ainda vão surgir não ocupam lote: saem da grade e a arrumação só vê as que existem
+    const m0 = this.members;
+    let r; try { Lotes.park(vi); this.members = function (v) { return m0.call(this, v).filter(s => !s.hidden); }; r = og0(vi, ...a); } finally { this.members = m0; }
+    try { Estradas.dropNow(); } catch (e) { console.error(e); }
+    return r;
+  };
+  // um jogo novo (ou carregado): os lugares são anotados de novo na primeira arrumação
+  for (const k of ['newGame', 'load']) { const f0 = Game[k].bind(Game); Game[k] = async function (...a) { Estradas._pos = null; return f0(...a); }; }
+}
+
+// ---------------------------------------------------------------- o lote só quando a casa surgir
+// A vila guardava o lote de cada casa que ainda ia surgir (quando subisse de nível) no meio das prontas: a estrada em
+// volta das vizinhas cercava um lote vazio. Agora a casa futura não ocupa lugar nenhum (sai da grade das construções);
+// quando ela surge, ganha o lote livre mais perto do centro, colado às outras, e só então a estrada em volta. Sem lote
+// livre, ela é descartada (como já acontecia quando se construía em cima dela). Nos jogos salvos (e nos novos), cada
+// vila é rearrumada uma vez só com as casas prontas, sem os buracos das futuras.
+const LOTES_V = 1;
+const Lotes = {
+  // tira da grade as casas escondidas da vila (o lugar delas fica livre)
+  park(vi) {
+    let n = 0;
+    for (const s of TownPlan.members(vi)) {
+      if (!s.hidden || s._park) continue;
+      for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) { if (!World.inb(i, j)) continue; const k = World.idx(i, j); if (World.sgrid[k] === s.id) World.sgrid[k] = -1; }
+      s._park = true; n++;
+    }
+    return n;
+  },
+  // a casa surgiu: um lote para ela (a arrumação põe no lote livre mais perto do centro) e a estrada em volta
+  place(vi, list) {
+    const v = World.villages[vi]; if (!v) return;
+    // (o lugar antigo não conta: a casa entra na arrumação como quem está fora do traçado, e as outras não mudam)
+    const old = new Map(); for (const s of list) { delete s._park; if (!s.removed && !s.added && s.fam === undefined) { old.set(s, [s.x, s.y]); s.x = -10000; s.y = -10000; } }
+    try { TownPlan.organize(vi, false); } finally { for (const [s, [x, y]] of old) if (s.x === -10000) { s.x = x; s.y = y; } }
+    const E = Urban.E();
+    for (const s of list) {
+      if (s.removed) continue;
+      // ficou onde estava (o lugar continuava um lote bom): volta para a grade; sem lote: descartada
+      let ok = true;
+      for (let j = s.y; j < s.y + s.h && ok; j++) for (let i = s.x; i < s.x + s.w; i++) { if (!World.inb(i, j)) { ok = false; break; } const k = World.idx(i, j), id = World.sgrid[k]; if ((id >= 0 && id !== s.id && World.structs[id] && !World.structs[id].removed) || !TownPlan.ground(k)) { ok = false; break; } }
+      if (!ok) { Urban.record('remove', s, s.x, s.y); World.removeStruct(s); continue; }
+      for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) {
+        const k = World.idx(i, j); World.sgrid[k] = s.id; World.obj[k] = 0;
+        if (World.tiles[k] === T.ROAD && E.mine[k] === undefined) { const g = Urban.groundOf(k); World.tiles[k] = g; E.roads[k] = g; if (World.roadLv) World.roadLv[k] = 0; if (E.rlv) delete E.rlv[k]; }
+      }
+      World.structTouch(s);
+    }
+    TownPlan.roads(vi);
+  },
+};
+{
+  const sh0 = Towns.show.bind(Towns);
+  Towns.show = function (v) {
+    const was = (v && v.extra && v.extra.houses || []).filter(s => s && s._park && s.hidden && !s.removed);
+    const r = sh0(v);
+    const now = was.filter(s => !s.hidden);
+    if (now.length && G.state === 'play' && !TownPlan.busy) { const vi = World.villages.indexOf(v); if (vi >= 0) { try { Lotes.place(vi, now); } catch (e) { console.error(e); } } }
+    return r;
+  };
+  // uma vez por jogo: cada vila rearrumada só com as casas prontas (a primeira arrumação de um jogo novo já é assim)
+  const en0 = TownPlan.ensure.bind(TownPlan);
+  TownPlan.ensure = function () {
+    const S = this.S(), fresh = (S.v || 0) < PLAN_V, r = en0();
+    if ((S.lotes || 0) < LOTES_V) {
+      if (!fresh) { World.villages.forEach((v, vi) => { if (v && !v.ruin) { try { this.organize(vi, true); this.roads(vi); Ruas.reconnect(vi); } catch (e) { console.error(e); } } }); Towns.settle(); World.chunks.clear(); World.buildMinimap(); }
+      S.lotes = LOTES_V;
+    }
+    return r;
+  };
 }
