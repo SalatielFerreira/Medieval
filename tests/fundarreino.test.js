@@ -41,9 +41,12 @@ module.exports = async () => {
       ok(d.culture === 9 && d.name === 'Império ' + G.surname && d.title[0] === 'Sultão' && /^Sult/.test(d.ruler), 'o reino não tem a cultura escolhida: ' + JSON.stringify([d.culture, d.name, d.title, d.ruler]));
       ok(Religion.of(ci) === 'jud' && Religion.culture(ci).people === 'Otomanos' && Arch.of(ci) === 'otomano', 'religião, cultura ou arquitetura do reino fundado erradas: ' + [Religion.of(ci), Arch.of(ci)]);
       const cs = World.structs.find(s => s && !s.removed && s.type === 'castle' && s.owner === ci); ok(cs, 'o castelo do reino novo não está no mapa');
+      // o porto vem com o reino: na costa mais perto do castelo, no mesmo continente
+      const pt = Ports.of(ci); ok(pt && World.sameIsle(pt.x, pt.y, cs.x, cs.y), 'o reino fundado não ganhou o porto dele');
       // salvar e carregar
       Game.save(); await Game.load(G.slot || 1);
       const d2 = CIV_DEFS[ci]; ok(d2 && d2.culture === 9 && d2.name === 'Império ' + G.surname && Religion.of(ci) === 'jud' && Arch.of(ci) === 'otomano', 'a cultura ou a religião do reino fundado sumiram depois de carregar');
+      ok(Ports.list().filter(x => x.owner === ci).length === 1, 'depois de carregar o reino fundado não tem um porto (e só um)');
       return bad;
     });
     fails.push(...out);

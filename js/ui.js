@@ -681,7 +681,7 @@ const UI = {
       ['infra', '🛣️', 'Infraestrutura', ['road', 'u:road2', 'u:road3', 'u:road4', 'u:road5', 'u:unroad', 'u:move', 'u:demolish']]]
       .map(([k, ic, name, ks]) => [k, ic, name, (k === 'infra' ? ks.slice(0, 5).concat((this.expCats && this.expCats.infra) || [], ks.slice(5)) : ks.concat((this.expCats && this.expCats[k]) || [])).filter(x => BUILDINGS[x] || x.includes(':') || x === 'road')]);
     const auth = Urban.hasAny();
-    if (auth) cats.push(['obras', '🏗️', 'Obras nas vilas', Object.keys(CIVIC).filter(k => k !== 'vwall').map(k => 'c:' + k)]); // o muro é um só: Defesa e exército
+    if (auth) cats.push(['obras', '🏗️', 'Obras nas vilas', Object.keys(CIVIC).filter(k => k !== 'vwall' && k !== 'port').map(k => 'c:' + k)]); // o muro é um só: Defesa e exército (o porto já vem com o reino)
     for (const c of cats) c[3] = Order.sortBuild(c[3]); // do mais fácil ao mais difícil
     this.buildCats = cats;
     return cats;

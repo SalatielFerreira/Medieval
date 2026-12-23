@@ -101,7 +101,7 @@ const BR_HORSE = 240, BR_CART = 170;
 const OBRAS_CLASSES = [
   ['casa', '🏠', 'Moradia', ['c:vhouse', 'c:vtenement']],
   ['com', '🛒', 'Comércio', ['c:store', 'c:tavern', 'c:vinn', 'c:vinn2', 'c:vmarket', 'c:vhmarket', 'c:vtrade', 'c:vfishshop', 'c:vpawn', 'c:bank']],
-  ['serv', '🏛️', 'Serviços', ['c:vpost', 'c:vclinic', 'c:vinfirm', 'c:vbath', 'c:vthermae', 'c:vlaundry', 'c:vorphan', 'c:vhall', 'c:vmint', 'c:port', 'c:cemetery']],
+  ['serv', '🏛️', 'Serviços', ['c:vpost', 'c:vclinic', 'c:vinfirm', 'c:vbath', 'c:vthermae', 'c:vlaundry', 'c:vorphan', 'c:vhall', 'c:vmint', 'c:cemetery']],
   ['prod', '🔨', 'Produção', ['c:smith', 'c:lumber', 'c:quarry', 'c:vbakery', 'c:voven', 'c:vmill', 'c:vsawmill', 'c:vmine', 'c:vweaver', 'c:vbrewery', 'c:vbasket', 'c:vcharcoal', 'c:vshoe', 'c:vbutcher', 'c:vpotter', 'c:vcheese', 'c:vfishery', 'c:vcraft', 'c:vguild']],
   ['faz', '🐄', 'Fazenda e animais', ['c:field', 'c:vgarden2', 'c:vapiary', 'c:vbarley', 'c:vflax', 'c:vorchard', 'c:vhens', 'c:vpasture', 'c:vwood', 'c:vpigs', 'c:vstable', 'c:vgranary', 'c:vcattle']],
   ['praca', '⛲', 'Praça e decoração', ['c:well', 'c:vlamp', 'c:vgarden', 'c:vfountain', 'c:vstatue', 'PRACA']],

@@ -339,3 +339,9 @@ Sea.portHtml = function (s) {
   const dests = this.dests(s).map((d, i) => `<button data-act="sea" data-op="sail" data-s="${sid}" data-i="${i}" ${!sh && P.gold < this.fare(d) ? 'disabled' : ''}>${d.far ? '🌍' : '⚓'} ${esc(d.name)} <small>${d.dist} léguas${sh ? '' : ` · ${this.fare(d)} 🪙`}</small></button>`).join('');
   return `<div class="card sea-yard"><div class="sec">⛵ Estaleiro${sh ? ' e o seu navio' : ''}</div>${mine}${yard}</div>${trade}<div class="card sea-go"><div class="sec">${sh ? '🧭 Zarpar para <span>tempestades e piratas no caminho</span>' : '🎟️ Passagem num mercante <span>sem navio, vá como passageiro; 🌍 = outro continente</span>'}</div><div class="act-row sea-dests">${dests}</div></div>`;
 };
+
+// o porto vem com o reino: o reino fundado ganha o seu (na costa mais perto do castelo), já com o mestre do porto
+{
+  const rf0 = Realm.found.bind(Realm);
+  Realm.found = function (...a) { const r = rf0(...a); try { if (Ports.place()) Ports.ensureKeepers(); } catch (e) { console.warn('porto do reino novo', e); } return r; };
+}

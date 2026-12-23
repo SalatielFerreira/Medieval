@@ -28,7 +28,7 @@ const coastErr = (tx, ty, w, h) => {
   return water >= 4 ? null : 'O porto precisa ficar na beira da água (com a água logo abaixo)';
 };
 // construções que nunca saem do lugar
-const FIXED_STRUCTS = ['camp', 'cave', 'cave_exit', 'tchest', 'shrine'];
+const FIXED_STRUCTS = ['camp', 'cave', 'cave_exit', 'tchest', 'shrine', 'port']; // (o porto é fixo: cada reino tem o seu)
 
 const Urban = {
   mode: null, pick: null, drag: false, last: null, warnT: 0,
@@ -331,8 +331,11 @@ const Urban = {
     for (const k in E.rlv || {}) if (World.tiles[+k] === T.ROAD) World.roadLv[+k] = E.rlv[k];
     const byKey = new Map();
     for (const s of World.structs) if (s.okey && !s.removed && !s.built && !byKey.has(s.okey)) byKey.set(s.okey, s);
-    for (const k of E.removed) { const s = byKey.get(k); if (s) World.removeStruct(s); }
-    for (const k in E.moved) { const s = byKey.get(k); if (s && !s.removed) this.relocate(s, E.moved[k].x, E.moved[k].y, true); }
+    // o porto é fixo (vem com o reino): portos erguidos pela janela de Construir em jogos antigos saem, e o do reino
+    // não é demolido nem mudado de lugar por obras antigas
+    E.added = E.added.filter(a => a.type !== 'port');
+    for (const k of E.removed) { const s = byKey.get(k); if (s && s.type !== 'port') World.removeStruct(s); }
+    for (const k in E.moved) { const s = byKey.get(k); if (s && !s.removed && s.type !== 'port') this.relocate(s, E.moved[k].x, E.moved[k].y, true); }
     for (const a of E.added) this.addCivic(a.type, a.x, a.y, a.village, true);
     World.chunks.clear();
     World.buildMinimap();

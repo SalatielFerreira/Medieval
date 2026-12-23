@@ -88,6 +88,12 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: o porto vem com o reino
+
+- **Todo reino tem o seu porto:** os reinos do começo já nascem com um porto fixo na costa mais perto do castelo (no próprio continente e no mar aberto), ligado ao castelo por estrada. Assim todos aparecem na aba Zarpar. Um reino que você funda ganha o porto dele na hora, já com o mestre do porto.
+- **O porto saiu da janela de Construir:** como ele vem com o reino, não se ergue mais à mão. Ele também não pode ser demolido nem mudado de lugar.
+- **Jogos salvos:** ao carregar, cada reino fica com o porto fixo no lugar novo, e os portos erguidos à mão pela janela de Construir saem.
+
 ## Novidades: dentro dos imóveis sem nada de fora, e o jogo mais liso
 
 - **Sem o quadrado no mapa:** o mapa grande e o minimapa não mostram mais um quadrado escuro no mar (era o salão por dentro dos imóveis). Dentro de um imóvel, o mapa mostra você na porta por onde entrou.

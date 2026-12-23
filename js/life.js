@@ -596,43 +596,57 @@ const PORT_SELLS = [['boat', 120], ['fishing_rod', 25], ['rope', 6]];
 const Ports = {
   list() { return World.structs.filter(s => s && s.type === 'port' && !s.removed); },
   state(s) { G.ports = G.ports || {}; const k = s.x + ',' + s.y; return G.ports[k] || (G.ports[k] = { purse: 2500 }); },
-  // procura uma faixa de costa (terra com água ao sul ou ao lado) até 34 blocos do castelo
+  // o porto de cada reino é fixo: todo reino (os do começo e os fundados depois) tem o seu, na costa mais perto do
+  // castelo — sem limite de distância, no próprio continente e (terreno 15) no mar aberto, não num lago. O lugar é
+  // sempre o mesmo para o mesmo mundo (ao carregar, ele volta para o mesmo lugar). Só cria os que faltam.
+  of(ci) { return this.list().find(s => s.owner === ci) || null; },
+  // os lugares de cais do mundo: 4×3 de terra firme (sem estrada) com pelo menos 4 blocos de água logo abaixo
+  spots(sea) {
+    const out = [], W = WORLD_W, H = WORLD_H, tl = World.tiles;
+    const dry = i => { const t = tl[i]; return TINFO[t].walk && !World.isWater(t) && t !== T.ROAD; };
+    const wet = i => World.isWater(tl[i]) && (!sea || sea[i]);
+    for (let y = 0; y + 3 < H; y++) for (let x = 0; x + 3 < W; x++) {
+      const b = (y + 3) * W + x;
+      if (!wet(b + 1) || !wet(b + 2) || !dry((y + 2) * W + x + 1) || !dry((y + 2) * W + x + 2)) continue; // (o teste rápido primeiro)
+      let water = 0; for (let i = x - 1; i <= x + 4; i++) if (i >= 0 && i < W && wet(b + i - x)) water++;
+      if (water < 4) continue;
+      let land = true; for (let j = y; j < y + 3 && land; j++) for (let i = x; i < x + 4; i++) if (!dry(j * W + i)) { land = false; break; }
+      if (land) out.push({ x, y });
+    }
+    return out;
+  },
   place() {
-    if ((G.terrain || 0) < 3 || this.list().length) return;
-    // terreno 15: todo reino ganha porto (os dez), no mar aberto (não num lago) e no próprio continente
-    const V15 = (G.terrain || 0) >= 15, sea = V15 ? World.oceanMask() : null;
-    for (let ci = 0; ci < (V15 ? World.capitals.length : Math.min(World.capitals.length, 7)); ci++) {
-      const cp = World.capitals[ci]; let best = null, bd = 1e9;
-      if (!cp) continue;
-      const isle = V15 ? World.isleAt(cp.x, cp.y) : 0;
-      // terreno 11 (menos lagos): o reino sem costa perto procura o mar mais longe
-      for (const R of V15 ? [34, 64, 100, 150] : (G.terrain || 0) >= 13 ? [34, 64, 100] : (G.terrain || 0) >= 11 ? [34, 64] : [34]) { if (best) break;
-      for (let y = cp.y - R; y <= cp.y + R; y++) for (let x = cp.x - R; x <= cp.x + R; x++) {
-        if (!World.areaOk(x, y, 4, 3) || !World.areaFree(x, y, 4, 3)) continue;
-        let land = true; for (let j = y; j < y + 3 && land; j++) for (let i = x; i < x + 4; i++) { const t = World.tiles[World.idx(i, j)]; if (!TINFO[t].walk || World.isWater(t) || t === T.ROAD) { land = false; break; } }
-        if (!land) continue;
-        let water = 0; for (let i = x - 1; i <= x + 4; i++) { if (World.inb(i, y + 3) && World.isWater(World.tiles[World.idx(i, y + 3)]) && (!sea || sea[World.idx(i, y + 3)])) water++; }
-        if (water < 4) continue;
-        if (V15 && World.isleAt(x, y) !== isle) continue;
-        // (no terreno 15, um porto não fica colado no do vizinho)
-        if (V15 && this.list().some(p => U.dist(p.x, p.y, x, y) < 16)) continue;
-        const d = U.dist(x, y, cp.x, cp.y); if (d < bd && d > 9) { bd = d; best = { x, y }; }
+    if ((G.terrain || 0) < 3) return 0;
+    const V15 = (G.terrain || 0) >= 15; let sea = null, spots = null, n = 0;
+    this.none = this.none || new Set(); // (reino sem nenhum lugar possível: não procura de novo a cada chamada)
+    for (let ci = 0; ci < World.capitals.length; ci++) {
+      const cp = World.capitals[ci];
+      if (!cp || !CIV_DEFS[ci] || this.of(ci) || this.none.has(ci + '@' + cp.x + ',' + cp.y)) continue;
+      if (!spots) { sea = V15 ? World.oceanMask() : null; spots = this.spots(sea); }
+      const isle = V15 ? World.isleAt(cp.x, cp.y) : 0, ports = this.list();
+      let best = null, bd = 1e9;
+      for (const q of spots) {
+        const d = U.dist(q.x, q.y, cp.x, cp.y); if (d >= bd || d <= 9) continue;
+        if (V15 && World.isleAt(q.x, q.y) !== isle) continue;
+        if (!World.areaOk(q.x, q.y, 4, 3) || !World.areaFree(q.x, q.y, 4, 3)) continue;
+        if (ports.some(p => U.dist(p.x, p.y, q.x, q.y) < 16)) continue; // (um porto não fica colado no do vizinho)
+        bd = d; best = q;
       }
-      }
-      if (!best) continue;
+      if (!best) { this.none.add(ci + '@' + cp.x + ',' + cp.y); continue; }
       for (let j = best.y; j < best.y + 3; j++) for (let i = best.x; i < best.x + 4; i++) World.obj[World.idx(i, j)] = 0;
-      const st = World.addStruct('port', best.x, best.y, 4, 3, ci);
+      World.addStruct('port', best.x, best.y, 4, 3, ci); n++;
       // a estrada sai do lado do porto virado para o castelo (antes saía sempre de cima e dava a volta no porto)
-      let from = { x: best.x + 1, y: best.y - 1 }, fd = 1e9;
+      const dr = cp.door || { x: cp.x, y: cp.y + 4 }; let from = { x: best.x + 1, y: best.y - 1 }, fd = 1e9;
       for (let j = best.y - 1; j <= best.y + 3; j++) for (let i = best.x - 1; i <= best.x + 4; i++) {
         if (j !== best.y - 1 && j !== best.y + 3 && i !== best.x - 1 && i !== best.x + 4) continue;
         if ((i === best.x - 1 || i === best.x + 4) && (j === best.y - 1 || j === best.y + 3)) continue; // (as quinas, não)
         if (!World.inb(i, j)) continue; const t = World.tiles[World.idx(i, j)]; if (!TINFO[t].walk || World.isWater(t) || World.sgrid[World.idx(i, j)] >= 0) continue;
-        const d = U.dist(i, j, cp.door.x, cp.door.y); if (d < fd) { fd = d; from = { x: i, y: j }; }
+        const d = U.dist(i, j, dr.x, dr.y); if (d < fd) { fd = d; from = { x: i, y: j }; }
       }
-      const path = World.findPath(from.x, from.y, cp.door.x, cp.door.y); if (path) World.carveRoad(path);
+      const path = World.findPath(from.x, from.y, dr.x, dr.y); if (path) World.carveRoad(path);
     }
-    World.chunks = new Map(); if (World.mini) World.buildMinimap();
+    if (n) { World.chunks = new Map(); if (World.mini) World.buildMinimap(); }
+    return n;
   },
   price(k) { const it = ITEMS[k]; return Math.max(1, Math.round(it.price * (k === 'whale' || k === 'shark' || k === 'octopus' ? 1 : 0.9))); },
   sell(sid, k, n) {
