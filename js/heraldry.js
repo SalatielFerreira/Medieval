@@ -100,7 +100,8 @@ const Heraldry = {
   armsImg(ci, sz) { const x = this.get(ci); return Arms.img({ field: x.color, metal: x.metal, division: x.division, charge: x.charge, chargeCol: x.chargeCol }, sz); },
   // imagem (do SVG) para desenhar no mapa, guardada para não refazer a cada quadro
   img(ci, kind) {
-    const svg = kind === 'flag' ? this.flagSvg(ci, 60, 40) : this.armsSvg(ci, 40);
+    const x = kind === 'flag' ? null : this.get(ci); // (o escudo com o recorte de id fixo: a imagem é guardada pelo texto)
+    const svg = x ? Arms.svg({ field: x.color, metal: x.metal, division: x.division, charge: x.charge, chargeCol: x.chargeCol }, 40, 'harms', true) : this.flagSvg(ci, 60, 40);
     this.cache = this.cache || new Map();
     let im = this.cache.get(svg);
     if (!im) { im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); this.cache.set(svg, im); }

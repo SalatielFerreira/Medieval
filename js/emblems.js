@@ -256,12 +256,16 @@ const Arms = {
   // o escudo como uma imagem só (um elemento, em vez das ~25 peças do desenho), guardada pelo texto do desenho (o mesmo
   // escudo serve em qualquer tamanho). Pintar a imagem custa mais na primeira vez: só para poucos escudos repetidos.
   img(a, size = 40, cls = 'harms') {
-    const svg = this.svg(a, 40), m = this.uris || (this.uris = new Map());
+    const svg = this.svg(a, 40, cls, true), m = this.uris || (this.uris = new Map());
     let u = m.get(svg); if (!u) { u = 'data:image/svg+xml,' + encodeURIComponent(svg); m.set(svg, u); if (m.size > 800) m.delete(m.keys().next().value); }
     return `<img class="${cls}" src="${u}" width="${size}" height="${Math.round(size * 1.2)}" alt="">`;
   },
-  svg(a, size = 40, cls = 'harms') {
-    a = a || {}; const f = EmbCol.hex(a.field || '#2f6fd6'), m = EmbCol.hex(a.metal || '#f2c45a'), ch = Emblem.key(a.charge), cc = this.chargeCol(a), id = ['ar', a.division || 'plain', ch, f.slice(1), m.slice(1), EmbCol.hex(cc).slice(1)].join('_'); // fixo: a imagem fica guardada
+  // (stable = o id do recorte fixo, para a imagem guardada de img(); no desenho dentro da página o id é único: dois
+  // escudos iguais na página — o da casa no canto da tela e o da prévia — usavam o mesmo recorte, e quando o primeiro
+  // estava escondido o desenho da partição vazava para fora do escudo)
+  svg(a, size = 40, cls = 'harms', stable) {
+    a = a || {}; const f = EmbCol.hex(a.field || '#2f6fd6'), m = EmbCol.hex(a.metal || '#f2c45a'), ch = Emblem.key(a.charge), cc = this.chargeCol(a);
+    const id = ['ar', a.division || 'plain', ch, f.slice(1), m.slice(1), EmbCol.hex(cc).slice(1)].join('_') + (stable ? '' : '_' + (this._n = ((this._n || 0) + 1) % 1e9));
     const sh = 'M3 3 H37 V22 C37 35 28 42 20 45.5 C12 42 3 35 3 22 Z', h = Math.round(size * 1.2);
     const cy = a.division === 'chief' ? 26 : a.division === 'fess' ? 20 : 23, sc = a.division === 'chief' ? 0.62 : 0.72;
     return `<svg class="${cls}" width="${size}" height="${h}" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><path d="${sh}"/></clipPath>` +

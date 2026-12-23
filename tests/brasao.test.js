@@ -74,6 +74,15 @@ module.exports = async () => {
           w.querySelector('[data-k="charge"][data-v="owl"]').click(); UI.act('armsSave', {});
           ok(Families.ensurePlayer().arms.charge === 'owl', 'guardar não mudou o brasão da casa');
         }
+        // o brasão da casa (no canto da tela) igual ao da prévia: cada escudo da página tem o seu recorte (com o mesmo id,
+        // a prévia usava o recorte do outro escudo, escondido, e a partição vazava para fora do escudo)
+        UI.close(); UI.act('armsEdit', {});
+        { const w2 = document.getElementById('winArms'); if (w2) w2.querySelector('[data-k="division"][data-v="quarterly"]').click();
+          const ids = [...document.querySelectorAll('clipPath[id]')].map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+          ok(ids.length >= 1 && !dup.length, 'dois escudos da página usam o mesmo recorte: ' + dup.slice(0, 3).join(' '));
+          const big = document.querySelector('#winArms .aed-big svg'), cp = big && big.querySelector('g[clip-path]');
+          ok(cp && big.querySelector('clipPath#' + CSS.escape(cp.getAttribute('clip-path').slice(5, -1))), 'a prévia grande não usa o recorte dela'); }
+        UI.act('armsCancel', {});
         UI.close(); UI.act('armsEdit', {}); document.querySelector('#winArms [data-k="charge"][data-v="bear"]').click(); UI.act('armsCancel', {});
         ok(Families.ensurePlayer().arms.charge === 'owl', 'voltar sem mudar mudou o brasão');
         // o reino: emblema desenhado, a cor do símbolo e os brasões antigos (com emoji) viram desenho

@@ -103,6 +103,7 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 - **Estradas retas:** a estrada principal liga cada castelo aos dois mais perto no mesmo continente, em trechos retos e não mais em escada. Cada vila, porto ou construção isolada tem a estrada em volta, ligada à principal pelo caminho reto mais curto.
 - **Nada de estrada solta:** o que não está em volta de uma construção, não é estrada principal e não foi feito por você some. Nos jogos salvos, isso acontece uma vez ao carregar.
 - **Santuários perto dos reinos:** há um em cada continente, entre dois reinos vizinhos, a poucos passos do castelo e colado na estrada principal. Antes ficavam a mais de 100 blocos de qualquer castelo. A peregrinação em andamento aponta para o lugar novo.
+- **Correção do brasão:** a prévia grande do brasão mostrava a partição (o esquartelado, por exemplo) pintada fora do escudo quando ficava igual ao brasão da casa no canto da tela. Agora cada escudo da página tem o seu próprio recorte.
 
 ## Novidades: a janela do Castelo reorganizada
 
