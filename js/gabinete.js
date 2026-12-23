@@ -199,7 +199,9 @@ Object.assign(Gab, {
     const c = G.civs[ci], king = Cid.king(ci), cur = RoyalCourt.C(), member = RoyalCourt.isMember(ci), inv = G.courtInvite && G.courtInvite.civ === ci;
     const P0 = typeof Personas !== 'undefined' ? Personas.of(ci) : null, ks = king ? Cid.socOf(king) : null, aff = Cid.kingAff(ci), rel = Math.round(c.relation || 0), rn = RoyalCourt.renown(ci);
     const pick = me < 0 ? `<div class="cd-pick"><small>Ver a corte de</small>${G.civs.filter(x => x && !x.dead && x.ruler !== 'player').map(x => `<button class="${x.id === ci ? 'on' : ''}" data-act="cdCiv" data-c="${x.id}" title="${esc(CIV_DEFS[x.id].short)}">${this.arms(x.id, 18)}</button>`).join('')}</div>` : '';
+    const K = member ? Cid.keep(ci) : null;
     const status = member ? `<div class="cd-st ok">Você é <b>${esc(RoyalCourt.officeName(cur.office))}</b> desde ${Calendar.short(cur.since2 || cur.since)}.</div>
+        <small class="cd-keep ${K.ok ? 'muted' : 'bad'}">O cargo fica com amizade do rei ${COURT_KEEP.aff}+ ou relação ${COURT_KEEP.rel}+${K.ok ? '' : K.grace ? ` · sem essa exigência até ${Calendar.short(K.until)}` : ''}</small>
         <div class="act-row"><button data-act="caudience" ${G.day - cur.audience >= COURT_AUDIENCE_DAYS ? '' : 'disabled'}>Audiência com o rei</button><button class="danger" data-act="cleave">Deixar a corte</button></div>`
       : inv ? `<div class="cd-st gold">${esc(c.rulerName)} convidou você para a corte!</div><div class="act-row"><button class="primary" data-act="cjoin" data-c="${ci}">✔ Aceitar</button><button data-act="cdecline" data-c="${ci}">Recusar</button></div>`
       : `<div class="cd-st">${Cid.allows(ci) ? 'Você ainda não serve a esta corte.' : esc(Cid.why(ci))}</div>

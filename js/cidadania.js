@@ -12,6 +12,9 @@
 // o que cada cargo pede: reconhecimento e amizade com o rei (a relação com o reino é sempre 40+)
 const COURT_NEED = { advisor: { renown: 40, aff: 25 }, treasurer: { renown: 55, aff: 35 }, general: { renown: 65, aff: 40 }, diplomat: { renown: 75, aff: 45 } };
 const COURT_REL = 40;
+// quem está na corte só perde o cargo com a amizade do rei abaixo de 50 E a relação com o reino abaixo de 80 (ou na guerra
+// com o reino); no primeiro ano no cargo, essa exigência não vale (dá tempo de subir a amizade ou a relação)
+const COURT_KEEP = { aff: 50, rel: 80, grace: YEAR_DAYS };
 // os cargos com nomes e tarefas novos (as chaves continuam as mesmas)
 Object.assign(COURT_OFFICES.advisor, { name: 'Conselheiro do Rei', f: 'Conselheira do Rei', icon: '📜', desc: 'Escolhe as leis do reino com o rei: propõe leis novas e pede o fim das que não servem.', task: 'Leis' });
 Object.assign(COURT_OFFICES.treasurer, { name: 'Secretário do Tesouro', f: 'Secretária do Tesouro', icon: '💰', desc: 'Cuida da economia: os impostos, os investimentos, as festas e as dívidas do reino.', task: 'Tesouro' });
@@ -113,6 +116,12 @@ const Cid = {
       ['🕊️ Em paz com o reino', !c.atWar, c.atWar ? 'em guerra' : 'em paz', null],
     ];
   },
+  // o cargo de quem está na corte: fica? (e se está no primeiro ano, até quando)
+  keep(ci) {
+    const cur = RoyalCourt.C(), c = G.civs[ci], aff = this.kingAff(ci), rel = Math.round(c && c.relation || 0);
+    const until = cur ? (cur.since || 0) + COURT_KEEP.grace : 0, grace = !!cur && G.day < until;
+    return { aff, rel, ok: aff >= COURT_KEEP.aff || rel >= COURT_KEEP.rel, grace, until };
+  },
   canHold(ci, office) { const c = G.civs[ci]; return !!c && c.ruler !== 'player' && !this.ruled().length && !!this.king(ci) && this.checks(ci, office).every(x => x[1]); },
   // pedir um lugar na corte (sem esperar o convite)
   ask(ci) {
@@ -151,7 +160,8 @@ const Cid = {
     tk0();
     const cur = this.C(); if (!cur) return;
     if (!Cid.king(cur.civ)) return;
-    if (Cid.kingAff(cur.civ) < -10) { this.leave(`${G.civs[cur.civ].rulerName} não confia mais em você`); return; }
+    const K = Cid.keep(cur.civ);
+    if (!K.ok && !K.grace) { this.leave(`a amizade com ${G.civs[cur.civ].rulerName} caiu abaixo de ${COURT_KEEP.aff} e a relação com o reino, abaixo de ${COURT_KEEP.rel}`); return; }
     // servir na corte pesa a favor da sua sociedade
     if (Cid.mySoc() && typeof Soc2 !== 'undefined') Soc2.S().infl += 2;
   };

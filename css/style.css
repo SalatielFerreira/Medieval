@@ -8321,3 +8321,26 @@ body.small .cs3-p-vil .crow2 { grid-template-columns: 26px 1fr; row-gap: 4px; }
 body.small .cs3-p-vil .crow2 > e-g, body.small .cs3-p-vil .crow2 > .ri { grid-row: 1 / 4; font-size: 17px; }
 body.small .cs3-p-vil .crow2 > button { grid-column: 2; grid-row: 3; justify-self: start; }
 body.small .cs3-p-vil .crow2 > small { display: block !important; }
+
+/* Reinado: as abas do rei em quatro alas do castelo (Coroa, Lei e corte, Terras, Guerra e paz), numa fileira só. A ala
+   aberta é uma moldura de ouro velho com o nome dela à esquerda e as abas dentro; as outras são plaquinhas fechadas,
+   com o número de avisos. Assim as abas nunca passam da borda da janela */
+.rn-nav { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+.rn-nav .rn-grp { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.rn-nav button.rn-grp { padding: 5px 11px; font-size: 12px; border-radius: 8px; color: var(--fe-dim); background: var(--fe-well);
+  border: 1px solid var(--fe-faint); box-shadow: inset 0 1px 0 rgba(255, 230, 170, .05); }
+.rn-nav button.rn-grp:hover { color: var(--fe-gold-hi); border-color: var(--fe-line); }
+.rn-nav .rn-grp.on { flex: 0 1 auto; min-width: 0; padding: 2px 3px 2px 0; border-radius: 9px; border: 1px solid var(--fe-line);
+  background: linear-gradient(180deg, rgba(214, 174, 96, .16), rgba(214, 174, 96, .04)); box-shadow: 0 0 0 1px var(--fe-edge), 0 2px 8px rgba(0, 0, 0, .35); }
+.rn-nav .rn-gh { flex: none; align-self: stretch; display: inline-flex; align-items: center; gap: 4px; padding: 0 9px 0 10px; margin-right: 2px;
+  font: 700 10.5px/1 Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: var(--fe-gold);
+  border-right: 1px solid var(--fe-faint); }
+.rn-nav .rn-grp.on .tab { flex: 0 1 auto; min-width: 0; padding: 4px 9px; font-size: 12px; border-radius: 7px; white-space: nowrap; overflow: hidden; }
+.rn-nav .rn-grp .badge { flex: none; }
+/* no celular: uma fileira que rola de lado (os botões têm a altura do dedo), com a ala aberta sempre no começo, as abas
+   dela à vista, e as outras alas depois */
+body.small .kpage[data-nav="x:reign"] > .tabs.rn-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+body.small .kpage[data-nav="x:reign"] > .tabs.rn-nav .rn-grp.on { flex: none; order: -1; padding: 0; gap: 3px; }
+body.small #panel .kpage[data-nav="x:reign"] > .tabs.rn-nav .rn-grp.on .tab { min-height: calc(var(--tap) - 2px); }
+body.small .kpage[data-nav="x:reign"] > .tabs.rn-nav .rn-gh { padding: 0 7px; font-size: 10px; letter-spacing: .04em; }
+body.small .kpage[data-nav="x:reign"] > .tabs.rn-nav button { flex: none; padding: 0 8px; font-size: 11px; }

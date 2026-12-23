@@ -1024,7 +1024,7 @@ const UI = {
     }
     for (const a of (G.assaults || []).filter(a => a.state !== 'done')) out.push([`🚩 ${Diplo.name(a.att)} ${a.state === 'march' ? 'marcha contra' : 'ataca'} ${Sieges.targetName(a)}.`, 'villages']);
     if (G.courtInvite) out.push([`👑 ${G.civs[G.courtInvite.civ].rulerName} convidou você para a corte de ${CIV_DEFS[G.courtInvite.civ].short} (responda no castelo).`, 'crown']);
-    { const cc = RoyalCourt.C(); if (cc && G.day - cc.lastVisit > COURT_ABSENCE.warn) out.push([`👑 A corte de ${CIV_DEFS[cc.civ].short} sente a sua falta: apareça no castelo.`, 'crown']); }
+    { const cc = RoyalCourt.C(), K = cc && typeof Cid !== 'undefined' && Cid.king(cc.civ) ? Cid.keep(cc.civ) : null; if (K && !K.ok && K.grace) out.push([`👑 Corte de ${CIV_DEFS[cc.civ].short}: até ${Calendar.short(K.until)}, suba a amizade com o rei a ${COURT_KEEP.aff} ou a relação com o reino a ${COURT_KEEP.rel}, ou você perde o cargo.`, 'crown']); }
     if (G.vwar && World.villages[G.vwar.vi]) out.push([`⚔️ Ataque a ${World.villages[G.vwar.vi].name}: faltam ${G.vwar.left} milicianos.`, 'villages']);
     for (const c of G.civs) if (c.ruler !== 'player' && c.atWar) out.push([`⚔️ ${CIV_DEFS[c.id].short} está em guerra com você.`, 'crown']);
     return out;
@@ -2012,7 +2012,7 @@ const UI = {
       ${cur.office === 'diplomat' ? `<div class="sec" style="margin-top:10px">🤝 Propor ao rei</div>${others.map(x => { const war = Diplo.atWar(ci, x.id), al = Diplo.allied(ci, x.id);
         return `<div class="crow2"><span class="cdot" style="background:${Game.civColor(x.id)}"></span> <b>${CIV_DEFS[x.id].short}</b> <small class="muted">relação ${Math.round(Diplo.rel(ci, x.id))}${war ? ' · em guerra' : al ? ' · aliados' : ''}</small>
           ${war ? `<button data-act="cprop" data-o="${x.id}" data-x="peace">🕊️ Paz</button>` : `<button data-act="cprop" data-o="${x.id}" data-x="ally" ${al ? 'disabled' : ''}>🤝 Aliança</button>${x.ruler === 'player' ? '' : `<button class="danger" data-act="cprop" data-o="${x.id}" data-x="war">⚔️ Guerra</button>`}`}</div>`; }).join('')}` : ''}
-      <small class="${away > COURT_ABSENCE.warn ? 'bad' : 'muted'}">Apareça no castelo pelo menos a cada ${COURT_ABSENCE.warn} meses (última visita: ${away === 0 ? 'este mês' : 'há ' + away + ' dias'}). Guerra com o reino ou relação abaixo de 10 tiram você da corte.</small></div>`;
+      <small class="muted">O cargo fica enquanto a amizade com o rei for ${COURT_KEEP.aff}+ ou a relação com o reino ${COURT_KEEP.rel}+ (no primeiro ano, sem essa exigência). Guerra com o reino tira você da corte.</small></div>`;
   },
   chiefCard(ci) {
     const c = G.civs[ci], vills = World.villages.map((v, i) => ({ v, i })).filter(x => x.v.civ === ci && !x.v.free);

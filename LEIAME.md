@@ -88,6 +88,18 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
+
+- **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.
+- **Primeiro ano sem exigência:** no primeiro ano no cargo essa regra não vale. Dá tempo de subir a amizade ou a relação, e um aviso mostra até quando.
+- **Sumir do castelo não tira mais o cargo.** A guerra com o reino continua tirando você da corte na hora.
+- **Reinado em quatro alas:** as abas do rei ficam agrupadas numa fileira só, que nunca passa da borda da janela:
+  - 👑 Coroa: Reino, Tesouro e Moeda;
+  - ⚖️ Lei e corte: Leis e justiça, Conselho, Corte e Brasão;
+  - 🏰 Terras: Vilas e audiências, Obras;
+  - ⚔️ Guerra e paz: Diplomacia, Exército.
+- **Como usar as alas:** a ala aberta mostra as abas dela numa moldura dourada. As outras ficam fechadas, com o número de avisos, e voltam na última aba usada. No celular, a ala aberta vem sempre no começo da fileira.
+
 ## Novidades: primeiro a construção, depois a estrada
 
 - **Sem ruas em volta de nada:** quando um imóvel da vila muda de lugar (a vila se arruma ao crescer), é demolido ou some, a estrada em volta do lugar antigo sai junto, e a ligação que levava até ele também. Só fica o trecho que é a passagem entre duas estradas, ou que encosta noutra construção.

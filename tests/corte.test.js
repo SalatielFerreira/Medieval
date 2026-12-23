@@ -1,4 +1,4 @@
-// Cidadania e cargos na corte: cidadania livre, cargo e título só no reino da cidadania, exigências com a amizade do
+// Cidadania e cargos na corte: cidadania livre, o cargo só sai com amizade do rei < 50 e relação < 80 (depois do primeiro ano) ou na guerra, cargo e título só no reino da cidadania, exigências com a amizade do
 // rei e as sociedades, as tarefas do general (a guerra no campo), do secretário (impostos e investimentos) e do
 // conselheiro (leis), a subjanela Corte e cidadania de Reinado → Corte e reinos (no computador e no celular) e os Jogos (palanques dos reis na arena
 // do anfitrião, medalhas que honram o reino da cidadania).
@@ -86,6 +86,17 @@ const check = async (W, H, fails, tag) => {
       ok(cA.laws.includes('escola'), 'o conselheiro não aprovou a lei');
       UI.showCorte('cargo'); fits('leis');
       RoyalCourt.setOffice('diplomat'); UI.showCorte('cargo'); fits('diplomacia');
+      // 6b. quanto tempo o cargo fica: só sai com a amizade do rei abaixo de 50 E a relação abaixo de 80 (depois do primeiro
+      // ano no cargo); sumir do castelo não tira mais; a guerra com o reino tira na hora
+      { const cur = RoyalCourt.C(), kA = Cid.king(A), keep = (aff, rel, since, away) => { const c0 = RoyalCourt.C(); if (!c0) { G.courtier = Object.assign({}, cur); } const c1 = RoyalCourt.C(); c1.since = since; c1.lastVisit = G.day - (away || 0); kA.aff = aff; cA.relation = rel; RoyalCourt.tick(); return !!RoyalCourt.C(); };
+        const old = G.day - YEAR_DAYS * 2, at = cA.atWar;
+        ok(keep(60, 10, old), 'perdeu o cargo com a amizade do rei em 60 (relação 10)');
+        ok(keep(10, 85, old), 'perdeu o cargo com a relação em 85 (amizade 10)');
+        ok(keep(55, 85, old, 40), 'sumir do castelo por 40 meses ainda tira o cargo');
+        ok(keep(30, 50, G.day), 'perdeu o cargo no primeiro ano (sem a exigência de 50/80)');
+        ok(!keep(49, 79, old), 'não perdeu o cargo com a amizade do rei em 49 e a relação em 79');
+        G.courtier = Object.assign({}, cur, { since: old }); kA.aff = 90; cA.relation = 95; cA.atWar = true; RoyalCourt.tick(); ok(!RoyalCourt.C(), 'em guerra com o reino, o cargo ficou'); cA.atWar = at;
+        G.courtier = cur; kA.aff = 90; cA.relation = 90; }
       // 7. trocar de cidadania tira cargo e título
       Cid.choose(B); ok(Cid.get() === B && !RoyalCourt.C() && Court.levelIn(A) < 0, 'trocar de cidadania não tirou o cargo e o título');
       // 8. os Jogos: palanques dos reis na arena e medalhas que honram o reino

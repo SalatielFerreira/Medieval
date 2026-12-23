@@ -20,6 +20,9 @@ const RN_TABS = [['reino', '📊', 'Reino'], ['tesouro', '💰', 'Tesouro'], ['l
 // as abas antigas da página do reino (ksub) e do Reinado (rgTab) → a aba nova
 const RN_KSUB = { resumo: 'reino', coroa: 'leis', economia: 'tesouro', obras: 'obras', exercito: 'exercito', conselho: 'conselho', diplo: 'diplo', brasao: 'brasao' };
 const RN_RG = { council: 'conselho', spy: 'conselho', aud: 'vassalos', fiefs: 'vassalos', heirs: 'corte', diplo: 'diplo', pacts: 'diplo', money: 'tesouro', army: 'exercito', court: 'corte', law: 'leis', jus: 'leis' };
+// as alas: cada aba numa ala (a que não estiver aqui, como uma aba que outro módulo acrescente, fica na Coroa)
+const RN_GROUPS = [['coroa', '👑', 'Coroa', ['reino', 'tesouro', 'moeda']], ['lei', '⚖️', 'Lei e corte', ['leis', 'conselho', 'corte', 'brasao']],
+  ['terras', '🏰', 'Terras', ['vassalos', 'obras']], ['guerra', '⚔️', 'Guerra e paz', ['diplo', 'exercito']]];
 const RN_TIT = [['titulos', '⚜️', 'Títulos'], ['corte', '👑', 'Corte e reinos'], ['vilas', '🏘️', 'Vilas'], ['sociedade', '🤝', 'Sociedade'], ['lider', '👥', 'Lideranças'], ['politica', '🗳️', 'Política']];
 
 const Reinado = {
@@ -31,6 +34,7 @@ const Reinado = {
     out.push({ k: 't', ic: '⚜️', label: 'Títulos e corte', warn: G.courtInvite ? 1 : 0 });
     return out;
   },
+  groupOf(t) { const g = RN_GROUPS.find(x => x[3].includes(t)); return g ? g[0] : RN_GROUPS[0][0]; },
   role() {
     const S = UI.sel, R = this.roles();
     if (!R.some(r => r.k === S.rnRole)) S.rnRole = R[0].k;
@@ -107,7 +111,15 @@ const Reinado = {
     const band = `<div class="rg-top"><span class="rg-arms">${Heraldry.armsSvg(ci, 26)}</span><span class="rg-who"><b>${esc(CIV_DEFS[ci].name)}</b><small>${Reign.titleName()} ${esc(G.name)}${Reign.realms().length > 1 ? (main ? ' · reino principal' : ` · principal: ${CIV_DEFS[Reign.main().id].short}`) : ''}</small></span>
       ${chip('🪙', 'Tesouro', c.treasury.toLocaleString('pt-BR'))}${chip('📈', 'Saldo do mês', (mo.net >= 0 ? '+' : '') + mo.net.toLocaleString('pt-BR'), mo.net < 0 ? 'bad' : '')}${chip('😊', 'Povo', Math.round(c.happy) + '%', c.happy < 30 ? 'bad' : '')}${chip('🛡️', 'Guarnição', `${c.garrison}/${Game.maxGarrison(c)}`)}${al.length ? chip('⚠️', 'Alertas', al.length, al.some(a => ['⚠️', '🚨', '🗡️', '🔥', '🏴'].includes(a[0])) ? 'bad' : 'warn') : ''}</div>`;
     const badge = k => { const n = al.filter(a => a[2] === k).length; return n ? ` <span class="badge">${n}</span>` : ''; };
-    const tabs = `<div class="tabs subtabs rn-tabs">${RN_TABS.map(([k, ic, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="rnTab" data-t="${k}">${ic} ${l}${badge(k)}</button>`).join('')}</div>`;
+    // as abas em quatro alas do castelo, numa fileira só: a ala aberta mostra as abas dela; as outras, fechadas, mostram
+    // o nome e os avisos (um clique abre a ala na última aba usada nela)
+    const last = S.rnLast || (S.rnLast = {}), g0 = this.groupOf(tab); last[g0] = tab;
+    const tabs = `<div class="tabs subtabs rn-tabs rn-nav">${RN_GROUPS.map(([g, ic, l]) => {
+      const ks = RN_TABS.filter(t => this.groupOf(t[0]) === g); if (!ks.length) return '';
+      if (g === g0) return `<div class="rn-grp on"><span class="rn-gh">${ic} ${l}</span>${ks.map(([k, ic2, l2]) => `<button class="tab ${tab === k ? 'on' : ''}" data-act="rnTab" data-t="${k}">${ic2} ${l2}${badge(k)}</button>`).join('')}</div>`;
+      const n = al.filter(a => ks.some(t => t[0] === a[2])).length, to = ks.some(t => t[0] === last[g]) ? last[g] : ks[0][0];
+      return `<button class="rn-grp" data-act="rnTab" data-t="${to}" title="${ks.map(t => t[2]).join(' · ')}">${ic} ${l}${n ? ` <span class="badge">${n}</span>` : ''}</button>`;
+    }).join('')}</div>`;
     return band + tabs + (this.T[tab] || this.T.reino).call(this, ci, c, main, al);
   },
   // o que é da dinastia fica no reino principal; nos outros reinos, um aviso com o botão para ir até lá
