@@ -261,8 +261,10 @@ const Families = {
         const tx = vx + k, ty = vy - 1 + j; if (!World.inb(tx, ty)) continue;
         if (World.tiles[World.idx(tx, ty)] === T.ROAD && (!to || U.dist(tx, ty, vx, vy) < U.dist(to.x, to.y, vx, vy))) { to = { x: tx, y: ty }; done = true; break; }
       }
-      let path = to ? World.findPath(vx, vy - 1, to.x, to.y) : null;
-      if (!path && to && to !== others[0]) path = World.findPath(vx, vy - 1, others[0].x, others[0].y);
+      // (o caminho sai reto, em poucos trechos: Malha.line; sem ela, o de sempre)
+      const fp = (a, b, c, d) => typeof Malha !== 'undefined' ? Malha.line(a, b, c, d, { anyRoad: true }) || World.findPath(a, b, c, d) : World.findPath(a, b, c, d);
+      let path = to ? fp(vx, vy - 1, to.x, to.y) : null;
+      if (!path && to && to !== others[0]) path = fp(vx, vy - 1, others[0].x, others[0].y);
       if (path) { World.carveRoad(path); spec.road = path; }
     }
     Towns.build(v, vi); // casas de crescimento (níveis 2 e 4 a 10), poço e muralhas, como nas outras vilas

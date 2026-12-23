@@ -1533,14 +1533,22 @@ const World = {
 
     switch (s.type) {
       case 'port': {
-        // cais de madeira que entra na água, armazém, guindaste e bandeira do reino
-        for (let k = 0; k < 3; k++) { R(18 + k * 30, h - 8, 22, 70, '#7a5230'); for (let j = h - 6; j < h + 60; j += 7) R(18 + k * 30, j, 22, 2, '#5a3a1e'); R(18 + k * 30, h + 58, 3, 10, '#4a2e16'); R(37 + k * 30, h + 58, 3, 10, '#4a2e16'); }
+        // a casa do porto: igual de todos os lados (o píer, de tábuas sobre a água, sai do lado do mar — js/life.js
+        // Ports.carve — e é desenhado no chão). Armazém de madeira sobre base de pedra, portão duplo no meio com a
+        // âncora em cima, janelas dos dois lados, barris e caixotes nas pontas e a bandeira do reino no telhado.
         shadow();
-        R(8, 26, 70, 46, '#a07a4a'); R(8, 26, 70, 6, '#7a5a30'); for (let k = 34; k < 72; k += 9) R(8, k, 70, 1, '#7a5a30');
-        roof(4, 4, 78, 24, roofCol); R(36, 50, 14, 22, '#4a2e16'); R(16, 40, 10, 8, '#2a1a0e'); R(60, 40, 10, 8, '#2a1a0e');
-        R(96, 10, 5, h - 14, '#5a3a1e'); R(96, 10, 26, 4, '#5a3a1e'); R(118, 14, 1, 26, '#c9b48a'); R(113, 40, 10, 8, '#8a6a3a');
-        ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f2e6c8'; ctx.fillText('⚓', X + 43, Y + 46); ctx.textAlign = 'left';
-        banner(84, 8);
+        R(6, 76, w - 12, 16, '#6e6a62'); for (let k = 10; k < w - 10; k += 14) R(k, 78 + (k % 28 ? 6 : 0), 12, 1, '#56524b');
+        R(10, 30, w - 20, 48, '#9a7444'); for (let k = 36; k < 76; k += 8) R(10, k, w - 20, 1, '#7a5a30');
+        R(10, 30, 3, 48, '#6a4a26'); R(w - 13, 30, 3, 48, '#6a4a26'); R(w / 2 - 2, 30, 4, 22, '#6a4a26');
+        roof(4, 6, w - 8, 28, roofCol);
+        const dx = w / 2 - 13; R(dx, 54, 26, 36, '#3e2712'); R(dx + 2, 56, 10, 34, '#5a3a1c'); R(dx + 14, 56, 10, 34, '#5a3a1c');
+        R(dx + 11, 70, 1.5, 3, '#c9a24a'); R(dx + 13.5, 70, 1.5, 3, '#c9a24a');
+        for (const wx of [22, w - 38]) { R(wx, 44, 16, 12, '#2a1a0e'); R(wx + 7, 44, 2, 12, '#6a4a26'); R(wx, 49, 16, 2, '#6a4a26'); R(wx - 1, 56, 18, 2, '#5a3a1c'); }
+        ctx.font = '15px serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f2e6c8'; ctx.fillText('⚓', X + w / 2, Y + 50); ctx.textAlign = 'left';
+        // barris (à esquerda) e caixotes (à direita)
+        for (const [bx, by] of [[12, 80], [24, 82]]) { R(bx, by, 10, 12, '#7a4f26'); R(bx, by + 3, 10, 1.5, '#3a2a1a'); R(bx, by + 8, 10, 1.5, '#3a2a1a'); }
+        for (const [cx, cy] of [[w - 34, 80], [w - 22, 82]]) { R(cx, cy, 11, 11, '#a07a46'); R(cx, cy, 11, 1.5, '#6a4a26'); R(cx + 5, cy, 1.5, 11, '#6a4a26'); }
+        banner(w / 2 - 1, 6);
         break;
       }
       case 'cemetery': {

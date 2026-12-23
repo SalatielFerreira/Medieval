@@ -596,58 +596,108 @@ const PORT_SELLS = [['boat', 120], ['fishing_rod', 25], ['rope', 6]];
 const Ports = {
   list() { return World.structs.filter(s => s && s.type === 'port' && !s.removed); },
   state(s) { G.ports = G.ports || {}; const k = s.x + ',' + s.y; return G.ports[k] || (G.ports[k] = { purse: 2500 }); },
-  // o porto de cada reino é fixo: todo reino (os do começo e os fundados depois) tem o seu, na costa mais perto do
-  // castelo — sem limite de distância, no próprio continente e (terreno 15) no mar aberto, não num lago. O lugar é
-  // sempre o mesmo para o mesmo mundo (ao carregar, ele volta para o mesmo lugar). Só cria os que faltam.
+  // o porto de cada reino é fixo: todo reino (os do começo e os fundados depois) tem o seu, DENTRO do próprio reino, na
+  // costa mais perto do castelo e virado para o lado do mar (norte, sul, leste ou oeste). O prédio é igual de todos os
+  // lados; o píer (2 blocos de largura, 4 de comprimento, de tábuas sobre a água) sai do lado do mar, numa baía: a
+  // terra em volta do píer vira água rasa, como uma enseada. O lugar fica guardado (G.portPos) e a baía e o píer são
+  // refeitos a cada carregamento (o mundo vem da semente).
   of(ci) { return this.list().find(s => s.owner === ci) || null; },
-  // os lugares de cais do mundo: 4×3 de terra firme (sem estrada) com pelo menos 4 blocos de água logo abaixo
-  spots(sea) {
-    const out = [], W = WORLD_W, H = WORLD_H, tl = World.tiles;
-    const dry = i => { const t = tl[i]; return TINFO[t].walk && !World.isWater(t) && t !== T.ROAD; };
-    const wet = i => World.isWater(tl[i]) && (!sea || sea[i]);
-    for (let y = 0; y + 3 < H; y++) for (let x = 0; x + 3 < W; x++) {
-      const b = (y + 3) * W + x;
-      if (!wet(b + 1) || !wet(b + 2) || !dry((y + 2) * W + x + 1) || !dry((y + 2) * W + x + 2)) continue; // (o teste rápido primeiro)
-      let water = 0; for (let i = x - 1; i <= x + 4; i++) if (i >= 0 && i < W && wet(b + i - x)) water++;
-      if (water < 4) continue;
-      let land = true; for (let j = y; j < y + 3 && land; j++) for (let i = x; i < x + 4; i++) if (!dry(j * W + i)) { land = false; break; }
-      if (land) out.push({ x, y });
-    }
-    return out;
+  PIER_L: 4, BAY_D: 5,
+  // bloco (u ao longo do lado do mar, v para fora: 0 = a primeira fileira fora do prédio) de um porto em (x, y) virado para d
+  at(x, y, d, u, v) {
+    return d === 'S' ? [x + u, y + 3 + v] : d === 'N' ? [x + u, y - 1 - v] : d === 'E' ? [x + 4 + v, y + u] : [x - 1 - v, y + u];
   },
+  side(d) { return d === 'S' || d === 'N' ? 4 : 3; },
+  // a baía: uma enseada arredondada em volta do píer
+  inBay(d, u, v) { const L = this.side(d), cu = L === 4 ? 1.5 : 1.5; return v >= 0 && v < this.BAY_D && ((u - cu) / (L === 4 ? 4.3 : 3.8)) ** 2 + ((v - 0.6) / 4.6) ** 2 <= 1; },
+  pierAt(d, u, v) { return (u === 1 || u === 2) && v >= 0 && v < this.PIER_L; },
+  // um lugar possível? devolve quanto de terra vira água (para preferir as enseadas que já existem) ou -1
+  fits(ci, x, y, d, sea, strict) {
+    const W = WORLD_W, tl = World.tiles, ok = (i, j) => i >= 1 && j >= 1 && i < W - 1 && j < WORLD_H - 1;
+    for (let j = y; j < y + 3; j++) for (let i = x; i < x + 4; i++) {
+      if (!ok(i, j)) return -1; const k = j * W + i, t = tl[k];
+      if (World.isWater(t) || !TINFO[t].walk || World.sgrid[k] >= 0) return -1;
+      if (strict ? World.terr[k] !== ci : (World.terr[k] !== ci && World.terr[k] >= 0)) return -1;
+    }
+    // o fim do píer dá para o mar aberto
+    for (const u of [1, 2]) { const [i, j] = this.at(x, y, d, u, this.PIER_L); if (!ok(i, j) || !sea[j * W + i]) return -1; }
+    const L = this.side(d); let land = 0, n = 0;
+    for (let v = 0; v < this.BAY_D; v++) for (let u = -2; u < L + 2; u++) {
+      if (!this.inBay(d, u, v)) continue; const [i, j] = this.at(x, y, d, u, v); if (!ok(i, j)) return -1;
+      const k = j * W + i, t = tl[k]; n++;
+      if (World.sgrid[k] >= 0) return -1;
+      if (!World.isWater(t)) { if (t === T.MOUNT || !TINFO[t].walk) return -1; land++; }
+    }
+    return land / n > 0.6 ? -1 : land;
+  },
+  // o melhor lugar do reino: perto do castelo, aproveitando a costa (pouca terra a escavar), longe dos outros portos
+  find(ci, sea) {
+    const cp = World.capitals[ci]; if (!cp) return null;
+    const ports = this.list(), R = 150;
+    for (const strict of [true, false]) {
+      let best = null, bs = 1e9;
+      for (let y = Math.max(1, cp.y - R); y < Math.min(WORLD_H - 4, cp.y + R); y++) for (let x = Math.max(1, cp.x - R); x < Math.min(WORLD_W - 5, cp.x + R); x++) {
+        if (World.terr[y * WORLD_W + x] !== ci && (strict || World.terr[y * WORLD_W + x] >= 0)) continue;
+        const d0 = U.dist(x + 2, y + 1.5, cp.x, cp.y); if (d0 <= 9 || d0 >= bs) continue;
+        for (const d of ['S', 'N', 'E', 'W']) {
+          const [ti, tj] = this.at(x, y, d, 1, this.PIER_L); if (!sea[tj * WORLD_W + ti]) continue; // (o teste rápido primeiro)
+          const land = this.fits(ci, x, y, d, sea, strict); if (land < 0) continue;
+          const sc = d0 + land * 0.8; if (sc >= bs) continue;
+          if (ports.some(p => p.owner !== ci && U.dist(p.x, p.y, x, y) < 16)) continue;
+          bs = sc; best = { x, y, dir: d };
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  },
+  // a baía e o píer no chão (e as marcas do píer, para o desenho do deque)
+  carve(s) {
+    const W = WORLD_W, d = s.dir || 'S', L = this.side(d), E = typeof Urban !== 'undefined' ? Urban.E() : null;
+    if (!World.pierMap || World._pierFor !== World.tiles) { World.pierMap = new Uint8Array(W * WORLD_H); World._pierFor = World.tiles; }
+    let ch = false; const set = (k, t) => { if (World.tiles[k] !== t) { World.tiles[k] = t; ch = true; } };
+    for (let j = s.y; j < s.y + 3; j++) for (let i = s.x; i < s.x + 4; i++) { const k = j * W + i; if (World.tiles[k] === T.ROAD) set(k, T.GRASS); World.obj[k] = 0; }
+    for (let v = 0; v < this.BAY_D; v++) for (let u = -2; u < L + 2; u++) {
+      const pier = this.pierAt(d, u, v); if (!pier && !this.inBay(d, u, v)) continue;
+      const [i, j] = this.at(s.x, s.y, d, u, v); if (!World.inb(i, j)) continue; const k = j * W + i;
+      if (World.sgrid[k] >= 0 && World.structs[World.sgrid[k]] !== s) continue;
+      if (pier) { set(k, T.BRIDGE); if (World.pierMap[k] !== (d === 'S' || d === 'N' ? 1 : 2)) { World.pierMap[k] = d === 'S' || d === 'N' ? 1 : 2; ch = true; } }
+      else if (World.tiles[k] !== T.DEEP && World.tiles[k] !== T.BRIDGE) set(k, T.WATER);
+      else if (World.tiles[k] === T.BRIDGE && !World.pierMap[k]) set(k, T.WATER);
+      World.obj[k] = 0; if (E) { delete E.roads[k]; if (E.terra) delete E.terra[k]; }
+    }
+    if (ch) World.touchArea(s.x - 7, s.y - 7, 18, 17);
+    return ch;
+  },
+  // o lado de terra (a porta da rua) e a ponta do píer, em blocos
+  front(s) { const d = s.dir || 'S'; return d === 'S' ? { x: s.x + 2, y: s.y - 0.6 } : d === 'N' ? { x: s.x + 2, y: s.y + 3.6 } : d === 'E' ? { x: s.x - 0.6, y: s.y + 1.5 } : { x: s.x + 4.6, y: s.y + 1.5 }; },
+  tip(s) { const d = s.dir || 'S', [i, j] = this.at(s.x, s.y, d, 1, this.PIER_L - 1); return d === 'S' || d === 'N' ? { x: i + 1, y: j + 0.5, d } : { x: i + 0.5, y: j + 1, d }; },
+  // o começo do píer (junto do prédio), onde o mestre do porto fica
+  foot(s) { const d = s.dir || 'S', [i, j] = this.at(s.x, s.y, d, 1, 0); return d === 'S' || d === 'N' ? { x: i + 1, y: j + 0.6 } : { x: i + 0.5, y: j + 1.2 }; },
   place() {
     if ((G.terrain || 0) < 3) return 0;
-    const V15 = (G.terrain || 0) >= 15; let sea = null, spots = null, n = 0;
+    const pos = G.portPos || (G.portPos = {}); let sea = null, n = 0;
     this.none = this.none || new Set(); // (reino sem nenhum lugar possível: não procura de novo a cada chamada)
     for (let ci = 0; ci < World.capitals.length; ci++) {
       const cp = World.capitals[ci];
       if (!cp || !CIV_DEFS[ci] || this.of(ci) || this.none.has(ci + '@' + cp.x + ',' + cp.y)) continue;
-      if (!spots) { sea = V15 ? World.oceanMask() : null; spots = this.spots(sea); }
-      const isle = V15 ? World.isleAt(cp.x, cp.y) : 0, ports = this.list();
-      let best = null, bd = 1e9;
-      for (const q of spots) {
-        const d = U.dist(q.x, q.y, cp.x, cp.y); if (d >= bd || d <= 9) continue;
-        if (V15 && World.isleAt(q.x, q.y) !== isle) continue;
-        if (!World.areaOk(q.x, q.y, 4, 3) || !World.areaFree(q.x, q.y, 4, 3)) continue;
-        if (ports.some(p => U.dist(p.x, p.y, q.x, q.y) < 16)) continue; // (um porto não fica colado no do vizinho)
-        bd = d; best = q;
-      }
+      if (!sea) sea = (G.terrain || 0) >= 15 ? World.oceanMask() : World.tiles.map(t => (t === T.WATER || t === T.DEEP) ? 1 : 0);
+      let best = null; const K = pos[ci];
+      if (K && K.dir && this.fits(ci, K.x, K.y, K.dir, sea, false) >= 0) best = { x: K.x, y: K.y, dir: K.dir };
+      if (!best) best = this.find(ci, sea);
       if (!best) { this.none.add(ci + '@' + cp.x + ',' + cp.y); continue; }
-      for (let j = best.y; j < best.y + 3; j++) for (let i = best.x; i < best.x + 4; i++) World.obj[World.idx(i, j)] = 0;
-      World.addStruct('port', best.x, best.y, 4, 3, ci); n++;
-      // a estrada sai do lado do porto virado para o castelo (antes saía sempre de cima e dava a volta no porto)
-      const dr = cp.door || { x: cp.x, y: cp.y + 4 }; let from = { x: best.x + 1, y: best.y - 1 }, fd = 1e9;
-      for (let j = best.y - 1; j <= best.y + 3; j++) for (let i = best.x - 1; i <= best.x + 4; i++) {
-        if (j !== best.y - 1 && j !== best.y + 3 && i !== best.x - 1 && i !== best.x + 4) continue;
-        if ((i === best.x - 1 || i === best.x + 4) && (j === best.y - 1 || j === best.y + 3)) continue; // (as quinas, não)
-        if (!World.inb(i, j)) continue; const t = World.tiles[World.idx(i, j)]; if (!TINFO[t].walk || World.isWater(t) || World.sgrid[World.idx(i, j)] >= 0) continue;
-        const d = U.dist(i, j, dr.x, dr.y); if (d < fd) { fd = d; from = { x: i, y: j }; }
-      }
-      const path = World.findPath(from.x, from.y, dr.x, dr.y); if (path) World.carveRoad(path);
+      pos[ci] = { x: best.x, y: best.y, dir: best.dir };
+      const st = World.addStruct('port', best.x, best.y, 4, 3, ci, { dir: best.dir }); n++;
+      this.carve(st);
+      // o lado de terra do porto ganha o bloco de estrada da porta; a arrumação das estradas o liga, reto, à malha
+      const f = this.front(st), fx = Math.floor(f.x), fy = Math.floor(f.y);
+      if (World.inb(fx, fy) && TINFO[World.tiles[World.idx(fx, fy)]].walk && !World.isWater(World.tiles[World.idx(fx, fy)])) World.carveRoad([World.idx(fx, fy)]);
     }
     if (n) { World.chunks = new Map(); if (World.mini) World.buildMinimap(); }
     return n;
   },
+  // depois de algo mexer no chão (as estradas guardadas, a arrumação das estradas): a baía e o píer de novo
+  recarve() { let ch = false; for (const s of this.list()) if (s.dir && this.carve(s)) ch = true; if (ch && World.mini) World.buildMinimap(); return ch; },
   price(k) { const it = ITEMS[k]; return Math.max(1, Math.round(it.price * (k === 'whale' || k === 'shark' || k === 'octopus' ? 1 : 0.9))); },
   sell(sid, k, n) {
     const s = World.structs[sid], st = this.state(s), pr = this.price(k);
@@ -691,7 +741,8 @@ const Ports = {
       if (U.dist(P.x / TILE, P.y / TILE, s.x + s.w / 2, s.y + s.h / 2) > 28) continue;
       const p = this.keeper(s);
       if (!p || G.spawned.has(p.id)) continue;
-      const e = spawnNpc(p, (s.x + s.w / 2) * TILE, (s.y + s.h + 0.9) * TILE, 2, typeof s.owner === 'number' ? s.owner : -1);
+      const f = this.foot(s); // (no começo do píer)
+      const e = spawnNpc(p, f.x * TILE, f.y * TILE, 2, typeof s.owner === 'number' ? s.owner : -1);
       if (e) e.atPort = s.okey;
     }
   },

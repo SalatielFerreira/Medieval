@@ -1,5 +1,5 @@
 // Navegação: comprar navio no porto, carregar o porão e vender em outro porto, viajar (com tempestades e piratas),
-// piratas em alto-mar, salvar o navio; música por lugar; placar da dinastia e conquistas novas.
+// piratas em alto-mar, salvar o navio (ele volta amarrado num píer); música por lugar; placar da dinastia e conquistas novas.
 'use strict';
 const { open } = require('./harness');
 module.exports = async () => {
@@ -13,7 +13,7 @@ module.exports = async () => {
       if (ports.length < 2) for (const ci of [0, 3]) { const cp = World.capitals[ci]; World.addStruct('port', cp.x + 6, cp.y + 6, 4, 3, ci); }
       ports = Ports.list(); const A = ports[0], B = ports[1];
       UI.showPort(A.id); ok(html().includes('Estaleiro'), 'o porto não tem estaleiro');
-      Sea.buy('caravel'); ok(G.ship && G.ship.kind === 'caravel', 'não comprou a caravela'); ok(Sea.speed() > 1, 'o navio não é mais rápido');
+      Sea.buy('caravel'); ok(!G.ship, 'comprou o navio sem vaga no píer'); Cais.buySlot(); Sea.buy('caravel'); ok(G.ship && G.ship.kind === 'caravel', 'não comprou a caravela'); ok(Sea.speed() > 1, 'o navio não é mais rápido');
       UI.showPort(A.id); ok(html().includes('data-k="porao"') && html().includes('data-k="zarpar"'), 'o porto não mostra comércio (porão) e viagens (zarpar)');
       const k = Sea.goods()[0], g0 = P.gold; Sea.load(A.id, k, 10); ok(G.ship.hold[k] === 10 && P.gold < g0, 'não carregou o porão');
       const g1 = P.gold; Sea.unload(B.id, k, 1e9); ok(!G.ship.hold[k] && P.gold > g1, 'não vendeu a carga');
@@ -50,7 +50,7 @@ module.exports = async () => {
       // naufrágio
       G.ship.hull = 1; G.ship.hold = { [k]: 5 }; Sea.wreck([]); ok(!G.ship, 'o navio sem casco não afundou');
       // piratas em alto-mar
-      Sea.buy('galleon'); const n0 = G.ents.filter(e => e.kind === 'pirate').length; Sea.spawnPirates(); const pir = G.ents.filter(e => e.kind === 'pirate');
+      Cais.buy('galleon', B); G.ship = Cais.list().find(t => t.kind === 'galleon'); ok(G.ship, 'não comprou o galeão na vaga do navio afundado'); const n0 = G.ents.filter(e => e.kind === 'pirate').length; Sea.spawnPirates(); const pir = G.ents.filter(e => e.kind === 'pirate');
       if (pir.length > n0) { ok(pir[0].sailing, 'pirata sem barco'); const cv = document.createElement('canvas').getContext('2d'); pir[0].draw(cv, 0, 0); }
       // música por lugar
       // uma música só, alegre e leve, em todo lugar (sem tambor e sem bordão)
@@ -67,8 +67,8 @@ module.exports = async () => {
     fails.push(...r2);
     await page.evaluate(() => Game.save()); await page.evaluate(() => Game.load(3));
     await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });
-    const s = await page.evaluate(() => G.ship && G.ship.kind);
-    if (s !== 'galleon') fails.push('o navio não voltou ao carregar: ' + s);
+    const s = await page.evaluate(() => { const t = Cais.list().find(x => x.kind === 'galleon'); return t ? (Cais.port(t) ? 'ok' : 'sem porto') : 'sumiu'; });
+    if (s !== 'ok') fails.push('o navio não voltou ao píer ao carregar: ' + s);
   } finally { await close(); }
   return fails.concat(errors.map(e => 'erro no jogo: ' + e));
 };

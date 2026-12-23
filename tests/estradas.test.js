@@ -1,4 +1,4 @@
-// Estradas limpas e reinos afastados (terreno 16): todo imóvel com estrada em volta; cada continente com uma rede de estradas só, que chega a todos os
+// Estradas limpas e reinos afastados (terreno 16): todo imóvel com estrada em volta; as estradas retas (sem escada); os santuários perto dos reinos, na estrada; cada continente com uma rede de estradas só, que chega a todos os
 // castelos dele; nenhuma ponta de estrada que não leva a nada; os castelos de um continente bem longe uns dos outros;
 // a arrumação não muda nada na segunda vez, é rápida, e o jogo carregado continua com a rede limpa.
 'use strict';
@@ -8,7 +8,7 @@ module.exports = async () => {
   try {
     const net = tag => page.evaluate(tag => {
       const bad = [], ok = (c, m) => { if (!c) bad.push(tag + ': ' + m); };
-      const W = WORLD_W, N = W * WORLD_H, isR = k => World.tiles[k] === T.ROAD || World.tiles[k] === T.BRIDGE;
+      const W = WORLD_W, N = W * WORLD_H, pier = World.pierMap && World._pierFor === World.tiles ? World.pierMap : null, isR = k => (World.tiles[k] === T.ROAD || World.tiles[k] === T.BRIDGE) && !(pier && pier[k]); // (o píer dos portos não é estrada)
       // os pedaços de estrada
       const comp = new Int32Array(N).fill(-1), size = []; let nc = 0;
       for (let k = 0; k < N; k++) if (isR(k) && comp[k] < 0) { const q = [k]; comp[k] = nc; for (let h = 0; h < q.length; h++) { const c = q[h], x = c % W; for (const m of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, c - W, c + W]) if (m >= 0 && m < N && comp[m] < 0 && isR(m)) { comp[m] = nc; q.push(m); } } size.push(q.length); nc++; }
@@ -19,6 +19,10 @@ module.exports = async () => {
         ok(cs.size === 1, `${ISLES[is.id - 1].name}: os castelos não estão na mesma rede de estradas (${cs.size} redes)`);
       }
       ok(nc <= World.isles.length + 2, `pedaços de estrada soltos: ${nc} redes (${size.sort((a, b) => b - a).slice(0, 8).join(' ')})`);
+      // estradas retas: longe das construções, quase nenhum bloco é uma quina (a estrada em escada tem uma quina a cada bloco)
+      { const st0 = k => { const id = World.sgrid[k]; return id >= 0 && World.structs[id] && !World.structs[id].removed; }; let free = 0, corner = 0;
+        for (let k = W; k < N - W; k++) { if (!isR(k)) continue; const nb = [k - 1, k + 1, k - W, k + W]; if (nb.some(st0) || [k - W - 1, k - W + 1, k + W - 1, k + W + 1].some(st0)) continue; const r = nb.map(isR); if (r.filter(Boolean).length !== 2) continue; free++; if (!((r[0] && r[1]) || (r[2] && r[3]))) corner++; }
+        ok(free > 300 && corner / free < 0.06, `estradas tortas (em escada): ${corner} quinas em ${free} blocos`); }
       // pontas que não levam a nada
       const st = k => { const id = World.sgrid[k]; return id >= 0 && World.structs[id] && !World.structs[id].removed; };
       // (a estrada do porto pode chegar pela quina dele)
@@ -45,6 +49,11 @@ module.exports = async () => {
         for (const a of cs) for (const b of cs) if (a !== b) mn = Math.min(mn, U.dist(a.x, a.y, b.x, b.y));
         if (cs.length > 1) ok(mn >= 100, `${ISLES[is.id - 1].name}: castelos perto demais (${Math.round(mn)} blocos)`);
       }
+      // os santuários: três, perto de um reino (até 45 blocos de um castelo), em continentes diferentes, colados na estrada
+      { const S = World.shrines || [];
+        ok(S.length === 3, 'os santuários não são três: ' + S.length);
+        for (const s of S) { let bd = 1e9; for (const cp of World.capitals) bd = Math.min(bd, U.dist(s.x, s.y, cp.x, cp.y)); ok(bd <= 45, `${s.sname} longe dos reinos (${Math.round(bd)} blocos)`); }
+        ok(new Set(S.map(s => World.isleAt(s.x, s.y))).size === Math.min(3, World.isles.length), 'os santuários não estão um em cada continente'); }
       // a segunda arrumação não muda nada e é rápida
       Estradas.tidy(true); const t = Estradas.tidy(true);
       ok(t && t.changed === 0, 'a arrumação mudou estradas na segunda vez: ' + JSON.stringify(t));
@@ -58,6 +67,10 @@ module.exports = async () => {
         for (let i = -3; i <= 3; i++) World.tiles[World.idx(spot.x + i, spot.y)] = T.ROAD;
         Estradas.tidy(true); ok([-3, 0, 3].every(i => World.tiles[World.idx(spot.x + i, spot.y)] !== T.ROAD), 'o resto de estrada no meio do nada não sumiu');
       }
+      // um pedaço comprido (mais de 40 blocos) longe de tudo também some: só fica estrada em volta de uma construção
+      { let sp = null;
+        for (let k = 0; k < 6000 && !sp; k++) { const x = 40 + Math.floor(Math.random() * (W - 120)), y = 40 + Math.floor(Math.random() * (WORLD_H - 80)); let okk = true; for (let j = -3; j <= 3 && okk; j++) for (let i = -3; i <= 52; i++) if (!free(x + i, y + j)) { okk = false; break; } if (okk) sp = { x, y }; }
+        if (sp) { for (let i = 0; i < 50; i++) World.tiles[World.idx(sp.x + i, sp.y)] = T.ROAD; Estradas.tidy(true); ok([0, 25, 49].every(i => World.tiles[World.idx(sp.x + i, sp.y)] !== T.ROAD), 'o pedaço comprido de estrada solta não sumiu'); } }
       // vão: tira um bloco do meio de uma estrada reta
       let gap = null;
       for (let k = W * 2; k < N - W * 2 && !gap; k++) if (World.tiles[k] === T.ROAD && World.tiles[k - 1] === T.ROAD && World.tiles[k + 1] === T.ROAD && World.tiles[k - 2] === T.ROAD && World.tiles[k + 2] === T.ROAD && [-2, -1, 0, 1, 2].every(i => [-2, -1, 1, 2].every(j => !isR(k + i + j * W) && !st(k + i + j * W)))) gap = k;
@@ -65,6 +78,10 @@ module.exports = async () => {
       return bad;
     });
     fails.push(...r);
+    // o jogo salvo de antes (sem a malha nova): a malha é refeita uma vez e continua ligada e limpa
+    { const m = await page.evaluate(() => { Urban.E().malha = 0; G.npcRoads = [1, 2, 3]; Estradas.tidy(true); return Urban.E().malha === MALHA_V && !G.npcRoads.length; });
+      if (!m) fails.push('a malha não foi refeita no jogo salvo de antes');
+      fails.push(...await net('malha refeita')); }
     // salvar e carregar: a rede continua limpa e ligada, e a arrumação não acha mais nada para fazer
     await page.evaluate(() => Game.save()); await page.evaluate(() => Game.load(3));
     await page.waitForFunction(() => G.state === 'play', { timeout: 120000 });

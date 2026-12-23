@@ -88,6 +88,22 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: portos dentro do reino, canoa, barco e navio com vaga no píer, estradas retas e santuários na estrada
+
+- **O porto fica dentro do seu reino:** ele pode ficar virado para qualquer lado do mar, não só para baixo. O prédio agora é igual por todos os lados, e o píer de tábuas sai do lado do mar, com uma pequena baía em volta. Nos jogos salvos, cada porto vai para o lugar novo.
+- **Três tipos de transporte:**
+  - 🛶 **Canoa a Remo:** navega em rios, lagos e pela costa. No Zarpar, só vai aos portos do mesmo continente.
+  - ⛵ **Barco à Vela:** atravessa o mar aberto até os outros continentes, mas tem o porão pequeno.
+  - **Caravela e Galeão:** continuam como antes.
+- **Vaga no píer:** cada transporte ocupa uma vaga, comprada uma vez no Estaleiro de qualquer porto. A vaga vale em todos os portos. Você pode ter vários transportes ao mesmo tempo, cada um com a sua vaga.
+- **O transporte fica onde você desceu:** embarca-se pela ponta do píer, com Interagir, e só se desce num píer, de qualquer reino. O transporte fica amarrado ali até você voltar para pegá-lo. Se você é de Winterfel, deixa o barco em Otomano e volta de passagem, o barco continua em Otomano.
+- **Zarpar:** a viagem é feita no transporte que está naquele píer, ou numa passagem de mercante. Ao chegar, o transporte fica no píer do porto de destino.
+- **Os barcos aparecem amarrados nos píeres**, os menores na frente. Quando você não tem barco ali, fica a canoa de um pescador.
+- **Jogos salvos:** o navio que você tinha e o barco a remo da mochila vão para o píer mais perto, cada um com a sua vaga.
+- **Estradas retas:** a estrada principal liga cada castelo aos dois mais perto no mesmo continente, em trechos retos e não mais em escada. Cada vila, porto ou construção isolada tem a estrada em volta, ligada à principal pelo caminho reto mais curto.
+- **Nada de estrada solta:** o que não está em volta de uma construção, não é estrada principal e não foi feito por você some. Nos jogos salvos, isso acontece uma vez ao carregar.
+- **Santuários perto dos reinos:** há um em cada continente, entre dois reinos vizinhos, a poucos passos do castelo e colado na estrada principal. Antes ficavam a mais de 100 blocos de qualquer castelo. A peregrinação em andamento aponta para o lugar novo.
+
 ## Novidades: a janela do Castelo reorganizada
 
 - **A terceira coluna em abas:** Títulos, Vilas, Corte e Círculo do rei. Cada aba tem o seu espaço, sem rolar, com folga entre os textos e os botões. Trocar de aba é instantâneo, e o jogo lembra a última aba escolhida.

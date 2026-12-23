@@ -272,7 +272,7 @@ const Places = {
     this.furn.push(Object.assign({ k: 'door', x: door.x, y: door.y, w: 1, h: 1, id: this.furn.length }, FURN.door));
     const cv = Game.canvas, zoom = U.clamp(Math.min((cv ? cv.width : 1280) / ((L.w + 3) * TILE), (cv ? cv.height : 720) / ((L.h + 5) * TILE)), 1, 2.6);
     G.place = { kind: 'room', lay: d.lay, src, srcKey: src.okey, type: src.type, name: d.name(src), theme: d.theme, fx0, fy0, w: L.w, h: L.h, door, keep, zoom,
-      back: { x: (src.x + src.w / 2) * TILE, y: (src.y + src.h + 0.9) * TILE }, since: G.realTime };
+      back: src.type === 'port' && src.dir ? (f => ({ x: f.x * TILE, y: f.y * TILE }))(Ports.front(src)) : { x: (src.x + src.w / 2) * TILE, y: (src.y + src.h + 0.9) * TILE }, since: G.realTime }; // (o porto: a porta é do lado de terra)
     // o herói entra pela porta
     P.x = (door.x + 0.5) * TILE; P.y = (door.y - 0.2) * TILE; P.dir = 1; P.sailing = false;
     G.ping = G.ping || null;
@@ -470,7 +470,7 @@ const Places = {
       case 'mausoleum': return '🏛️ Mausoléu dos heróis da dinastia';
       case 'cembook': return '📖 Livro do cemitério — todas as lápides da família';
       case 'arena': return 'Banca da arena — lutar, justas, torneio e apostas';
-      case 'sail': return Inv.count('boat') > 0 ? 'Barco — sair navegando pelo cais' : 'Barco — você precisa de um Barco a Remo';
+      case 'sail': return typeof Cais !== 'undefined' && G.place && G.place.src && Cais.here(G.place.src).length ? 'Barco — ir ao píer e embarcar' : 'Barco — ir ao píer';
       case 'pray': return 'Altar — rezar';
     }
     if (f.act && f.act.startsWith('craft:')) return 'Lareira — cozinhar';
@@ -747,7 +747,7 @@ function drawFurn(ctx, f, X, Y, time) {
       ctx.fillStyle = '#7a4a22'; ctx.beginPath(); ctx.ellipse(X + w / 2, Y + h / 2 + bob, w / 2 - 6, h / 2 - 14, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#a06a35'; ctx.beginPath(); ctx.ellipse(X + w / 2, Y + h / 2 - 2 + bob, w / 2 - 10, h / 2 - 18, 0, 0, Math.PI * 2); ctx.fill();
       R(w / 2 - 14, h / 2 - 4 + bob, 28, 3, '#5a3a1e'); R(8, h / 2 + bob, 24, 2, '#c8a878'); R(w - 30, h / 2 - 6 + bob, 22, 2, '#c8a878');
-      if (Inv.count('boat') > 0) { ctx.fillStyle = 'rgba(255,230,150,0.9)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛵', X + w / 2, Y + 4 + bob); ctx.textAlign = 'left'; }
+      if (typeof Cais !== 'undefined' && G.place && G.place.src && Cais.here(G.place.src).length) { ctx.fillStyle = 'rgba(255,230,150,0.9)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛵', X + w / 2, Y + 4 + bob); ctx.textAlign = 'left'; }
       break;
     }
     case 'door': { R(4, -2, 24, 6, '#3a2410'); R(6, 2, 20, 28, 'rgba(255,220,150,0.18)'); ctx.fillStyle = 'rgba(255,230,170,0.85)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▼', X + 16, Y + 22); ctx.textAlign = 'left'; break; }

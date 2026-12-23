@@ -17,7 +17,7 @@ const Frota = {
   cross(a, b) { return !!World.isleOf && !!World.capitals[a] && !!World.capitals[b] && !World.sameIsleCiv(a, b); },
   port(ci) { return Ports.list().find(s => s.owner === ci) || null; },
   // onde as tropas descem: no porto do reino atacado (sem porto, perto do castelo dele)
-  landing(ci) { const p = this.port(ci); if (p) return { x: p.x + 2, y: p.y - 2 }; const c = World.capitals[ci]; return { x: c.x, y: c.y }; },
+  landing(ci) { const p = this.port(ci); if (p) { const f = Ports.front(p); return { x: Math.round(f.x), y: Math.round(f.y) }; } const c = World.capitals[ci]; return { x: c.x, y: c.y }; }, // (o lado de terra do porto)
   // tempo da travessia (de 1 a 3 meses do jogo) pela distância entre os portos
   span(ax, ay, bx, by) { return U.clamp(Math.round(U.dist(ax, ay, bx, by) / 150) + 1, 1, 3); },
   days(a, b) { const A = this.port(a) || World.capitals[a], B = this.port(b) || World.capitals[b]; return this.span(A.x, A.y, B.x, B.y); },

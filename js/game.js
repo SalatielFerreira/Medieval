@@ -666,7 +666,7 @@ const Game = {
       const boat = s || fu || G.place ? null : this.boatAction();
       UI.prompt(Urban.mode ? Urban.prompt() : G.placing ? `Posicionando <b>${BUILDINGS[G.placing].name}</b> — clique para construir · botão direito/Esc cancela`
         : P.fishing ? (P.fishing.state === 'bite' ? '<b>❗ O peixe mordeu! Clique ou aperte Espaço AGORA!</b>' : '🎣 Pescando... espere o peixe morder (andar recolhe a linha)')
-        : npc ? `${npc.npc.name} - Interagir` : fu ? Places.furnLabel(fu) : s ? `${this.interactName(s)} - ${Places.enterable(s) ? 'Entrar' : 'Interagir'}` : boat ? 'Barco - Interagir' : null);
+        : npc ? `${npc.npc.name} - Interagir` : fu ? Places.furnLabel(fu) : s ? `${this.interactName(s)} - ${Places.enterable(s) ? 'Entrar' : 'Interagir'}` : boat ? `${boat.label || 'Barco'} - Interagir` : null);
     }
   },
 
@@ -2136,6 +2136,7 @@ const Game = {
       list.push({ y: e.y, k: 2, e });
     }
     for (const fu of furnList) list.push(fu);
+    if (Game.sprites) Game.sprites(list, cx, cy, cw, ch); // (os barcos amarrados nos píeres, entre os outros desenhos)
     list.push({ y: P.y, k: 3 });
     if (P.horse && !P.mounted && !G.dungeon && !P.sailing && !Places.room()) list.push({ y: P.hy, k: 4 });
     list.sort((a, b) => a.y - b.y);
@@ -2144,6 +2145,7 @@ const Game = {
       else if (d.k === 1) World.drawStruct(ctx, d.s, d.s.x * TILE - cx, d.s.y * TILE - cy, t);
       else if (d.k === 2) d.e.draw(ctx, cx, cy);
       else if (d.k === 5) Places.draw(ctx, d.f, d.f.x * TILE - cx, d.f.y * TILE - cy, t);
+      else if (d.k === 6) d.draw(ctx, cx, cy);
       else if (d.k === 4) drawHorse(ctx, P.hx - cx, P.hy - cy, P.hdir || 1, P.anim, P.hmoving, Horses.key(P.horse), P.cart);
       else drawPlayer(ctx, cx, cy);
     }

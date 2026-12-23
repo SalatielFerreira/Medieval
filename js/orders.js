@@ -21,7 +21,7 @@ const KO_MISSIONS = {
   camp:      { icon: '🏕️', text: 'Destrua um acampamento de bandidos.', stat: 'camps', need: 1 },
   beast:     { icon: '🐉', text: 'Abata uma fera errante.', stat: 'beasts', need: 1, when: () => typeof Beasts !== 'undefined' && Beasts.L().length > 0 },
   guardians: { icon: '🗝️', text: 'Vença 2 guardiões das cavernas.', stat: 'guardians', need: 2 },
-  pirates:   { icon: '🏴‍☠️', text: 'Derrote 4 piratas.', stat: 'kill_pirate', need: 4, when: () => !!G.ship },
+  pirates:   { icon: '🏴‍☠️', text: 'Derrote 4 piratas.', stat: 'kill_pirate', need: 4, when: () => typeof Cais !== 'undefined' ? Cais.list().some(t => t.kind !== 'canoe') : !!G.ship },
   donate:    { icon: '💰', text: 'Doe 250 🪙 à ordem.', need: 250 },
 };
 const KO_COLORS = ['#b8202a', '#2a4a8a', '#2a6a3a', '#7a1a5a', '#c8a030', '#1a1a20'];

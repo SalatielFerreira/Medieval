@@ -160,8 +160,8 @@ const Sea = {
     const s = V.d.kind === 'port' ? World.structs[V.d.sid] : null;
     if (s && !s.removed) {
       if (G.place && G.place.kind === 'room') Places.exit(true); // (quem zarpou de dentro do porto sai dele sem barulho)
-      // o lado de terra do porto (a água fica ao sul): os capangas esperam ali, como em todo imóvel
-      const p = freeSpotNear((s.x + s.w / 2) * TILE, (s.y - 0.6) * TILE, 60); P.x = p.x; P.y = p.y; ok = true;
+      // o lado de terra do porto (o píer fica do lado do mar): os capangas esperam ali, como em todo imóvel
+      const f = Ports.front(s), p = freeSpotNear(f.x * TILE, f.y * TILE, 60); P.x = p.x; P.y = p.y; ok = true;
       P.sailing = false; P.mounted = false;
       for (const a of Game.allies()) { const q = freeSpotNear(P.x, P.y, 50); a.x = q.x; a.y = q.y; a.target = null; }
       try { inside = !!(Places.enterable(s) && Places.enterRoom(s) && G.place && G.place.src === s); } catch (e) { console.error(e); }
@@ -258,12 +258,16 @@ ACHIEVEMENTS.push(
     } };
   };
   // o navio desenhado (casco, mastro e vela com as cores do herói); o barco a remo, como sempre
-  const db0 = drawBoat;
+  const db0 = drawBoat; Sea.drawRow = db0; // (o barco a remo, para a canoa parada no píer)
   // eslint-disable-next-line no-global-assign
   drawBoat = function (ctx, x, y, dir, anim, moving, front, pirate) {
     const sh = !pirate && P.sailing === 'ship' && Sea.ship();
     if (!sh) return db0(ctx, x, y, dir, anim, moving, front);
-    const big = sh.kind === 'galleon' ? 1.35 : 1.1;
+    return Sea.drawShip(ctx, x, y, dir, anim, moving, front, sh.kind);
+  };
+  // um barco de vela (o barco à vela, a caravela ou o galeão), de trás (casco, mastro e velas) ou da frente (a borda)
+  Sea.drawShip = function (ctx, x, y, dir, anim, moving, front, kind) {
+    const big = kind === 'galleon' ? 1.35 : kind === 'sloop' ? 0.8 : 1.1, one = kind === 'sloop';
     ctx.save(); ctx.translate(Math.round(x), Math.round(y + Math.sin(anim * 2.4) * 1.8)); ctx.scale(dir * big, big);
     if (!front) {
       if (moving) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-34, 2, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -272,13 +276,13 @@ ACHIEVEMENTS.push(
       const sw = Math.sin(anim * (moving ? 3 : 1)) * 2;
       ctx.fillStyle = '#e2d4aa'; ctx.strokeStyle = '#7a6a4a'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(1, -56); ctx.quadraticCurveTo(22 + sw, -40, 1, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-1, -54); ctx.quadraticCurveTo(-18 + sw, -40, -1, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (!one) { ctx.beginPath(); ctx.moveTo(-1, -54); ctx.quadraticCurveTo(-18 + sw, -40, -1, -24); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       ctx.fillStyle = PLAYER_COLOR; ctx.fillRect(-6, -42, 12, 3);
       ctx.fillStyle = PLAYER_COLOR; ctx.fillRect(1, -66, 10, 6);
     } else {
       ctx.fillStyle = '#6a4220'; ctx.beginPath(); ctx.moveTo(-30, -6); ctx.quadraticCurveTo(0, 10, 34, -10); ctx.lineTo(30, 2); ctx.quadraticCurveTo(0, 15, -28, 3); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#c8a050'; ctx.fillRect(-22, 0, 44, 2);
-      for (let k = -16; k <= 16; k += 8) { ctx.fillStyle = '#2a1a0a'; ctx.fillRect(k, 3, 3, 3); }
+      if (!one) for (let k = -16; k <= 16; k += 8) { ctx.fillStyle = '#2a1a0a'; ctx.fillRect(k, 3, 3, 3); }
     }
     ctx.restore();
   };

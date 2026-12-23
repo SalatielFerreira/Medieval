@@ -26,11 +26,11 @@ const PortPlus = {
   html(s) {
     const sid = s.id, st = Ports.state(s), esc = UI.esc.bind(UI), S = UI.sel, ci = s.owner;
     const name = s.village !== undefined && World.villages[s.village] ? World.villages[s.village].name : CIV_DEFS[ci] ? CIV_DEFS[ci].short : 'mar aberto';
-    const kp = Ports.keeper(s), sh = typeof Sea !== 'undefined' ? Sea.ship() : null;
+    const kp = Ports.keeper(s), sh = typeof Cais !== 'undefined' ? Cais.pick(s) : typeof Sea !== 'undefined' ? Sea.ship() : null;
     const chip = (ic, l, v) => `<span class="pt2-chip"><i>${ic}</i><small>${l}</small><b>${v}</b></span>`;
     const top = `<div class="pt2-top"><span class="pt2-anchor">⚓</span><span class="pt2-name"><b>Porto de ${esc(name)}</b><small>${kp ? `${esc(People.full(kp))} · ${People.title(kp)} · cuida do porto` : 'Sem mestre do porto agora'}</small></span>
       ${kp ? `<button class="pt2-talk" data-act="tk" data-op="open" data-id="${kp.id}">💬 Conversar</button>` : ''}
-      ${chip('💰', 'Bolsa do porto', st.purse.toLocaleString('pt-BR'))}${chip('🪙', 'Você', P.gold.toLocaleString('pt-BR'))}${sh ? chip(SHIPS[sh.kind].icon, esc(sh.name), `casco ${sh.hull}/${SHIPS[sh.kind].hull}`) : chip('⛵', 'Navio', 'nenhum')}</div>`;
+      ${chip('💰', 'Bolsa do porto', st.purse.toLocaleString('pt-BR'))}${chip('🪙', 'Você', P.gold.toLocaleString('pt-BR'))}${sh ? chip(SHIPS[sh.kind].icon, esc(sh.name), `casco ${sh.hull}/${SHIPS[sh.kind].hull}`) : chip('⚓', 'No píer', typeof Cais !== 'undefined' && Cais.F().slots ? `nenhum seu · ${Cais.F().slots} vaga(s)` : 'nenhum seu')}</div>`;
     // 1. vender
     const big = ['whale', 'shark', 'octopus', 'lobster', 'pearl'];
     const mine = this.buys().filter(k => Inv.count(k) > 0).sort((a, b) => this.sellPrice(b) - this.sellPrice(a));
@@ -69,7 +69,9 @@ const PortPlus = {
       let items = [...L.children]; const key = L.dataset.pg;
       // o porão é uma tabela: as fileiras são as partes
       const tb = L.querySelector('table'); let rows = null;
+      const sd = L.querySelector(':scope > .sea-dests');
       if (tb && items.length <= 3) { rows = [...tb.querySelectorAll('tr')].slice(1); }
+      else if (sd && sd.children.length >= 2) rows = [...sd.children];
       // um bloco só com vários botões (os destinos de Zarpar): os botões são as partes
       else if (items.length === 1 && items[0].children.length >= 2) rows = [...items[0].children];
       const list = rows || items, over = () => L.scrollHeight > L.clientHeight + 1;
