@@ -90,5 +90,15 @@
  "sem essa exigência até {0}": "not required until {0}",
  "suba a amizade com o rei a": "raise the king's friendship to",
  "{0} reconhece seus serviços e convida você para fazer parte da corte de {1}. Na corte você recebe salário, ganha um cargo e tem a atenção do rei. O cargo fica enquanto a amizade com o rei for {2}+ ou a relação com o reino {3}+ (no primeiro ano, sem essa exigência); guerra com o reino tira você da corte.{4}": "{0} recognizes your service and invites you to join the court of {1}. At court you earn a salary, get a post and have the king's ear. You keep the post while the king's friendship is {2}+ or your relation with the kingdom is {3}+ (not required in the first year); war with the kingdom removes you from court.{4}",
- "{0} não está no trono: foi às Olimpíadas{1}": "{0} is not on the throne: off to the Olympics{1}"
+ "{0} não está no trono: foi às Olimpíadas{1}": "{0} is not on the throne: off to the Olympics{1}",
+ "A muralha de {0} é um quadrado perfeito e a linha precisa estar livre: tire da frente {1} (o mais perto está marcado no mapa": "The wall of {0} is a perfect square and the line must be clear: clear {1} out of the way (the nearest one is marked on the map).",
+ "Na linha da muralha: {0}: tire da frente para poder cercar": "On the wall line: {0}: clear them out of the way to wall it in",
+ "tire da frente para poder cercar": "clear them out of the way to wall it in",
+ "é um quadrado perfeito e a linha precisa estar livre: tire da frente": "is a perfect square and the line must be clear: clear out of the way",
+ "um quadrado perfeito: catedral, banco, cemitério, arena e prisão ficam dentro · faltam {0} trechos{1} · do tesouro{2}": "a perfect square: cathedral, bank, cemetery, arena and prison stay inside · {0} sections missing{1} · from the treasury{2}",
+ "um quadrado perfeito: catedral, banco, cemitério, arena e prisão ficam dentro · faltam": "a perfect square: cathedral, bank, cemetery, arena and prison stay inside · missing",
+ "um quadrado perfeito em volta dos quarteirões · faltam": "a perfect square around the blocks · missing",
+ "um quadrado perfeito em volta dos quarteirões · faltam {0} trechos de muralha{1} · {2} 🪙 o trecho, {3} 🪙 cada bloco do portão{4}": "a perfect square around the blocks · {0} wall sections missing{1} · {2} 🪙 per section, {3} 🪙 per gate tile{4}",
+ "As muralhas de antes foram desfeitas (agora a muralha é um quadrado perfeito, com o portão só na estrada principal): {0}. Cerque de novo pelo Reinado": "The old walls were taken down (now the wall is a perfect square, with the gate only on the main road): {0}. Wall it in again from the Reign window.",
+ "blocos de construção": "building tiles"
 }

@@ -49,7 +49,9 @@ module.exports = async () => {
       wall(at.x, at.y + 3); ok(Fort.of(at.x + 4, at.y + 4), 'fechando de novo não voltou a ser fortaleza');
       // vila cercada e castelo: não viram fortaleza
       const farC = v => World.structs.every(s => !s || s.removed || s.type !== 'castle' || Math.abs(s.x - v.x) > PLAN_HX + 12 || Math.abs(s.y - v.y) > PLAN_HY + 12); // (longe dos castelos: a volta da vila não fecha o castelo junto)
-      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !Capital.isCap(i) && farC(v)); World.villages[vi].lord = 'player'; NpcWorks.addFund(vi, 6000); VilaGov.enclose(vi);
+      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !Capital.isCap(i) && farC(v) && VilaGov.ring(i).block.every(p => !p.s)); World.villages[vi].lord = 'player'; NpcWorks.addFund(vi, 6000);
+      for (const q of VilaGov.ring(vi).block) World.obj[World.idx(q.x, q.y)] = 0; // (o governador tira as árvores da frente)
+      ok(VilaGov.enclose(vi), 'o governador não cercou a vila');
       ok(!Fort.of(World.villages[vi].x, World.villages[vi].y), 'a vila cercada virou fortaleza');
       // a volta da vila é um cercado só: as ordens valem para todos os portões; manda o governador
       const vg = VilaGov.gates(vi).filter(s => Cerc.of(s).kind === 'vila'); ok(vg.length >= 2 && Cerc.of(vg[0]).gates.length === vg.length, 'os portões da volta da vila não formam um cercado só: ' + vg.length);
@@ -76,7 +78,8 @@ module.exports = async () => {
       }
       // o rei cerca o castelo
       const ci = World.villages[vi].civ; Game.becomeRuler(ci, 'teste'); G.civs[ci].treasury = 20000; const net0 = Pack.nets();
-      const R = VilaGov.castleRing(ci); ok(R.walls.length > 10 && R.gates.length >= 1, 'a volta do castelo não tem muro ou portão: ' + R.walls.length + '/' + R.gates.length);
+      for (let t = 0; t < 4 && VilaGov.castleRing(ci).block.length; t++) for (const q of VilaGov.castleRing(ci).block) { if (q.s) World.removeStruct(q.s); else World.obj[World.idx(q.x, q.y)] = 0; } // (o rei tira tudo da frente)
+      const R = VilaGov.castleRing(ci); ok(R.box.x1 - R.box.x0 === R.box.y1 - R.box.y0, 'a volta do castelo não é um quadrado perfeito'); ok(R.walls.length > 10 && R.gates.length >= 1 && R.gates.length <= 3, 'a volta do castelo não tem muro ou portão: ' + R.walls.length + '/' + R.gates.length);
       ok(VilaGov.castleEnclose(ci), 'o rei não cercou o castelo'); const R2 = VilaGov.castleRing(ci);
       ok(!R2.walls.length && !R2.gates.length, 'o castelo não ficou cercado'); ok(Pack.nets() === net0, 'cercar o castelo desligou vilas');
       const cs = World.structs.find(s => s && !s.removed && s.type === 'castle' && s.owner === ci); ok(!Fort.of(cs.x - 1, cs.y - 1), 'a volta do castelo virou fortaleza');

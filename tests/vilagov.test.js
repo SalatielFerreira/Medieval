@@ -10,7 +10,7 @@ module.exports = async () => {
     const out = await page.evaluate(async () => {
       const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
       UI.msg = () => {}; UI.banner = () => {}; Dialog.autoYes = true;
-      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !(typeof Capital !== 'undefined' && Capital.isCap(i)) && People.residents(i).length >= 8);
+      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !(typeof Capital !== 'undefined' && Capital.isCap(i)) && People.residents(i).length >= 8 && VilaGov.ring(i).block.every(p => !p.s)); // (sem construção na linha da muralha)
       const v = World.villages[vi]; v.lord = 'player'; NpcWorks.addFund(vi, 3000);
       // economia
       const cp = VilaGov.cap(vi).cap; ok(cp >= 10 && cp <= 20, 'teto do rei estranho: ' + cp);
@@ -27,9 +27,16 @@ module.exports = async () => {
       // sem caixa: corta incentivo, ronda e soldados
       NpcWorks.addFund(vi, -NpcWorks.fundOf(vi)); VilaGov.monthTick(); const g = VilaGov.peek(v); ok(!g.aid && !g.patrol && g.guard < 3, 'sem caixa, o governo não cortou as despesas');
       // cercar
-      NpcWorks.addFund(vi, 5000); const net0 = Pack.nets(), R = VilaGov.ring(vi);
+      NpcWorks.addFund(vi, 5000); const net0 = Pack.nets();
+      // a linha precisa estar livre: com uma árvore no caminho, não cerca
+      { const R0 = VilaGov.ring(vi), p = R0.walls[0]; World.obj[World.idx(p.x, p.y)] = 1;
+        const f1 = NpcWorks.fundOf(vi); ok(!VilaGov.enclose(vi) && NpcWorks.fundOf(vi) === f1 && G.ping, 'cercou com uma árvore na linha da muralha');
+        for (const q of VilaGov.ring(vi).block) World.obj[World.idx(q.x, q.y)] = 0; } // (o governador tira tudo da frente)
+      const R = VilaGov.ring(vi), b = R.box;
+      ok(b.x1 - b.x0 === b.y1 - b.y0, 'a volta da vila não é um quadrado perfeito');
       ok(R.walls.length > 20, 'a volta da vila não tem onde pôr muro: ' + R.walls.length);
-      ok(R.gates.length >= 1 && R.gates.length <= 12, 'portões demais (ou nenhum) na volta da vila: ' + R.gates.length);
+      // o portão: só na estrada principal (um portão, da largura da estrada)
+      ok(R.gates.length >= 1 && R.gates.length <= 3 && R.gates.every(g => R.gates.some(h => h !== g && Math.abs(h.x - g.x) + Math.abs(h.y - g.y) === 1) || R.gates.length === 1), 'o portão não é um só, na estrada principal: ' + R.gates.length);
       ok(VilaGov.enclose(vi), 'não cercou a vila'); const R2 = VilaGov.ring(vi);
       ok(VilaGov.enclosed(vi) && !R2.walls.length && !R2.gates.length, 'a vila não ficou cercada: ' + R2.done + '/' + R2.total);
       ok(Pack.nets() === net0, 'cercar a vila desligou vilas da malha de estradas');

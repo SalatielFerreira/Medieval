@@ -85,5 +85,16 @@
  "sem essa exigência até": "sin esa exigencia hasta",
  "sem essa exigência até {0}": "sin esa exigencia hasta {0}",
  "suba a amizade com o rei a": "sube la amistad con el rey a",
- "{0} reconhece seus serviços e convida você para fazer parte da corte de {1}. Na corte você recebe salário, ganha um cargo e tem a atenção do rei. O cargo fica enquanto a amizade com o rei for {2}+ ou a relação com o reino {3}+ (no primeiro ano, sem essa exigência); guerra com o reino tira você da corte.{4}": "{0} reconoce tus servicios y te invita a formar parte de la corte de {1}. En la corte recibes un salario, un cargo y la atención del rey. Conservas el cargo mientras la amistad con el rey sea {2}+ o la relación con el reino {3}+ (el primer año, sin esa exigencia); la guerra con el reino te saca de la corte.{4}"
+ "{0} reconhece seus serviços e convida você para fazer parte da corte de {1}. Na corte você recebe salário, ganha um cargo e tem a atenção do rei. O cargo fica enquanto a amizade com o rei for {2}+ ou a relação com o reino {3}+ (no primeiro ano, sem essa exigência); guerra com o reino tira você da corte.{4}": "{0} reconoce tus servicios y te invita a formar parte de la corte de {1}. En la corte recibes un salario, un cargo y la atención del rey. Conservas el cargo mientras la amistad con el rey sea {2}+ o la relación con el reino {3}+ (el primer año, sin esa exigencia); la guerra con el reino te saca de la corte.{4}",
+ "A muralha de {0} é um quadrado perfeito e a linha precisa estar livre: tire da frente {1} (o mais perto está marcado no mapa": "La muralla de {0} es un cuadrado perfecto y la línea debe estar libre: quita del camino {1} (la más cercana está marcada en el mapa).",
+ "Na linha da muralha: {0}: tire da frente para poder cercar": "En la línea de la muralla: {0}: quítalos del camino para poder cercar",
+ "tire da frente para poder cercar": "quítalos del camino para poder cercar",
+ "é um quadrado perfeito e a linha precisa estar livre: tire da frente": "es un cuadrado perfecto y la línea debe estar libre: quita del camino",
+ "um quadrado perfeito: catedral, banco, cemitério, arena e prisão ficam dentro · faltam {0} trechos{1} · do tesouro{2}": "un cuadrado perfecto: catedral, banco, cementerio, arena y prisión quedan dentro · faltan {0} tramos{1} · del tesoro{2}",
+ "um quadrado perfeito: catedral, banco, cemitério, arena e prisão ficam dentro · faltam": "un cuadrado perfecto: catedral, banco, cementerio, arena y prisión quedan dentro · faltan",
+ "um quadrado perfeito em volta dos quarteirões · faltam": "un cuadrado perfecto alrededor de las manzanas · faltan",
+ "um quadrado perfeito em volta dos quarteirões · faltam {0} trechos de muralha{1} · {2} 🪙 o trecho, {3} 🪙 cada bloco do portão{4}": "un cuadrado perfecto alrededor de las manzanas · faltan {0} tramos de muralla{1} · {2} 🪙 el tramo, {3} 🪙 cada bloque de la puerta{4}",
+ "As muralhas de antes foram desfeitas (agora a muralha é um quadrado perfeito, com o portão só na estrada principal): {0}. Cerque de novo pelo Reinado": "Las murallas de antes fueron deshechas (ahora la muralla es un cuadrado perfecto, con la puerta solo en el camino principal): {0}. Vuelve a cercar desde el Reinado.",
+ "Muralha: tire isto da frente": "Muralla: quita esto del camino",
+ "blocos de construção": "bloques de edificio"
 }

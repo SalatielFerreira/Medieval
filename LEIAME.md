@@ -96,6 +96,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **Estradas mais largas:** todas as estradas têm agora 2 quadrados de largura: a principal, que dá a volta nos continentes, a ligação de uma construção para outra e a estrada em volta de cada imóvel. Nas vilas, as fileiras de lotes ficam a 4 blocos uma da outra, com 2 blocos de rua entre elas. Dois imóveis vizinhos dividem uma rua de 2. Por isso as vilas ficaram maiores. Onde não cabe (entre a água e um prédio, junto de uma muralha), a estrada fica com 1. A estrada que você constrói continua com a largura que você der.
 
+- **A muralha em quadrado perfeito:** cercar a vila (governador) ou o castelo com os prédios dele (rei) só sai num quadrado perfeito, 3 blocos para fora dos imóveis. A linha precisa estar livre: com árvore, planta, pedra ou construção no caminho, o jogo avisa quantas são e marca no mapa a mais perto, e é preciso tirá-las antes. A água e o penhasco fecham o lado sozinhos. O portão vai **só na estrada principal**, a que leva aos outros reinos, com a largura da estrada. As outras estradas que cruzam a linha são fechadas pelo muro e religadas por fora até o portão. Duas muralhas vizinhas podem dividir a mesma parede. As muralhas de antes (a volta torta, com um portão em cada estrada) foram desfeitas uma vez, e o que custaram voltou para o caixa da vila ou para o tesouro. Os muros e portões erguidos à mão pelo Construir continuam como antes.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.
