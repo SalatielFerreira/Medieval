@@ -92,6 +92,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **O nome da sociedade:** quem chega a líder (Grão-Mestre) de uma sociedade secreta, ou fundou a sua, pode mudar o nome dela no quadro da sociedade (✏️ Renomear). O nome novo vale no jogo todo, inclusive nas peças do uniforme, e fica no jogo salvo.
 
+- **Cada um num lugar só:** ninguém aparece em dois lugares ao mesmo tempo. Quem está andando na rua não aparece também dentro do lugar em que você entra; só quem trabalha ali (o dono da loja, os trabalhadores, o padre, a corte) vai para o seu posto. A sua família mora num lugar só: no castelo do seu reino principal, se você for rei, ou na sua casa principal (a maior). Ela não aparece nas outras casas. A família real dos outros reinos fica no castelo. No dia das Olimpíadas todos os reis estão nos Jogos: nenhum está no trono, e no dia seguinte eles voltam.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.

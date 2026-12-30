@@ -89,5 +89,6 @@
  "sem essa exigência até": "not required until",
  "sem essa exigência até {0}": "not required until {0}",
  "suba a amizade com o rei a": "raise the king's friendship to",
- "{0} reconhece seus serviços e convida você para fazer parte da corte de {1}. Na corte você recebe salário, ganha um cargo e tem a atenção do rei. O cargo fica enquanto a amizade com o rei for {2}+ ou a relação com o reino {3}+ (no primeiro ano, sem essa exigência); guerra com o reino tira você da corte.{4}": "{0} recognizes your service and invites you to join the court of {1}. At court you earn a salary, get a post and have the king's ear. You keep the post while the king's friendship is {2}+ or your relation with the kingdom is {3}+ (not required in the first year); war with the kingdom removes you from court.{4}"
+ "{0} reconhece seus serviços e convida você para fazer parte da corte de {1}. Na corte você recebe salário, ganha um cargo e tem a atenção do rei. O cargo fica enquanto a amizade com o rei for {2}+ ou a relação com o reino {3}+ (no primeiro ano, sem essa exigência); guerra com o reino tira você da corte.{4}": "{0} recognizes your service and invites you to join the court of {1}. At court you earn a salary, get a post and have the king's ear. You keep the post while the king's friendship is {2}+ or your relation with the kingdom is {3}+ (not required in the first year); war with the kingdom removes you from court.{4}",
+ "{0} não está no trono: foi às Olimpíadas{1}": "{0} is not on the throne: off to the Olympics{1}"
 }
