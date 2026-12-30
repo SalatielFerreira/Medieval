@@ -1,15 +1,17 @@
 'use strict';
 // Vilas organizadas: as casas e os imóveis de cada vila ficam alinhados em quarteirões dentro da área da vila, e a estrada
 // rodeia cada um — de um imóvel para o outro só há estrada. O traçado:
-//  • ruas na horizontal a cada 3 blocos (a rua principal passa pelo centro da vila), com os imóveis em fileiras entre elas;
+//  • ruas na horizontal a cada 4 blocos (a rua principal passa pelo centro da vila), com os imóveis em fileiras entre elas;
 //  • uma avenida na vertical pelo centro e uma estrada em volta da vila (por dentro da muralha), onde chegam as estradas
 //    de fora;
-//  • entre dois imóveis da mesma fileira, uma travessa de 1 bloco; os maiores ocupam duas fileiras.
+//  • entre dois imóveis da mesma fileira, uma travessa de 2 blocos; os maiores ocupam duas fileiras.
+//  (As ruas têm 2 de largura: entre duas fileiras ficam 2 blocos de rua, e a estrada em volta de cada imóvel também tem 2.)
 // Na primeira vez (jogo novo ou jogo salvo antigo) a vila inteira é reorganizada; depois, todo mês, o que foi construído
 // fora do traçado (casas novas dos moradores, negócios das famílias, obras) ganha um lote. Os seus imóveis e o que você
 // mudou de lugar com as próprias mãos não são mexidos.
-const PLAN_V = 1;
-const PLAN_HX = 14, PLAN_HY = 11;           // meia largura e meia altura da área dos lotes (a muralha fica em 16 × 13)
+const PLAN_V = 2; // (2: as ruas com 2 de largura: fileiras a cada 4 blocos, travessas de 2, a vila maior)
+const PLAN_HX = 18, PLAN_HY = 15;           // meia largura e meia altura da área dos lotes (a muralha fica em 21 × 18)
+const PLAN_ROW = 4;                         // de uma fileira de lotes para a outra (2 de lote + 2 de rua)
 const PLAN_KEEP = ['vwall', 'vgate', 'castle', 'bank', 'cemetery', 'arena', 'cathedral', 'port', 'camp'];
 
 const TownPlan = {
@@ -26,7 +28,7 @@ const TownPlan = {
     return World.structs.filter(s => s && !s.removed && s.w && s.h && s.owner !== 'player' && !s.built && !PLAN_KEEP.includes(s.type) && !/wall|gate|tower/.test(s.type)
       && (s.village === vi || (s.type === 'field' && s.village === undefined && this.inBox(v, s.x, s.y) && this.nearestV(s.x, s.y) === vi)) && !this.userPlaced(s));
   },
-  span(h) { return h <= 2 ? 2 : h <= 5 ? 5 : 8; },
+  span(h) { return h <= 2 ? 2 : h <= 6 ? 6 : 10; },
   ground(i) { const t = World.tiles[i]; return ROAD_GROUND.includes(t) || (t === T.ROAD && !(Urban.E().mine[i] !== undefined)); },
   // arruma uma vila; full = reorganiza tudo (a primeira vez), senão só põe nos lotes o que está fora do traçado
   organize(vi, full) {
@@ -54,7 +56,7 @@ const TownPlan = {
       if (World.tiles[k] === T.ROAD && E.mine[k] === undefined) { const g = Urban.groundOf(k); World.tiles[k] = g; E.roads[k] = g; if (World.roadLv) World.roadLv[k] = 0; delete E.rlv[k]; }
     }
     const px = Math.floor(P.x / TILE), py = Math.floor(P.y / TILE);
-    const rows = []; for (let k = -4; k <= 4; k++) { const top = v.y + 3 * k; rows.push(top); }
+    const rows = []; for (let k = -4; k <= 4; k++) { const top = v.y + PLAN_ROW * k; rows.push(top); }
     const placed = [];
     for (const s of todo) {
       const hh = this.span(s.h); let best = null, bs = 1e9;
@@ -102,15 +104,15 @@ const TownPlan = {
   placedOk(s, vi, O) {
     const v = World.villages[vi];
     if (!this.inBox(v, s.x, s.y) || !this.inBox(v, s.x + s.w - 1, s.y + this.span(s.h) - 1)) return false;
-    if ((((s.y - v.y) % 3) + 3) % 3 !== 0) return false;
+    if ((((s.y - v.y) % PLAN_ROW) + PLAN_ROW) % PLAN_ROW !== 0) return false;
     if (s.x <= v.x && s.x + s.w - 1 >= v.x) return false;
-    for (let j = s.y - 1; j <= s.y + s.h; j++) for (let i = s.x - 1; i <= s.x + s.w; i++) { if (!World.inb(i, j)) return false; const o = O.get(World.idx(i, j)); if (o >= 0 && o !== s.id) return false; }
+    for (let j = s.y - 2; j <= s.y + s.h + 1; j++) for (let i = s.x - 2; i <= s.x + s.w + 1; i++) { if (!World.inb(i, j)) return false; const o = O.get(World.idx(i, j)); if (o >= 0 && o !== s.id) return false; }
     return true;
   },
-  // o lote cabe? o imóvel em terra boa e livre, com 1 bloco livre em volta (a estrada), longe do herói
+  // o lote cabe? o imóvel em terra boa e livre, com 2 blocos livres em volta (a estrada), longe do herói
   fits(s, x, y, hh, vi, occ, px, py) {
-    if (px >= x - 1 && px <= x + s.w && py >= y - 1 && py <= y + s.h) return false;
-    for (let j = y - 1; j <= y + Math.max(s.h, 1); j++) for (let i = x - 1; i <= x + s.w; i++) {
+    if (px >= x - 2 && px <= x + s.w + 1 && py >= y - 2 && py <= y + s.h + 1) return false;
+    for (let j = y - 2; j <= y + Math.max(s.h, 1) + 1; j++) for (let i = x - 2; i <= x + s.w + 1; i++) {
       if (!World.inb(i, j)) return false;
       const k = World.idx(i, j), o = occ.has(k) ? occ.get(k) : -1;
       if (o >= 0 && o !== s.id) return false;

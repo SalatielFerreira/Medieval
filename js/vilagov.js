@@ -37,8 +37,8 @@ const VilaGov = {
   // chance (0–0,9) de a vila expulsar quem vem saquear
   repel(vi) { const v = World.villages[vi], g = this.peek(v); return Math.min(0.9, g.guard * 0.05 + VG_PATROL[g.patrol][2] / 100 + (this.enclosed(vi) ? 0.2 : 0)); },
   // ---------------------------------------------------------------- cercar a vila
-  // a volta dos quarteirões (2 blocos para fora): muro no chão livre, portão em cada estrada que cruza
-  ring(vi) { const v = World.villages[vi]; return v ? this.ringBox(v.x - PLAN_HX - 2, v.y - PLAN_HY - 2, v.x + PLAN_HX + 2, v.y + PLAN_HY + 2) : { walls: [], gates: [], done: 0, total: 0 }; },
+  // a volta dos quarteirões (3 blocos para fora: a estrada em volta dos imóveis tem 2): muro no chão livre, portão em cada estrada que cruza
+  ring(vi) { const v = World.villages[vi]; return v ? this.ringBox(v.x - PLAN_HX - 3, v.y - PLAN_HY - 3, v.x + PLAN_HX + 3, v.y + PLAN_HY + 3) : { walls: [], gates: [], done: 0, total: 0 }; },
   // a volta de um retângulo (a vila ou o castelo com os prédios dele)
   // construção que se atravessa a pé (acampamento, roça...) na linha da volta: a volta passa por fora dela
   widen(x0, y0, x1, y1) {

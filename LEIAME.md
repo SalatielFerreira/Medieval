@@ -94,6 +94,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **Cada um num lugar só:** ninguém aparece em dois lugares ao mesmo tempo. Quem está andando na rua não aparece também dentro do lugar em que você entra; só quem trabalha ali (o dono da loja, os trabalhadores, o padre, a corte) vai para o seu posto. A sua família mora num lugar só: no castelo do seu reino principal, se você for rei, ou na sua casa principal (a maior). Ela não aparece nas outras casas. A família real dos outros reinos fica no castelo. No dia das Olimpíadas todos os reis estão nos Jogos: nenhum está no trono, e no dia seguinte eles voltam.
 
+- **Estradas mais largas:** todas as estradas têm agora 2 quadrados de largura: a principal, que dá a volta nos continentes, a ligação de uma construção para outra e a estrada em volta de cada imóvel. Nas vilas, as fileiras de lotes ficam a 4 blocos uma da outra, com 2 blocos de rua entre elas. Dois imóveis vizinhos dividem uma rua de 2. Por isso as vilas ficaram maiores. Onde não cabe (entre a água e um prédio, junto de uma muralha), a estrada fica com 1. A estrada que você constrói continua com a largura que você der.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.

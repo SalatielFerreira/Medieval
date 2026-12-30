@@ -79,7 +79,7 @@ const Pack = {
     return n;
   },
   // ---------------------------------------------------------------- os templos nos quarteirões das vilas
-  // um lote livre no traçado da vila (as fileiras de 3 em 3, fora da avenida do centro), o mais perto do centro
+  // um lote livre no traçado da vila (as fileiras de 4 em 4, fora da avenida do centro), o mais perto do centro
   lot(vi, s) {
     const v = World.villages[vi]; if (!v || v.ruin) return null;
     const occ = new Map(), x0 = v.x - PLAN_HX - 3, x1 = v.x + PLAN_HX + 3, y0 = v.y - PLAN_HY - 3, y1 = v.y + PLAN_HY + 3;
@@ -87,7 +87,7 @@ const Pack = {
     const hh = TownPlan.span(s.h), px = Math.floor(P.x / TILE), py = Math.floor(P.y / TILE);
     let best = null, bs = 1e9;
     for (let k = -4; k <= 4; k++) {
-      const top = v.y + 3 * k; if (top < v.y - PLAN_HY || top + hh - 1 > v.y + PLAN_HY) continue;
+      const top = v.y + PLAN_ROW * k; if (top < v.y - PLAN_HY || top + hh - 1 > v.y + PLAN_HY) continue;
       for (let x = v.x - PLAN_HX; x + s.w - 1 <= v.x + PLAN_HX; x++) {
         if (x <= v.x && x + s.w - 1 >= v.x) continue;
         const sc = Math.abs(x + s.w / 2 - v.x - 0.5) + Math.abs(top + hh / 2 - v.y) * 1.6; if (sc >= bs) continue;

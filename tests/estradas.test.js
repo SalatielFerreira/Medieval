@@ -31,8 +31,10 @@ module.exports = async () => {
         for (const [a, b] of P) { const A = C[a].door, B = C[b].door, mh = Math.abs(A.x - B.x) + Math.abs(A.y - B.y), d = dist(A, B);
           ok(d <= mh * 1.25 + 6, `${CIV_DEFS[a].short}–${CIV_DEFS[b].short}: a estrada tem ${d} blocos (o mínimo é ${mh})`); } }
       // estradas retas: longe das construções, quase nenhum bloco é uma quina (a estrada em escada tem uma quina a cada bloco)
+      // (na linha do meio: a segunda faixa, ao lado, não conta)
       { const st0 = k => { const id = World.sgrid[k]; return id >= 0 && World.structs[id] && !World.structs[id].removed; }; let free = 0, corner = 0;
-        for (let k = W; k < N - W; k++) { if (!isR(k)) continue; const nb = [k - 1, k + 1, k - W, k + W]; if (nb.some(st0) || [k - W - 1, k - W + 1, k + W - 1, k + W + 1].some(st0)) continue; const r = nb.map(isR); if (r.filter(Boolean).length !== 2) continue; free++; if (!((r[0] && r[1]) || (r[2] && r[3]))) corner++; }
+        const isC = k => isR(k) && !Faixas.isLane(k);
+        for (let k = W; k < N - W; k++) { if (!isC(k)) continue; const nb = [k - 1, k + 1, k - W, k + W]; if (nb.some(st0) || [k - W - 1, k - W + 1, k + W - 1, k + W + 1].some(st0)) continue; const r = nb.map(isC); if (r.filter(Boolean).length !== 2) continue; free++; if (!((r[0] && r[1]) || (r[2] && r[3]))) corner++; }
         ok(free > 300 && corner / free < 0.06, `estradas tortas (em escada): ${corner} quinas em ${free} blocos`); }
       // pontas que não levam a nada
       const st = k => { const id = World.sgrid[k]; return id >= 0 && World.structs[id] && !World.structs[id].removed; };
@@ -119,7 +121,7 @@ module.exports = async () => {
         const rg = ring(s); s.removed = true; for (let j = s.y; j < s.y + s.h; j++) for (let i = s.x; i < s.x + s.w; i++) World.sgrid[World.idx(i, j)] = -1;
         Estradas.tidy(true);
         const near = k => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (live(k + dy * W + dx)) return true; return false; };
-        const left = rg.filter(k => World.tiles[k] === T.ROAD && !near(k) && !Estradas.mine(k));
+        const left = rg.filter(k => World.tiles[k] === T.ROAD && !near(k) && !Estradas.mine(k) && !Faixas.isLane(k)); // (a segunda faixa da volta da vizinha fica)
         // o que ficou tem de ser passagem: sem ele, as estradas dos lados se desligam
         const pass = k => { const ns = [k - 1, k + 1, k - W, k + W].filter(rd); if (ns.length < 2) return false; const seen = new Set([k, ns[0]]), q = [ns[0]]; for (let i = 0; i < q.length && q.length < 4000; i++) for (const m of [q[i] - 1, q[i] + 1, q[i] - W, q[i] + W]) if (!seen.has(m) && rd(m)) { seen.add(m); q.push(m); } return !ns.every(n => seen.has(n)); };
         ok(left.every(pass), `a estrada em volta do imóvel que saiu ficou: ${left.filter(k => !pass(k)).length} blocos`);

@@ -11,7 +11,11 @@ module.exports = async () => {
       for (let vi = 0; vi < World.villages.length && !pick; vi++) { const v = World.villages[vi];
         for (let y = v.y - 18; y <= v.y + 18 && !pick; y++) for (let x = v.x - 18; x <= v.x + 18 && !pick; x++) { if (!World.inb(x, y)) continue; const i = World.idx(x, y); if (World.tiles[i] !== T.ROAD || Gate.ring(x, y, v) !== 16 || World.blocker(i)) continue;
           // as vilas não erguem muralha sozinhas: o governador ergue os trechos dos dois lados da estrada
-          const vert = World.tile(x, y - 1) === T.ROAD || World.tile(x, y + 1) === T.ROAD, side = vert ? [[-1, 0], [-2, 0], [1, 0], [2, 0]] : [[0, -1], [0, -2], [0, 1], [0, 2]];
+          // (a estrada tem 2 de largura: o muro começa logo depois dela, dos dois lados)
+          const vert = World.tile(x, y - 1) === T.ROAD || World.tile(x, y + 1) === T.ROAD, [ax, ay] = vert ? [1, 0] : [0, 1];
+          const edge = sg => { for (let k = 1; k <= 3; k++) if (World.tile(x + ax * sg * k, y + ay * sg * k) !== T.ROAD) return k; return 9; };
+          const a1 = edge(-1), b1 = edge(1); if (a1 > 3 || b1 > 3) continue;
+          const side = [[-ax * a1, -ay * a1], [-ax * (a1 + 1), -ay * (a1 + 1)], [ax * b1, ay * b1], [ax * (b1 + 1), ay * (b1 + 1)]];
           if (!side.every(([dx, dy]) => World.areaOk(x + dx, y + dy, 1, 1) && World.areaFree(x + dx, y + dy, 1, 1) && World.tile(x + dx, y + dy) !== T.ROAD)) continue;
           for (const [dx, dy] of side) World.addStruct('vwall', x + dx, y + dy, 1, 1, v.civ, { village: vi });
           if (Gate.axis(x, y)) pick = { vi, x, y }; } }

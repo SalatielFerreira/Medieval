@@ -1,7 +1,7 @@
 'use strict';
 // Ruas das vilas: estrada só em volta dos imóveis construídos (os lotes vazios, das casas que ainda vão surgir, ficam
-// no campo). Quando um imóvel novo aparece, ele ganha a estrada dele. Dois imóveis lado a lado ficam a um quadrado de
-// distância e dividem a mesma estrada — nunca duas estradas encostadas uma na outra. Saíram a avenida, a rua principal
+// no campo). Quando um imóvel novo aparece, ele ganha a estrada dele (com 2 de largura). Dois imóveis lado a lado ficam a
+// dois quadrados de distância e dividem a mesma estrada — nunca duas estradas encostadas uma na outra. Saíram a avenida, a rua principal
 // e a estrada em volta da vila; cada imóvel se liga à estrada mais próxima, e a vila à estrada de fora.
 const RUAS_V = 2;
 const Ruas = {
@@ -50,15 +50,15 @@ const Ruas = {
   // as estradas abertas pelas ruas (para o minimapa redesenhar só elas)
   Ruas.carved = new Set();
   { const cv0 = CastleRoads.carve.bind(CastleRoads); CastleRoads.carve = function (i, j) { const r = cv0(i, j); if (r) Ruas.carved.add(World.idx(i, j)); if (Ruas.carved.size > 5000) Ruas.carved.clear(); return r; }; }
-  // lotes: dois imóveis na mesma fileira ficam a 1 quadrado (dividem a estrada) ou a 3 ou mais — nunca a 2 (duas
-  // estradas encostadas)
+  // lotes: dois imóveis na mesma fileira ficam a 2 quadrados (dividem a estrada de 2) ou a 5 ou mais — nunca a 3 ou 4
+  // (duas estradas encostadas, uma por cima da outra)
   const ft0 = TownPlan.fits.bind(TownPlan);
   TownPlan.fits = function (s, x, y, hh, vi, occ, px, py) {
     if (!ft0(s, x, y, hh, vi, occ, px, py)) return false;
     const has = (i, j) => World.inb(i, j) && occ.has(World.idx(i, j)) && occ.get(World.idx(i, j)) !== s.id;
     for (let j = y; j < y + s.h; j++) {
-      if (!has(x - 2, j) && has(x - 3, j)) return false;
-      if (!has(x + s.w + 1, j) && has(x + s.w + 2, j)) return false;
+      if (!has(x - 3, j) && (has(x - 4, j) || has(x - 5, j))) return false;
+      if (!has(x + s.w + 2, j) && (has(x + s.w + 3, j) || has(x + s.w + 4, j))) return false;
     }
     return true;
   };

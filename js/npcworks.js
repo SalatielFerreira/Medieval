@@ -121,7 +121,7 @@ const NpcWorks = {
   },
   limit(v) { return 2 + 2 * (v.level || 1); },
   fundMax(v) { return 250 + 250 * (v.level || 1); }, // o caixa não junta além disso (o resto fica com os moradores)
-  // um lote livre no traçado da vila (como o TownPlan arruma: fileiras a cada 3 blocos, a avenida do centro livre)
+  // um lote livre no traçado da vila (como o TownPlan arruma: fileiras a cada 4 blocos, a avenida do centro livre)
   spot(vi, w, h) {
     const v = World.villages[vi], occ = new Map(), s = { id: -2, w, h }, hh = TownPlan.span(h);
     for (let j = v.y - PLAN_HY - 3; j <= v.y + PLAN_HY + 3; j++) for (let i = v.x - PLAN_HX - 3; i <= v.x + PLAN_HX + 3; i++) {
@@ -131,7 +131,7 @@ const NpcWorks = {
     const px = Math.floor(P.x / TILE), py = Math.floor(P.y / TILE);
     let best = null, bs = 1e9;
     for (let k = -4; k <= 4; k++) {
-      const top = v.y + 3 * k;
+      const top = v.y + PLAN_ROW * k;
       if (top < v.y - PLAN_HY || top + hh - 1 > v.y + PLAN_HY) continue;
       for (let x = v.x - PLAN_HX; x + w - 1 <= v.x + PLAN_HX; x++) {
         if (x <= v.x && x + w - 1 >= v.x) continue;

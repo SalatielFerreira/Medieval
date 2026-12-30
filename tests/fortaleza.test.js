@@ -48,7 +48,8 @@ module.exports = async () => {
       const w = World.blocker(World.idx(at.x, at.y + 3)); World.removeStruct(w); ok(!Fort.of(at.x + 4, at.y + 4), 'com um vão na volta ainda é fortaleza');
       wall(at.x, at.y + 3); ok(Fort.of(at.x + 4, at.y + 4), 'fechando de novo não voltou a ser fortaleza');
       // vila cercada e castelo: não viram fortaleza
-      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !Capital.isCap(i)); World.villages[vi].lord = 'player'; NpcWorks.addFund(vi, 6000); VilaGov.enclose(vi);
+      const farC = v => World.structs.every(s => !s || s.removed || s.type !== 'castle' || Math.abs(s.x - v.x) > PLAN_HX + 12 || Math.abs(s.y - v.y) > PLAN_HY + 12); // (longe dos castelos: a volta da vila não fecha o castelo junto)
+      const vi = World.villages.findIndex((v, i) => v && !v.free && !v.ruin && !Capital.isCap(i) && farC(v)); World.villages[vi].lord = 'player'; NpcWorks.addFund(vi, 6000); VilaGov.enclose(vi);
       ok(!Fort.of(World.villages[vi].x, World.villages[vi].y), 'a vila cercada virou fortaleza');
       // a volta da vila é um cercado só: as ordens valem para todos os portões; manda o governador
       const vg = VilaGov.gates(vi).filter(s => Cerc.of(s).kind === 'vila'); ok(vg.length >= 2 && Cerc.of(vg[0]).gates.length === vg.length, 'os portões da volta da vila não formam um cercado só: ' + vg.length);
