@@ -88,6 +88,10 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
   - Armazéns, investimentos (fazendas, serrarias, pedreiras, minas, moradias e muralhas), guarnição e festivais.
   - Se o povo ficar infeliz por tempo demais, há revolta.
 
+## Novidades: o pacote do fim de ano
+
+- **O nome da sociedade:** quem chega a líder (Grão-Mestre) de uma sociedade secreta, ou fundou a sua, pode mudar o nome dela no quadro da sociedade (✏️ Renomear). O nome novo vale no jogo todo, inclusive nas peças do uniforme, e fica no jogo salvo.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.

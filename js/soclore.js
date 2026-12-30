@@ -295,3 +295,43 @@ const Lodges = {
     return r;
   };
 }
+
+// ---------------------------------------------------------------- o líder muda o nome da sociedade
+// Quem chega a líder (Grão-Mestre) de uma sociedade — ou fundou a sua — pode mudar o nome dela. O nome novo vale no jogo
+// todo (os outros irmãos, os templos, as peças do uniforme) e fica no jogo salvo (G.urban.socNames; a sua, em own.name).
+const SOC_BASE_NAMES = Object.fromEntries(Object.keys(SECRET_SOC).map(k => [k, SECRET_SOC[k].name]));
+const SocNames = {
+  S() { const u = G.urban || (G.urban = {}); return u.socNames || (u.socNames = {}); },
+  // os nomes de sempre, com os que os líderes escolheram por cima
+  apply() {
+    const S = this.S();
+    for (const k of Object.keys(SOC_BASE_NAMES)) { const nm = S[k] || SOC_BASE_NAMES[k]; if (SECRET_SOC[k].name !== nm) { const old = SECRET_SOC[k].name; SECRET_SOC[k].name = nm; this.items(k, old, nm); } }
+  },
+  // as peças do uniforme levam o nome da sociedade
+  items(k, old, nm) {
+    for (const [part, , pn] of KOrders.KIT) { const it = ITEMS[`ko_${part}_${k}`]; if (it) it.name = `${pn} da ${nm}`; }
+    void old;
+  },
+  rename(nm) {
+    const k = KOrders.S().key; nm = String(nm || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    if (!k || !Soc2.leader()) { UI.msg('Só o líder da sociedade pode mudar o nome dela.', 'bad'); return false; }
+    if (nm.length < 3) { UI.msg('O nome precisa ter pelo menos 3 letras.', 'bad'); return false; }
+    const d = KOrders.def(), old = d ? d.name : '';
+    if (nm === old) return false;
+    if (k === 'own') { const own = KOrders.S().own; own.name = nm; this.items('own', old, nm); if (typeof SocLore !== 'undefined' && SocLore.sync) SocLore.sync(); }
+    else { this.S()[k] = nm; this.apply(); }
+    UI.banner(`✏️ ${nm}`); UI.msg(`✏️ A ${old} agora se chama ${nm}.`, 'gold', true);
+    Progress.diary(`✏️ Mudou o nome da ${old} para ${nm}.`); Diplo.chronicle(`✏️ A ${old} passou a se chamar ${nm}, por ordem de ${G.name} ${G.surname || ''}.`);
+    return true;
+  },
+  ask() {
+    const d = KOrders.def(); if (!d || !Soc2.leader()) { UI.msg('Só o líder da sociedade pode mudar o nome dela.', 'bad'); return; }
+    Dialog.prompt({ icon: '✏️', title: 'O nome da sociedade', text: 'Como líder, você escolhe o nome da sociedade. Todos os irmãos e os templos passam a usar o nome novo.', value: d.name, max: 40, ok: 'Mudar o nome' },
+      nm => { if (this.rename(nm)) UI.refresh(); });
+  },
+};
+{
+  for (const k of ['newGame', 'load']) { const f0 = Game[k].bind(Game); Game[k] = async function (...a) { const r = await f0(...a); try { SocNames.apply(); } catch (e) { console.error(e); } return r; }; }
+  const a1 = UI.act.bind(UI);
+  UI.act = function (a, d) { if (a === 'ko' && d && d.op === 'rename') { SocNames.ask(); return; } return a1(a, d); };
+}

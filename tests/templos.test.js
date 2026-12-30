@@ -14,12 +14,12 @@ module.exports = async () => {
       ok(Urban.demolish(s) === false && !s.removed, 'o templo foi demolido');
       // um lugar livre dentro do reino
       let to = null;
-      for (let d = 4; d < 40 && !to; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) { const x = s.x + dx, y = s.y + dy; let clear = true; for (let j = y; j < y + 3; j++) for (let i = x; i < x + 3; i++) if (!World.inb(i, j) || World.obj[World.idx(i, j)]) clear = false; P.x = (s.x + dx + 12) * TILE; P.y = (s.y + dy + 12) * TILE; if (clear && !Urban.placeErr(s, x, y, s, false)) { to = { x, y }; break; } }
+      for (let d = 4; d < 40 && !to; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) { const x = s.x + dx, y = s.y + dy; let clear = true; for (let j = y; j < y + 3; j++) for (let i = x; i < x + 3; i++) if (!World.inb(i, j) || World.obj[World.idx(i, j)] || World.blocker(World.idx(i, j))) clear = false; P.x = (s.x + dx + 12) * TILE; P.y = (s.y + dy + 12) * TILE; if (clear && !Urban.placeErr(s, x, y, s, false)) { to = { x, y }; break; } }
       ok(to, 'nenhum lugar livre para o templo'); if (!to) return bad;
-      const k = s.soc, x0 = s.x;
+      const k = s.soc, x0 = s.x, y0 = s.y;
       Urban.start('u:move'); G.mouse.wx = (s.x + 1.5) * TILE; G.mouse.wy = (s.y + 1.5) * TILE; Urban.click();
       G.mouse.wx = (to.x + 1.5) * TILE; G.mouse.wy = (to.y + 1.5) * TILE; Urban.click(); Urban.stop();
-      ok(s.x !== x0, 'o templo não mudou de lugar (ghost ' + JSON.stringify(Urban.ghost ? Urban.ghost(3, 3) : null) + ')');
+      ok(s.x !== x0 || s.y !== y0, 'o templo não mudou de lugar (ghost ' + JSON.stringify(Urban.ghost ? Urban.ghost(3, 3) : null) + ')');
       const e = Lodges.L().list.find(q => q.k === k && q.ci === 1); ok(e && e.x === s.x && e.y === s.y, 'a lista dos templos não guardou o lugar novo');
       // fora do reino, não
       const out = (() => { for (let y = 5; y < WORLD_H - 5; y += 3) for (let x = 5; x < WORLD_W - 5; x += 3) if (World.terr[World.idx(x, y)] !== 1) return { x, y }; })();
