@@ -38,10 +38,13 @@ const Inv = {
   baseOf(cell) { const i = cell.indexOf('#'); return i < 0 ? cell : cell.slice(0, i); },
   extras(k) { return (P.stacks && P.stacks[k]) || []; },
   mainN(k) { return (P.inv[k] || 0) - this.extras(k).reduce((s, x) => s + x.n, 0); },
-  // quantidade guardada numa casa da mochila (pilha principal ou parte separada)
+  // vestidos: quantos deste item estão no corpo (um em cada encaixe) e quantos sobram na mochila
+  eqN(k) { let n = 0; for (const s in P.equip) if (P.equip[s] === k) n++; return Math.min(n, P.inv[k] || 0); },
+  free(k) { return Math.max(0, (P.inv[k] || 0) - this.eqN(k)); },
+  // quantidade guardada numa casa da mochila (pilha principal — sem os vestidos — ou parte separada)
   cellN(cell) {
     const k = this.baseOf(cell);
-    if (cell === k) return this.mainN(k);
+    if (cell === k) return Math.max(0, this.mainN(k) - this.eqN(k));
     const e = this.extras(k).find(x => this.stackId(k, x.id) === cell);
     return e ? e.n : 0;
   },
@@ -78,14 +81,13 @@ const Inv = {
     this.normStacks(k);
     return true;
   },
-  // a mochila tem casas fixas (P.bag): cada item fica onde você colocou. Itens equipados saem da
-  // mochila; quando voltam (ou chegam itens novos) ocupam a primeira casa livre. São 18 casas (crescem de 6 em 6 se precisar).
+  // a mochila tem casas fixas (P.bag): cada item fica onde você colocou. O item equipado sai da mochila — só um: com mais
+  // de um igual, um fica no corpo e o resto continua na casa dele; quando volta (ou chegam itens novos) ocupa a primeira
+  // casa livre. São 18 casas (crescem de 6 em 6 se precisar).
   bag() {
-    const out = new Set(Object.values(P.equip).filter(Boolean));
-    // item equipado vai inteiro: as partes separadas se juntam de novo (o item no bolso continua na mochila: o bolso é um atalho)
-    if (P.stacks) for (const k of out) delete P.stacks[k];
-    const want = Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k] && !out.has(k));
+    const want = Object.keys(P.inv).filter(k => P.inv[k] > 0 && ITEMS[k]);
     for (const k of [...want]) { this.normStacks(k); for (const x of this.extras(k)) want.push(this.stackId(k, x.id)); }
+    for (let i = want.length - 1; i >= 0; i--) if (want[i] === this.baseOf(want[i]) && this.cellN(want[i]) <= 0) want.splice(i, 1); // (todos no corpo)
     const fresh = !P.bag || !P.bag.length;
     const seen = new Set(), b = (P.bag || []).map(k => { if (!k || !want.includes(k) || seen.has(k)) return null; seen.add(k); return k; });
     const missing = want.filter(k => !seen.has(k));

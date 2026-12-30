@@ -96,5 +96,7 @@
  "um quadrado perfeito em volta dos quarteirões · faltam {0} trechos de muralha{1} · {2} 🪙 o trecho, {3} 🪙 cada bloco do portão{4}": "un cuadrado perfecto alrededor de las manzanas · faltan {0} tramos de muralla{1} · {2} 🪙 el tramo, {3} 🪙 cada bloque de la puerta{4}",
  "As muralhas de antes foram desfeitas (agora a muralha é um quadrado perfeito, com o portão só na estrada principal): {0}. Cerque de novo pelo Reinado": "Las murallas de antes fueron deshechas (ahora la muralla es un cuadrado perfecto, con la puerta solo en el camino principal): {0}. Vuelve a cercar desde el Reinado.",
  "Muralha: tire isto da frente": "Muralla: quita esto del camino",
- "blocos de construção": "bloques de edificio"
+ "blocos de construção": "bloques de edificio",
+ "1 vestido": "1 puesto",
+ "vestidos": "puestos"
 }

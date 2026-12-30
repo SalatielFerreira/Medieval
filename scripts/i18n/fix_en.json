@@ -100,5 +100,7 @@
  "um quadrado perfeito em volta dos quarteirões · faltam": "a perfect square around the blocks · missing",
  "um quadrado perfeito em volta dos quarteirões · faltam {0} trechos de muralha{1} · {2} 🪙 o trecho, {3} 🪙 cada bloco do portão{4}": "a perfect square around the blocks · {0} wall sections missing{1} · {2} 🪙 per section, {3} 🪙 per gate tile{4}",
  "As muralhas de antes foram desfeitas (agora a muralha é um quadrado perfeito, com o portão só na estrada principal): {0}. Cerque de novo pelo Reinado": "The old walls were taken down (now the wall is a perfect square, with the gate only on the main road): {0}. Wall it in again from the Reign window.",
- "blocos de construção": "building tiles"
+ "blocos de construção": "building tiles",
+ "1 vestido": "1 worn",
+ "vestidos": "worn"
 }

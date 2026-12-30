@@ -346,7 +346,7 @@ const UI = {
     const slot = key => {
       const sl = EQUIP_SLOTS.find(x => x.key === key), k = P.equip[key], it = k && ITEMS[k];
       return `<div class="pd-slot ${it ? 'full' : ''} ${it && S.inv === k ? 'on' : ''}" data-drop="equip" data-slot="${key}" ${it ? `data-drag="eq" data-k="${k}" data-act="isel"` : ''} data-tip="${it ? this.esc(it.name) : `${sl.name} (vazio)`}">
-        <span class="pd-ic">${it ? UI.ii(it) : `<i class="pd-empty">${glyph[key]}</i>`}</span>${it && P.inv[k] > 1 ? `<span class="tn">${P.inv[k]}</span>` : ''}<small>${key === 'tool2' ? 'Ferramenta' : sl.name}</small></div>`;
+        <span class="pd-ic">${it ? UI.ii(it) : `<i class="pd-empty">${glyph[key]}</i>`}</span><small>${key === 'tool2' ? 'Ferramenta' : sl.name}</small></div>`;
     };
     this.showInventoryGrid(keys, slot, eqOf, Game.playerTitle(), Store.weight(), Store.capacity());
   },
@@ -520,8 +520,8 @@ const UI = {
   },
   discard(k, cell) {
     const it = ITEMS[k];
-    // pilha dividida: descarta só a parte escolhida
-    if (cell && (cell !== k || Inv.extras(k).length)) {
+    // pilha dividida (ou com um igual vestido): descarta só a pilha escolhida
+    if (cell && (cell !== k || Inv.extras(k).length || (Inv.eqN(k) && Inv.cellN(cell) > 0))) {
       const n = Inv.cellN(cell);
       if (!n) return;
       Dialog.confirm({ icon: '🗑️', title: 'Descartar', text: `Descartar esta pilha (${n}× ${it.name})? As outras pilhas ficam.`, ok: 'Descartar', danger: true }, () => {
@@ -529,8 +529,8 @@ const UI = {
         if (cell !== k) { const x = Inv.extras(k).find(s => Inv.stackId(k, s.id) === cell); if (x) x.n = 0; Inv.add(k, -n); if (at >= 0 && b[at] === cell) b[at] = null; }
         else {
           // a principal some; a última parte separada passa a ser a principal, no lugar dela
-          const ex = Inv.extras(k), last = ex[ex.length - 1], lastAt = last ? b.indexOf(Inv.stackId(k, last.id)) : -1;
-          if (last) ex.pop();
+          const ex = Inv.extras(k), last = ex[ex.length - 1]; let lastAt = last ? b.indexOf(Inv.stackId(k, last.id)) : -1;
+          if (last && !Inv.eqN(k)) ex.pop(); else if (Inv.eqN(k)) lastAt = -1; // (com um vestido, a principal fica no corpo)
           Inv.add(k, -n);
           if (at >= 0) b[at] = null;
           if (lastAt >= 0) b[lastAt] = k;
@@ -1586,12 +1586,12 @@ const UI = {
     const s = World.structs[sid], box = Store.box(s);
     const row = (k, n, to) => `<div class="crow"><span class="ri">${UI.ii(k)}</span><span><b>${ITEMS[k].name}</b><small>×${n} · peso ${Math.round(itemWeight(k) * n * 10) / 10}</small></span>
       <span class="act-row">${['1', '10', 'all'].map(q => `<button data-act="cmove" data-s="${sid}" data-k="${k}" data-q="${q}" data-to="${to}">${to === '1' ? '→' : '←'} ${q === 'all' ? 'Tudo' : q}</button>`).join('')}</span></div>`;
-    const inv = Object.keys(P.inv).filter(k => !Object.values(P.equip).includes(k) || P.inv[k] > 1).sort((x, y) => ITEMS[x].cat.localeCompare(ITEMS[y].cat));
+    const inv = Object.keys(P.inv).filter(k => Inv.free(k) > 0).sort((x, y) => ITEMS[x].cat.localeCompare(ITEMS[y].cat)); // (o que está vestido não vai para o baú)
     const stored = Object.keys(box).sort((x, y) => ITEMS[x].name.localeCompare(ITEMS[y].name, 'pt')); // o baú em ordem alfabética
     const w = Store.weight(), cap = Store.capacity();
     const h = `<div class="chest-layout">
       <div class="card col"><div class="sec">Mochila <span class="${w > cap ? 'bad' : ''}">carga ${w} / ${cap}</span></div>
-        <div class="scroll" data-scroll="cinv">${inv.length ? inv.map(k => row(k, P.inv[k], '1')).join('') : '<p class="muted">Mochila vazia.</p>'}</div></div>
+        <div class="scroll" data-scroll="cinv">${inv.length ? inv.map(k => row(k, Inv.free(k), '1')).join('') : '<p class="muted">Mochila vazia.</p>'}</div></div>
       <div class="card col"><div class="sec">Baú <span>${stored.length} tipos de item</span></div>
         <div class="scroll" data-scroll="cbox">${stored.length ? stored.map(k => row(k, box[k], '0')).join('') : '<p class="muted">O baú está vazio.</p>'}</div></div></div>
       <div class="act-row" style="margin-top:10px"><button class="primary" data-act="cstash" data-s="${sid}">📦 Guardar todos os recursos e materiais</button><button class="primary" data-act="ctakeall" data-s="${sid}" ${stored.length ? '' : 'disabled'}>🎒 Pegar tudo do baú</button>
@@ -1770,7 +1770,7 @@ const UI = {
   },
   showGift(id) {
     const p = People.get(id);
-    const keys = Object.keys(P.inv).filter(k => !Object.values(P.equip).includes(k) || P.inv[k] > 1)
+    const keys = Object.keys(P.inv).filter(k => Inv.free(k) > 0)
       .sort((a, b) => (b === p.fav) - (a === p.fav) || ITEMS[b].price - ITEMS[a].price);
     let h = `${this.personScene(p, `O que você quer dar para ${UI.esc(p.name)}? Presentes valiosos agradam mais, e o favorito agrada muito mais.`, 'purple')}
       <div class="btns">${[1, 10, 50, 100, 1000, 5000].map(n => `<button data-act="tk" data-op="gold" data-n="${n}" data-id="${id}" ${P.gold >= n ? '' : 'disabled'}>🪙 ${n} ${n === 1 ? 'moeda' : 'moedas'}</button>`).join('')}</div>
@@ -1778,7 +1778,7 @@ const UI = {
     if (!keys.length) h += '<p class="muted">Sua mochila está vazia.</p>';
     for (const k of keys) {
       const it = ITEMS[k];
-      h += `<div class="item"><span class="ic">${UI.ii(it)}</span><div class="info"><b>${it.name}</b> ×${P.inv[k]}${k === p.fav && (p.aff >= 35 || p.kin) ? ' <span class="tag">favorito!</span>' : ''}<small>vale ${it.price} 🪙</small></div>
+      h += `<div class="item"><span class="ic">${UI.ii(it)}</span><div class="info"><b>${it.name}</b> ×${Inv.free(k)}${k === p.fav && (p.aff >= 35 || p.kin) ? ' <span class="tag">favorito!</span>' : ''}<small>vale ${it.price} 🪙</small></div>
         <div class="acts"><button data-act="tk" data-op="gift" data-k="${k}" data-id="${id}">Dar</button></div></div>`;
     }
     h += `</div><div class="btns"><button data-act="tk" data-op="open" data-id="${id}">← Voltar à conversa</button></div>`;

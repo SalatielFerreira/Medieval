@@ -224,7 +224,7 @@ const Store = {
   box(s) { const k = this.key(s); if (!G.storage[k]) G.storage[k] = {}; return G.storage[k]; },
   move(s, k, n, toChest) {
     const box = this.box(s);
-    const have = toChest ? Inv.count(k) : (box[k] || 0);
+    const have = toChest ? Inv.free(k) : (box[k] || 0); // (o que está vestido fica no corpo)
     n = n === 'all' ? have : Math.min(+n, have);
     if (n <= 0) return;
     if (toChest) { Inv.add(k, -n); box[k] = (box[k] || 0) + n; }

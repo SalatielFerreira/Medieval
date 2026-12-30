@@ -98,6 +98,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **A muralha em quadrado perfeito:** cercar a vila (governador) ou o castelo com os prédios dele (rei) só sai num quadrado perfeito, 3 blocos para fora dos imóveis. A linha precisa estar livre: com árvore, planta, pedra ou construção no caminho, o jogo avisa quantas são e marca no mapa a mais perto, e é preciso tirá-las antes. A água e o penhasco fecham o lado sozinhos. O portão vai **só na estrada principal**, a que leva aos outros reinos, com a largura da estrada. As outras estradas que cruzam a linha são fechadas pelo muro e religadas por fora até o portão. Duas muralhas vizinhas podem dividir a mesma parede. As muralhas de antes (a volta torta, com um portão em cada estrada) foram desfeitas uma vez, e o que custaram voltou para o caixa da vila ou para o tesouro. Os muros e portões erguidos à mão pelo Construir continuam como antes.
 
+- **Um no corpo, o resto na mochila:** ao equipar um item de que você tem mais de um igual (na mão ou no corpo), só um vai para o corpo e o resto continua na mesma casa da mochila. Descartar a pilha da mochila ou guardar no baú não leva o que está vestido, e tirar o item devolve à mochila.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.

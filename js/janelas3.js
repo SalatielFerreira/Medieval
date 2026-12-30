@@ -25,9 +25,9 @@
       if (act) {
         const btns = act.querySelector('.ldi-btns');
         const stats = it ? (this.itemDesc(it) || '').split(' · ').filter(Boolean) : [];
-        const price = it && it.price ? it.price : 0, n = it ? Inv.count(k) : 0;
+        const price = it && it.price ? it.price : 0, n = it ? Inv.free(k) : 0, worn = it ? Inv.eqN(k) : 0;
         const head = it ? `<div class="inv3-card"><div class="inv3-big">${UI.ii(it)}</div><b class="inv3-name">${this.esc(it.name)}</b><span class="inv3-cat">${this.esc(it.cat || '')}</span>
-          <div class="inv3-chips"><span>📦 ${n} na mochila</span>${price ? `<span>🪙 vale ~${price}</span>` : ''}${stats.map(s => `<span>${this.esc(s)}</span>`).join('')}</div></div>`
+          <div class="inv3-chips"><span>📦 ${n} na mochila</span>${worn ? `<span>🧍 ${worn === 1 ? '1 vestido' : worn + ' vestidos'}</span>` : ''}${price ? `<span>🪙 vale ~${price}</span>` : ''}${stats.map(s => `<span>${this.esc(s)}</span>`).join('')}</div></div>`
           : `<div class="inv3-card empty"><div class="inv3-big">${NavIcons.inv('')}</div><b class="inv3-name">Nenhum item</b><span class="inv3-cat">Clique num item da mochila para ver o que dá para fazer com ele</span></div>`;
         act.innerHTML = head; if (btns) act.appendChild(btns);
       }
