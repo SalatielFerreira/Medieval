@@ -100,6 +100,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **Um no corpo, o resto na mochila:** ao equipar um item de que você tem mais de um igual (na mão ou no corpo), só um vai para o corpo e o resto continua na mesma casa da mochila. Descartar a pilha da mochila ou guardar no baú não leva o que está vestido, e tirar o item devolve à mochila.
 
+- **Você orienta, o filho decide:** a partir dos 12 anos você só **orienta** a profissão do seu filho (na conversa, 🧭 Orientar a profissão); depois é com ele. Todo mês ele se prepara, e quando o preparo chega a 100% se torna aquilo por conta própria. Leva cerca de um ano. O jeito dele muda o ritmo (o corajoso nasce para cavaleiro, o ganancioso para comerciante…), e a amizade com você também: brigado com você ele quase não se dedica e pode até seguir o próprio caminho. Se sair de casa aos 18 com metade do preparo, segue a profissão orientada.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.

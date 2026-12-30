@@ -3,7 +3,7 @@
 //  • 🏡 Aos 18, cada filho sai de casa e vai morar numa vila (a mais perto da sua casa no reino da sua cidadania; os
 //    irmãos se espalham pelas vilas vizinhas). Lá ele constrói a própria casa, como todo morador, e segue na sua família
 //    (a mesma casa nas Grandes Casas): os filhos dos seus filhos continuam a família.
-//  • 💼 A profissão que você escolheu vira o ofício dele (Cavaleiro, Comerciante, Ferreiro; os outros viram camponeses).
+//  • 💼 A profissão que ele seguiu (a que você orientou: vocacao.js) vira o ofício dele (Cavaleiro, Comerciante, Ferreiro; os outros viram camponeses).
 //  • 💍 Ele se casa com quem quiser (como os outros moradores) ou com quem você arranjar; a esposa vai morar com ele.
 //  • 🏘️ Pode ser eleito governador da vila, 🏛️ ser chamado para a corte do rei do reino onde mora (um dos quatro cargos)
 //    e 👑 tomar o trono: os mais ambiciosos tramam golpes sozinhos (você fica sabendo e pode financiar ou pedir que

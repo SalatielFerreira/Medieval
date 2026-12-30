@@ -98,5 +98,17 @@
  "Muralha: tire isto da frente": "Muralla: quita esto del camino",
  "blocos de construção": "bloques de edificio",
  "1 vestido": "1 puesto",
- "vestidos": "puestos"
+ "vestidos": "puestos",
+ "Você orientou {0} a ser {1}. Agora é com {2}": "Orientaste a {0} para ser {1}. Ahora depende de {2}.",
+ "Que caminho {0} deve seguir? Você só orienta: depois é com {1}. Leva cerca de um ano; o jeito {2} e a amizade com você mudam o ritmo": "¿Qué camino debe seguir {0}? Tú solo orientas: después depende de {1}. Lleva cerca de un año; el carácter de {2} y su amistad contigo cambian el ritmo.",
+ "Que caminho {0} deve seguir? Você só orienta: depois é com {1}. Leva cerca de um ano; o jeito de {2} e a amizade com você mudam o ritmo": "¿Qué camino debe seguir {0}? Tú solo orientas: después depende de {1}. Lleva cerca de un año; el carácter de {2} y su amistad contigo cambian el ritmo.",
+ "Orientar": "Orientar",
+ "Orientar a profissão": "Orientar la profesión",
+ "Orientar outra profissão": "Orientar otra profesión",
+ "{0} Orientar outra profissão": "{0} Orientar otra profesión",
+ "Orientação: {0} {1}": "Orientación: {0} {1}",
+ "{0} A caminho de {1}: {2}% · {3}": "{0} En camino a ser {1}: {2}% · {3}",
+ "{0} largou o caminho de {1} e decidiu ser {2} por conta própria": "{0} dejó el camino de {1} y decidió ser {2} por su cuenta",
+ "{0} {1} se esforçou e se tornou {2} por conta própria": "{0} {1} se esforzó y se convirtió en {2} por su cuenta",
+ "por conta própria": "por su cuenta"
 }

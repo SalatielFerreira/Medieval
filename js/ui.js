@@ -1720,7 +1720,7 @@ const UI = {
     if (p.rank === 'priest') acts.push(['church', '⛪ Assuntos da igreja']);
     if (p.port && Ports.portOf(p)) acts.push(['portnpc', '⚓ Negócios do porto']);
     { const vi = Chiefdom.vilOf(p); if (vi >= 0 && G.civs[World.villages[vi].civ].ruler !== 'player') acts.push(['vchallenge', '⚔️ Desafiar pelo governo da vila']); }
-    if (p.kin === 'child' && p.age >= 12 && !p.grown) acts.push(['profmenu', p.prof ? `${PROFESSIONS[p.prof].icon} Mudar profissão` : '🎓 Escolher profissão']);
+    if (p.kin === 'child' && p.age >= 12 && !p.grown) acts.push(['profmenu', p.aim ? `🧭 Orientação: ${PROFESSIONS[p.aim].icon} ${Math.floor(p.aimPts || 0)}%` : p.prof ? `${PROFESSIONS[p.prof].icon} Orientar outra profissão` : '🧭 Orientar a profissão']);
     Lifesim.acts(p, acts);
     const st = p.capanga ? People.capangaStats(p) : null;
     // a conversa recente com esta pessoa (o que você fez e o que ela respondeu)
@@ -1872,7 +1872,7 @@ const UI = {
       case 'church': { const ch = World.villages[p.home.idx] && World.villages[p.home.idx].chapel; if (ch) this.showChapel(ch.id); return; }
       case 'hire': { const s = World.structs[+d.s]; if (Biz.hire(p, s)) { this.showTalk(p.id, { text: 'Pode contar comigo, patrão! Começo amanhã cedo.', note: `Salário: ${Biz.wage(p, s)} 🪙 por mês.` }); return; } break; }
       case 'bizfire': Biz.fire(p); this.showTalk(p.id, { text: 'Tudo bem... boa sorte com os negócios.', note: '' }); return;
-      case 'setprof': Progress.setProf(p, d.k); this.showTalk(p.id, { text: 'Vou dar o meu melhor para honrar a família!', note: PROFESSIONS[d.k].desc }); return;
+      case 'setprof': if (Vocacao.orient(p, d.k)) this.showTalk(p.id, { text: 'Vou dar o meu melhor para chegar lá!', note: `🧭 ${p.name} vai se preparar para ser ${Vocacao.label(p, d.k)} (cerca de ${Vocacao.months(p)} ${Vocacao.months(p) === 1 ? 'mês' : 'meses'}).` }); else this.showProf(p.id); return;
     }
     if (r && Farm.has('charm') && ['talk', 'compliment', 'flirt'].includes(d.op)) p.aff = Math.min(100, p.aff + 1);
     if (r && r.fight) {

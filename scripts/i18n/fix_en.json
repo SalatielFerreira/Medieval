@@ -102,5 +102,17 @@
  "As muralhas de antes foram desfeitas (agora a muralha é um quadrado perfeito, com o portão só na estrada principal): {0}. Cerque de novo pelo Reinado": "The old walls were taken down (now the wall is a perfect square, with the gate only on the main road): {0}. Wall it in again from the Reign window.",
  "blocos de construção": "building tiles",
  "1 vestido": "1 worn",
- "vestidos": "worn"
+ "vestidos": "worn",
+ "Você orientou {0} a ser {1}. Agora é com {2}": "You guided {0} to become {1}. Now it is up to {2}.",
+ "Que caminho {0} deve seguir? Você só orienta: depois é com {1}. Leva cerca de um ano; o jeito {2} e a amizade com você mudam o ritmo": "Which path should {0} follow? You only guide: after that it is up to {1}. It takes about a year; the nature of {2} and their friendship with you change the pace.",
+ "Que caminho {0} deve seguir? Você só orienta: depois é com {1}. Leva cerca de um ano; o jeito de {2} e a amizade com você mudam o ritmo": "Which path should {0} follow? You only guide: after that it is up to {1}. It takes about a year; the nature of {2} and their friendship with you change the pace.",
+ "Orientar": "Guide",
+ "Orientar a profissão": "Guide the profession",
+ "Orientar outra profissão": "Guide another profession",
+ "{0} Orientar outra profissão": "{0} Guide another profession",
+ "Orientação: {0} {1}": "Guidance: {0} {1}",
+ "{0} A caminho de {1}: {2}% · {3}": "{0} Working toward {1}: {2}% · {3}",
+ "{0} largou o caminho de {1} e decidiu ser {2} por conta própria": "{0} gave up the path of {1} and decided to become {2} on their own",
+ "{0} {1} se esforçou e se tornou {2} por conta própria": "{0} {1} worked hard and became {2} on their own",
+ "por conta própria": "on their own"
 }
