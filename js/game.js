@@ -1332,9 +1332,7 @@ const Game = {
     const eldest = picked || kids.slice().sort((a, b) => b.age - a.age)[0];
     if (R) R.heir = null; // a geração nova escolhe o seu
     const spouse = G.family.spouse !== null ? People.get(G.family.spouse) : null;
-    // criança pequena não sai em aventura: o tempo passa até o herdeiro escolhido ter 14 anos
-    const years = Math.max(0, 14 - c.age);
-    if (years) { People.ageAll(years); G.day += years * 30; } // cada ano de vida dura um mês do calendário
+    // você assume o filho com a idade que ele tiver, sem pular o tempo (a criança tem limites até os 16: menor.js)
     for (const p of G.people) {
       if (p === c) continue;
       if (p.kin === 'child') p.kin = 'sibling';
@@ -1358,7 +1356,7 @@ const Game = {
     UI.hideGameOver();
     G.paused = false;
     UI.banner(`👑 ${c.name} continua o legado de ${oldName}`);
-    UI.msg(`${years ? `⏳ ${years} anos se passaram. ` : ''}${c.name}${years ? `, agora com ${c.age} anos,` : ''} herdou de ${oldName}: ${kids.length > 1 ? `${share} 🪙 (o ouro foi dividido entre ${kids.length} filhos)` : 'o ouro'}, itens e construções.${throne ? ' ' + throne : ''}`, 'gold', true);
+    UI.msg(`${c.name} herdou de ${oldName}: ${kids.length > 1 ? `${share} 🪙 (o ouro foi dividido entre ${kids.length} filhos)` : 'o ouro'}, itens e construções.${throne ? ' ' + throne : ''}`, 'gold', true);
     this.save(null);
   },
   birth(name, sex) {

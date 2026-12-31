@@ -102,6 +102,8 @@ Os mesmos atalhos também ficam na barra de botões no canto inferior direito (M
 
 - **Você orienta, o filho decide:** a partir dos 12 anos você só **orienta** a profissão do seu filho (na conversa, 🧭 Orientar a profissão); depois é com ele. Todo mês ele se prepara, e quando o preparo chega a 100% se torna aquilo por conta própria. Leva cerca de um ano. O jeito dele muda o ritmo (o corajoso nasce para cavaleiro, o ganancioso para comerciante…), e a amizade com você também: brigado com você ele quase não se dedica e pode até seguir o próprio caminho. Se sair de casa aos 18 com metade do preparo, segue a profissão orientada.
 
+- **Você vira o filho como ele é:** ao continuar com um filho, você o assume com a idade que ele tiver (até com 1 ano), sem pular o tempo, e leva a fama dele, a casa que ele construiu numa vila e os relacionamentos dele (os amigos dele viram seus amigos, os desafetos também; quem só conhecia o herói que morreu guarda uma lembrança pequena). Até os 16 anos a criança anda, conversa, coleta e cresce, com a figura pequena e o passo mais lento; não luta (ninguém ataca uma criança, e nas guerras os generais lutam no seu lugar), não namora nem casa, não aceita cargo e não senta no trono: o pai ou a mãe, o irmão adulto mais velho ou alguém do conselho governa como regente. Um tutor da família cuida dos negócios, recolhe o caixa todo mês e decide quem contratar.
+
 ## Novidades: o cargo na corte dura, e as abas do Reinado em quatro alas
 
 - **O cargo na corte fica:** quem serve à corte de um reino só perde o cargo quando a amizade com o rei cai abaixo de 50 **e** a relação com o reino cai abaixo de 80. Basta uma das duas estar boa para continuar no cargo por anos.
